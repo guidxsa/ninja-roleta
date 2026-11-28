@@ -138,7 +138,10 @@ export async function runJornada(host: JornadaHost, opts: { entry: JornadaEntry;
     const saved = loadJornada(host.storage);
     const setup = opts.entry === 'story' ? campaignScreen : pathSetupScreen;
     const run = opts.resume && saved && entryForRun(saved) === opts.entry ? saved : await setup(host, saved);
-    if (run) await jornadaLoop(host, run);
+    if (run) {
+      host.played?.(entryForRun(run));
+      await jornadaLoop(host, run);
+    }
   } finally {
     document.body.classList.remove('mode-jornada');
     host.setSheet(null);
