@@ -14,7 +14,7 @@ Cada modo tem a sua, na mesma composição ([visual.md](../visual.md#entrada-da-
 - **Modo História**: os cards **Naruto** e **Sasuke** (em breve) abrem a janela da perspectiva, com a descrição, os arcos e o Começar.
 - **Modo Campanha**: o card **Escolher a classe** abre o cardápio (a lista de classes, o retrato da escolhida em destaque com a descrição ao lado e, no Comum, o elemento ou o Prodígio); o card **Classe aleatória** abre a janela com o que pode sair e a recompensa ([classes.md](classes.md#classe-aleatória)).
 - **Run salva deste modo**: na coluna, o card **Progresso da Jornada** (capítulo, parada, % de conclusão e o botão **Continuar**, com a dificuldade dela e, no modo infinito, o chip do ciclo). O Continuar segue a run sem passar pela preparação. Na janela da perspectiva, o Continuar e o **Recomeçar a História**; no cardápio da Campanha, o botão vira **Começar uma nova run**. Recomeçar pede a confirmação de substituir a salva.
-- **Run salva do outro modo**: um aviso de que começar aqui substitui a run da História ou da Campanha (a Jornada tem um save só).
+- **Um save por modo**: a História e a Campanha guardam uma run cada, e a do outro modo não aparece nem é apagada.
 - **Dificuldade da Jornada**: a mesma do Arcade (uma escolha só, `proto_settings_v1`), com o Hardcore travado até vencer a História no Difícil. A dificuldade da run salva não muda: a escolha vale para a próxima run.
 - **Retrato do cardápio**: acompanha a escolha (o herói da classe, ou o Prodígio quando o Comum fica sem elemento), o mesmo que a run vai ter.
 
@@ -94,10 +94,10 @@ O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Ag
 
 ## Salvamento
 
-- A run **fica salva no aparelho** (`localStorage`, `jornada_run_v1`) a cada parada: uma Jornada dura mais que uma sessão. É a exceção ao "F5 reseta", só neste modo.
+- A run **fica salva no aparelho** (`localStorage`) a cada parada: uma Jornada dura mais que uma sessão. É a exceção ao "F5 reseta", só neste modo. Cada modo tem o próprio save: `jornada_story_v1` (História) e `jornada_path_v1` (Campanha), e uma run de um não apaga nem substitui a do outro.
 - Uma luta em andamento não é salva: o F5, ou o botão do Portão da Vila (torii, no cabeçalho, que volta ao menu sem recarregar), leva de volta ao começo da parada. O botão pede confirmação; ao continuar a Jornada, a run segue de onde parou.
 - **Abandonar a jornada** acaba a run em derrota (entra no histórico; a Vontade do Fogo não é usada): pelo Abandonar do título do estágio, na trilha e no mapa, ou, desde a v0.57.2, pelo **Desistir** do turno do protagonista, no meio da luta. Os dois pedem confirmação.
-- Começar uma nova jornada substitui a salva (a que já andou conta antes para o recorde do modo infinito). Desde a v0.60.0, a salva só é trocada quando a nova é salva pela primeira vez: sair no meio do nome ou da revelação mantém a antiga. Terminar também apaga, com uma exceção: o **Caminho Ninja vencido** já salva o próximo ciclo, então fechar o app ou voltar ao início na tela de vitória não perde o modo infinito (o Continuar segue de lá).
+- Recomeçar substitui a run salva do mesmo modo (a que já andou conta antes para o recorde do modo infinito). Desde a v0.60.0, a salva só é trocada quando a nova é salva pela primeira vez: sair no meio do nome ou da revelação mantém a antiga. Terminar também apaga o save do modo, com uma exceção: o **Caminho Ninja vencido** já salva o próximo ciclo, então fechar o app ou voltar ao início na tela de vitória não perde o modo infinito (o Continuar segue de lá).
 - Se o aparelho não conseguir salvar (armazenamento cheio ou bloqueado), a run segue aberta e um aviso diz que fechar a página perde o progresso (uma vez por sessão).
 - Ao carregar, quem tem natureza silenciosa (Hyuuga, suportes sem ninjutsu elemental; [fundamentos.md](../base/fundamentos.md#natureza)) a mantém. Saves que a perderam (até a v0.59.1 o carregamento a zerava) recebem a da seed, a mesma de uma run nova. O Prodígio não tem natureza (v0.87.1): saves de antes com elemento nele o perdem.
 

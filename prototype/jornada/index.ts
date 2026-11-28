@@ -129,15 +129,17 @@ const keep = (run: JRun): JRun => (live = run);
 
 export type JornadaEntry = 'story' | 'path';
 export const entryForRun = (run: JRun): JornadaEntry => run.mode === 'canon' ? 'story' : 'path';
+/** O modo da run de cada tela: a História guarda a run `canon` e a Campanha a `generic`, cada uma no próprio save. */
+export const modeForEntry = (entry: JornadaEntry): JRun['mode'] => (entry === 'story' ? 'canon' : 'generic');
 
 export async function runJornada(host: JornadaHost, opts: { entry: JornadaEntry; resume?: boolean }): Promise<void> {
   // Layout próprio (mais largo no PC).
   document.body.classList.add('mode-jornada');
   forgetLiveBattle();
   try {
-    const saved = loadJornada(host.storage);
+    const saved = loadJornada(host.storage, modeForEntry(opts.entry));
     const setup = opts.entry === 'story' ? campaignScreen : pathSetupScreen;
-    const run = opts.resume && saved && entryForRun(saved) === opts.entry ? saved : await setup(host, saved);
+    const run = opts.resume && saved ? saved : await setup(host, saved);
     if (run) {
       host.played?.(entryForRun(run));
       await jornadaLoop(host, run);
@@ -266,7 +268,7 @@ const recoveryLine = (d: Difficulty) => {
 };
 
 /**
- * Confirma trocar a run salva (o recorde dela conta antes) e libera o começo de uma nova. A salva não é apagada aqui:
+ * Confirma trocar a run salva deste modo (o recorde dela conta antes) e libera o começo de uma nova. A salva não é apagada aqui:
  * a nova a substitui quando é salva pela primeira vez, então sair no meio (nome, revelação) não perde as duas.
  */
 async function replaceSaved(host: JornadaHost, saved: JRun | null): Promise<boolean> {
@@ -340,16 +342,6 @@ function difficultyBox(host: JornadaHost): { html: string; wire: (root: HTMLElem
   return { html, wire };
 }
 
-/**
- * A run salva na coluna da tela de um modo. A deste modo vem no card de progresso, com o Continuar; a do outro modo, num
- * aviso de que começar aqui a substitui (a Jornada tem um save só, `jornada_run_v1`).
- */
-function savedCard(saved: JRun | null, entry: JornadaEntry): string {
-  if (!saved) return '';
-  if (entryForRun(saved) === entry) return progressCard(saved);
-  return `<p class="parchment jother-saved small" role="note">${icon('warning')}<span>${J.start.otherSaved(J.modes[entryForRun(saved)].name)}</span></p>`;
-}
-
 /** As 3 conquistas mais novas do perfil (coluna das telas da Jornada). */
 function recentSection(host: JornadaHost): string {
   const recent = host.recentAchievements(3, true);
@@ -405,7 +397,7 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null): Pro
         }).join('')}</nav>
       </div>
       <aside class="gate-aside">
-        ${savedCard(saved, 'story')}
+        ${saved ? progressCard(saved) : ''}
         ${box.html}
         ${recentSection(host)}
         <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
@@ -494,7 +486,7 @@ export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Pr
         </nav>
       </div>
       <aside class="gate-aside">
-        ${savedCard(saved, 'path')}
+        ${saved ? progressCard(saved) : ''}
         ${box.html}
         ${bestLine(host)}
         ${recentSection(host)}

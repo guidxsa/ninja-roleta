@@ -104,11 +104,10 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
       else body.innerHTML = filter === 'origins' ? originsTab() : difficultyStats();
       return;
     }
-    const saved = loadJornada(ses.storage);
-    const matching = saved && saved.mode === (mode === 'story' ? 'canon' : 'generic');
+    const saved = loadJornada(ses.storage, mode === 'story' ? 'canon' : 'generic');
     const best = mode === 'path' && ses.profile.jornada?.generic;
     const record = mode === 'path' ? `<p><b>${D.campaignRecord}</b> · ${best ? D.campaignResult(best.cycle, best.stage, best.won) : D.none}</p>` : '';
-    body.innerHTML = `${record}${matching
+    body.innerHTML = `${record}${saved
       ? `<div class="registry-save"><strong>${D.savedStop(saved.stageIndex + 1, saved.stopIndex + 1)}</strong><button type="button" class="btn primary" data-choice="continue">${S.ui.continue}</button></div>`
       : `<p class="muted">${D.historyEmpty[mode]}</p>`}${jornadaHistory(mode)}${jornadaAchievementsSection(new Set(Object.keys(ses.profile.achievements)))}`;
     const list = body.querySelector<HTMLElement>('.history');

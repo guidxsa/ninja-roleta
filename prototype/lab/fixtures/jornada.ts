@@ -50,7 +50,7 @@ export const pathRun = (seed = 7, difficulty: Difficulty = 'normal', classId = '
   return core && needsCore(run) ? chooseCore(run, runCoreOffer(run, data)[0]!, data) : run;
 };
 
-/** Grava a run como o save da Jornada (no armazenamento em memória do cenário). */
+/** Grava a run no save do modo dela (no armazenamento em memória do cenário). */
 export function saveRun(storage: KeyValueStorage, run: JRun): void {
   if (!saveJornada(storage, run)) throw new Error('fixture: o save da Jornada não gravou');
 }

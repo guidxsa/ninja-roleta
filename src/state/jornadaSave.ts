@@ -6,9 +6,10 @@ import type { KeyValueStorage } from './runHistory';
 
 // Run da Jornada salva no aparelho a cada parada (docs/jornada/run.md#salvamento). É a exceção ao
 // "F5 reseta": uma Jornada dura mais que uma sessão. Uma luta em andamento não é salva: volta para o
-// começo da parada.
+// começo da parada. A História e a Campanha têm um save cada: uma run de um modo não apaga a do outro.
 
-export const JORNADA_SAVE_KEY = 'jornada_run_v1';
+/** Chave do save de cada modo: História (`canon`) e Campanha (`generic`). */
+export const JORNADA_SAVE_KEYS: Readonly<Record<JRun['mode'], string>> = { canon: 'jornada_story_v1', generic: 'jornada_path_v1' };
 const STARTER_RELICS = ['aviatorGoggles', 'irukaHeadband'];
 const STARTER_EVOLVED = 'firstHokageNecklace';
 /** História: em que parada de cada estágio ficava o mercador, antes de a loja ficar sempre aberta (v0.50.0). */
@@ -214,9 +215,10 @@ export function withNewTree(run: JRun): JRun {
 /** Troca os ids de relíquia que mudaram (v0.43.0: iniciais novas e o Talismã da Vontade do Fogo). */
 export const renameRelicIds = (ids: readonly string[]) => [...new Set(ids.map((id) => RELIC_RENAMES[id] ?? id))];
 
-export function loadJornada(storage: KeyValueStorage): JRun | null {
+/** A run salva do modo, ou `null` se não há uma em andamento. */
+export function loadJornada(storage: KeyValueStorage, mode: JRun['mode']): JRun | null {
   try {
-    const raw = storage.getItem(JORNADA_SAVE_KEY);
+    const raw = storage.getItem(JORNADA_SAVE_KEYS[mode]);
     if (!raw) return null;
     const run = JSON.parse(raw) as JRun;
     if (run?.version !== 1 || run.status !== 'inProgress' || typeof run.stageIndex !== 'number') return null;
@@ -246,6 +248,7 @@ export function loadJornada(storage: KeyValueStorage): JRun | null {
     const cycle = typeof run.cycle === 'number' ? run.cycle : 0;
     const unlocks = Array.isArray(run.unlocks) ? run.unlocks : [];
     const loaded: JRun = { ...legacy, ...run, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
+    if (loaded.mode !== mode) return null;
     return withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined)))))));
   } catch {
     return null;
@@ -309,20 +312,23 @@ function withSilentNatures(saved: JRun): JRun {
   return { ...next, moveset: moveset.length ? moveset : movable.slice(0, MOVESET_SIZE) };
 }
 
-/** Grava a run. `false`: o aparelho não guardou (cheio ou bloqueado) e a run segue só na memória: a interface avisa. */
+/**
+ * Grava a run no save do modo dela; a que terminou apaga só esse save. `false`: o aparelho não guardou (cheio ou bloqueado)
+ * e a run segue só na memória: a interface avisa.
+ */
 export function saveJornada(storage: KeyValueStorage, run: JRun): boolean {
   try {
-    if (run.status === 'inProgress') storage.setItem(JORNADA_SAVE_KEY, JSON.stringify(run));
-    else clearJornada(storage);
+    if (run.status === 'inProgress') storage.setItem(JORNADA_SAVE_KEYS[run.mode], JSON.stringify(run));
+    else clearJornada(storage, run.mode);
     return true;
   } catch {
     return false;
   }
 }
 
-export function clearJornada(storage: KeyValueStorage): void {
+export function clearJornada(storage: KeyValueStorage, mode: JRun['mode']): void {
   try {
-    storage.setItem(JORNADA_SAVE_KEY, '');
+    storage.setItem(JORNADA_SAVE_KEYS[mode], '');
   } catch {
     /* conveniência */
   }
