@@ -1,11 +1,10 @@
-// Cenários do Registro ninja e pranchas de arte.
+// Cenários do Registro ninja.
 import { modeScreen } from '../../gate';
 import { playStop } from '../../jornada';
 import { openRegistry, setRegistryContext, type HistoryMode, type HistoryFilter, type RegistryPage } from '../../registry';
 import { arcadeLobby } from '../../roleta/screens/lobby';
 import { profiles, seedJornadaHistory, seedRunHistory } from '../fixtures/profiles';
 import { pathRun, playUntil, saveRun, storyRun } from '../fixtures/jornada';
-import { lineageGallery } from '../lineageGallery';
 import { portraitGallery } from '../portraitGallery';
 import type { Scenario } from '../types';
 
@@ -63,7 +62,6 @@ const pages: [RegistryPage, string][] = [
 
 export const meta: Scenario[] = [
   { id: 'meta.portraits', title: 'Galeria de retratos (todos os desenhos)', group: 'Sistemas', mount: () => portraitGallery() },
-  { id: 'meta.portraits:lineage-emblems', title: 'Prancha de símbolos das origens', group: 'Sistemas', mount: async () => lineageGallery() },
   ...pages.map(([page, name]): Scenario => ({ id: `meta.registry.${page}`, title: `Registro: ${name} (vazio)`, group: 'Sistemas', mount: registry(page) })),
   ...(['story', 'path'] as const).flatMap(mode => [false, true].map((full): Scenario => ({
     id: `meta.registry.history:${mode}${full ? '-full' : ''}`,

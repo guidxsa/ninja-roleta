@@ -800,3 +800,7 @@ O usuário pediu os brasões canônicos dos clãs como referência, e a folha de
 - O Codex redesenhou os 12 símbolos como uma família só, numa fonte única para os selos coloridos e a roda.
 - O Prodígio do taijutsu e o Jinchuuriki não são clãs e mantêm o lótus e o selo.
 
+## Brasões fora da v0.97.0 (28/11/2026)
+
+O usuário decidiu revisar os brasões pessoalmente, junto com uma revisão visual de cada modo, e publicar a v0.97.0 sem eles. O PR #123 foi revertido no staging: voltam os motivos antigos dos símbolos, sem a prancha `lineage-emblems` do UI Lab e sem o fragmento do changelog. A decisão pelos brasões canônicos continua valendo. O contrato `docs/tarefas/simbolos-origens.md` fica como registro, e o trabalho volta revertendo esta reversão (merge `5f15107`).
+
