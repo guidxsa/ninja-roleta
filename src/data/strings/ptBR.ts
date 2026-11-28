@@ -1223,6 +1223,7 @@ export const ptBR = {
     tabs: { history: 'Histórico', achievements: 'Conquistas', bingo: 'Livro Bingo', origins: 'Origens', relics: 'Relíquias' },
     relicsIntro: 'Toda relíquia que já apareceu para você, na Jornada e no Roleta. As que faltam ficam escondidas até você encontrar.',
     relicModes: { all: 'Todas', jornada: 'Jornada', roleta: 'Roleta' } as Record<string, string>,
+    achModes: { all: 'Todas', roleta: 'Arcade', jornada: 'Jornada' } as Record<string, string>,
     relicsCount: (found: number, total: number) => `${found} de ${total} encontradas`,
     relicsHint: 'Toque numa relíquia encontrada para ver o que ela faz.',
     relicHidden: 'Relíquia ainda não encontrada',

@@ -8,13 +8,14 @@ import { ptBR as S } from '../src/data/strings/ptBR';
 import { loadJornada } from '../src/state/jornadaSave';
 import { originRecords } from '../src/state/profile';
 import { storyStages } from '../src/core/jornada/run';
+import { lastPlayedMode, type RegistryMode } from '../src/core/registro';
 import { jornadaData } from '../src/data/jornada';
 import { loadJornadaRuns, type JornadaRunRecord } from '../src/state/jornadaRuns';
 import { loadRuns, type RunRecord } from '../src/state/runHistory';
 import { achievementIcon } from './achievementIcons';
 import { bingoPage } from './bingoSheet';
 import { clanSymbol, icon } from './art';
-import { esc, h, show } from './dom';
+import { esc, h, openDialog } from './dom';
 import { navigateGate, difficultyStats } from './gate';
 import { relicCollection, relicName } from './jornada/relics';
 import { data, foePortrait, villainName, stageName, originLabel, diffChip } from './roleta/common';
@@ -24,39 +25,69 @@ import { tip } from './tooltip';
 export type ProfileTab = 'history' | 'achievements' | 'bingo' | 'origins' | 'relics';
 export type RegistryPage = 'history' | 'bingo' | 'relics' | 'achievements';
 export const registryPages: readonly RegistryPage[] = ['history', 'bingo', 'relics', 'achievements'];
-export type HistoryMode = 'roleta' | 'story' | 'path';
+export type HistoryMode = RegistryMode;
 export type HistoryFilter = 'general' | 'origins' | 'difficulty';
+/** Filtro das Conquistas: todas, só as do Arcade ou só as da Jornada. */
+export type AchievementFilter = 'all' | 'roleta' | 'jornada';
 /** Selo de cada seção do Registro: 歴 histórico, 功 conquistas, 手配 Livro Bingo (procurados), 宝 relíquias. */
 export const REGISTRY_KANJI: Record<RegistryPage, string> = { history: '歴', achievements: '功', bingo: '手配', relics: '宝' };
 
-/** Os atalhos antigos de Origens continuam no filtro do Arcade. */
+/** Modo em jogo (o Portão marca ao entrar num modo e limpa ao voltar). Sem modo, a janela abre no último jogado. */
+let playing: HistoryMode | null = null;
+export function setRegistryContext(mode: HistoryMode | null): void {
+  playing = mode;
+}
+const contextMode = (): HistoryMode => playing ?? lastPlayedMode(loadRuns(ses.storage), loadJornadaRuns(ses.storage));
+
+/** Os atalhos (cabeçalho, lateral, barra de baixo, "Ver todas") abrem a janela; Origens é o filtro do Histórico do Arcade. */
 export function openProfile(tab: ProfileTab = 'history') {
-  navigateGate(tab === 'origins' ? { page: 'history', filter: 'origins' } : { page: tab });
+  openRegistry(tab === 'origins' ? 'history' : tab, tab === 'origins' ? { filter: 'origins', mode: 'roleta' } : {});
 }
 
-export function registryScreen(page: RegistryPage, filter: HistoryFilter = 'general', mode: HistoryMode = 'roleta'): HTMLElement {
+/**
+ * Registro ninja em janela, por cima de qualquer tela (docs/base/perfil.md): não interrompe a partida.
+ * Abre no modo do contexto (`contextMode`); as abas trocam a seção dentro da mesma janela, sem empilhar no voltar.
+ */
+export function openRegistry(page: RegistryPage = 'history', opts: { filter?: HistoryFilter; mode?: HistoryMode } = {}): HTMLElement {
   const D = S.ui.desk;
-  const k = REGISTRY_KANJI[page];
-  const root = show(h(`<section class="screen registry profile">
-    <header class="registry-head"><span class="seal${k.length > 1 ? ' two' : ''}" aria-hidden="true">${k}</span>
-      <h1>${D.nav[page]}</h1><button type="button" class="btn small" data-back>${S.ui.back}</button></header>
+  const P = S.profile;
+  document.querySelector('.registry-window')?.remove();
+  let mode = opts.mode ?? contextMode();
+  let filter = opts.filter ?? 'general';
+  let achMode: AchievementFilter = mode === 'roleta' ? 'roleta' : 'jornada';
+  const root = h(`<div class="modal registry-window" aria-label="${D.nav.registry}"><section class="modal-body registry profile">
+    <header class="registry-head"><span class="seal" aria-hidden="true"></span><h1></h1>
+      <button type="button" class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>
     <nav class="registry-tabs" aria-label="${D.nav.registry}">${registryPages.map(id =>
-      `<button type="button" class="btn" data-page="${id}"${id === page ? ' aria-current="page"' : ''}>${D.nav[id]}</button>`).join('')}</nav>
-    ${page === 'history' ? `<div class="history-modes segmented" role="group" aria-label="${S.jornada.modes.title}">${(['roleta', 'story', 'path'] as const).map(id =>
-      `<button type="button" class="btn seg" data-mode="${id}" aria-pressed="${id === mode}">${D.nav[id]}</button>`).join('')}</div>
-      <div class="desk-filters segmented" role="group" aria-label="${D.nav.roleta}">${(['general', 'origins', 'difficulty'] as const).map(id =>
-      `<button type="button" class="btn seg" data-filter="${id}" aria-pressed="${id === filter}">${D.filters[id]}</button>`).join('')}</div>` : ''}
-    <div class="profile-body"></div></section>`));
+      `<button type="button" class="btn" data-page="${id}">${D.nav[id]}</button>`).join('')}</nav>
+    <div class="registry-filters"></div>
+    <div class="profile-body"></div></section></div>`);
+  const seal = root.querySelector<HTMLElement>('.registry-head .seal')!;
+  const title = root.querySelector<HTMLElement>('.registry-head h1')!;
+  const filters = root.querySelector<HTMLElement>('.registry-filters')!;
   const body = root.querySelector<HTMLElement>('.profile-body')!;
+  const segment = (label: string, attr: string, ids: readonly string[], names: Record<string, string>, on: string, cls: string) =>
+    `<div class="segmented ${cls}" role="group" aria-label="${label}">${ids.map(id =>
+      `<button type="button" class="btn seg" data-${attr}="${id}" aria-pressed="${id === on}">${names[id]}</button>`).join('')}</div>`;
   const fill = () => {
+    const k = REGISTRY_KANJI[page];
+    seal.textContent = k;
+    seal.classList.toggle('two', k.length > 1);
+    title.textContent = D.nav[page];
+    root.querySelectorAll<HTMLElement>('[data-page]').forEach(b =>
+      b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    filters.innerHTML = page === 'history'
+      ? segment(S.jornada.modes.title, 'mode', ['roleta', 'story', 'path'], D.nav, mode, 'history-modes')
+        + (mode === 'roleta' ? segment(D.nav.roleta, 'filter', ['general', 'origins', 'difficulty'], D.filters, filter, 'desk-filters') : '')
+      : page === 'achievements' ? segment(D.nav.achievements, 'ach-mode', ['all', 'roleta', 'jornada'], P.achModes, achMode, 'ach-modes') : '';
+    filters.hidden = !filters.innerHTML;
     body.replaceChildren();
-    if (page === 'relics') return relicCollection(body, ses.profile.relics);
-    if (page === 'bingo') return bingoPage(body);
-    if (page !== 'history') {
-      body.innerHTML = achievementsTab();
+    if (page === 'relics') return relicCollection(body, ses.profile.relics, mode === 'roleta' ? 'roleta' : 'jornada');
+    if (page === 'bingo') return bingoPage(body, mode);
+    if (page === 'achievements') {
+      body.innerHTML = achievementsTab(achMode);
       return;
     }
-    root.querySelector<HTMLElement>('.desk-filters')!.hidden = mode !== 'roleta';
     if (mode === 'roleta') {
       if (filter === 'general') historyTab(body);
       else body.innerHTML = filter === 'origins' ? originsTab() : difficultyStats();
@@ -73,19 +104,26 @@ export function registryScreen(page: RegistryPage, filter: HistoryFilter = 'gene
     if (list) bindRunRows(list);
   };
   root.addEventListener('click', event => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
+    const target = event.target as HTMLElement;
+    // Fundo da janela ou o X do cabeçalho fecham (o X da ficha do Livro Bingo fecha só a ficha).
+    if (target === root || target.closest('.registry-head [data-close]')) return root.remove();
+    const button = target.closest<HTMLButtonElement>('button');
     if (!button) return;
-    if (button.hasAttribute('data-back')) return navigateGate({ page: 'home' });
-    if (button.dataset.page) return navigateGate({ page: button.dataset.page as RegistryPage });
-    if (button.dataset.choice === 'continue') return navigateGate({ mode, resume: true });
-    if (button.dataset.mode) mode = button.dataset.mode as HistoryMode;
+    // Retomar a Jornada salva sai da tela atual: fecha a janela e segue pela confirmação de sair da partida, como antes.
+    if (button.dataset.choice === 'continue') {
+      root.remove();
+      navigateGate({ mode, resume: true });
+      return;
+    }
+    if (button.dataset.page) page = button.dataset.page as RegistryPage;
+    else if (button.dataset.mode && button.closest('.registry-filters')) mode = button.dataset.mode as HistoryMode;
     else if (button.dataset.filter) filter = button.dataset.filter as HistoryFilter;
+    else if (button.dataset.achMode) achMode = button.dataset.achMode as AchievementFilter;
     else return;
-    root.querySelectorAll<HTMLElement>('[data-mode], [data-filter]').forEach(el =>
-      el.setAttribute('aria-pressed', String(el.dataset.mode === mode || el.dataset.filter === filter)));
     fill();
   });
   fill();
+  openDialog(root);
   return root;
 }
 
@@ -93,14 +131,18 @@ export function registryScreen(page: RegistryPage, filter: HistoryFilter = 'gene
 export const achSeal = (on: boolean, id: string) =>
   on ? `<span class="ach-ico seal gold" aria-hidden="true">${achievementIcon(id)}</span>` : `<span class="ach-ico seal ghost" aria-hidden="true">${icon('lock')}</span>`;
 
-export function achievementsTab(): string {
+export function achievementsTab(only: AchievementFilter = 'all'): string {
   const A = S.achievements;
   const unlocked = new Set(Object.keys(ses.profile.achievements));
+  if (only === 'jornada') {
+    const n = jornadaAchievements.filter((a) => unlocked.has(a.id)).length;
+    return `<p class="muted small center">${A.count(n, jornadaAchievements.length)}</p>${jornadaAchievementsSection(unlocked)}`;
+  }
   const cats: AchievementCategory[] = ['milestone', 'luck', 'style', 'secret'];
   // Clássicas (mecânica que saiu do Roleta) só aparecem para quem já tem, e não contam no total.
   const shown = achievements.filter((a) => !a.legacy || unlocked.has(a.id));
   // O total soma as da Jornada (seção no fim da página), como a ficha do Início: antes aqui dava 0 de 45 e lá 0/64.
-  const counted = [...achievements.filter((a) => !a.legacy), ...jornadaAchievements];
+  const counted = [...achievements.filter((a) => !a.legacy), ...(only === 'all' ? jornadaAchievements : [])];
   const got = counted.filter((a) => unlocked.has(a.id)).length;
   return `<p class="muted small center">${A.count(got, counted.length)}</p>${cats
     .map((cat) => {
@@ -115,7 +157,7 @@ export function achievementsTab(): string {
         })
         .join('')}</ul>`;
     })
-    .join('')}${jornadaAchievementsSection(unlocked)}`;
+    .join('')}${only === 'all' ? jornadaAchievementsSection(unlocked) : ''}`;
 }
 
 /** Conquistas da Jornada: mesma aba, categoria própria (docs/base/perfil.md#categorias). */

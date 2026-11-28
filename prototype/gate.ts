@@ -17,7 +17,7 @@ import type { JornadaEntry } from './jornada';
 import { jornadaHost } from './jornadaHost';
 import { modeCard } from './modeCard';
 import { askPlayerName } from './playerName';
-import { type RegistryPage, type HistoryFilter, registryPages, registryScreen } from './registry';
+import { type RegistryPage, registryPages, openRegistry, setRegistryContext } from './registry';
 import { data, syncSheetBtn } from './roleta/common';
 import { ses, DIFFICULTIES } from './roleta/session';
 import { tip } from './tooltip';
@@ -25,7 +25,7 @@ import { tip } from './tooltip';
 type GateMode = 'roleta' | JornadaEntry;
 interface GatePick { mode: GateMode; resume?: boolean }
 
-type GateRoute = { page: 'home' } | { page: RegistryPage; filter?: HistoryFilter; historyMode?: GateMode } | GatePick;
+type GateRoute = { page: 'home' } | GatePick;
 type NavId = GateMode | RegistryPage | 'home' | 'registry';
 const modes = ['roleta', 'story', 'path'] as const;
 const navIcons: Record<NavId, string> = {
@@ -37,8 +37,7 @@ let pending: GateRoute | undefined;
 let activeView: { root: HTMLElement; select: (route: GateRoute) => void } | undefined;
 let activeNav: NavId = 'home';
 
-/** Camadas do voltar (back.ts): a página do Registro aberta e a partida em andamento. */
-let releasePage: (() => void) | undefined;
+/** Camada do voltar (back.ts) da partida em andamento. O Registro é janela e cuida da própria (openDialog). */
 let releaseRun: (() => void) | undefined;
 
 /**
@@ -58,12 +57,13 @@ export function navigateGate(route: GateRoute): boolean {
   return true;
 }
 
-function markNav(id: NavId): void {
+function markNav(id: 'home' | GateMode): void {
   activeNav = id;
+  // O Registro aberto daqui mostra o modo em jogo; no Portão, o último jogado.
+  setRegistryContext(id === 'home' ? null : id);
   for (const key of ['side-nav', 'gate-nav']) {
-    const active = key === 'gate-nav' && registryPages.some(page => page === id) ? 'registry' : id;
     document.querySelectorAll<HTMLElement>(`#${key} [data-nav]`).forEach(button => {
-      if (button.dataset.nav === active) button.setAttribute('aria-current', 'page');
+      if (button.dataset.nav === id) button.setAttribute('aria-current', 'page');
       else button.removeAttribute('aria-current');
     });
   }
@@ -81,23 +81,10 @@ export async function modeScreen(): Promise<GatePick> {
   releaseRun?.();
   releaseRun = undefined;
   while ('page' in route) {
-    // Uma entrada só para o Registro inteiro: trocar de aba não empilha, e o voltar leva ao Portão.
-    if (route.page !== 'home' && !releasePage) {
-      releasePage = pushLayer(() => {
-        releasePage = undefined;
-        activeView?.select({ page: 'home' });
-      });
-    } else if (route.page === 'home' && releasePage) {
-      const release = releasePage;
-      releasePage = undefined;
-      release();
-    }
-    markNav(route.page);
-    const root = route.page === 'home' ? gateScreen() : registryScreen(route.page, route.filter, route.historyMode);
+    markNav('home');
+    const root = gateScreen();
     route = await new Promise<GateRoute>(select => { activeView = { root, select }; });
   }
-  releasePage?.();
-  releasePage = undefined;
   activeView = undefined;
   document.body.classList.remove('at-gate');
   markNav(route.mode);
@@ -184,8 +171,9 @@ export function installSideNav(): void {
     nav.addEventListener('click', (event) => {
       const id = (event.target as HTMLElement).closest<HTMLElement>('[data-nav]')?.dataset.nav as NavId | undefined;
       if (!id || id === activeNav) return;
-      if (id === 'roleta' || id === 'story' || id === 'path') navigateGate({ mode: id });
-      else navigateGate({ page: id === 'registry' ? 'history' : id });
+      if (id === 'roleta' || id === 'story' || id === 'path' || id === 'home') navigateGate(id === 'home' ? { page: 'home' } : { mode: id });
+      // O Registro abre em janela por cima da tela atual, sem sair da partida.
+      else openRegistry(id === 'registry' ? 'history' : id);
     });
   }
 }
