@@ -150,6 +150,14 @@ export const roletaPtBR = {
     achEmpty: 'Suas conquistas do Arcade aparecem aqui.',
     seeAchievements: 'Ver todas',
     chosenDifficulty: 'Dificuldade da run',
+    spinCard: { name: 'Girar a origem', desc: 'A roleta sorteia o seu clã e o kit da run, na dificuldade escolhida.' },
+    cycleCard: {
+      name: 'Seis lutas por ciclo',
+      desc: 'Dois genin, dois chunin, um jounin e o chefe; depois do chefe, o ciclo recomeça mais forte.',
+      record: (runs: number, wins: number, best: number | string, origins: string) =>
+        `Você: ${runs} ${runs === 1 ? 'run' : 'runs'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}, melhor ciclo ${best}, origens vencidas ${origins}.`,
+      cta: 'Livro Bingo',
+    },
   },
 
   run: {

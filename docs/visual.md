@@ -198,12 +198,15 @@ O Roleta tem composição própria no PC (`prototype/styles/roleta-desk.css`), n
 
 ### Lobby do Arcade
 
-O card Arcade do Portão abre o lobby (`.gate.jgate.jhub.rlobby`), na mesma casca das telas de modo da Jornada ([abaixo](#entrada-da-jornada)), na ordem da leitura em todas as faixas:
+O card Arcade do Portão abre o lobby (`.gate.jgate.jhub.rlobby`), com a mesma composição da História e da Campanha ([abaixo](#entrada-da-jornada)):
 - O letreiro em pincel usa ameixa e marfim rosado sobre o céu escuro à esquerda da pintura `arcade`. A frase fica numa tira de pergaminho no canto inferior, inclusive no celular.
-- Logo abaixo da arte, o pergaminho da **Dificuldade** reúne a descrição e o desempenho da opção marcada. O **Difícil** selecionado usa marfim sobre laca funda. O botão **Girar** leva o símbolo da roda em traço claro.
-- Na coluna, o **Desempenho** reúne os totais e a conta recolhível por dificuldade. **Últimas runs** e **Conquistas do Arcade** usam fichas de papel com selos, chips e atalhos para o Registro. O Voltar encerra a coluna.
+- Embaixo do painel, dois cards de modo (`modeCard`):
+  - **Girar a origem** (`data-choice="spin"`): o leque com os retratos das origens que a roleta sorteia e o **Girar**.
+  - **Seis lutas por ciclo** (`data-choice="cycle"`): um adversário de cada luta, do genin ao chefe, e o desempenho do jogador (runs, vitórias, melhor ciclo, origens vencidas). Abre o Livro Bingo do Arcade no Registro, por cima do lobby.
+- Na coluna, como a "Dificuldade da Jornada" nas outras telas de modo, o pergaminho da **Dificuldade** reúne a descrição e o desempenho da opção marcada. O Voltar encerra a coluna.
+- As últimas runs e as conquistas do Arcade ficam no Registro (janela), a um toque pela lateral ou pelo cabeçalho.
 
-No celular, tudo fica em pilha. **Girar** fica acima da dobra, com no máximo uma tela de rolagem a mais. No tablet, as duas listas de papel dividem a linha abaixo do Desempenho. No desktop, o painel tem as dimensões da História e o bloco de começar fica centralizado na célula abaixo. A coluna usa a grade do Início e rola por dentro quando o histórico e as conquistas passam da altura disponível.
+No celular, tudo fica em pilha, na ordem do HTML: painel, os dois cards e a dificuldade, como na História e na Campanha.
 
 Na tela de origem, a dificuldade escolhida aparece numa faixa de grafite junto do **Re-rolar** e do **Começar Campanha**.
 
