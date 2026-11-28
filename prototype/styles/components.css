@@ -3,6 +3,7 @@
 /* Ícones SVG (art.ts): seguem a cor do texto, alinhados à linha. */
 .ico { width: 1.15em; height: 1.15em; flex: none; vertical-align: -.2em; display: inline-block; }
 .ico.clan { width: 1.25em; height: 1.25em; }
+:is(.parchment, .scroll-paper, .rsheet-panel, .clan-on-paper) .ico.clan { --clan-paper-shade: 54%; }
 
 /* ---------------------------------------------------------------------------
  * Botões. Hierarquia: primário (laca vermelha chanfrada), secundário (grafite com filete),

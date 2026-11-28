@@ -127,6 +127,12 @@ Etapa 0 da evolução visual (v0.74.0), em `prototype/styles/tokens.css` e `a11y
 - **Alvos de toque**: a área que responde tem 44px mesmo quando o desenho é menor (recolher painel, nó do mapa, relíquias na luta); botões pequenos e de fechar sobem para 44px em tela de toque.
 - **Movimento**: os pulsos de chamada tocam algumas vezes e param; com menos movimento, o número de dano aparece parado em vez de sumir.
 
+### Símbolos das origens
+
+Os brasões seguem a referência da obra descrita no [briefing dos símbolos](tarefas/simbolos-origens.md#briefing-visual). O Comum usa a folha de Konoha da bandana. Para as origens sem clã, o Prodígio do taijutsu usa o lótus e Jinchuuriki usa o selo de oito trigramas.
+
+Cada símbolo tem um único desenho em `prototype/lineageEmblems.ts`, numa grade de 24 × 24, com traço grosso e espaços internos que preservam a silhueta a 18 px. A roda e a legenda usam o traço em uma cor. Os selos usam as cores de cada origem, com tinta mais escura sobre o pergaminho, a faixa branca do leque Uchiha e o disco vermelho do Uzumaki. A prancha `meta.portraits:lineage-emblems` do UI Lab mostra os 12 desenhos em 48 e 18 px sobre grafite e pergaminho.
+
 ## Combate
 
 Etapa 2 da evolução visual (v0.73.0), em `prototype/styles/jornada-combat.css`. O campo é o palco (noite); o menu é ferramenta (laca).

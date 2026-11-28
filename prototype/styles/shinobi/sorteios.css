@@ -116,9 +116,6 @@
 .origin-on-wheel.pale {
   color: var(--sh-papel-1);
 }
-.lineage-wheel .origin-on-wheel {
-  filter: drop-shadow(0 0.6px 0.45px color-mix(in srgb, var(--paper-ink) 44%, transparent));
-}
 .lineage-wheel.is-reading .slice:not(.read) {
   opacity: 0.47;
 }
