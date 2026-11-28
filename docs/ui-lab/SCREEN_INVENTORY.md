@@ -46,7 +46,7 @@ Mecanismos de navegação:
 | Cabeçalho | `installHeaderToggles()` | Instantâneo, Animado, Efeitos, Música, Ficha, Registro |
 | Erro no fluxo | `errorScreen()` | Captura exceção, mostra o aviso e volta ao Portão |
 
-Não há `history.pushState` nem hash: **F5 sempre volta ao Portão** (a Jornada retoma pelo save `jornada_run_v1`).
+Não há `history.pushState` nem hash: **F5 sempre volta ao Portão** (a História e a Campanha retomam pelo save de cada uma, `jornada_story_v1` e `jornada_path_v1`).
 
 ### Páginas HTML independentes
 
@@ -74,7 +74,7 @@ Legenda da última coluna: **Direto?** / **Visto**.
 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
-| `gate.home` | Portão da Vila | `modeScreen()` em `gate.ts` | Abrir o jogo | Perfil, `jornada_run_v1`, conquistas recentes, arte `portao` | Vazio (`gate.home`, `:empty-story`), médio (`:mid-new`, `:mid` com Campanha), cheio (`:full`, `:full-story`), cena viva (`:animado`). O próprio card abre o modo | Celular com Ficha compacta e modos em pilha. Tablet com Ficha e Conquistas lado a lado e três modos em colunas. Desktop com lateral fixa | Sim / sim |
+| `gate.home` | Portão da Vila | `modeScreen()` em `gate.ts` | Abrir o jogo | Perfil, saves da Jornada, conquistas recentes, arte `portao` | Vazio (`gate.home`, `:empty-story`), médio (`:mid-new`, `:mid` com Campanha), cheio (`:full`, `:full-story`), cena viva (`:animado`). O próprio card abre o modo | Celular com Ficha compacta e modos em pilha. Tablet com Ficha e Conquistas lado a lado e três modos em colunas. Desktop com lateral fixa | Sim / sim |
 | `gate.name` | Pedir o nome do ninja | `askPlayerName()` em `playerName.ts` | 1ª entrada no Roleta ou no Caminho Ninja | `profile.playerName` indefinido | Confirmar ou pular | Pergaminho centralizado | Não (some depois da 1ª vez) / não |
 | `gate.avatar` | Escolha do avatar (modal) | `openAvatarPicker()` | Avatar no topo da Ficha do Portão | Catálogo (`avatarCatalog`) e liberados (`avatarChoices`: origens, elenco dos arcos, vilões do Livro Bingo) | Poucos (`gate.avatar:few`) ou muitos (`gate.avatar`) liberados; bloqueados em silhueta; atual marcado | Grade por grupo (Origens, Aliados, Vilões). `gate.avatar:paper` mostra cada retrato com o fundo, ao lado da silhueta de bloqueado feita pelo recorte de `AVATAR_CUTS` | Sim / não |
 | `gate.error` | Tela de erro | `errorScreen()` | Exceção dentro de uma tela | Erro capturado | Detalhe técnico em `<details>` | Simples | Não (precisa forçar erro) / não |
@@ -109,15 +109,15 @@ Fluxo: Portão → lobby → nome → origem → (mapa → evento → luta → r
 ### 2.3 Jornada
 
 Fluxo: Portão → História (perspectiva) ou Campanha (preparação e revelação) → paradas → fim. Continuar retoma diretamente a parada salva.
-Tudo em `prototype/jornada/`, run salva a cada parada (`jornada_run_v1`). Duas variantes de run com telas diferentes:
+Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jornada_story_v1` e `jornada_path_v1`). Duas variantes de run com telas diferentes:
 **História** (`mode: 'canon'`, trilha linear de paradas) e **Caminho Ninja** (`mode: 'generic'`, mapa de nós).
 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
 | `jornada.entry` | Entrada da Jornada | `entryScreen()` em `jornada/index.ts` | Cenário legado do UI Lab | Save, conquistas (`j_canonHard` libera Hardcore), recentes | Com ou sem card de progresso; Hardcore travado/liberado; com ou sem conquistas recentes; frase sorteada | Composição do Portão: `gate-main` + `gate-aside` | Sim (1 clique) / não |
-| `jornada.story.pick` | Modo História (composição do Portão) | `campaignScreen()` | Card História | `data.campaigns`, save, `jornada_runs_v1`, conquistas (`j_canonHard`, recentes) | Cards Naruto e Sasuke (em breve); coluna com o Progresso (Continuar) da História salva ou o aviso da Campanha salva (`:saved`, `:other`), dificuldade e conquistas recentes; Hardcore travado ou aberto (`:full`); histórico para a janela (`:history`) | Painel de arte + cards + coluna; no celular, a pilha na ordem do HTML | Sim (2 cliques) / não |
+| `jornada.story.pick` | Modo História (composição do Portão) | `campaignScreen()` | Card História | `data.campaigns`, save, `jornada_runs_v1`, conquistas (`j_canonHard`, recentes) | Cards Naruto e Sasuke (em breve); coluna com o Progresso (Continuar) da História salva (`:saved`; com a Campanha também salva, `:other`), dificuldade e conquistas recentes; Hardcore travado ou aberto (`:full`); histórico para a janela (`:history`) | Painel de arte + cards + coluna; no celular, a pilha na ordem do HTML | Sim (2 cliques) / não |
 | `jornada.story.dialog` | Janela da perspectiva | `perspectiveDialog()` | Card Naruto ou Sasuke | Save, `jornada_runs_v1` | Arcos concluído, atual, próximo e ainda não alcançado; Continuar e Recomeçar com a História salva, Começar sem ela; Sasuke em breve (`:sasuke`); confirmação de sobrescrever save | Janela maior que as outras, centrada no PC | Sim (2 cliques) / não |
-| `jornada.path.setup` | Modo Campanha (composição da História) | `pathSetupScreen()` | Card Campanha | Conquistas (classes, `j_canonHard`, recentes), recorde, save | Cards Escolher a classe e Classe aleatória; coluna com o Continuar da Campanha salva ou o aviso da História salva (`:saved`, `:other`), dificuldade, recorde e conquistas | Painel de arte + cards + coluna | Sim (2 cliques) / não |
+| `jornada.path.setup` | Modo Campanha (composição da História) | `pathSetupScreen()` | Card Campanha | Conquistas (classes, `j_canonHard`, recentes), recorde, save | Cards Escolher a classe e Classe aleatória; coluna com o Continuar da Campanha salva (`:saved`; com a História também salva, `:other`), dificuldade, recorde e conquistas | Painel de arte + cards + coluna | Sim (2 cliques) / não |
 | `jornada.path.menu` | Cardápio de classes | `classMenuDialog()` | Card Escolher a classe | Conquistas (Uchiha/Hyuuga) | Classes abertas ou travadas (`:locked`); retrato e descrição da escolhida; elemento só no Comum, sem Sortear; Prodígio no Comum sem elemento | Janela maior, lista e destaque lado a lado no PC | Sim (2 cliques) / não |
 | `jornada.path.random` | Classe aleatória | `randomClassDialog()` | Card Classe aleatória | Conquistas (classes liberadas) | O que pode sair (retratos) e a recompensa; Sortear e começar leva à revelação "Sorteio da classe" com a relíquia | Janela | Sim (2 cliques) / não |
 | `jornada.path.reveal` | Revelação do herói | `revealScreen()` | Começar o Caminho Ninja | Run nova (RNG) | Elemento sorteado vs escolhido; prodígio sem elemento; Hyuuga sem elemento; 2º elemento do Uchiha; relíquia bônus de quem sorteou | Coluna centralizada | Não / não |
@@ -229,7 +229,7 @@ abandono (Roleta: `window.confirm`; Jornada: `confirmDialog`) e o compartilhar (
 ```
                           localStorage
        ┌──────────────┬──────────────┬───────────────┬──────────────┐
-  proto_settings_v1   perfil/runs    jornada_run_v1   proto_lab_v1   fold (aparelho)
+  proto_settings_v1   perfil/runs    jornada_*_v1     proto_lab_v1   fold (aparelho)
   (instant,           (conquistas,   (save da run)    (lab antigo)   (seções dobradas)
    dificuldade, som)   vilões, relíq.)
        │                    │              │

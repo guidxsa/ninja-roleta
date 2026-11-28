@@ -100,9 +100,10 @@ describe('fixtures', () => {
     seedRunHistory(s, 6);
     expect(loadRuns(s)).toHaveLength(6);
     saveRun(s, pathRun());
-    expect(loadJornada(s)?.mode).toBe('generic');
+    expect(loadJornada(s, 'generic')?.mode).toBe('generic');
     saveRun(s, storyRun());
-    expect(loadJornada(s)?.mode).toBe('canon');
+    expect(loadJornada(s, 'canon')?.mode).toBe('canon');
+    expect(loadJornada(s, 'generic')?.mode).toBe('generic');
     expect(pathRun()).toEqual(pathRun());
   });
 });

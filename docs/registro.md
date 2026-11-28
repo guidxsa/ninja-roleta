@@ -808,3 +808,6 @@ O usuário pediu os brasões canônicos dos clãs como referência, e a folha de
 
 O usuário decidiu revisar os brasões pessoalmente, junto com uma revisão visual de cada modo, e publicar a v0.97.0 sem eles. O PR #123 foi revertido no staging: voltam os motivos antigos dos símbolos, sem a prancha `lineage-emblems` do UI Lab e sem o fragmento do changelog. A decisão pelos brasões canônicos continua valendo. O contrato `docs/tarefas/simbolos-origens.md` fica como registro, e o trabalho volta revertendo esta reversão (merge `5f15107`).
 
+## Aventureiro e Ninja Experiente (28/11/2026)
+
+Numa avaliação das telas de Início, Arcade, História e Campanha, o usuário decidiu trocar as quatro dificuldades por dois caminhos: Aventureiro (casual, meta 75) e Ninja Experiente (competitivo, meta 50, com infinito depois do chefe final). Também decidiu separar o save por modo, sortear classe e elemento no Ninja Experiente, liberar o Ninja Experiente por modo e começar a v1.0.0 sem dados antigos. Detalhes e ordem dos PRs em [decisões](decisoes.md), item 53.

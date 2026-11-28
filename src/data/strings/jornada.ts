@@ -41,7 +41,6 @@ export const jornadaPtBR = {
     arcDone: 'Concluído',
     arcAhead: 'Ainda não alcançado',
     /** Run salva do outro modo na tela de um modo: começar aqui a substitui (há um save só da Jornada). */
-    otherSaved: (mode: string) => `Você tem uma run da ${mode} salva. Começar aqui substitui essa run.`,
     restartCanon: 'Recomeçar a História',
     restartPath: 'Começar uma nova run',
     soonCta: 'Em breve',
@@ -58,7 +57,7 @@ export const jornadaPtBR = {
     recentTitle: 'Conquistas recentes',
     when: (days: number) => (days <= 0 ? 'Hoje' : days === 1 ? 'Ontem' : `Há ${days} dias`),
     startCanon: 'Começar a História',
-    overwrite: 'Começar uma nova jornada apaga a que está salva. Continuar?',
+    overwrite: 'Começar de novo apaga a run salva deste modo. Continuar?',
     difficulty: 'Dificuldade da Jornada',
     difficultyBoth: 'Vale para as duas runs: História e Caminho Ninja.',
     recovery: (hp: number, chakra: number) => `Depois de cada vitória, cada membro da equipe recupera ${hp} de HP e ${chakra} de chakra.`,

@@ -44,7 +44,7 @@ export const jornadaScenarios: Scenario[] = [
     group: 'Jornada',
     profile: profiles.mid,
     setup: (s) => saveRun(s, pathRun()),
-    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
   },
   {
     id: 'jornada.entry:full',
@@ -52,7 +52,7 @@ export const jornadaScenarios: Scenario[] = [
     group: 'Jornada',
     profile: profiles.full,
     setup: (s) => saveRun(s, storyRun()),
-    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'canon'))),
   },
   {
     id: 'jornada.story.pick',
@@ -65,14 +65,17 @@ export const jornadaScenarios: Scenario[] = [
     title: 'Perspectiva com a História salva (arco atual marcado)',
     group: 'Jornada',
     setup: (s) => saveRun(s, storyRun()),
-    mount: jornada((ctx) => campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    mount: jornada((ctx) => campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'canon'))),
   },
   {
     id: 'jornada.story.pick:other',
-    title: 'Perspectiva com a Campanha salva (aviso de que começar a substitui)',
+    title: 'Perspectiva com a História e a Campanha salvas (cada uma no próprio save)',
     group: 'Jornada',
-    setup: (s) => saveRun(s, pathRun()),
-    mount: jornada((ctx) => campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    setup: (s) => {
+      saveRun(s, pathRun());
+      saveRun(s, storyRun());
+    },
+    mount: jornada((ctx) => campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'canon'))),
   },
   {
     id: 'jornada.story.pick:history',
@@ -100,7 +103,7 @@ export const jornadaScenarios: Scenario[] = [
       recordJornadaRun(s, jornadaRunRecord({ ...storyRun(12), status: 'defeat', stageIndex: 2 }, new Date(Date.UTC(2026, 10, 2))), balance.history.maxRuns);
       saveRun(s, { ...storyRun(), stageIndex: 1 });
     },
-    mount: jornada((ctx) => openPerspective(campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage)), 'naruto')),
+    mount: jornada((ctx) => openPerspective(campaignScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'canon')), 'naruto')),
   },
   {
     id: 'jornada.story.dialog:sasuke',
@@ -139,14 +142,17 @@ export const jornadaScenarios: Scenario[] = [
     title: 'Caminho Ninja com a run salva (Continuar e nova run)',
     group: 'Jornada',
     setup: (s) => saveRun(s, pathRun()),
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
   },
   {
     id: 'jornada.path.setup:other',
-    title: 'Caminho Ninja com a História salva (aviso de que começar a substitui)',
+    title: 'Caminho Ninja com a História e a Campanha salvas (cada uma no próprio save)',
     group: 'Jornada',
-    setup: (s) => saveRun(s, storyRun()),
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage))),
+    setup: (s) => {
+      saveRun(s, storyRun());
+      saveRun(s, pathRun());
+    },
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
   },
   {
     id: 'jornada.path.setup:full',
