@@ -1,0 +1,1 @@
+**Registro em janela, ajustes.** O minijogo de tempo pausa enquanto o Registro está aberto; o Livro Bingo não abre mais a ficha duas vezes depois de trocar de aba; e no Portão o Registro abre no modo da última run começada ou retomada, incluindo uma Jornada salva.

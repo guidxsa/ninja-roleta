@@ -38,6 +38,10 @@ export const jornadaHost: JornadaHost = {
   mood,
   ensurePlayerName,
   playerName: () => ses.profile.playerName ?? '',
+  played: (entry) => {
+    ses.settings.lastMode = entry;
+    saveSettings();
+  },
   setSheet: (open) => {
     ses.jornadaSheet = open;
     syncSheetBtn();

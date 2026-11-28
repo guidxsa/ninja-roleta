@@ -164,7 +164,9 @@ export function openDialog(overlay: HTMLElement): void {
     document.removeEventListener('keydown', onKey, true);
     watch.disconnect();
     release();
-    if (back?.isConnected) back.focus({ preventScroll: true });
+    // Quem abriu pode ter sumido de vista (o botão do cabeçalho recolhe quando o foco sai dele): volta pela alça do cabeçalho.
+    const to = back?.isConnected && back.offsetParent !== null ? back : back?.isConnected ? document.querySelector<HTMLElement>('.top-grip') : null;
+    to?.focus({ preventScroll: true });
   }
   // Captura: vê a dica ainda aberta antes de o Escape dela a fechar.
   document.addEventListener('keydown', onKey, true);

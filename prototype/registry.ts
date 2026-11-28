@@ -37,7 +37,8 @@ let playing: HistoryMode | null = null;
 export function setRegistryContext(mode: HistoryMode | null): void {
   playing = mode;
 }
-const contextMode = (): HistoryMode => playing ?? lastPlayedMode(loadRuns(ses.storage), loadJornadaRuns(ses.storage));
+const contextMode = (): HistoryMode =>
+  playing ?? ses.settings.lastMode ?? lastPlayedMode(loadRuns(ses.storage), loadJornadaRuns(ses.storage));
 
 /** Os atalhos (cabeçalho, lateral, barra de baixo, "Ver todas") abrem a janela; Origens é o filtro do Histórico do Arcade. */
 export function openProfile(tab: ProfileTab = 'history') {
@@ -47,14 +48,16 @@ export function openProfile(tab: ProfileTab = 'history') {
 /**
  * Registro ninja em janela, por cima de qualquer tela (docs/base/perfil.md): não interrompe a partida.
  * Abre no modo do contexto (`contextMode`); as abas trocam a seção dentro da mesma janela, sem empilhar no voltar.
+ * Cada seção começa no modo do contexto e guarda o próprio filtro (o do Histórico não muda o das outras).
  */
 export function openRegistry(page: RegistryPage = 'history', opts: { filter?: HistoryFilter; mode?: HistoryMode } = {}): HTMLElement {
   const D = S.ui.desk;
   const P = S.profile;
   document.querySelector('.registry-window')?.remove();
-  let mode = opts.mode ?? contextMode();
+  const ctx = opts.mode ?? contextMode();
+  let mode = ctx;
   let filter = opts.filter ?? 'general';
-  let achMode: AchievementFilter = mode === 'roleta' ? 'roleta' : 'jornada';
+  let achMode: AchievementFilter = ctx === 'roleta' ? 'roleta' : 'jornada';
   const root = h(`<div class="modal registry-window" aria-label="${D.nav.registry}"><section class="modal-body registry profile">
     <header class="registry-head"><span class="seal" aria-hidden="true"></span><h1></h1>
       <button type="button" class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>
@@ -65,25 +68,33 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
   const seal = root.querySelector<HTMLElement>('.registry-head .seal')!;
   const title = root.querySelector<HTMLElement>('.registry-head h1')!;
   const filters = root.querySelector<HTMLElement>('.registry-filters')!;
-  const body = root.querySelector<HTMLElement>('.profile-body')!;
+  let body = root.querySelector<HTMLElement>('.profile-body')!;
   const segment = (label: string, attr: string, ids: readonly string[], names: Record<string, string>, on: string, cls: string) =>
     `<div class="segmented ${cls}" role="group" aria-label="${label}">${ids.map(id =>
       `<button type="button" class="btn seg" data-${attr}="${id}" aria-pressed="${id === on}">${names[id]}</button>`).join('')}</div>`;
-  const fill = () => {
-    const k = REGISTRY_KANJI[page];
-    seal.textContent = k;
-    seal.classList.toggle('two', k.length > 1);
-    title.textContent = D.nav[page];
-    root.querySelectorAll<HTMLElement>('[data-page]').forEach(b =>
-      b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  /** Seletores da seção: montados só ao trocar de seção, para o foco do teclado ficar no botão escolhido. */
+  const mountFilters = () => {
     filters.innerHTML = page === 'history'
       ? segment(S.jornada.modes.title, 'mode', ['roleta', 'story', 'path'], D.nav, mode, 'history-modes')
-        + (mode === 'roleta' ? segment(D.nav.roleta, 'filter', ['general', 'origins', 'difficulty'], D.filters, filter, 'desk-filters') : '')
+        + segment(D.nav.roleta, 'filter', ['general', 'origins', 'difficulty'], D.filters, filter, 'desk-filters')
       : page === 'achievements' ? segment(D.nav.achievements, 'ach-mode', ['all', 'roleta', 'jornada'], P.achModes, achMode, 'ach-modes') : '';
     filters.hidden = !filters.innerHTML;
-    body.replaceChildren();
-    if (page === 'relics') return relicCollection(body, ses.profile.relics, mode === 'roleta' ? 'roleta' : 'jornada');
-    if (page === 'bingo') return bingoPage(body, mode);
+  };
+  const syncFilters = () => {
+    filters.querySelectorAll<HTMLElement>('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    filters.querySelectorAll<HTMLElement>('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    filters.querySelectorAll<HTMLElement>('[data-ach-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.achMode === achMode)));
+    const desk = filters.querySelector<HTMLElement>('.desk-filters');
+    if (desk) desk.hidden = mode !== 'roleta';
+  };
+  const fill = () => {
+    syncFilters();
+    // Um corpo novo a cada troca: os ouvintes da seção anterior (Livro Bingo, Relíquias) não ficam presos nele.
+    const fresh = h(`<div class="profile-body"></div>`);
+    body.replaceWith(fresh);
+    body = fresh;
+    if (page === 'relics') return relicCollection(body, ses.profile.relics, ctx === 'roleta' ? 'roleta' : 'jornada');
+    if (page === 'bingo') return bingoPage(body, ctx);
     if (page === 'achievements') {
       body.innerHTML = achievementsTab(achMode);
       return;
@@ -103,6 +114,16 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
     const list = body.querySelector<HTMLElement>('.history');
     if (list) bindRunRows(list);
   };
+  const showPage = () => {
+    const k = REGISTRY_KANJI[page];
+    seal.textContent = k;
+    seal.classList.toggle('two', k.length > 1);
+    title.textContent = D.nav[page];
+    root.querySelectorAll<HTMLElement>('[data-page]').forEach(b =>
+      b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+    mountFilters();
+    fill();
+  };
   root.addEventListener('click', event => {
     const target = event.target as HTMLElement;
     // Fundo da janela ou o X do cabeçalho fecham (o X da ficha do Livro Bingo fecha só a ficha).
@@ -115,14 +136,17 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
       navigateGate({ mode, resume: true });
       return;
     }
-    if (button.dataset.page) page = button.dataset.page as RegistryPage;
-    else if (button.dataset.mode && button.closest('.registry-filters')) mode = button.dataset.mode as HistoryMode;
+    if (button.dataset.page) {
+      page = button.dataset.page as RegistryPage;
+      return showPage();
+    }
+    if (button.dataset.mode && button.closest('.registry-filters')) mode = button.dataset.mode as HistoryMode;
     else if (button.dataset.filter) filter = button.dataset.filter as HistoryFilter;
     else if (button.dataset.achMode) achMode = button.dataset.achMode as AchievementFilter;
     else return;
     fill();
   });
-  fill();
+  showPage();
   openDialog(root);
   return root;
 }

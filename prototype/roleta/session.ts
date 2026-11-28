@@ -31,6 +31,8 @@ export interface Settings {
   animated: boolean;
   /** Minijogos de tempo da Jornada sem pressa (v0.91.0). */
   calmGames?: boolean;
+  /** Último modo jogado (run começada ou retomada): o Registro aberto no Portão começa nele (docs/base/perfil.md). */
+  lastMode?: 'roleta' | 'story' | 'path';
 }
 
 /** Run do Roleta (só em memória). */
@@ -87,7 +89,8 @@ export function loadSettings(storage: KeyValueStorage): Settings {
   try {
     const saved = JSON.parse(storage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>;
     const difficulty = saved.difficulty && DIFFICULTIES.includes(saved.difficulty) ? saved.difficulty : DEFAULT_DIFFICULTY;
-    return { instant: Boolean(saved.instant), difficulty, sfx: saved.sfx !== false, music: Boolean(saved.music), animated: Boolean(saved.animated), calmGames: Boolean(saved.calmGames) };
+    const lastMode = saved.lastMode && ['roleta', 'story', 'path'].includes(saved.lastMode) ? saved.lastMode : undefined;
+    return { instant: Boolean(saved.instant), difficulty, sfx: saved.sfx !== false, music: Boolean(saved.music), animated: Boolean(saved.animated), calmGames: Boolean(saved.calmGames), ...(lastMode ? { lastMode } : {}) };
   } catch {
     return { instant: false, difficulty: DEFAULT_DIFFICULTY, sfx: true, music: false, animated: false };
   }

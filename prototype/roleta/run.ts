@@ -16,7 +16,7 @@ import { arcadeLobby } from './screens/lobby';
 import { mapScreen } from './screens/map';
 import { originScreen } from './screens/origin';
 import { levelUps, relicRewardScreen, chestScreen, noticeScreen } from './screens/rewards';
-import { ses } from './session';
+import { saveSettings, ses } from './session';
 
 // ---------------------------------------------------------------------------
 // Fluxo da campanha
@@ -28,6 +28,9 @@ import { ses } from './session';
 export async function playArcade(): Promise<void> {
   for (;;) {
     if ((await arcadeLobby()) === 'back') return;
+    // Girou: o Arcade passa a ser o último modo jogado (o Registro aberto no Portão começa nele).
+    ses.settings.lastMode = 'roleta';
+    saveSettings();
     await ensurePlayerName();
     await originScreen();
     await runCampaign();
