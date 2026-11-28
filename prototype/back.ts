@@ -58,13 +58,21 @@ function install(): void {
       pushEntry(layer);
     }
   });
-  // Captura: decide antes do Esc da dica e da janela, que fazem o próprio trabalho.
+  // Captura: decide antes do Esc da dica e da janela, que fazem o próprio trabalho. Ordem: dica, campo, janela, painel
+  // aberto na tela, camada de cima e, por fim, o voltar da tela.
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     // Dica aberta, campo em edição e janela fecham sozinhos (tooltip.ts, o campo, openDialog).
     if (document.querySelector('.tip:not([hidden])')) return;
     if ((e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return;
     if (document.querySelector('[aria-modal="true"]')) return;
+    // Painel aberto na tela (a ficha do Livro Bingo ao lado da lista, no PC): o Esc fecha só o painel.
+    const panel = [...document.querySelectorAll<HTMLElement>('.screen [data-esc-close]')].find((b) => b.offsetParent !== null);
+    if (panel) {
+      e.preventDefault();
+      panel.click();
+      return;
+    }
     const top = stack.at(-1);
     if (top?.esc && top.pushed) {
       e.preventDefault();

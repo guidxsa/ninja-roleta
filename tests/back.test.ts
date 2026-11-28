@@ -27,7 +27,14 @@ function fakeBrowser() {
     },
   };
   const win = { addEventListener: (type: string, f: (e: { state: unknown }) => void) => type === 'popstate' && pops.push(f) };
-  const doc = { addEventListener: () => {}, querySelector: () => null, querySelectorAll: () => [] };
+  const keys: ((e: unknown) => void)[] = [];
+  /** Botões visíveis com `data-esc-close` (painel aberto na tela). */
+  const panels: { offsetParent: unknown; click: () => void }[] = [];
+  const doc = {
+    addEventListener: (type: string, f: (e: unknown) => void) => type === 'keydown' && keys.push(f),
+    querySelector: () => null,
+    querySelectorAll: (sel: string) => (sel.includes('data-esc-close') ? panels : []),
+  };
   vi.stubGlobal('history', history);
   vi.stubGlobal('window', win);
   vi.stubGlobal('document', doc);
@@ -40,6 +47,14 @@ function fakeBrowser() {
     },
     /** O voltar do navegador apertado pelo jogador. */
     userBack: () => history.back(),
+    panels,
+    /** O Esc apertado pelo jogador; devolve se o jogo tratou a tecla. */
+    escape() {
+      let handled = false;
+      const e = { key: 'Escape', defaultPrevented: false, target: null, preventDefault: () => (handled = true) };
+      keys.forEach((f) => f(e));
+      return handled;
+    },
   };
 }
 
@@ -101,5 +116,29 @@ describe('camadas do voltar (back.ts)', () => {
     await settle();
     expect(b.index).toBe(1);
     expect(b.state).toBeNull();
+  });
+
+  it('Esc com um painel aberto na tela (ficha do Livro Bingo no PC) fecha só o painel, não a página', async () => {
+    const b = fakeBrowser();
+    const { pushLayer } = await import('../prototype/back');
+    let pageClosed = false;
+    pushLayer(() => {
+      pageClosed = true;
+    });
+    await settle();
+    let panelClosed = 0;
+    b.panels.push({ offsetParent: {}, click: () => panelClosed++ });
+    expect(b.escape()).toBe(true);
+    await settle();
+    expect(panelClosed).toBe(1);
+    expect(pageClosed).toBe(false);
+    expect(b.index).toBe(2);
+    // Painel fechado (escondido): o próximo Esc fecha a página.
+    b.panels[0]!.offsetParent = null;
+    expect(b.escape()).toBe(true);
+    await settle();
+    expect(panelClosed).toBe(1);
+    expect(pageClosed).toBe(true);
+    expect(b.index).toBe(1);
   });
 });
