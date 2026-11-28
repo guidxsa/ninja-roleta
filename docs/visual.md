@@ -200,13 +200,13 @@ O Roleta tem composição própria no PC (`prototype/styles/roleta-desk.css`), n
 
 O card Arcade do Portão abre o lobby (`.gate.jgate.jhub.rlobby`), com a mesma composição da História e da Campanha ([abaixo](#entrada-da-jornada)):
 - O letreiro em pincel usa ameixa e marfim rosado sobre o céu escuro à esquerda da pintura `arcade`. A frase fica numa tira de pergaminho no canto inferior, inclusive no celular.
-- Embaixo do painel, dois cards de modo (`modeCard`):
-  - **Girar a origem** (`data-choice="spin"`): o leque com os retratos das origens que a roleta sorteia e o **Girar**.
-  - **Seis lutas por ciclo** (`data-choice="cycle"`): um adversário de cada luta, do genin ao chefe, e o desempenho do jogador (runs, vitórias, melhor ciclo, origens vencidas). Abre o Livro Bingo do Arcade no Registro, por cima do lobby.
-- Na coluna, como a "Dificuldade da Jornada" nas outras telas de modo, o pergaminho da **Dificuldade** reúne a descrição e o desempenho da opção marcada. O Voltar encerra a coluna.
+- Embaixo do painel, dois cards de modo (`modeCard`) de mesma altura, com os leques, os títulos e as ações alinhados quando ficam lado a lado.
+  - **Girar a origem** (`data-choice="spin"`) mostra os sete retratos das origens que a roleta sorteia.
+  - **Seis lutas por ciclo** (`data-choice="cycle"`) mostra um adversário de cada luta, com um filete de laca no retrato do chefe, e o desempenho do jogador (runs, vitórias, melhor ciclo e origens vencidas). Abre o Livro Bingo do Arcade no Registro, por cima do lobby.
+- O pergaminho da **Dificuldade** usa uma grade 2 × 2 como na Campanha. O Difícil selecionado fica em marfim sobre laca funda. A descrição e o desempenho da opção marcada ficam abaixo da grade. O Voltar encerra a coluna.
 - As últimas runs e as conquistas do Arcade ficam no Registro (janela), a um toque pela lateral ou pelo cabeçalho.
 
-No celular, tudo fica em pilha, na ordem do HTML: painel, os dois cards e a dificuldade, como na História e na Campanha.
+No celular, vêm o painel, os dois cards empilhados e a dificuldade. A partir de 600 px, os cards ficam lado a lado. A partir de 1024 px, a dificuldade ocupa a coluna direita junto ao painel e aos cards, separados por intervalos curtos. Os leques acompanham a largura e a altura da área de arte em todas as faixas.
 
 Na tela de origem, a dificuldade escolhida aparece numa faixa de grafite junto do **Re-rolar** e do **Começar Campanha**.
 
