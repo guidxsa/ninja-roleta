@@ -217,9 +217,7 @@ O Registro ocupa a área principal. Em telas com barra inferior, quatro abas dã
 
 ### Lobby do Arcade
 
-O pincel rosado sobre ameixa distingue o letreiro do Arcade. A ilustração iluminada ocupa a mesma célula de arte da História e a frase do modo fica sobre uma tira de papel no canto inferior. Na célula de baixo, o seletor de dificuldade e o desempenho da opção escolhida ficam num pergaminho. **Girar** usa laca vermelha com a roda em traço claro e chanfro na camada de fundo. O Difícil ativo combina laca funda e marfim.
-
-Desempenho, últimas runs e conquistas ficam no papel, com números em HUD, selos compactos e chips de dificuldade e resultado. A coluna usa a grade do Início com menos margem interna. No tablet, as listas dividem uma linha abaixo do Desempenho, seguindo a ordem do HTML. O chip da dificuldade escolhida reaparece na origem, numa faixa de grafite junto das ações.
+O pincel rosado sobre ameixa distingue o letreiro do Arcade. A ilustração iluminada ocupa a mesma célula de arte da História e a frase do modo fica sobre uma tira de papel no canto inferior. Embaixo do painel, dois cards de modo: **Girar a origem**, com o leque das origens e o **Girar** em laca vermelha, roda em traço claro e chanfro na camada de fundo; e **Seis lutas por ciclo**, com um adversário de cada luta e o desempenho, que abre o Livro Bingo do Arcade no Registro. Na coluna, o pergaminho da **Dificuldade** reúne a descrição e o desempenho da opção marcada, e o Difícil ativo combina laca funda e marfim. As últimas runs e as conquistas do Arcade ficam no Registro. No celular, tudo empilha na ordem do HTML: painel, os dois cards e a dificuldade. O chip da dificuldade escolhida reaparece na origem, numa faixa de grafite junto das ações.
 
 ### História e Campanha
 
