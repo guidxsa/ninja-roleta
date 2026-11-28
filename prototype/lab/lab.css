@@ -49,6 +49,24 @@
 .uilab-bar [data-status] { color: var(--muted); }
 .uilab-bar[data-state='error'] [data-status] { color: var(--bad); }
 
+/* Prancha de emblemas: medidas fixas para comparar a redução dos mesmos SVGs. */
+.screen.uilab-emblems { width: 100%; max-width: 54rem; margin-inline: auto; }
+.uilab-emblems h1 { margin: 0; font: 700 var(--fs-3xl)/1.1 var(--font-hud); }
+.uilab-emblems p { margin: 0 0 var(--sp-2); color: var(--muted); }
+.uilab-emblem-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.25rem), 1fr)); gap: var(--sp-4) var(--sp-2);
+}
+.uilab-emblem-grid figure { margin: 0; }
+.uilab-emblem-grid figcaption { padding-top: var(--sp-1); font: 600 var(--fs-md)/1.2 var(--font-hud); }
+.uilab-emblem-swatches { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-1); }
+.uilab-emblem-swatches > div {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--sp-1);
+  min-height: 56px; padding: var(--sp-1); background: var(--surface);
+}
+.uilab-emblem-swatches > .clan-on-paper { background: var(--paper); }
+.uilab-emblem-swatches .uilab-emblem-large { width: 48px; height: 48px; }
+.uilab-emblem-swatches .uilab-emblem-small { width: 18px; height: 18px; }
+
 @media (max-width: 760px) {
   .uilab { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
   .uilab-side { max-height: 40dvh; border-right: 0; border-bottom: 1px solid var(--line); }

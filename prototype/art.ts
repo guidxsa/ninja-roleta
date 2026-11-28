@@ -2,8 +2,9 @@
 // Retratos podem vir de imagens em public/img/ (inclusive arte oficial, ver public/img/LEIAME.md).
 // Imagens próprias em `public/img/` substituem os retratos: o build lista os arquivos em __IMAGES__.
 import { prefersStill } from './layout';
+import { CLAN_SHAPES } from './lineageEmblems';
 import { portraitArt } from './portraits/index';
-import { VILLAGES, VILLAGE_LEAF } from './villages';
+import { VILLAGES } from './villages';
 
 declare const __IMAGES__: string[];
 declare const __IMAGE_META__: Record<string, readonly [number, number]>;
@@ -190,76 +191,42 @@ export function icon(name: string, cls = ''): string {
 }
 
 // ---------------------------------------------------------------------------
-// Símbolos de clã (24×24, cores próprias). Desenhos originais, livres.
-
-/** Espiral em semicírculos alternados (base da folha e do redemoinho). */
-const spiral = (cx: number, cy: number, turns: number, step = 1) => {
-  let d = `M${cx} ${cy}`;
-  let x = cx;
-  for (let i = 1; i <= turns; i++) {
-    const r = i * step;
-    const dx = i % 2 ? 2 * r : -2 * r;
-    d += ` a${r} ${r} 0 0 1 ${dx} 0`;
-    x += dx;
-  }
-  return { d, x };
-};
-
-const CLANS: Record<string, string> = {
-  // Folha (comum): o símbolo de Konoha, o mesmo da vila, na cor da folha.
-  common: `<g fill="none" stroke="#e8701a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${VILLAGE_LEAF}</g>`,
-  // Uchiha: o uchiwa (leque) do clã, vermelho em cima e branco embaixo, com o cabo.
-  uchiha:
-    '<path d="M12 1.8a7.6 7.6 0 0 1 7.6 7.6c0 .9-.1 1.7-.4 2.5H4.8a7.6 7.6 0 0 1 7.2-10.1z" fill="#d1232a"/><path d="M4.8 11.9h14.4A7.6 7.6 0 0 1 12 17a7.6 7.6 0 0 1-7.2-5.1z" fill="#f5f1e6"/><circle cx="12" cy="9.4" r="7.6" fill="none" stroke="#2a1d16" stroke-width=".9"/><rect x="10.9" y="17" width="2.2" height="5.6" rx=".6" fill="#f5f1e6" stroke="#2a1d16" stroke-width=".8"/>',
-  // Hyuuga: o olho branco com veias.
-  hyuuga:
-    '<path d="M1.5 12S6 4.5 12 4.5 22.5 12 22.5 12 18 19.5 12 19.5 1.5 12 1.5 12z" fill="#ece8f6" stroke="#7d73a8" stroke-width=".9"/><circle cx="12" cy="12" r="4.4" fill="#cfc8e8"/><circle cx="12" cy="12" r="1.4" fill="#f9f8ff"/><path d="M3.5 9 7 10.6M3.5 15 7 13.4M20.5 9 17 10.6M20.5 15 17 13.4" stroke="#a197cc" stroke-width="1"/>',
-  // Nara: chifres de cervo.
-  nara: '<g fill="none" stroke="#c8a46a" stroke-width="2" stroke-linecap="round"><path d="M10 21V14C10 10 6 9 5 4M7.5 10.5 3.5 9M8.2 6.6 9.5 3"/><path d="M14 21V14c0-4 4-5 5-10M16.5 10.5l4-1.5M15.8 6.6 14.5 3"/></g>',
-  // Akimichi: borboleta.
-  akimichi:
-    '<g fill="#e0582b"><ellipse cx="7" cy="8.5" rx="5" ry="4.5" transform="rotate(-25 7 8.5)"/><ellipse cx="17" cy="8.5" rx="5" ry="4.5" transform="rotate(25 17 8.5)"/><ellipse cx="8" cy="16" rx="3.5" ry="3" transform="rotate(20 8 16)"/><ellipse cx="16" cy="16" rx="3.5" ry="3" transform="rotate(-20 16 16)"/></g><path d="M12 5.5v14" stroke="#4a1a08" stroke-width="2" stroke-linecap="round"/><path d="M12 6 10 2.5M12 6l2-3.5" stroke="#4a1a08" stroke-width="1.2" stroke-linecap="round"/>',
-  // Yamanaka: flor.
-  yamanaka:
-    '<g fill="#b77ad8"><ellipse cx="12" cy="6.5" rx="3.4" ry="4.5"/><ellipse cx="12" cy="17.5" rx="3.4" ry="4.5"/><ellipse cx="6.5" cy="12" rx="4.5" ry="3.4"/><ellipse cx="17.5" cy="12" rx="4.5" ry="3.4"/></g><circle cx="12" cy="12" r="2.8" fill="#f2c94c"/>',
-  // Aburame: besouro.
-  aburame:
-    '<g stroke="#5d7a4a" stroke-width="1.5" stroke-linecap="round"><path d="M7 9 3 7M6.5 13H2.5M7 17l-3.5 2.5M17 9l4-2M17.5 13h4M17 17l3.5 2.5"/></g><ellipse cx="12" cy="14" rx="5.5" ry="7" fill="#3e5a34"/><circle cx="12" cy="5.5" r="2.6" fill="#2b4024"/><path d="M12 8v13" stroke="#9fbf7a" stroke-width="1"/>',
-  // Inuzuka: as presas vermelhas pintadas no rosto do clã.
-  inuzuka:
-    '<path d="M3.5 5.5h6.5L6.2 18.5z" fill="#c0392b"/><path d="M14 5.5h6.5L17.8 18.5z" fill="#c0392b"/>',
-  // Uzumaki: o redemoinho vermelho do clã, sem fundo, com a ponta solta para fora.
-  uzumaki: `<path d="${spiral(11.4, 12, 3, 1.75).d} c0 3-2 5.6-4.6 7" fill="none" stroke="#d1232a" stroke-width="2.3" stroke-linecap="round"/>`,
-  // Senju: folha com o broto da árvore.
-  senju:
-    '<path d="M12 2.5c5 3 7.5 7.5 7.5 11.5a7.5 7.5 0 0 1-15 0C4.5 10 7 5.5 12 2.5z" fill="#2fa36b"/><path d="M12 21V9M12 14l-3.5-3M12 12l3-2.5" stroke="#eaf7ee" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
-  // Prodígio do taijutsu: lótus verde.
-  taijutsuProdigy:
-    '<g fill="#3fa34d"><path d="M12 3c2.6 3 2.6 9 0 13-2.6-4-2.6-10 0-13z"/><path d="M3 9c4 .4 7.5 3.8 9 7.5-4 .5-8-3-9-7.5zM21 9c-4 .4-7.5 3.8-9 7.5 4 .5 8-3 9-7.5z" opacity=".85"/></g><path d="M5 19.5c4 1.6 10 1.6 14 0" stroke="#2c7a37" stroke-width="2" fill="none" stroke-linecap="round"/>',
-  // Jinchuuriki: selo de oito trigramas.
-  jinchuuriki: `<circle cx="12" cy="12" r="10" fill="none" stroke="#ff5a3c" stroke-width="1.6"/><path d="${spiral(12, 12, 3, 1.2).d}" fill="none" stroke="#ff5a3c" stroke-width="1.6" stroke-linecap="round"/><g stroke="#ff5a3c" stroke-width="1.4"><path d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M19.4 4.6l-1.8 1.8M6.4 17.6l-1.8 1.8"/></g>`,
-};
-
-/** Símbolo do clã (ou da folha, para quem não tem linhagem). */
-export function clanSymbol(lineageId: string | null | undefined, cls = ''): string {
-  const body = CLANS[lineageId ?? 'common'] ?? CLANS.common!;
-  return svg(body, '0 0 24 24', `ico clan${cls ? ` ${cls}` : ''}`);
-}
+// Símbolos de clã (24×24), com as mesmas formas da roda.
 
 /** Cor de destaque da linhagem (borda do selo; o fundo do retrato da origem usa a mesma). */
 export const CLAN_COLORS: Record<string, string> = {
   common: '#f28c28',
-  uchiha: '#d1232a',
+  uchiha: '#db4b49',
   hyuuga: '#9d93c7',
-  nara: '#6f8f3a',
+  nara: '#829c4d',
   akimichi: '#e0582b',
   yamanaka: '#b77ad8',
-  aburame: '#4f7a45',
-  inuzuka: '#c0392b',
+  aburame: '#6e995d',
+  inuzuka: '#db594e',
   uzumaki: '#e2482f',
   taijutsuProdigy: '#3fa34d',
   senju: '#2fa36b',
 };
+
+const CLAN_DETAILS: Record<string, string> = {
+  uchiha: '--clan-outline:var(--paper-ink);--clan-ground:var(--sh-papel-1)',
+  uzumaki: '--clan-outline:var(--paper-ink);--clan-ground:currentColor',
+};
+
+const CLANS = Object.fromEntries(
+  Object.entries(CLAN_SHAPES).map(([id, shape]) => {
+    const hue = CLAN_COLORS[id] ?? '#ff5a3c'; // Jinchuuriki tem cor própria fora da paleta de linhagens.
+    const paint = CLAN_DETAILS[id] ?? `color:color-mix(in srgb,${hue},var(--paper-ink) var(--clan-paper-shade,0%))`;
+    return [id, `<g color="${hue}" style="${paint}">${shape}</g>`];
+  }),
+);
+
+/** Símbolo do clã (ou da folha, para quem não tem linhagem). */
+export function clanSymbol(lineageId: string | null | undefined, cls = ''): string {
+  const id = lineageId ?? 'common';
+  const body = Object.hasOwn(CLANS, id) ? CLANS[id] : undefined;
+  return svg(body ?? CLANS.common!, '0 0 24 24', `ico clan${cls ? ` ${cls}` : ''}`);
+}
 
 export const VILLAGE_IDS = Object.keys(VILLAGES) as (keyof typeof VILLAGES)[];
 export const villageCrest = (id: keyof typeof VILLAGES): string => svg(VILLAGES[id], '0 0 24 24', 'ico crest');

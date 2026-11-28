@@ -792,3 +792,11 @@ Decidido sem o usuário (seguindo as recomendações do contrato, que ele aprovo
 ## Caminho até o v1.0.0 (27/11/2026)
 
 O usuário decidiu na revisão dos planos: o v1.0.0 sai quando houver uma entrega completa, depois de um rebalanceamento com todas as mudanças no jogo. Antes dele vêm o plano visual (lobby do Arcade e palco de combate), o harness (as issues de processo), a revisão narrativa da História feita por ele e a árvore de talentos nova; depois do 1.0 ficam os personagens e as classes novas (incluindo a versão suporte do prodígio), a campanha do Sasuke, os minijogos novos e o perfil. A release v0.97.0 saiu com o item 51 aberto, que entra no rebalanceamento final. Ordem e pendências em [decisões](decisoes.md), item 50.
+
+## Símbolos das origens (28/11/2026)
+
+O usuário pediu os brasões canônicos dos clãs como referência, e a folha de Konoha para o Comum. Isso substitui os motivos do item 48 (olho, chifres, borboleta, flor, besouro e folha).
+- O Claude conferiu os brasões no Narutopedia: Konoha, Uchiha, Hyuuga, Nara, Akimichi, Yamanaka, Aburame, Inuzuka, Uzumaki e Senju.
+- O Codex redesenhou os 12 símbolos como uma família só, numa fonte única para os selos coloridos e a roda.
+- O Prodígio do taijutsu e o Jinchuuriki não são clãs e mantêm o lótus e o selo.
+
