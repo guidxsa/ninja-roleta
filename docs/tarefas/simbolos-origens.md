@@ -1,6 +1,6 @@
 ---
 objetivo: Redesenhar os símbolos das origens (CLANS em prototype/art.ts) como uma família só, fiel aos brasões canônicos dos clãs e ao símbolo de Konoha para o Comum.
-escopo: ["prototype/art.ts", "prototype/styles/**", "prototype/lab/**", "docs/visual.md", "changelog.d/simbolos-origens.md", "docs/tarefas/simbolos-origens.md"]
+escopo: ["prototype/art.ts", "prototype/lineageEmblems.ts", "prototype/styles/**", "prototype/lab/**", "docs/visual.md", "changelog.d/simbolos-origens.md", "docs/tarefas/simbolos-origens.md"]
 fora: ["src/**", "prototype/roleta/**", "prototype/jornada/**", "public/img/**", "tests/**"]
 pronto: ["npm run check verde", "prancha com os 12 símbolos grande e pequeno (18 px), nos fundos claro e escuro", "fotos do UI Lab antes e depois de roleta.origin em 390 e 1280 px", "chaves do CLANS e do CLAN_COLORS, assinatura de clanSymbol e a classe ico clan sem mudança"]
 agente: codex
@@ -20,6 +20,7 @@ O usuário achou os ícones das classes ruins (roda e legenda da Linhagem do Arc
   - no Registro (`registry.ts`, linhas do Histórico, `meta.registry.history:full`);
   - nos ícones de conquista (`achievementIcons.ts`);
   - na Jornada: Ficha (`jornada/sheet.ts`), golpes (`moveset.ts`) e árvore (`talentTree.ts`).
+- A roda e a legenda da Linhagem não usam o `CLANS`: usam `crest(id)` e `clanPaint` em `prototype/lineageEmblems.ts`, uma segunda definição dos mesmos símbolos, de uma cor só (`currentColor`), mais `enhanceWheel` (posição na fatia). Encontrado pelo Codex na 1ª rodada (28/11/2026); o escopo passou a incluir o arquivo.
 - Hoje cada símbolo tem um jeito: uns têm contorno, outros são manchas chapadas, os pesos variam, e na legenda pequena alguns só se distinguem pela cor.
 
 ## Briefing visual
@@ -79,6 +80,13 @@ O sandbox não tem rede: siga estas descrições. Todos são brasões de traço 
 - `roleta.lobby:full`.
 - Um cenário de fim de run do Arcade.
 - `jornada.path.reveal:uchiha`.
+
+### Uma fonte só
+- Desenhe cada brasão uma vez (a forma em `currentColor`) e use a mesma forma nos dois lugares: o `CLANS` pinta com a cor do clã (e o branco do uchiwa, o disco do Uzumaki), e o `crest(id)` da roda usa a forma em `currentColor`, como hoje. Nada de dois desenhos diferentes para o mesmo clã.
+- `crest`, `clanPaint` e `enhanceWheel` mantêm nome, assinatura e o HTML gerado (`svg.origin-seal[data-origin]`, `.origin-on-wheel`, `.pale`/`.ink`).
+
+### Fotos
+- O sandbox não consegue rodar o esbuild do UI Lab (lê fora do worktree). Não tente: o Claude tira as fotos e confere. Monte a prancha como um cenário do UI Lab (por exemplo `meta.portraits` tem o modelo de galeria) ou uma função que o Claude abre.
 
 ### Não mudam
 - as chaves do `CLANS` e do `CLAN_COLORS`;
