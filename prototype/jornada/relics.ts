@@ -128,9 +128,10 @@ export function relicsModal(run: JRun, focus?: string): void {
 // Coleção (aba do Registro ninja)
 
 /** Coleção de todas as relíquias, por classificação: as não encontradas ficam escondidas. */
-export function relicCollection(container: HTMLElement, found: Readonly<Record<string, string>>): void {
+/** Coleção de relíquias do Registro; `start` é o filtro inicial (o Registro abre no modo do contexto). */
+export function relicCollection(container: HTMLElement, found: Readonly<Record<string, string>>, start: RelicMode | 'all' = 'all'): void {
   const P = S.profile;
-  let mode: RelicMode | 'all' = 'all';
+  let mode: RelicMode | 'all' = start;
   const render = () => {
     const pool = allRelics.filter((r) => mode === 'all' || relicInMode(r, mode));
     const total = pool.length;

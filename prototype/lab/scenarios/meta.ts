@@ -1,19 +1,29 @@
 // Cenários do Registro ninja.
-import { modeScreen, navigateGate } from '../../gate';
-import { type HistoryMode, type HistoryFilter, type RegistryPage } from '../../registry';
+import { modeScreen } from '../../gate';
+import { playStop } from '../../jornada';
+import { openRegistry, setRegistryContext, type HistoryMode, type HistoryFilter, type RegistryPage } from '../../registry';
+import { arcadeLobby } from '../../roleta/screens/lobby';
 import { profiles, seedJornadaHistory, seedRunHistory } from '../fixtures/profiles';
-import { pathRun, saveRun, storyRun } from '../fixtures/jornada';
+import { pathRun, playUntil, saveRun, storyRun } from '../fixtures/jornada';
 import { portraitGallery } from '../portraitGallery';
 import type { Scenario } from '../types';
 
-/** Os atalhos montam a página real pela navegação do Portão. */
-const registry = (page: RegistryPage, filter: HistoryFilter = 'general', historyMode: HistoryMode = 'roleta') => () => {
+/** A janela real do Registro por cima do Portão (sem `historyMode`, no modo do contexto: o último jogado). */
+const registry = (page: RegistryPage, filter: HistoryFilter = 'general', historyMode?: HistoryMode) => () => {
   const gate = modeScreen();
-  navigateGate({ page, filter, historyMode });
+  openRegistry(page, { filter, mode: historyMode });
   return gate;
 };
 
-/** Espera o elemento aparecer (a página do Registro monta depois da navegação) e toca nele. */
+/** A janela aberta por cima de uma tela de modo, com o modo em jogo como contexto (como o Portão marca ao entrar). */
+const over = (screen: () => Promise<unknown>, mode: HistoryMode, page: RegistryPage) => () => {
+  const shown = screen();
+  setRegistryContext(mode);
+  openRegistry(page);
+  return shown;
+};
+
+/** Espera o elemento aparecer e toca nele. */
 async function tap(sel: string): Promise<void> {
   for (let i = 0; i < 40; i++) {
     const el = document.querySelector<HTMLElement>(sel);
@@ -22,7 +32,7 @@ async function tap(sel: string): Promise<void> {
   }
 }
 
-/** Depois de montar a página, toca nos botões dados, em ordem (aba do Livro Bingo, linha do Histórico, inimigo). */
+/** Depois de abrir a janela, toca nos botões dados, em ordem (aba do Livro Bingo, linha do Histórico, inimigo). */
 const tapping = (open: () => Promise<unknown>, ...selectors: string[]) => async () => {
   const gate = open();
   for (const sel of selectors) await tap(sel);
@@ -77,6 +87,25 @@ export const meta: Scenario[] = [
     profile: profiles.full,
     setup: (s) => seedRunHistory(s, 12),
     mount: tapping(registry('history'), '.run-row:nth-child(2) .run-head', '.run-row:nth-child(4) .run-head'),
+  },
+  {
+    id: 'meta.registry.history:story-run',
+    title: 'Registro aberto no meio de uma run da História (abre no Histórico da História)',
+    group: 'Sistemas',
+    profile: profiles.full,
+    setup: (s) => seedJornadaHistory(s, 4),
+    mount: (ctx) => over(() => {
+      document.body.classList.add('mode-jornada');
+      return playStop(ctx.jornadaHost, playUntil(storyRun(7), 'team7'));
+    }, 'story', 'history')(),
+  },
+  {
+    id: 'meta.registry.bingo:arcade-lobby',
+    title: 'Livro Bingo aberto no lobby do Arcade (abre na seção do Arcade)',
+    group: 'Sistemas',
+    profile: profiles.mid,
+    setup: (s) => seedRunHistory(s, 8),
+    mount: over(() => arcadeLobby(), 'roleta', 'bingo'),
   },
   ...(['story', 'path'] as const).map((mode): Scenario => ({
     id: `meta.registry.history:${mode}-open`,
