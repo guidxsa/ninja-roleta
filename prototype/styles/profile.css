@@ -53,31 +53,125 @@
 .profile-name { margin-bottom: 8px; }
 .jname-skip { align-self: center; }
 
-/* Registro em janela por cima de qualquer tela (docs/visual.md): tela inteira no celular, quase toda a área no PC.
-   `.modal.` no seletor: vence a medida das janelas da Jornada (`body.mode-jornada .modal-body`).
-   Só a estrutura; o acabamento é do Codex. O Histórico e as Conquistas acrescentam modos e filtros. */
-.registry-window { align-items: stretch; }
+/* Registro: capa de papel, abas de laca e um miolo que rola dentro da moldura. */
+html:has(body > .registry-window) { overflow: hidden; }
+
+/* O véu fica no documento para poder sumir aos poucos depois que o diálogo sai do DOM. */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: 19; pointer-events: none;
+  background: var(--scrim); opacity: 0; transition: opacity var(--dur-1) var(--ease);
+}
+body:has(> .registry-window)::before { opacity: 1; }
+.modal.registry-window { align-items: stretch; background: var(--bg); animation: none; }
+.registry-window:focus { outline: none; }
+
+/* A especificidade da janela prevalece sobre as medidas dos diálogos da Jornada. */
 .modal.registry-window > .registry {
-  width: 100%; max-width: none; height: 100%; max-height: none; gap: var(--gap);
-  padding: max(var(--sp-3), env(safe-area-inset-top)) var(--sp-3) max(var(--sp-3), env(safe-area-inset-bottom));
+  position: relative; isolation: isolate; width: 100%; max-width: none; height: 100%; max-height: none;
+  gap: var(--sp-2); overflow: visible; background: var(--grain), var(--surface-2); color: var(--text);
+  border: 0; box-shadow: none;
+  padding: max(var(--sp-3), env(safe-area-inset-top))
+    max(var(--sp-3), env(safe-area-inset-right))
+    max(var(--sp-3), env(safe-area-inset-bottom))
+    max(var(--sp-3), env(safe-area-inset-left));
+  animation: registry-in var(--dur-2) var(--ease-out);
+}
+@keyframes registry-in {
+  from { opacity: 0; translate: 0 var(--sp-2); }
+}
+.registry-head {
+  position: relative; isolation: isolate; display: flex; flex: none; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-2) var(--sp-3);
+  color: var(--paper-ink);
+}
+.registry-head::before, .registry-head::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; clip-path: var(--torn);
+}
+.registry-head::before {
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--wood) 20%, transparent)),
+    var(--grain-dark), var(--paper);
+}
+.registry-head::after {
+  z-index: -2; translate: 0 2px; background: var(--ink);
+}
+.registry-head .seal { --s: clamp(34px, 9vw, 48px); flex: none; }
+.registry-head h1 {
+  margin: 0; font: 700 clamp(var(--fs-4xl), 4vw, var(--fs-6xl))/1.12 var(--font-hand);
+  text-align: left; text-shadow: none;
+}
+.registry-head .btn[data-close] {
+  flex: none; margin-inline-start: auto; min-width: max(44px, var(--tap)); min-height: max(44px, var(--tap));
+  border-color: var(--shinobi-edge); background: transparent; color: var(--paper-ink);
+}
+.registry-head .btn[data-close]:hover { background: var(--paper-2); }
+.registry-head .btn[data-close]:focus-visible { outline-color: var(--primary-deep); }
+
+.registry-tabs {
+  display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-1);
+  border-bottom: 1px solid var(--line-strong);
+}
+.registry-tabs .btn {
+  min-height: max(44px, var(--tap)); padding: var(--sp-1); border-radius: var(--radius) var(--radius) 0 0;
+  border-color: var(--line); background: var(--surface); color: var(--text);
+  font: 700 var(--fs-lg)/1.1 var(--font-hud); letter-spacing: .025em;
+}
+.registry-tabs .btn[aria-current] {
+  border-color: var(--primary-2); background: var(--primary); color: var(--primary-ink);
+  box-shadow: inset 0 -2px var(--primary-deep);
+}
+.registry-tabs .btn[aria-current]:hover { background: var(--primary-2); }
+
+.registry-filters { display: flex; flex: none; flex-direction: column; gap: var(--sp-1); }
+.registry :is(.registry-filters, .profile-body) .segmented { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.registry .segmented .btn {
+  flex: 1 1 auto; min-width: 44px; min-height: max(44px, var(--tap)); padding: var(--sp-1) var(--sp-2);
+  border-color: transparent; background: transparent; color: var(--muted);
+  font: 600 var(--fs-md)/1.15 var(--font-hud); letter-spacing: .045em;
+}
+.registry .segmented .btn:hover { background: var(--surface-3); color: var(--text); }
+.registry .segmented .btn[aria-pressed="true"] {
+  border-color: var(--line); border-bottom-color: var(--gold); background: var(--surface-3); color: var(--text);
+}
+.registry-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap); }
+.registry .profile-body {
+  flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line);
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+}
+.registry .profile-body > * { flex-shrink: 0; }
+.registry .jrcollection :is(.jrgroup h3, .jrcard-txt .jrcard-tier) {
+  color: color-mix(in srgb, var(--tier) 30%, var(--text));
+}
+.registry .ach.off { opacity: 1; color: var(--muted); }
+
+/* Telas baixas deixam os filtros rolar junto da lista e mantêm a capa e o X. */
+@media (max-height: 430px) {
+  .modal.registry-window > .registry { overflow-y: auto; overscroll-behavior: contain; }
+  .registry-head { position: sticky; top: 0; z-index: 2; }
+  .registry .profile-body { flex: none; overflow: visible; }
 }
 @media (min-width: 1024px) {
-  .registry-window { align-items: center; padding: var(--sp-4) var(--sp-5); }
-  .modal.registry-window > .registry { width: min(100%, 1320px); height: min(100%, 92dvh); padding: var(--sp-4) var(--sp-5); }
+  .modal.registry-window { align-items: center; padding: var(--sp-4) var(--sp-5); background: transparent; }
+  .modal.registry-window > .registry {
+    width: min(100%, 1320px); height: min(100%, 92dvh); padding: var(--sp-4) var(--sp-5); background: transparent;
+    --registry-cut: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .registry::before, .registry::after {
+    content: ''; position: absolute; pointer-events: none; z-index: -1; clip-path: var(--registry-cut);
+  }
+  .registry::before { inset: 0; background: var(--gold-deep); }
+  .registry::after { inset: 1px; background: var(--grain), var(--surface-2); }
+  .registry-head { padding-inline: var(--sp-4); }
+  .registry-filters { flex-flow: row wrap; gap: var(--sp-4); }
+  .registry .segmented .btn { padding-inline: var(--sp-3); }
+  .registry .desk-filters { padding-inline-start: var(--sp-4); border-inline-start: 1px solid var(--line-strong); }
+  .registry .profile-body { padding: var(--sp-4); }
 }
-.registry-head { display: flex; align-items: center; gap: var(--gap); }
-.registry-head h1 { margin: 0; font: 700 clamp(var(--fs-3xl), 4vw, var(--fs-6xl))/1.12 var(--font-hand); }
-.registry-head [data-close] { margin-left: auto; }
-.registry-filters { display: flex; flex-direction: column; gap: var(--sp-1); }
-.registry-filters[hidden] { display: none; }
-.registry-tabs, .registry .segmented { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.registry :is(.registry-tabs, .segmented) button { min-height: 44px; flex: 1 1 auto; }
-.registry-tabs [aria-current], .registry .seg[aria-pressed=true] { border-color: var(--gold); color: var(--gold-2); }
-.registry .desk-filters .btn { background: transparent; }
-.registry-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap); }
-.registry .profile-body { padding: var(--sp-4); background: var(--surface); border-block: 1px solid var(--line); }
-@media (max-width: 479px) {
-  .registry-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+@media (prefers-reduced-motion: reduce) {
+  body::before { transition: none; }
+  .modal.registry-window > .registry, .registry-head .seal { animation: none; }
 }
 /* Escolha do avatar em grupos (Origens, Aliados, Vilões); o bloqueado é uma silhueta com a dica de onde se libera. */
 .avatar-group + .avatar-group { margin-top: var(--sp-3); }

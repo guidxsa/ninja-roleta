@@ -94,19 +94,6 @@
     grid-column: auto;
   }
 
-  /* Registro: mantém a medida da lista e reserva espaço extra para consultar a ficha aberta. */
-  body.at-gate main:has(.registry) {
-    max-width: min(100%, calc(1080 * var(--ui-unit)));
-    padding-inline: var(--sp-5);
-  }
-  body.at-gate main:has(.bingo-panel:not([hidden])) {
-    max-width: min(100%, calc(1320 * var(--ui-unit)));
-  }
-  .bingo-book:has(.bingo-panel:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, calc(460 * var(--ui-unit)));
-    gap: var(--gap-lg);
-  }
-
   /* Arcade: o diâmetro acompanha a altura até o novo teto, com espaço para a legenda e os resultados. */
   :is(.rorigin, .rrelic) {
     --wheel-max: calc(640 * var(--ui-unit));
