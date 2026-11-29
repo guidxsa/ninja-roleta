@@ -1,4 +1,4 @@
-/* O painel usa a célula de arte da História. Os controles seguem a ordem do HTML. */
+/* A arte e os dois caminhos usam toda a largura útil do lobby no desktop. */
 .rlobby .gate-banner .gate-hero :is(img, video) {
   object-position: var(--fx, 50%) var(--fy, 50%);
 }
@@ -31,53 +31,6 @@
   margin: 0;
   padding: var(--sp-2) var(--sp-3);
   font: 700 var(--fs-md)/1.3 var(--font-hand);
-}
-
-.gate.jhub.rlobby .gate-aside > .difficulty-box {
-  margin: 0;
-  padding: var(--sp-3);
-}
-.gate.jhub.rlobby .difficulty-box h3 {
-  padding-bottom: var(--sp-1);
-  font: 700 var(--fs-3xl)/1.1 var(--font-hand);
-  letter-spacing: normal;
-}
-.gate.jhub.rlobby .difficulty-box h3::after {
-  content: none;
-}
-.rlobby .difficulty-box .segmented {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-2);
-}
-.rlobby .difficulty-box .seg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sp-1);
-  min-height: max(44px, var(--tap));
-  padding: var(--sp-2);
-}
-.rlobby .difficulty-box .seg .ico {
-  flex: none;
-  width: var(--fs-lg);
-  height: var(--fs-lg);
-}
-.rlobby .difficulty-box .seg.diff-hard[aria-pressed='true'] {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-  color: var(--accent-ink);
-}
-.rlobby .difficulty-box p {
-  margin: var(--sp-1) 0 0;
-  font-size: var(--fs-md);
-  line-height: 1.35;
-}
-.rlobby .difficulty-box #diff-desc {
-  margin-top: var(--sp-2);
-}
-.rlobby [data-diff-stats] {
-  font-family: var(--font-hud);
-  font-weight: 600;
 }
 
 .gate.jhub.rlobby .gate-modes {
@@ -177,8 +130,6 @@
     height: auto;
   }
   .gate.jhub.rlobby {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'main' 'aside';
     flex: none;
   }
   .gate.jhub.rlobby .gate-main {
@@ -186,11 +137,6 @@
   }
   .gate.jhub.rlobby .mode-card .mode-art {
     aspect-ratio: 2.5;
-  }
-  .gate.jhub.rlobby .gate-aside {
-    container-type: normal;
-    overflow: visible;
-    padding: 0;
   }
 }
 @media (min-width: 900px) and (min-height: 721px) {
@@ -202,9 +148,6 @@
   }
 }
 @media (min-width: 1024px) {
-  .gate.jhub.rlobby {
-    column-gap: var(--sp-2);
-  }
   .gate.jhub.rlobby .gate-main {
     row-gap: var(--sp-2);
   }
@@ -214,10 +157,6 @@
   }
   .gate.jhub.rlobby .mode-card .mode-art {
     aspect-ratio: auto;
-  }
-  .gate.jhub.rlobby .gate-aside {
-    padding: 0 var(--sp-2) var(--sp-2) var(--sp-1);
-    scrollbar-color: var(--shinobi-edge) transparent;
   }
   .gate.jhub.rlobby .gate-banner .rlobby-tag {
     inset: auto auto var(--sp-4) var(--sp-4);

@@ -188,8 +188,7 @@
   font: 700 17px/1 var(--shinobi-serif);
   background: var(--shinobi-lacquer);
 }
-.gate .mode-card:focus-visible .mode-cta,
-.gate .mode-card:hover .mode-cta {
+.gate .mode-card:is(:focus-visible, :hover):where(:not([aria-disabled='true'])) .mode-cta {
   outline: 2px solid var(--sh-ouro-6);
   outline-offset: 2px;
 }
