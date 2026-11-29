@@ -1,24 +1,24 @@
-// Arcade: o lobby entre o Portão e as roletas de origem (docs/roleta/run.md, "Dificuldade e histórico"; docs/visual.md,
-// "Lobby do Arcade"). Na casca das telas de modo da Jornada: a dificuldade na coluna e, embaixo do painel, dois cards (Girar a
-// origem e o ciclo de seis lutas, com o desempenho). As últimas runs e as conquistas ficam no Registro (janela).
+// Arcade: o lobby entre o Portão e as roletas de origem (docs/roleta/run.md, "Caminhos e histórico"; docs/visual.md,
+// "Lobby do Arcade"). Na casca das telas de modo da Jornada: embaixo do painel, os dois caminhos (Aventureiro, que gira a
+// origem, e Ninja Experiente, o mesmo ciclo com vilões mais fortes), cada um com o seu desempenho. As últimas runs e as
+// conquistas ficam no Registro (janela).
 import { type Difficulty } from '../../../src/core/difficulty';
 import { roletaCategories, roletaCycle } from '../../../src/data/roleta/villains';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
-import { arcadeLobbySummary, difficultyRecord } from '../../../src/state/arcadeLobby';
+import { difficultyRecord } from '../../../src/state/arcadeLobby';
 import { loadRuns, type RunRecord } from '../../../src/state/runHistory';
-import { icon, ninjaPortrait, sceneFx, sceneMedia } from '../../art';
+import { ninjaPortrait, sceneFx, sceneMedia } from '../../art';
 import { choose, h, show } from '../../dom';
 import { modeCard } from '../../modeCard';
-import { openRegistry } from '../../registry';
-import { data, foePortrait, hardcoreUnlocked, syncSheetBtn } from '../common';
-import { DEFAULT_DIFFICULTY, DIFFICULTIES, saveSettings, ses } from '../session';
+import { data, foePortrait, syncSheetBtn } from '../common';
+import { ses } from '../session';
 
 /**
  * Lobby do Arcade, na casca das telas de modo da Jornada (`.gate.jgate.jhub`, a mesma da História e da Campanha): o painel
- * com a arte e o letreiro, os dois cards embaixo (`spin`, que gira a origem, e `cycle`, que abre o Livro Bingo do Arcade
- * no Registro) e a coluna com a dificuldade e o Voltar. Devolve `spin` ou `back`.
+ * com a arte e o letreiro, os dois cards embaixo (`spin`, o Aventureiro, e `cycle`, o Ninja Experiente) e a coluna com o
+ * Voltar. Devolve o caminho escolhido (também em `ses.path`) ou `back`.
  */
-export async function arcadeLobby(): Promise<'spin' | 'back'> {
+export async function arcadeLobby(): Promise<Difficulty | 'back'> {
   // Uma run anterior acabou (ou nunca houve): nada de Ficha nem de pontos do ciclo no cabeçalho.
   ses.camp = null;
   ses.campLive = false;
@@ -26,15 +26,9 @@ export async function arcadeLobby(): Promise<'spin' | 'back'> {
   document.getElementById('dots')?.replaceChildren();
 
   const L = S.roleta.lobby;
-  const hardcoreOk = hardcoreUnlocked();
-  if (ses.settings.difficulty === 'hardcore' && !hardcoreOk) ses.settings.difficulty = DEFAULT_DIFFICULTY;
   const runs = loadRuns(ses.storage);
-  const sum = arcadeLobbySummary(ses.profile, runs);
   const hero = sceneMedia('arcade');
-
-  const cycleDesc = sum.runs
-    ? `${L.cycleCard.desc} ${L.cycleCard.record(sum.runs, sum.wins, sum.bestCycle ?? S.ui.desk.none, L.originsValue(sum.originsWon, sum.originsPlayed))}`
-    : L.cycleCard.desc;
+  const desc = (d: Difficulty, base: string) => [base, pathLine(runs, d)].filter(Boolean).join(' ');
 
   const root = show(
     h(`<div class="screen gate jgate jhub rlobby">
@@ -45,42 +39,21 @@ export async function arcadeLobby(): Promise<'spin' | 'back'> {
           <p class="parchment gate-quote rlobby-tag">${S.jornada.modes.roleta.desc}</p>
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
-          ${modeCard({ id: 'spin', art: originFan(), artVars: '--ratio:1.25', name: L.spinCard.name, desc: L.spinCard.desc, cta: L.spin })}
-          ${modeCard({ id: 'cycle', art: cycleFan(), artVars: '--ratio:1.25', name: L.cycleCard.name, desc: cycleDesc, cta: L.cycleCard.cta })}
+          ${modeCard({ id: 'spin', art: originFan(), artVars: '--ratio:1.25', name: L.spinCard.name, desc: desc('adventurer', L.spinCard.desc), cta: L.spin })}
+          ${modeCard({ id: 'cycle', art: cycleFan(), artVars: '--ratio:1.25', name: L.cycleCard.name, desc: desc('expert', L.cycleCard.desc), cta: L.spin })}
         </nav>
       </div>
       <aside class="gate-aside">
-        <div class="difficulty-box parchment">
-          <h3>${S.ui.difficulty}</h3>
-          <div class="segmented">${DIFFICULTIES.map(
-            (d) => `<button type="button" class="btn seg diff-${d}" data-diff="${d}" aria-pressed="${d === ses.settings.difficulty}" ${d === 'hardcore' && !hardcoreOk ? 'disabled' : ''}>${d === 'hardcore' && !hardcoreOk ? `${icon('lock')} ` : ''}${S.difficulty[d].name}</button>`,
-          ).join('')}</div>
-          <p class="muted center small" id="diff-desc">${S.difficulty[ses.settings.difficulty].desc}</p>
-          <p class="center small" data-diff-stats>${diffLine(runs, ses.settings.difficulty)}</p>
-          ${hardcoreOk ? '' : `<p class="muted center small">${icon('lock')} ${S.ui.hardcoreLocked}</p>`}
-        </div>
         <button type="button" class="btn small jstart-back" data-choice="back">${S.jornada.start.back}</button>
       </aside>
     </div>`),
   );
 
-  // A dificuldade vale para a próxima run e fica salva no aparelho (a mesma da Jornada: `ses.settings.difficulty`).
-  root.querySelector('.difficulty-box .segmented')!.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-diff]');
-    if (!btn || btn.disabled) return;
-    const d = btn.dataset.diff as Difficulty;
-    ses.settings.difficulty = d;
-    saveSettings();
-    root.querySelectorAll('[data-diff]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    root.querySelector('#diff-desc')!.textContent = S.difficulty[d].desc;
-    root.querySelector('[data-diff-stats]')!.textContent = diffLine(runs, d);
-  });
-  for (;;) {
-    const c = await choose<'spin' | 'cycle' | 'back'>(root);
-    if (c !== 'cycle') return c;
-    // O ciclo abre o Livro Bingo do Arcade no Registro, por cima do lobby.
-    openRegistry('bingo', { mode: 'roleta' });
-  }
+  const c = await choose<'spin' | 'cycle' | 'back'>(root);
+  if (c === 'back') return c;
+  // Os ids `spin` e `cycle` são contrato do visual e do UI Lab; o caminho de cada um vem dos dados.
+  ses.path = data.balance.difficulty.cards.arcade[c];
+  return ses.path;
 }
 
 /** Arte do card Girar a origem: os retratos das origens que a roleta sorteia, em leque (como o leque de classes da Campanha). */
@@ -101,11 +74,9 @@ function cycleFan(): string {
   return `<span class="jarc-fan jclass-fan rlobby-cycle-fan">${foes.map((id, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${foePortrait(id, 'lg')}</span>`).join('')}</span>`;
 }
 
-/** A linha do desempenho na dificuldade escolhida, embaixo do seletor. */
-function diffLine(runs: readonly RunRecord[], d: Difficulty): string {
-  const D = S.ui.desk;
+/** O desempenho no caminho, no texto do card (vazio antes da primeira run nele). */
+function pathLine(runs: readonly RunRecord[], d: Difficulty): string {
   const rec = difficultyRecord(runs, d);
-  if (!rec.runs) return D.diffEmpty;
-  const pct = S.profile.winRate(Math.round((rec.wins / rec.runs) * 100));
-  return [D.diffLine(rec.runs, rec.wins), pct, rec.bestCycle !== null ? D.diffBest(rec.bestCycle) : ''].filter(Boolean).join(' · ');
+  if (!rec.runs) return '';
+  return S.roleta.lobby.pathRecord(rec.runs, rec.wins, rec.bestCycle);
 }

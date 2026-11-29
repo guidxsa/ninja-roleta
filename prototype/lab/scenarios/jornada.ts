@@ -24,7 +24,7 @@ function openPerspective(screen: Promise<unknown>, id: 'naruto' | 'sasuke' | 'pi
 export const jornadaScenarios: Scenario[] = [
   {
     id: 'jornada.entry',
-    title: 'Entrada da Jornada (sem save, Hardcore travado)',
+    title: 'Entrada da Jornada (sem save)',
     group: 'Jornada',
     mount: jornada((ctx) => entryScreen(ctx.jornadaHost, null)),
   },
@@ -48,7 +48,7 @@ export const jornadaScenarios: Scenario[] = [
   },
   {
     id: 'jornada.entry:full',
-    title: 'Entrada com tudo liberado (Hardcore aberto)',
+    title: 'Entrada com tudo liberado',
     group: 'Jornada',
     profile: profiles.full,
     setup: (s) => saveRun(s, storyRun()),
@@ -90,7 +90,7 @@ export const jornadaScenarios: Scenario[] = [
   },
   {
     id: 'jornada.story.pick:full',
-    title: 'Perspectiva com tudo liberado (Hardcore aberto)',
+    title: 'Perspectiva com tudo liberado',
     group: 'Jornada',
     profile: profiles.full,
     mount: jornada((ctx) => campaignScreen(ctx.jornadaHost, null)),

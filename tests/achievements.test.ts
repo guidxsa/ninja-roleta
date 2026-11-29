@@ -61,7 +61,7 @@ function ctx(over: Partial<AchievementContext> = {}): AchievementContext {
   return {
     stats: emptyRunStats(),
     origin: { lineageId: null, elements: ['fire'], jinchuuriki: false },
-    difficulty: 'normal',
+    difficulty: 'adventurer',
     level: 1,
     summon: null,
     result: 'inProgress',
@@ -244,11 +244,11 @@ describe('perfil', () => {
 
   it('libera os marcos que o histórico já prova', () => {
     const ids = achievementsFromHistory([
-      run({ status: 'victory', difficulty: 'hardcore', furthestStage: 6 }),
+      run({ status: 'victory', difficulty: 'expert', furthestStage: 6 }),
       run({ status: 'defeat', furthestStage: 2, origin: { lineageId: 'nara', elements: ['water'], jinchuuriki: true } }),
       run({ status: 'reroll', origin: { lineageId: 'uchiha', elements: ['fire'], jinchuuriki: false } }),
     ]);
-    expect(ids.sort()).toEqual(['genin', 'hokage', 'leafNinja', 'legend', 'noFear', winAchievementId('common')].sort());
+    expect(ids.sort()).toEqual(['genin', 'leafNinja', 'noFear', winAchievementId('common')].sort());
   });
 
   it('estatísticas por origem ignoram re-roll e run em andamento', () => {

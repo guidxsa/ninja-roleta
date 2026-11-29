@@ -44,7 +44,7 @@ describe('Fase 1 · dano geral soma (G1)', () => {
   });
 
   it('Jornada: Lâmina de chakra e Chapéu do Hokage juntos somam', () => {
-    const run = gainRelic(gainRelic(newRun(1, 'normal', data), 'chakraBlade', data), 'hokageHat', data);
+    const run = gainRelic(gainRelic(newRun(1, 'adventurer', data), 'chakraBlade', data), 'hokageHat', data);
     expect(heroMods(run, data).damageMult).toBeCloseTo(1.4, 10);
   });
 
@@ -68,7 +68,7 @@ describe('Fase 1 · filtro de compatibilidade das relíquias (J4)', () => {
   });
 
   it('Jornada: o prodígio não recebe bônus de ninjutsu nem de genjutsu', () => {
-    const prodigy = newGenericRun(7, 'normal', 'common', data, new Set(), null, null);
+    const prodigy = newGenericRun(7, 'adventurer', 'common', data, new Set(), null, null);
     const has = heroNeeds(prodigy, data);
     expect(has.has('ninjutsu')).toBe(false);
     expect(has.has('genjutsu')).toBe(false);
@@ -76,7 +76,7 @@ describe('Fase 1 · filtro de compatibilidade das relíquias (J4)', () => {
     expect(pool).not.toContain('toadContract');
     expect(relicFits(def('toadContract'), 'jornada', has)).toBe(false);
     // O Comum de fogo tem ninjutsu.
-    const fire = newGenericRun(7, 'normal', 'common', data, new Set(), null, 'fire');
+    const fire = newGenericRun(7, 'adventurer', 'common', data, new Set(), null, 'fire');
     expect(fitRelics(fire, data).map((r) => r.id)).toContain('toadContract');
   });
 
@@ -90,7 +90,7 @@ describe('Fase 1 · filtro de compatibilidade das relíquias (J4)', () => {
 
 describe('Fase 1 · relíquias refeitas e de equipe (J3, J4, R3)', () => {
   it('Armadura samurai: o protagonista começa com 20% de escudo, os suportes com 10%', () => {
-    const run = gainRelic(newRun(1, 'normal', data), 'samuraiArmor', data);
+    const run = gainRelic(newRun(1, 'adventurer', data), 'samuraiArmor', data);
     expect(heroMods(run, data).startShieldPct).toBeCloseTo(0.2, 10);
     expect(data.relics.find((r) => r.id === 'samuraiArmor')!.teamMods!.startShieldPct).toBe(0.1);
   });
@@ -106,7 +106,7 @@ describe('Fase 1 · relíquias refeitas e de equipe (J3, J4, R3)', () => {
   });
 
   it('Diário do mestre dá ponto e XP; Bolsa reforçada dá um kit', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     const journal = gainRelic(run, 'mastersJournal', data);
     expect(journal.talentPoints).toBe(run.talentPoints + 1);
     expect(journal.xp).toBeGreaterThan(run.xp);
@@ -142,37 +142,37 @@ describe('Fase 2 · Portões com custo misto (C4)', () => {
 
 describe('Fase 5 · Jornada e História (H1, H2, H3, J5)', () => {
   it('a força da História muda por estágio (H1); o Caminho Ninja não', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     // Por cima, a força por dificuldade de cada tipo de run (v0.95.0, `difficultyMult`).
-    const ds = data.j.difficultyMult.story.normal;
-    const dg = data.j.difficultyMult.generic.normal;
+    const ds = data.j.difficultyMult.story.adventurer;
+    const dg = data.j.difficultyMult.generic.adventurer;
     [0, 1, 2, 3].forEach((i) => expect(runEnemyMult({ ...run, stageIndex: i }, data)).toBeCloseTo(data.j.storyStrength * data.j.storyStageStrength[i]! * ds));
-    expect(runEnemyMult({ ...newGenericRun(7, 'normal', 'common', data, new Set(), null, 'fire'), stageIndex: 2 }, data)).toBeCloseTo(data.j.genericStageStrength[2]! * dg);
+    expect(runEnemyMult({ ...newGenericRun(7, 'adventurer', 'common', data, new Set(), null, 'fire'), stageIndex: 2 }, data)).toBeCloseTo(data.j.genericStageStrength[2]! * dg);
   });
 
   it('J1 e J2: força por estágio própria da dificuldade e perfil HP/ataque por estágio', () => {
-    const run = { ...newRun(1, 'hard', data), stageIndex: 1 };
-    const by = { ...data, j: { ...data.j, storyStageStrengthBy: { hard: [1, 0.5, 1, 1] } } };
-    expect(runEnemyMult(run, by)).toBeCloseTo(data.j.storyStrength * 0.5 * data.j.difficultyMult.story.hard);
-    expect(runEnemyMult({ ...run, difficulty: 'normal' }, by)).toBeCloseTo(data.j.storyStrength * data.j.storyStageStrength[1]! * data.j.difficultyMult.story.normal);
+    const run = { ...newRun(1, 'expert', data), stageIndex: 1 };
+    const by = { ...data, j: { ...data.j, storyStageStrengthBy: { expert: [1, 0.5, 1, 1] } } };
+    expect(runEnemyMult(run, by)).toBeCloseTo(data.j.storyStrength * 0.5 * data.j.difficultyMult.story.expert);
+    expect(runEnemyMult({ ...run, difficulty: 'adventurer' }, by)).toBeCloseTo(data.j.storyStrength * data.j.storyStageStrength[1]! * data.j.difficultyMult.story.adventurer);
     const shaped = { ...data, j: { ...data.j, storyStageShape: [{ hp: 1, offense: 1 }, { hp: 0.5, offense: 2 }] } };
     expect(runEnemyShape(run, shaped)).toEqual({ hp: 0.5, offense: 2 });
-    expect(runEnemyShape({ ...newGenericRun(7, 'normal', 'common', data, new Set(), null, 'fire'), stageIndex: 1 }, shaped)).toEqual({ hp: 1, offense: 1 });
-    const flat = enemySeed('zabuza', 'normal', data, 1);
-    const split = enemySeed('zabuza', 'normal', data, 1, { hp: 0.5, offense: 2 });
+    expect(runEnemyShape({ ...newGenericRun(7, 'adventurer', 'common', data, new Set(), null, 'fire'), stageIndex: 1 }, shaped)).toEqual({ hp: 1, offense: 1 });
+    const flat = enemySeed('zabuza', 'adventurer', data, 1);
+    const split = enemySeed('zabuza', 'adventurer', data, 1, { hp: 0.5, offense: 2 });
     const def = data.enemies.zabuza!;
-    const k = data.j.enemyStrength.normal;
+    const k = data.j.enemyStrength.adventurer;
     expect(split.maxHp).toBe(Math.floor(def.hp * k * 0.5));
     expect(split.offense.taijutsu).toBe(Math.floor(def.offense.taijutsu * k * 2));
     expect(split.resistance.physical).toBe(Math.max(1, Math.floor(def.resistance.physical * k * 0.5)));
-    expect(enemySeed('zabuza', 'normal', data, 1, { hp: 1, offense: 1 })).toEqual(flat);
+    expect(enemySeed('zabuza', 'adventurer', data, 1, { hp: 1, offense: 1 })).toEqual(flat);
   });
 
   it('J3: o Caminho Ninja tem força por estágio própria (a História não usa)', () => {
-    const gen = { ...newGenericRun(7, 'normal', 'common', data, new Set(), null, 'fire'), stageIndex: 2 };
+    const gen = { ...newGenericRun(7, 'adventurer', 'common', data, new Set(), null, 'fire'), stageIndex: 2 };
     const with3 = { ...data, j: { ...data.j, genericStageStrength: [1, 1, 1.5] } };
-    expect(runEnemyMult(gen, with3)).toBeCloseTo(1.5 * data.j.difficultyMult.generic.normal);
-    const canon = { ...newRun(1, 'normal', data), stageIndex: 2 };
+    expect(runEnemyMult(gen, with3)).toBeCloseTo(1.5 * data.j.difficultyMult.generic.adventurer);
+    const canon = { ...newRun(1, 'adventurer', data), stageIndex: 2 };
     expect(runEnemyMult(canon, with3)).toBeCloseTo(runEnemyMult(canon, data));
   });
 
@@ -188,7 +188,7 @@ describe('Fase 5 · Jornada e História (H1, H2, H3, J5)', () => {
     const si = 2;
     const pi = stages[si]!.stops.findIndex((s) => s.kind === 'event' && data.events[(s as { event: string }).event]?.category === 'witness');
     expect(pi).toBeGreaterThanOrEqual(0);
-    const run = { ...newRun(1, 'normal', data), stageIndex: si, stopIndex: pi };
+    const run = { ...newRun(1, 'adventurer', data), stageIndex: si, stopIndex: pi };
     const def = data.events[(stages[si]!.stops[pi] as { event: string }).event]!;
     const opt = def.options.find((o) => !o.minigame && !o.cost)!;
     const out = resolveEvent(run, opt.id, true, data);
@@ -343,7 +343,7 @@ describe('Fase 6 · árvore do Hyuuga (C2 e C4, v0.87.0)', () => {
     expect(branchesOf('hyuugaNinja', data.talents)).toEqual(['byakugan', 'gentleFist', 'rotation', 'trigrams', 'mainHouse', 'branchHouse']);
     for (const b of branchesOf('hyuugaNinja', data.talents)) expect(tree.filter((t) => t.branch === b && t.capstone), b).toHaveLength(1);
     expect(tree.filter((t) => t.requiresAll)).toHaveLength(10);
-    const run = { ...newGenericRun(3, 'normal', 'hyuuga', data, new Set(['j_unlockHyuuga'])), talentPoints: 10 };
+    const run = { ...newGenericRun(3, 'adventurer', 'hyuuga', data, new Set(['j_unlockHyuuga'])), talentPoints: 10 };
     const main = buyTalent(run, 'tHMainHeritage', new Set(), data);
     expect(talentState(tree.find((t) => t.id === 'tHBranchDuty')!, data.talents, talentContext(main, new Set()))).toBe('excluded');
     const branch = buyTalent(run, 'tHBranchDuty', new Set(), data);
@@ -384,7 +384,7 @@ describe('Fase 6 · árvore do Hyuuga (C2 e C4, v0.87.0)', () => {
 describe('Fase 6 · Caminho Ninja (C3)', () => {
   it('no 1º chefe, a evolução da relíquia inicial vem entre as opções', () => {
     for (const seed of [3, 7, 11]) {
-      const run = playUntil(pathRun(seed, 'easy'), (r) => Boolean(r.bossChoice));
+      const run = playUntil(pathRun(seed, 'adventurer'), (r) => Boolean(r.bossChoice));
       expect(run.stageIndex).toBe(0);
       const evo = evolutionFor(data.relics, run.relics);
       expect(evo, `seed ${seed}`).toBeTruthy();
@@ -397,7 +397,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
   const org = (lineageId: string | null, elements: Origin['elements'] = [], extra: Partial<Origin> = {}): Origin => ({ lineageId, elements, jinchuuriki: false, ...extra });
   const rbattle = (o: Origin, level = 1, over: Partial<RBattle['player']> = {}, villainId = 'mizuki'): RBattle => {
     const p = { ...createRoletaPlayer(o, roletaData), level, ...over };
-    return startRoletaBattle(p, scaleVillain(roletaVillainsById[villainId]!, 'normal', roletaData.base), { playerStartsFirst: true }, roletaData, fixed(0.5));
+    return startRoletaBattle(p, scaleVillain(roletaVillainsById[villainId]!, 'adventurer', roletaData.base), { playerStartsFirst: true }, roletaData, fixed(0.5));
   };
   const half = (o: Origin, pct: number, level = 1) => {
     const p = { ...createRoletaPlayer(o, roletaData), level };
@@ -438,7 +438,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(buffOn(s, 'sharingan')).toBe(true);
     // Com a chance de cópia em 100%: o vilão acerta (rng 0,3) e a técnica dele fica com o Uchiha.
     const sure = { ...roletaData, r: { ...roletaData.r, auto: { ...roletaData.r.auto, copy: { chances: [1, 1, 1] } } } };
-    const start = startRoletaBattle(createRoletaPlayer(org('uchiha', ['fire']), sure), scaleVillain(roletaVillainsById.zabuza!, 'normal', sure.base), { playerStartsFirst: true }, sure, fixed(0.5));
+    const start = startRoletaBattle(createRoletaPlayer(org('uchiha', ['fire']), sure), scaleVillain(roletaVillainsById.zabuza!, 'adventurer', sure.base), { playerStartsFirst: true }, sure, fixed(0.5));
     const hit = playRoletaRound(start, 'guard', sure, fixed(0.3));
     expect(hit.fx.copied).not.toBeNull();
     expect(hit.log.some((e) => e.type === 'auto' && e.kind === 'copy')).toBe(true);
@@ -497,13 +497,13 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(rbattle(org(null, ['fire'])).fx.healMult).toBe(1);
   });
 
-  it('Fase 4 · chefe com 15% menos HP e 10% mais ataque (R2), por cima da força da dificuldade; bolsa com Kit médico e Pílula (R4)', () => {
+  it('Fase 4 · chefe com 15% menos HP e 10% mais ataque (R2), por cima da força do caminho; bolsa com Kit médico e Pílula (R4)', () => {
     const p = createRoletaPlayer(org(null, ['fire']), roletaData);
     expect([p.bag.medKit, p.bag.soldierPill]).toEqual([1, 1]);
-    const run = { ...newRoletaRun(p, 'normal'), step: 5, villainId: 'orochimaru' };
-    const base = scaleVillain(roletaVillainsById.orochimaru!, 'normal', roletaData.base);
+    const run = { ...newRoletaRun(p, 'adventurer'), step: 5, villainId: 'orochimaru' };
+    const base = scaleVillain(roletaVillainsById.orochimaru!, 'adventurer', roletaData.base);
     const boss = villainFor(run, roletaVillainsById, roletaData);
-    const pow = 0.9 * roletaData.r.difficultyPower.normal!;
+    const pow = 0.9 * roletaData.r.difficultyPower.adventurer!;
     expect(boss.hp).toBe(Math.floor(base.hp * pow * 0.85));
     expect(boss.offense.ninjutsu).toBe(Math.floor(base.offense.ninjutsu * pow * 1.1));
   });

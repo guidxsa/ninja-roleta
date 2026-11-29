@@ -23,4 +23,4 @@ A simulação dele roda em `npm run sim:classico`.
 | Premium do guru (Rasengan, Palma Curativa, Foco, Mestre da Substituição, Clones, Corpo Cintilante) e Lição do clã | [roleta/campanha.md](../roleta/campanha.md#guru) |
 | Golpe carregado dos vilões | [base/viloes.md](../base/viloes.md) |
 
-Essas páginas continuam valendo como descrição do combate clássico (e da base que a Jornada herda: acerto, crítico, dano, resistência e dificuldade).
+Essas páginas continuam valendo como descrição do combate clássico (e da base que a Jornada herda: acerto, crítico, dano, resistência e a força do caminho).

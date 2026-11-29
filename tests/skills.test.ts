@@ -801,7 +801,7 @@ describe('passivas e ativas de clã', () => {
 });
 
 describe('passivas e comportamentos dos vilões', () => {
-  it('cada vilão tem a passiva da tabela, e uma versão hardcore', () => {
+  it('cada vilão tem a passiva da tabela, e uma versão cruel', () => {
     expect(villainsById.mizuki!.passive?.kind).toBe('trickster');
     expect(villainsById.haku!.passive).toMatchObject({ kind: 'mirrors', damageMult: 0.6 });
     expect(villainsById.zabuza!.passive?.kind).toBe('mist');
@@ -825,7 +825,7 @@ describe('passivas e comportamentos dos vilões', () => {
     expect(playRound(s1, 'tech:basicTaijutsu', seq(0.5), gameData).status).toBe('won');
   });
 
-  it('Enganador no hardcore: no lugar de se acovardar, revida com crítico garantido', () => {
+  it('Enganador na passiva cruel: no lugar de se acovardar, revida com crítico garantido', () => {
     const v = testVillain({ hp: 10, passive: { kind: 'trickster', counterCrit: true } });
     const s1 = playRound(withInitiative(startBattle(createPlayer(common, gameData), v)), 'tech:basicTaijutsu', seq(0.5), gameData);
     expect(ofType(s1.log, 'skip')).toHaveLength(0);
@@ -874,7 +874,7 @@ describe('passivas e comportamentos dos vilões', () => {
     expect(ofType(ofRound(s, after), 'attack')[0]!.hitChance).toBeCloseTo(0.9);
   });
 
-  it('Zabuza no hardcore: ao cair, Haku se sacrifica; volta com 50% do HP, 10% mais forte e fazendo sangrar', () => {
+  it('Zabuza na passiva cruel: ao cair, Haku se sacrifica; volta com 50% do HP, 10% mais forte e fazendo sangrar', () => {
     const v = testVillain({
       hp: 50,
       passive: { kind: 'mist', turns: 4, evasionMult: 1.5, lastStand: { healPct: 0.5, damageMult: 1.1 } },
@@ -929,8 +929,8 @@ describe('passivas e comportamentos dos vilões', () => {
       expect(s1.villain.fx.debilitated).toBeNull();
     });
 
-    it('Gaara no hardcore (Monstro): derrotado pela 1ª vez, volta como Shukaku com 50% do HP e golpes de monstro', () => {
-      const s0 = withInitiative(startBattle(createPlayer(common, gameData), gaara(villainsById.gaara!.hardcorePassive!)));
+    it('Gaara na passiva cruel (Monstro): derrotado pela 1ª vez, volta como Shukaku com 50% do HP e golpes de monstro', () => {
+      const s0 = withInitiative(startBattle(createPlayer(common, gameData), gaara(villainsById.gaara!.cruelPassive!)));
       const s1 = playRound({ ...s0, villain: { ...s0.villain, hp: 5, chakra: 0 } }, 'tech:basicTaijutsu', seq(0.5), gameData);
       expect(s1.status).toBe('ongoing');
       const chakra = Math.floor(s0.villain.def.chakra * 0.5);
@@ -949,7 +949,7 @@ describe('passivas e comportamentos dos vilões', () => {
     });
 
     it('golpes de monstro: mais dano e menos precisão que os normais', () => {
-      const passive = villainsById.gaara!.hardcorePassive!;
+      const passive = villainsById.gaara!.cruelPassive!;
       if (passive.kind !== 'cloak') throw new Error('manto esperado');
       const normal = villainsById.gaara!.techniques.filter((t) => t.barrier === undefined);
       const monster = passive.monster!.techniques;
@@ -969,8 +969,8 @@ describe('passivas e comportamentos dos vilões', () => {
       expect(ofType(s1.log, 'attack')[0]).toMatchObject({ side: 'villain', techniqueId: 'sandFist' });
     });
 
-    it('marca da maldição no hardcore: já começa ativa', () => {
-      const curse = testVillain({ hp: 100, passive: villainsById.jirobo!.hardcorePassive });
+    it('marca da maldição na passiva cruel: já começa ativa', () => {
+      const curse = testVillain({ hp: 100, passive: villainsById.jirobo!.cruelPassive });
       const s1 = playRound(withInitiative(startBattle(createPlayer(common, gameData), curse)), 'rest', seq(0.5), gameData);
       expect(ofType(s1.log, 'cloak')).toEqual([{ type: 'cloak', side: 'villain' }]);
     });
@@ -985,8 +985,8 @@ describe('passivas e comportamentos dos vilões', () => {
       expect(s1.playerFx.bleeding).toBe(true);
     });
 
-    it('hardcore: golpes fazem sangrar e furam 30% da resistência', () => {
-      const v = testVillain({ hp: 100, passive: villainsById.kabuto!.hardcorePassive });
+    it('passiva cruel: golpes fazem sangrar e furam 30% da resistência', () => {
+      const v = testVillain({ hp: 100, passive: villainsById.kabuto!.cruelPassive });
       const s1 = playRound(withInitiative(startBattle(createPlayer(common, gameData), v), 'villain'), 'rest', seq(0.5), gameData);
       // resistência usada 10 × 0,7 × 0,7 = 4,9: 10 − 4,9 = 5
       expect(ofType(s1.log, 'attack')[0]).toMatchObject({ side: 'villain', damage: 5 });
@@ -1017,7 +1017,8 @@ describe('passivas e comportamentos dos vilões', () => {
     });
 
     it('abaixo de 50% de HP, se não for derrotado em 5 rodadas, revive com 50% do HP máximo', () => {
-      const s0 = withInitiative(startBattle(createPlayer(common, gameData), insane()));
+      // Duas ressurreições, para ver a contagem recomeçar (sem escala, o limite é o do Aventureiro: 1).
+      const s0 = withInitiative(startBattle(createPlayer(common, gameData), insane({ maxRevives: 2 })));
       let s = playRound({ ...s0, villain: { ...s0.villain, hp: 60 } }, 'tech:basicTaijutsu', seq(0.5), gameData);
       expect(ofType(s.log, 'insaneTimer')).toEqual([{ type: 'insaneTimer', rounds: 5 }]);
       s = { ...s, villain: { ...s.villain, hp: 20, chakra: 0 } };
@@ -1038,8 +1039,8 @@ describe('passivas e comportamentos dos vilões', () => {
       expect(s2.status).toBe('won');
     });
 
-    it('hardcore: 4 rodadas de prazo, revive com 50% do HP e não sofre crítico', () => {
-      const s0 = withInitiative(startBattle(createPlayer(common, gameData), insane(villainsById.orochimaru!.hardcorePassive!)));
+    it('passiva cruel: 4 rodadas de prazo, revive com 50% do HP e não sofre crítico', () => {
+      const s0 = withInitiative(startBattle(createPlayer(common, gameData), insane(villainsById.orochimaru!.cruelPassive!)));
       let s = playRound({ ...s0, villain: { ...s0.villain, hp: 60 } }, 'tech:basicTaijutsu', seq(0.999), gameData);
       expect(ofType(s.log, 'attack').find((a) => a.side === 'player')).toMatchObject({ outcome: 'hit', critChance: 0 });
       for (let i = 0; i < 3; i++) s = playRound(s, 'rest', seq(0.5), gameData);
@@ -1065,8 +1066,8 @@ describe('passivas e comportamentos dos vilões', () => {
       expect(s.villain.hp).toBeLessThan(50);
     });
 
-    it('hardcore: revive sem limite', () => {
-      const v = testVillain({ hp: 100, passive: villainsById.orochimaru!.hardcorePassive! });
+    it('passiva cruel: revive sem limite', () => {
+      const v = testVillain({ hp: 100, passive: villainsById.orochimaru!.cruelPassive! });
       const s0 = withInitiative(startBattle(createPlayer(common, gameData), v));
       expect(ofType(reviveCycle(s0, 4).log, 'insaneRevive')).toHaveLength(4);
     });

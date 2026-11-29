@@ -35,17 +35,19 @@ import type { JornadaData } from '../../../src/core/jornada/data';
 import { saveJornada } from '../../../src/state/jornadaSave';
 import type { KeyValueStorage } from '../../../src/state/runHistory';
 
-// As fixtures só levam a run até as telas do laboratório (não medem balanceamento): a força por dificuldade de cada tipo
-// de run (v0.95.0) fica neutra, para o jogador simples delas chegar às paradas dos cenários.
-const neutral = { easy: 1, normal: 1, hard: 1, hardcore: 1 };
-const data: JornadaData = { ...jornadaData, j: { ...jornadaData.j, difficultyMult: { story: neutral, generic: neutral } } };
+// As fixtures só levam a run até as telas do laboratório (não medem balanceamento): a força por caminho de cada tipo
+// de run (v0.95.0) fica neutra, e a recuperação depois da vitória fica a de antes da calibração dos caminhos (35 de HP
+// e 10 de chakra), para o jogador simples delas chegar às paradas dos cenários.
+const neutral = { adventurer: 1, expert: 1 };
+const recovery = { adventurer: { hp: 35, chakra: 10 }, expert: { hp: 35, chakra: 10 } };
+const data: JornadaData = { ...jornadaData, j: { ...jornadaData.j, difficultyMult: { story: neutral, generic: neutral }, run: { ...jornadaData.j.run, afterWinRecovery: recovery } } };
 
 /** Run nova da História (campanha do Naruto). */
-export const storyRun = (seed = 7, difficulty: Difficulty = 'normal'): JRun => newRun(seed, difficulty, data);
+export const storyRun = (seed = 7, difficulty: Difficulty = 'adventurer'): JRun => newRun(seed, difficulty, data);
 
 /** Run nova do Caminho Ninja. */
 /** Run do Caminho Ninja; com rascunho (Comum), já com o primeiro núcleo oferecido (`core: false` deixa a escolha pendente). */
-export const pathRun = (seed = 7, difficulty: Difficulty = 'normal', classId = 'common', core = true): JRun => {
+export const pathRun = (seed = 7, difficulty: Difficulty = 'adventurer', classId = 'common', core = true): JRun => {
   const run = newGenericRun(seed, difficulty, classId, data);
   return core && needsCore(run) ? chooseCore(run, runCoreOffer(run, data)[0]!, data) : run;
 };

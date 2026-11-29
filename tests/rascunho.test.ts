@@ -20,7 +20,7 @@ import {
 import { talentState } from '../src/core/jornada/talents';
 import { jornadaData as data } from '../src/data/jornada';
 
-const common = (seed = 3): JRun => newGenericRun(seed, 'normal', 'common', data, new Set(), null, 'water');
+const common = (seed = 3): JRun => newGenericRun(seed, 'adventurer', 'common', data, new Set(), null, 'water');
 const node = (id: string) => data.talents.find((n) => n.id === id)!;
 
 describe('rascunho de talentos', () => {
@@ -29,8 +29,8 @@ describe('rascunho de talentos', () => {
     expect(run.draft).toMatchObject({ core: null });
     expect(needsCore(run)).toBe(true);
     expect(talentOffer(run, data)).toEqual([]);
-    expect(newGenericRun(3, 'normal', 'common', data, new Set(), null, null).draft).toBeUndefined();
-    expect(newGenericRun(3, 'normal', 'uchiha', data).draft).toBeUndefined();
+    expect(newGenericRun(3, 'adventurer', 'common', data, new Set(), null, null).draft).toBeUndefined();
+    expect(newGenericRun(3, 'adventurer', 'uchiha', data).draft).toBeUndefined();
   });
 
   it('oferece 3 núcleos diferentes, com um de dano e um de apoio, sempre os mesmos para a seed', () => {

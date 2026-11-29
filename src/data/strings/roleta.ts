@@ -135,29 +135,23 @@ export const roletaPtBR = {
   lobby: {
     logo: 'Arcade',
     spin: 'Girar',
-    spinTip: 'Sorteia a sua origem nas roletas e começa a run na dificuldade escolhida.',
     statsTitle: 'Desempenho',
     runsLabel: 'Runs',
     winsLabel: 'Vitórias',
     bestCycleLabel: 'Melhor ciclo',
     originsLabel: 'Origens vencidas',
     originsValue: (won: number, total: number) => `${won}/${total}`,
-    byDifficulty: 'Por dificuldade',
     lastTitle: 'Últimas runs',
     lastEmpty: 'Suas runs aparecem aqui depois do primeiro giro.',
     seeHistory: 'Ver histórico',
     achTitle: 'Conquistas do Arcade',
     achEmpty: 'Suas conquistas do Arcade aparecem aqui.',
     seeAchievements: 'Ver todas',
-    chosenDifficulty: 'Dificuldade da run',
-    spinCard: { name: 'Girar a origem', desc: 'A roleta sorteia o seu clã e o kit da run, na dificuldade escolhida.' },
-    cycleCard: {
-      name: 'Seis lutas por ciclo',
-      desc: 'Dois genin, dois chunin, um jounin e o chefe; depois do chefe, o ciclo recomeça mais forte.',
-      record: (runs: number, wins: number, best: number | string, origins: string) =>
-        `Você: ${runs} ${runs === 1 ? 'run' : 'runs'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}, melhor ciclo ${best}, origens vencidas ${origins}.`,
-      cta: 'Livro Bingo',
-    },
+    chosenDifficulty: 'Caminho da run',
+    spinCard: { name: 'Aventureiro', desc: 'A roleta sorteia o seu clã e o kit, e você enfrenta seis lutas: dois genin, dois chunin, um jounin e o chefe.' },
+    cycleCard: { name: 'Ninja Experiente', desc: 'O mesmo ciclo de seis lutas, com vilões mais fortes.' },
+    pathRecord: (runs: number, wins: number, best: number | null) =>
+      `Você: ${runs} ${runs === 1 ? 'run' : 'runs'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? `, melhor ciclo ${best}` : ''}.`,
   },
 
   run: {
@@ -190,7 +184,7 @@ export const roletaPtBR = {
     cycleWon: (n: number) => `Ciclo ${n} vencido!`,
     cycleWonText: 'O chefe caiu: HP e chakra cheios. O próximo ciclo começa com os vilões mais fortes.',
     infiniteOver: 'Fim do modo infinito',
-    infiniteHardcoreOnly: 'O modo infinito (ciclos seguintes) é só no Hardcore.',
+    infiniteExpertOnly: 'O modo infinito (ciclos seguintes) é só no Ninja Experiente.',
     relicRewardTitle: 'Relíquia da vitória',
     reached: (cycle: number, fights: number) => `Ciclo ${cycle} · ${fights} ${fights === 1 ? 'luta vencida' : 'lutas vencidas'}`,
     record: 'Recorde!',

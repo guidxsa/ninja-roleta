@@ -13,7 +13,7 @@ const run = (id: string, startedAt: string, patch: Partial<RunRecord> = {}): Run
   status: 'defeat',
   furthestStage: 0,
   revivesUsed: 0,
-  difficulty: 'normal',
+  difficulty: 'adventurer',
   cycle: 0,
   fights: 2,
   ...patch,
@@ -51,21 +51,22 @@ describe('resumo do lobby do Arcade', () => {
   });
 });
 
-describe('desempenho por dificuldade', () => {
-  it('conta só a dificuldade pedida, sem re-rolls, com o melhor ciclo', () => {
+describe('desempenho por caminho', () => {
+  it('conta só o caminho pedido, sem re-rolls, com o melhor ciclo', () => {
     const runs = [
-      run('a', '2026-11-20T10:00:00Z', { difficulty: 'hard', status: 'victory', cycle: 0 }),
-      run('b', '2026-11-19T10:00:00Z', { difficulty: 'hard', status: 'reroll', cycle: 3 }),
-      run('c', '2026-11-18T10:00:00Z', { difficulty: 'hard', cycle: 1 }),
-      run('d', '2026-11-17T10:00:00Z', { difficulty: 'easy', status: 'victory' }),
+      run('a', '2026-11-20T10:00:00Z', { difficulty: 'expert', status: 'victory', cycle: 0 }),
+      run('b', '2026-11-19T10:00:00Z', { difficulty: 'expert', status: 'reroll', cycle: 3 }),
+      run('c', '2026-11-18T10:00:00Z', { difficulty: 'expert', cycle: 1 }),
+      run('d', '2026-11-17T10:00:00Z', { difficulty: 'adventurer', status: 'victory' }),
     ];
-    expect(difficultyRecord(runs, 'hard')).toEqual({ runs: 2, wins: 1, bestCycle: 2 });
-    expect(difficultyRecord(runs, 'hardcore')).toEqual({ runs: 0, wins: 0, bestCycle: null });
+    expect(difficultyRecord(runs, 'expert')).toEqual({ runs: 2, wins: 1, bestCycle: 2 });
+    expect(difficultyRecord(runs, 'adventurer')).toEqual({ runs: 1, wins: 1, bestCycle: 1 });
+    expect(difficultyRecord([], 'expert')).toEqual({ runs: 0, wins: 0, bestCycle: null });
   });
 
   it('registro da campanha antiga (sem lutas) conta a run, mas não o ciclo', () => {
-    const old = run('a', '2026-01-01T10:00:00Z', { cycle: undefined, fights: undefined, difficulty: 'normal' });
-    expect(difficultyRecord([old], 'normal')).toEqual({ runs: 1, wins: 0, bestCycle: null });
+    const old = run('a', '2026-01-01T10:00:00Z', { cycle: undefined, fights: undefined, difficulty: 'adventurer' });
+    expect(difficultyRecord([old], 'adventurer')).toEqual({ runs: 1, wins: 0, bestCycle: null });
   });
 });
 

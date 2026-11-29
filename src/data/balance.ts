@@ -356,19 +356,23 @@ export const balance = {
     xpBase: 100,
     xpGrowth: 25,
     growth: {
-      easy: { hp: 10, chakra: 2 },
-      normal: { hp: 8, chakra: 1 },
-      hard: { hp: 6, chakra: 1 },
-      hardcore: { hp: 6, chakra: 1 },
+      adventurer: { hp: 8, chakra: 1 },
+      expert: { hp: 6, chakra: 1 },
     },
   },
 
-  // Dificuldade (campanha.md): multiplica HP, dano base, ataques e resistências dos vilões.
+  // Caminhos (docs/decisoes.md, item 53): Aventureiro (casual) e Ninja Experiente (competitivo). Multiplica HP, dano
+  // base, ataques e resistências dos vilões.
   difficulty: {
-    default: 'normal' as const,
-    // Hardcore com a mesma força do Difícil: a diferença são as passivas hardcore dos vilões.
-    multipliers: { easy: 0.9, normal: 1.1, hard: 1.25, hardcore: 1.25 },
-    hardcoreUnlockedBy: 'hard' as const,
+    default: 'adventurer' as const,
+    multipliers: { adventurer: 0.9, expert: 1.25 },
+    // O caminho de cada card: no Arcade, Girar a origem e Seis lutas por ciclo; a História sempre no Aventureiro; na
+    // Campanha, Escolher a classe e Classe aleatória.
+    cards: {
+      arcade: { spin: 'adventurer', cycle: 'expert' },
+      story: 'adventurer',
+      campaign: { pick: 'adventurer', random: 'expert' },
+    } as const,
   },
 
   events: {

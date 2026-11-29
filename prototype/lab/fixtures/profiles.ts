@@ -37,9 +37,9 @@ export const profiles = {
     return { ...p, villains, jornadaFoes, jornadaAllies: ['naruto', 'sasuke', 'sakura'], jornada: { generic: { cycle: 1, stage: 3, won: false } }, roleta: { cycle: 1, fights: 4 } };
   },
 
-  /** Tudo liberado: todas as conquistas (com as legadas), vilões, relíquias, Hardcore e recordes altos. */
+  /** Tudo liberado: todas as conquistas (com as legadas), vilões, relíquias e recordes altos. */
   full: (): Profile => {
-    let p: Profile = { ...emptyProfile(), backfilled: true, playerName: FIXTURE_NAME, hardcoreUnlocked: true };
+    let p: Profile = { ...emptyProfile(), backfilled: true, playerName: FIXTURE_NAME };
     p = unlockAchievements(p, achievements.map((a) => a.id), day(0));
     p = unlockAchievements(p, jornadaAchievements.map((a) => a.id), day(20));
     p = discoverRelics(p, allRelics.map((r) => r.id), day(5));
@@ -84,7 +84,7 @@ export function seedJornadaHistory(storage: KeyValueStorage, count: number): voi
   const statuses = ['defeat', 'victory', 'abandoned'] as const;
   for (let i = 0; i < count * 2; i++) {
     const generic = i % 2 === 1;
-    const base = newRun(300 + i, i % 3 === 0 ? 'hard' : 'normal', jornadaData);
+    const base = newRun(300 + i, i % 3 === 0 ? 'expert' : 'adventurer', jornadaData);
     const status = statuses[i % 3]!;
     const run = {
       ...base,

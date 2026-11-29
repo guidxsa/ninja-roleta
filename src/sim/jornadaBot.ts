@@ -27,7 +27,7 @@ import type { ConsumableId, Fighter, JAction, JBattle, JEffect, JFreeAction, JTe
 // Talentos: plano de build
 
 /**
- * Ramos preferidos de cada árvore, do melhor para o pior (medidos com `--ramos`, este bot, Médio e Difícil; ver
+ * Ramos preferidos de cada árvore, do melhor para o pior (medidos com `--ramos`, este bot, nos dois caminhos; ver
  * docs/registro.md). Ramo fora da lista (árvore nova) entra depois, na ordem dos dados.
  */
 export const BRANCH_PREFS: Record<string, string[]> = {

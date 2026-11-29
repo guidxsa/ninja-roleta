@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   RUNS_STORAGE_KEY,
-  isHardcoreUnlocked,
   loadRuns,
   markAbandonedRuns,
   runDetails,
@@ -9,7 +8,7 @@ import {
   updateRun,
   type KeyValueStorage,
 } from '../src/state/runHistory';
-import { bestRoletaCycle, emptyProfile, loadProfile, PROFILE_STORAGE_KEY, saveProfile, syncHardcoreUnlock } from '../src/state/profile';
+import { bestRoletaCycle, emptyProfile, loadProfile, PROFILE_STORAGE_KEY } from '../src/state/profile';
 import { emptyRunStats, type FightSummary } from '../src/core/runStats';
 import type { Origin } from '../src/core/types';
 
@@ -117,22 +116,6 @@ describe('perfil guardado', () => {
     expect(st.data.get(`${PROFILE_STORAGE_KEY}_backup`)).toBe('{oops');
   });
 
-  it('o Hardcore liberado fica no perfil mesmo depois que a vitória sai do histórico', () => {
-    const st = memoryStorage();
-    startRun(st, { id: 'win', origin, now }, 3);
-    updateRun(st, 'win', { status: 'victory', difficulty: 'hard' }, now, 3);
-    let profile = syncHardcoreUnlock(emptyProfile(), loadRuns(st), 'hard');
-    expect(profile.hardcoreUnlocked).toBe(true);
-    saveProfile(st, profile);
-    for (let i = 0; i < 5; i++) startRun(st, { id: String(i), origin, now }, 3);
-    expect(isHardcoreUnlocked(loadRuns(st), 'hard')).toBe(false);
-    profile = syncHardcoreUnlock(loadProfile(st), loadRuns(st), 'hard');
-    expect(profile.hardcoreUnlocked).toBe(true);
-    // Sem vitória que prove, nada muda (e devolve o mesmo perfil).
-    const fresh = emptyProfile();
-    expect(syncHardcoreUnlock(fresh, loadRuns(st), 'hard')).toBe(fresh);
-  });
-
   it('o melhor ciclo junta o recorde do perfil e o histórico', () => {
     const st = memoryStorage();
     startRun(st, { id: 'a', origin, now }, 100);
@@ -143,28 +126,15 @@ describe('perfil guardado', () => {
   });
 });
 
-describe('hardcore', () => {
-  it('só libera depois de vencer uma run no Difícil (ou no próprio hardcore)', () => {
-    const st = memoryStorage();
-    startRun(st, { id: 'a', origin, now }, 100);
-    updateRun(st, 'a', { status: 'victory', difficulty: 'normal' }, now, 100);
-    startRun(st, { id: 'b', origin, now }, 100);
-    updateRun(st, 'b', { status: 'defeat', difficulty: 'hard' }, now, 100);
-    expect(isHardcoreUnlocked(loadRuns(st), 'hard')).toBe(false);
-    startRun(st, { id: 'c', origin, now }, 100);
-    updateRun(st, 'c', { status: 'victory', difficulty: 'hard' }, now, 100);
-    expect(isHardcoreUnlocked(loadRuns(st), 'hard')).toBe(true);
-  });
-
+describe('vitória no histórico', () => {
   it('a vitória não se desfaz: sair, abandonar ou cair depois (modo infinito) só atualiza até onde chegou', () => {
     const st = memoryStorage();
     startRun(st, { id: 'a', origin, now }, 100);
-    updateRun(st, 'a', { status: 'victory', difficulty: 'hard' }, now, 100);
+    updateRun(st, 'a', { status: 'victory', difficulty: 'expert' }, now, 100);
     updateRun(st, 'a', { status: 'abandoned' }, now, 100);
     updateRun(st, 'a', { status: 'defeat', cycle: 2, fights: 9 }, now, 100);
     const r = loadRuns(st)[0]!;
     expect([r.status, r.cycle, r.fights]).toEqual(['victory', 2, 9]);
-    expect(isHardcoreUnlocked(loadRuns(st), 'hard')).toBe(true);
   });
 });
 

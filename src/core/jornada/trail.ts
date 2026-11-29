@@ -86,7 +86,7 @@ export interface GenericStage {
    * entram na parada (o Gatō que foge, o Ukon que se separa do Sakon).
    */
   encounters?: Record<string, { win?: WinCondition; script?: ScriptRule[]; routRelic?: boolean }>;
-  /** Elite rara: troca a elite sorteada com esta chance (nunca no 1º ciclo do Fácil). */
+  /** Elite rara: troca a elite sorteada com esta chance (nunca no 1º ciclo do Aventureiro). */
   rareElite?: { chance: number; enemies: string[] };
 }
 

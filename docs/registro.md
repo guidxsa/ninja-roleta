@@ -811,3 +811,19 @@ O usuário decidiu revisar os brasões pessoalmente, junto com uma revisão visu
 ## Aventureiro e Ninja Experiente (28/11/2026)
 
 Numa avaliação das telas de Início, Arcade, História e Campanha, o usuário decidiu trocar as quatro dificuldades por dois caminhos: Aventureiro (casual, meta 75) e Ninja Experiente (competitivo, meta 50, com infinito depois do chefe final). Também decidiu separar o save por modo, sortear classe e elemento no Ninja Experiente, liberar o Ninja Experiente por modo e começar a v1.0.0 sem dados antigos. Detalhes e ordem dos PRs em [decisões](decisoes.md), item 53.
+### Calibração dos caminhos (PR `harness-dificuldade`, 28/11/2026)
+
+Os números de cada caminho começaram como cópia dos níveis antigos (o Aventureiro com os do Fácil e o Ninja Experiente com os do Difícil) e foram calibrados para a meta nova com a proposta C, escolhida pelo usuário entre três medidas (300 runs, seed 2):
+- Arcade: força dos vilões (`difficultyPower`) Aventureiro 1,3 → 1,43 e Ninja Experiente 1,12 → 1,06; ganho por nível do Aventureiro +10 HP e +2 chakra → +8 e +1.
+- Jornada: recuperação depois da vitória do Aventureiro 35/10 → 25/8; força por tipo de run (`difficultyMult`) da História 1,26 → 1,34 no Aventureiro e da Campanha 1,24 → 1,38 no Aventureiro e 1,08 → 1,05 no Ninja Experiente.
+
+| Grupo | Meta | Cópia (antes) | Proposta A | Proposta B | **C (aplicada)** |
+|---|---|---|---|---|---|
+| Arcade · Aventureiro | 75 | 92 (90–94) | 86 (80–91) | 84 (81–90) | **80** (73–88) |
+| Arcade · Ninja Experiente | 50 | 40 (34–47) | 44 (37–51) | 50 (42–57) | **49** (42–57) |
+| História · Aventureiro | 75 | 91 | 88 | 83 | **69** |
+| Campanha · Aventureiro | 75 | 93 (87–99) | 84 (76–93) | 85 (76–93) | **74** (68–81) |
+| Campanha · Ninja Experiente | 50 | 41 (39–44) | 49 (46–52) | 49 (46–52) | **49** (46–52) |
+
+A História ficou 6 pontos abaixo, e as classes e origens se espalham (Inuzuka 88 e 57 no Arcade, Uzumaki 42 no Ninja Experiente, Hyuuga 81 e Comum 68 no Aventureiro da Campanha). O usuário decidiu não ajustar agora: a meta por classe sai na revisão de balanceamento dele, depois de mudar kits e classes ([decisões](decisoes.md), item 54). A guarda (`check:meta`) passa: as médias ficam dentro de ±10 e as células dentro de ±20.
+

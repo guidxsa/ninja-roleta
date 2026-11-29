@@ -26,7 +26,7 @@ describe('histórico da Jornada (jornada_runs_v1)', () => {
 
   it('grava a run lida do save, com o elemento do protagonista e os números da run', () => {
     const st = memoryStorage();
-    const run = { ...newRun(7, 'normal', jornadaData), status: 'defeat' as const, stageIndex: 1, stopIndex: 3, level: 5 };
+    const run = { ...newRun(7, 'adventurer', jornadaData), status: 'defeat' as const, stageIndex: 1, stopIndex: 3, level: 5 };
     run.stats = { fights: 6, wins: 5, alliesLost: 2, bestHit: 41 };
     recordJornadaRun(st, jornadaRunRecord(run, t0), 100);
     const [r] = loadJornadaRuns(st);
@@ -36,9 +36,9 @@ describe('histórico da Jornada (jornada_runs_v1)', () => {
 
   it('a mesma run regrava o registro (Campanha a cada ciclo): fica no topo, guarda a primeira data e a vitória', () => {
     const st = memoryStorage();
-    const run = { ...newRun(9, 'easy', jornadaData), mode: 'generic' as const, status: 'victory' as const };
+    const run = { ...newRun(9, 'adventurer', jornadaData), mode: 'generic' as const, status: 'victory' as const };
     recordJornadaRun(st, jornadaRunRecord(run, t0), 100);
-    recordJornadaRun(st, jornadaRunRecord({ ...newRun(3, 'easy', jornadaData), status: 'defeat' }, t0), 100);
+    recordJornadaRun(st, jornadaRunRecord({ ...newRun(3, 'adventurer', jornadaData), status: 'defeat' }, t0), 100);
     recordJornadaRun(st, jornadaRunRecord({ ...run, cycle: 1, status: 'defeat' }, t1), 100);
     const runs = loadJornadaRuns(st);
     expect(runs.map((r) => r.id)).toEqual(['generic:9', 'canon:3']);
@@ -47,10 +47,10 @@ describe('histórico da Jornada (jornada_runs_v1)', () => {
 
   it('run trocada por outra conta como abandonada; o teto corta as mais antigas', () => {
     const st = memoryStorage();
-    recordJornadaRun(st, jornadaRunRecord(newRun(1, 'easy', jornadaData), t0, true), 2);
+    recordJornadaRun(st, jornadaRunRecord(newRun(1, 'adventurer', jornadaData), t0, true), 2);
     expect(loadJornadaRuns(st)[0]!.status).toBe('abandoned');
-    recordJornadaRun(st, jornadaRunRecord(newRun(2, 'easy', jornadaData), t0), 2);
-    recordJornadaRun(st, jornadaRunRecord(newRun(3, 'easy', jornadaData), t0), 2);
+    recordJornadaRun(st, jornadaRunRecord(newRun(2, 'adventurer', jornadaData), t0), 2);
+    recordJornadaRun(st, jornadaRunRecord(newRun(3, 'adventurer', jornadaData), t0), 2);
     expect(loadJornadaRuns(st).map((r) => r.id)).toEqual(['canon:3', 'canon:2']);
   });
 });
@@ -105,7 +105,7 @@ describe('Livro Bingo da Jornada', () => {
 
 describe('arcos da História já passados (storyArcsCleared)', () => {
   const rec = (over: Partial<JornadaRunRecord>): JornadaRunRecord => ({
-    ...jornadaRunRecord(newRun(1, 'normal', jornadaData), t0),
+    ...jornadaRunRecord(newRun(1, 'adventurer', jornadaData), t0),
     ...over,
   });
 

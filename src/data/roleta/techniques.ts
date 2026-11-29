@@ -94,7 +94,7 @@ export const roletaTechniques: RTechniqueDef[] = [
   // Números do clássico na escala do Roleta (dano base parecido com o da técnica do elemento, custo em dobro).
   { id: 'rHumanBoulder', type: 'taijutsu', lineage: 'akimichi', base: 14, perLevel: 3, chakra: 8, accuracy: 0.8, minLevel: 4, effect: { kind: 'stun', chance: 0.2 } },
   // v0.88.2 (R1 do diagnóstico 2, aprovado pelo usuário): 1 golpe de 9 no lugar de 2 de 6; o golpe múltiplo barato fazia o
-  // Prodígio bater o dobro das outras origens (Médio 93 → 76%).
+  // Prodígio bater o dobro das outras origens (registro).
   { id: 'rLeafHurricane', type: 'taijutsu', lineage: 'taijutsuProdigy', base: 8, perLevel: 1, chakra: 4, accuracy: 0.9 },
   { id: 'rPrimaryLotus', type: 'taijutsu', lineage: 'taijutsuProdigy', base: 12, perLevel: 2, chakra: 8, minLevel: 4, requiresGate: 1, effect: { kind: 'stun', chance: 0.25 } },
   { id: 'rHiddenLotus', type: 'taijutsu', lineage: 'taijutsuProdigy', base: 5, perLevel: 1, hits: 5, chakra: 12, minLevel: 7, requiresGate: 3 },

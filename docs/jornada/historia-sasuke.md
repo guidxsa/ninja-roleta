@@ -43,7 +43,7 @@ São os mesmos acontecimentos, com regras e sentido trocados.
 ## Conquistas cruzadas
 
 - **Dois lados do Vale**: vencer o Vale do Fim nas duas campanhas.
-- **O mesmo céu**: terminar as duas campanhas na mesma dificuldade.
+- **O mesmo céu**: terminar as duas campanhas.
 - **Laço**: na campanha do Sasuke, recusar o selo amaldiçoado até o arco 3.
 - **Espelho**: vencer o hospital nas duas campanhas.
 

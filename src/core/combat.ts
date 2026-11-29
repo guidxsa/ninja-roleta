@@ -227,7 +227,7 @@ export interface StatusFx {
   /** Rodadas restantes do manto (jinchuuriki, marca da maldição). */
   cloakTurns: number;
   cloakUsed: boolean;
-  /** O próximo ataque é crítico garantido (Mizuki no hardcore). */
+  /** O próximo ataque é crítico garantido (Mizuki na passiva cruel). */
   guaranteedCrit: boolean;
   /** Gastou a próxima ação numa reação: perde o próximo turno. */
   owesAction: boolean;
@@ -325,13 +325,13 @@ export interface VillainState {
   tricksterUsed: boolean;
   /** Acovardado: perde a próxima vez. */
   cowering: boolean;
-  /** Último suspiro do Zabuza (hardcore) ativo: mais forte e fazendo sangrar. */
+  /** Último suspiro do Zabuza (passiva cruel) ativo: mais forte e fazendo sangrar. */
   lastStand: boolean;
   /** Rodadas para derrotar o Orochimaru antes que ele reviva. 0 = sem contagem. */
   insaneTimer: number;
   /** Vezes que o Orochimaru já reviveu nesta luta. */
   insaneRevives: number;
-  /** Forma de monstro (Gaara no hardcore): técnicas trocadas e manto permanente. */
+  /** Forma de monstro (Gaara na passiva cruel): técnicas trocadas e manto permanente. */
   monster: boolean;
   intent: VillainIntent | null;
   /** Golpe carregado anunciado: sai na próxima vez dele. */
@@ -1410,7 +1410,7 @@ function playerPenetration(s: BattleState, tech: CombatTech, data: GameData): nu
   return Math.min(pen, data.balance.penetration.max);
 }
 
-/** Penetração do golpe do vilão (Kabuto no hardcore). */
+/** Penetração do golpe do vilão (Kabuto na passiva cruel). */
 function villainPenetration(s: BattleState, data: GameData): number {
   const passive = s.villain.def.passive;
   return Math.min(passive?.kind === 'scalpel' ? (passive.resistancePierce ?? 0) : 0, data.balance.penetration.max);
@@ -2188,7 +2188,7 @@ function villainDown(s: BattleState): void {
   if (passive?.kind === 'trickster' && !v.tricksterUsed) {
     v.tricksterUsed = true;
     v.hp = 1;
-    // Sobrevive com 1 de HP e segue lutando (no hardcore, o próximo ataque é crítico garantido).
+    // Sobrevive com 1 de HP e segue lutando (na passiva cruel, o próximo ataque é crítico garantido).
     if (passive.counterCrit) v.fx.guaranteedCrit = true;
     s.log.push({ type: 'trickster', counterCrit: Boolean(passive.counterCrit) });
     return;
@@ -2230,11 +2230,11 @@ function checkVillainThresholds(s: BattleState): void {
   }
 }
 
-/** O Orochimaru ainda pode reviver nesta luta (limite da dificuldade; sem escala, o do normal). */
+/** O Orochimaru ainda pode reviver nesta luta (limite do caminho; sem escala, o do Aventureiro). */
 export function insaneRevivesLeft(s: BattleState): boolean {
   const passive = s.villain.def.passive;
   if (passive?.kind !== 'insane') return false;
-  const max = passive.maxRevives ?? passive.revivesByDifficulty?.normal ?? Infinity;
+  const max = passive.maxRevives ?? passive.revivesByDifficulty?.adventurer ?? Infinity;
   return s.villain.insaneRevives < max;
 }
 
@@ -3602,7 +3602,7 @@ function villainStrike(
   }
   // Cobra do Orochimaru: acertos envenenam.
   if (passive?.kind === 'insane') applyPoison(s, 'player', passive.snakeBonus, data);
-  // Sangramento: crítico de espada ou do bisturi, ou todo acerto (Kabuto no hardcore, último suspiro do Zabuza).
+  // Sangramento: crítico de espada ou do bisturi, ou todo acerto (Kabuto na passiva cruel, último suspiro do Zabuza).
   const bleedOnHit = (passive?.kind === 'scalpel' && passive.bleedOnHit) || (passive?.kind === 'mist' && v.lastStand);
   const bleedOnCrit = tech.blade === 'sword' || passive?.kind === 'scalpel';
   if (bleedOnHit || (bleedOnCrit && outcome === 'crit')) applyBleed(s, 'player');

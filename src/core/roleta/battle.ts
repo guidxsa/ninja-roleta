@@ -239,7 +239,7 @@ export function startRoletaBattle(player: PlayerState, def: VillainDef, options:
     activeUsed: false,
     itemUsed: false,
   };
-  // Marca da maldição desde o começo (hardcore).
+  // Marca da maldição desde o começo (passiva cruel).
   if (passive?.kind === 'cloak' && passive.fromStart) openVillainCloak(s);
   // Relíquias de começo de luta: escudo, chakra a mais e dano de abertura.
   const fx = relicEffects(s.player, data);
@@ -1326,7 +1326,7 @@ function villainAttack(s: RBattle, tech: VillainTechnique, data: RoletaData, rng
   }
   if (!landed || s.status !== 'ongoing') return;
   autoCopy(s, tech, data, rng);
-  // Cobra do Orochimaru e bisturi do Kabuto (hardcore): veneno no acerto.
+  // Cobra do Orochimaru e bisturi do Kabuto (passiva cruel): veneno no acerto.
   if ((p?.kind === 'insane' && p.snakeBonus > 0) || (p?.kind === 'scalpel' && p.bleedOnHit)) {
     if (!has(s.fx.effects, 'poison')) addEffect(s, 'player', 'poison', data);
   }

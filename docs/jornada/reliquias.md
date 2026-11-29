@@ -36,7 +36,7 @@
 
 Cada classe começa com a sua, um objeto que faz sentido na história dela: os óculos de aviador do Naruto, o manual da Academia do ninja comum (o mesmo em qualquer elemento), o macacão verde do prodígio, o leque do clã Uchiha e o pergaminho do Punho Suave dos Hyuuga. O bônus fala com o kit da classe (técnicas de fogo, Sharingan, Punho Suave, Byakugan, taijutsu).
 
-A recuperação depois da vitória **não** vem das iniciais: é uma configuração da run, pela dificuldade ([progressao.md](progressao.md#entre-as-lutas)). O Cupom do Ichiraku e o Cartão fidelidade do ramen somam a ela.
+A recuperação depois da vitória **não** vem das iniciais: é uma configuração da run, pelo caminho ([progressao.md](progressao.md#entre-as-lutas)). O Cupom do Ichiraku e o Cartão fidelidade do ramen somam a ela.
 
 O Naruto tem uma evolução a mais, pela história (v0.68.1): os **óculos de aviador** são uma versão mais fraca da bandana e, na **Formatura** (3ª parada da História, nas duas escolhas), o Iruka dá a **Bandana do Iruka**, que toma o lugar deles (efeito de evento `storyRelic`; campo `storyEvolves` na relíquia). A bandana nunca sai em sorteio e segue podendo evoluir no chefe para o Colar do Primeiro Hokage. Saves de antes dos óculos que já tinham a bandana ficam com ela.
 

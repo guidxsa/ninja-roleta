@@ -55,8 +55,8 @@ A tabela abaixo é gerada dos dados (`npm run docs:tabelas`); não edite à mão
 |---|---|
 | Comum | Inicial |
 | Prodígio | Subclasse do Comum: o Comum que sai sem elemento |
-| Uchiha | Vencer uma run do Caminho Ninja no Médio ou acima com um Comum de fogo (conquista *Chama do clã*) |
-| Hyuuga | Vencer uma run do Caminho Ninja no Médio ou acima com o prodígio (conquista *Olhos abertos*) |
+| Uchiha | Vencer uma run do Caminho Ninja como Aventureiro com um Comum de fogo (conquista *Chama do clã*) |
+| Hyuuga | Vencer uma run do Caminho Ninja como Aventureiro com o prodígio (conquista *Olhos abertos*) |
 
 Na tela de início, a classe trancada aparece com cadeado e a condição. Com a escolha do elemento (v0.43.0), dá para mirar direto no Comum de fogo ou no prodígio.
 

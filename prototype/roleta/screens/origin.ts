@@ -15,8 +15,8 @@ import { show, h, sleep, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { diffChip, elChip, data, TIER_COLORS, progressDots, nextRunSeed, hardcoreUnlocked, rstage, bigWheel, syncSheetBtn, playerPanel, track, checkAchievements, NO_MODS } from '../common';
-import { ses, DEFAULT_DIFFICULTY } from '../session';
+import { diffChip, elChip, data, TIER_COLORS, progressDots, nextRunSeed, rstage, bigWheel, syncSheetBtn, playerPanel, track, checkAchievements, NO_MODS } from '../common';
+import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
 // Tela: origem
@@ -94,15 +94,14 @@ export async function originScreen(): Promise<void> {
     const seed = nextRunSeed();
     const roll = rollOrigin(ses.rng, data);
     const runId = `${Date.now().toString(36)}-${Math.floor(Math.random() * 1e6).toString(36)}`;
-    // Hardcore bloqueado (ainda não venceu no Difícil): cai para a dificuldade padrão (o lobby já faz; aqui é a garantia).
-    if (ses.settings.difficulty === 'hardcore' && !hardcoreUnlocked()) ses.settings.difficulty = DEFAULT_DIFFICULTY;
-    const player = createRoletaPlayer(roll.origin, rdata, ses.settings.difficulty);
+    // O caminho veio do card do lobby (`ses.path`).
+    const player = createRoletaPlayer(roll.origin, rdata, ses.path);
     ses.camp = {
       runId,
       origin: roll.origin,
       player,
-      difficulty: ses.settings.difficulty,
-      run: newRoletaRun(player, ses.settings.difficulty),
+      difficulty: ses.path,
+      run: newRoletaRun(player, ses.path),
       mods: { ...NO_MODS },
       seed,
       trail: [],
