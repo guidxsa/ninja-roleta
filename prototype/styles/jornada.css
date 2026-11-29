@@ -533,7 +533,6 @@
 .jgate .gate-aside { display: contents; }
 .jgate .jprogress { order: 1; }
 .jgate .gate-modes { order: 2; }
-.jgate .difficulty-box { order: 3; padding-bottom: 12px; }
 .jgate .jrecent { order: 4; }
 .jgate .jstart-back { order: 5; align-self: center; }
 .jgate .gate-hero { height: auto; aspect-ratio: clamp(1.5, var(--ratio, 2), 2.4); }

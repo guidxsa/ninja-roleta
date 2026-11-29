@@ -227,10 +227,9 @@
   /* Com run salva, o progresso (que nunca sai) precisa do espaço: os números da ficha e as notas da dificuldade cedem. */
   @container gate-aside (max-height: 680px) { .gate-aside:has(.desk-prog) .desk-profile dl { display: none; } }
   @container gate-aside (max-height: 560px) {
-    .gate-aside:has(.jprogress) .difficulty-box p { display: none; }
     .gate-aside .jprogress-bar { margin: 8px 0 10px; }
   }
-  @container gate-aside (max-height: 400px) { .desk-profile dl, .difficulty-box p { display: none; } }
+  @container gate-aside (max-height: 400px) { .desk-profile dl { display: none; } }
 }
 /* Compacta (altura baixa): a cena cede altura; 2) a descrição do card encurta e, no arranjo empilhado, some. */
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 720px) {

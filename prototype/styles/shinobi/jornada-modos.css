@@ -1,4 +1,4 @@
-/* História e Campanha na casca do Portão. As peças seguem a ordem do HTML em todas as faixas. */
+/* Entradas dos modos na casca do Portão. */
 .gate.jhub {
   gap: var(--gap-lg);
 }
@@ -13,7 +13,7 @@
   gap: var(--gap);
   min-width: 0;
 }
-.gate.jhub :is(.gate-modes, .jprogress, .difficulty-box, .jrecent, .jstart-back) {
+.gate.jhub :is(.gate-modes, .jprogress, .jrecent, .jstart-back) {
   order: initial;
 }
 .gate.jhub .gate-aside > * {
@@ -23,11 +23,17 @@
 .gate.jhub .jstart-back {
   display: inline-flex;
   align-self: flex-start;
+  gap: var(--sp-2);
+  min-height: var(--tap);
 }
-.gate.jhub .btn.seg:disabled {
-  opacity: 1;
-  border-style: dashed;
-  color: var(--paper-muted);
+.gate.jhub .jstart-back::before {
+  content: '';
+  flex: none;
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
 }
 .gate.jhub .gate-hero::after {
   content: '';
@@ -221,6 +227,35 @@
   letter-spacing: .05em;
   text-transform: uppercase;
 }
+.gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-art {
+  background: var(--grain-dark), color-mix(in srgb, var(--paper-2) 76%, var(--accent));
+}
+.gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-txt > b {
+  color: var(--accent-deep);
+}
+.gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-cta {
+  background: var(--grain), var(--accent-deep);
+  color: var(--accent-ink);
+}
+.gate.jhub .mode-card[aria-disabled='true'] {
+  cursor: help;
+  transform: none;
+  transition: none;
+  animation: none;
+}
+.gate.jhub .mode-card[aria-disabled='true'] .mode-art {
+  filter: saturate(.25) contrast(.8);
+}
+.gate.jhub .mode-card[aria-disabled='true'] .mode-cta {
+  border: 1px dashed var(--paper-muted);
+  background: var(--paper-2);
+  color: var(--paper-ink);
+  text-shadow: none;
+  animation: none;
+}
+.gate.jhub .mode-card[aria-disabled='true'] .mode-cta > .ico:last-child {
+  display: none;
+}
 .gate.jhub [data-choice='sasuke'] .mode-cta {
   border: 1px dashed var(--paper-muted);
   background: transparent;
@@ -229,6 +264,42 @@
 }
 .gate.jhub .mode-card:focus-visible {
   outline-color: var(--gold-2);
+}
+.gate.jhub .jprogress-row > div {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.gate.jhub .jprogress-row .jthumb {
+  width: min(42%, calc(108 * var(--ui-unit)));
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+.gate.jhub .jprogress .btn { flex-wrap: wrap; }
+.gate.jhub .jprogress .btn > .chip {
+  background: var(--primary-deep);
+  border-color: var(--primary-ink);
+  color: var(--primary-ink);
+}
+@container gate-aside (max-width: 220px) {
+  .gate.jhub .jprogress-row .jthumb { display: none; }
+}
+@container gate-aside (max-width: 280px) {
+  .gate.jhub .jprogress .btn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-1) var(--sp-2);
+  }
+  .gate.jhub .jprogress .btn > .chip {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+}
+.gate.jhub .jbest {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--line-strong);
+  background: var(--grain), var(--surface);
+  color: var(--gold-2);
 }
 
 .jpath-stages-card h3 {
@@ -254,20 +325,6 @@
   font: 700 var(--fs-md)/1.15 var(--font-hud);
 }
 .jpath-stages .seal { --s: var(--fs-2xl); }
-.jother-saved {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  margin: 0;
-  padding: var(--sp-3) var(--sp-4);
-  color: var(--paper-ink);
-}
-.jother-saved .ico {
-  flex: none;
-  width: var(--fs-2xl);
-  height: var(--fs-2xl);
-}
-
 @media (min-width: 600px) {
   .gate.jhub .gate-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gate.jhub .gate-head .logo { font-size: clamp(var(--fs-6xl), 6vw, var(--fs-brand)); }
@@ -340,6 +397,31 @@
     padding: var(--sp-2) var(--sp-2) var(--sp-3);
   }
   .gate.jhub .gate-aside { min-height: 0; overflow-y: auto; }
+}
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
+  .gate.jhub {
+    --hub-inset: var(--sp-4);
+    position: relative;
+    padding-block-start: calc(var(--tap) + var(--sp-2));
+  }
+  .gate.jhub .gate-head {
+    inset-inline: var(--hub-inset);
+    width: auto;
+  }
+  .gate.jhub .gate-aside > .jstart-back {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: var(--hub-inset);
+    padding-inline: var(--sp-2) var(--sp-3);
+  }
+  /* Sem progresso ou conquistas, a arte e os caminhos ocupam a largura útil. */
+  .gate.jhub:has(> .gate-aside > .jstart-back:only-child) {
+    grid-template-areas: 'main';
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gate.jhub > .gate-aside:has(> .jstart-back:only-child) {
+    display: contents;
+  }
 }
 @media (min-width: 2200px) and (min-height: 1200px) {
   .gate.jhub .gate-aside { padding: var(--sp-3) var(--sp-2); gap: var(--gap-lg); }
