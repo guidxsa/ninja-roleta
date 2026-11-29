@@ -150,6 +150,7 @@ export const roletaPtBR = {
     chosenDifficulty: 'Caminho da run',
     spinCard: { name: 'Aventureiro', desc: 'A roleta sorteia o seu clã e o kit, e você enfrenta seis lutas: dois genin, dois chunin, um jounin e o chefe.' },
     cycleCard: { name: 'Ninja Experiente', desc: 'O mesmo ciclo de seis lutas, com vilões mais fortes.' },
+    expertLocked: 'Vença o Arcade como Aventureiro para liberar.',
     pathRecord: (runs: number, wins: number, best: number | null) =>
       `Você: ${runs} ${runs === 1 ? 'run' : 'runs'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? `, melhor ciclo ${best}` : ''}.`,
   },

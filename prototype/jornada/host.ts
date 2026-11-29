@@ -20,6 +20,8 @@ export interface JornadaHost {
   unlock: (ids: string[]) => void;
   mood: (m: Mood) => void;
   /** Pergunta o nome do jogador se ainda não perguntou (uma vez, no perfil). */
+  /** O Ninja Experiente da Campanha já foi liberado (vitória no Aventureiro da Campanha; sincroniza com o histórico). */
+  campaignExpertOpen: () => boolean;
   ensurePlayerName: () => Promise<void>;
   /** Nome do jogador ('' = não informou). */
   playerName: () => string;
