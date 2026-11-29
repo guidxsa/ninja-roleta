@@ -827,3 +827,19 @@ Os números de cada caminho começaram como cópia dos níveis antigos (o Aventu
 
 A História ficou 6 pontos abaixo, e as classes e origens se espalham (Inuzuka 88 e 57 no Arcade, Uzumaki 42 no Ninja Experiente, Hyuuga 81 e Comum 68 no Aventureiro da Campanha). O usuário decidiu não ajustar agora: a meta por classe sai na revisão de balanceamento dele, depois de mudar kits e classes ([decisões](decisoes.md), item 54). A guarda (`check:meta`) passa: as médias ficam dentro de ±10 e as células dentro de ±20.
 
+### Infinito do Ninja Experiente ligado (PR `infinito-experiente`, 28/11/2026)
+
+O infinito passou do Hardcore para o Ninja Experiente (`infinite.difficulty: 'expert'` no Arcade e na Jornada), com a pergunta de continuar na tela de vitória e a etiqueta **Infinito · ciclo N** no Registro. A vitória até o fim original não mudou. Profundidade medida, sem meta (300 runs, seed 2, até 5 ciclos; a porcentagem é das runs que vencem cada ciclo):
+
+| Grupo (Ninja Experiente) | Ciclo 1 | Ciclo 2 | Ciclo 3 | Ciclo 4 | Ciclo 5 |
+|---|---|---|---|---|---|
+| Arcade, Comum | 51 | 38 | 30 | 22 | 19 |
+| Arcade, Senju (o que mais cai) | 43 | 27 | 14 | 9 | 4 |
+| Arcade, Hyuuga (o que não cai) | 48 | 47 | 47 | 47 | 47 |
+| Campanha, Comum | 46 | 44 | 42 | 39 | 32 |
+| Campanha, Uchiha | 46 | 46 | 46 | 46 | 46 |
+| Campanha, Hyuuga | 50 | 50 | 49 | 49 | 48 |
+
+Quem vence o 1º ciclo quase nunca cai depois na Campanha, e o Hyuuga não cai nem no Arcade. A escala por ciclo não aperta o bastante (item 55 das [decisões](decisoes.md)); fica para os modificadores por ciclo.
+
+

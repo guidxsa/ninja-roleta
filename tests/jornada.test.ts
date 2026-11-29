@@ -113,9 +113,6 @@ import { RELIC_RENAMES } from '../src/data/jornada/relics';
 import { jornadaPtBR } from '../src/data/strings/jornada';
 import { RELIC_ICONS } from '../prototype/jornada/relicIcons';
 
-/** Os dados com o infinito ligado num caminho: no jogo ele volta com o "continuar?" do Ninja Experiente (PR 3). */
-const withInfinite = (d: 'adventurer' | 'expert') => ({ ...data, j: { ...data.j, infinite: { ...data.j.infinite, difficulty: d } } });
-
 /**
  * Run nova da História já na primeira luta (o Mizuki). Desde a v0.68.0 a História abre com o evento do Pergaminho dos
  * Selos; os testes antigos de luta partem do Mizuki.
@@ -1157,7 +1154,7 @@ describe('run da Jornada', () => {
     });
 
     it('a maldição segue no ciclo seguinte do infinito', () => {
-      const inf = withInfinite('expert');
+      const inf = data;
       const won = { ...newGenericRun(5, 'expert', 'common', inf), status: 'victory' as const, flags: [SHOP_CURSE, 'ev:gRamen'] };
       expect(canContinueCycle(won, inf)).toBe(true);
       expect(continueCycle(won, inf).flags).toEqual([SHOP_CURSE]);
@@ -1991,10 +1988,9 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     expect(foe.mods.damageMult).toBe(1);
   });
 
-  it('só o Caminho Ninja vencido no caminho do infinito segue de ciclo; até o PR 3, nenhum', () => {
-    expect(data.j.infinite.difficulty).toBeNull();
-    for (const d of ['adventurer', 'expert'] as const) expect(canContinueCycle({ ...newGenericRun(1, d, 'common', data), status: 'victory' }, data), d).toBe(false);
-    const inf = withInfinite('expert');
+  it('só a Campanha vencida como Ninja Experiente segue de ciclo; o Aventureiro e a História não', () => {
+    expect(data.j.infinite.difficulty).toBe('expert');
+    const inf = data;
     expect(() => continueCycle({ ...newRun(1, 'expert', inf), status: 'victory' }, inf)).toThrow();
     expect(() => continueCycle(newGenericRun(1, 'expert', 'common', inf), inf)).toThrow();
     expect(canContinueCycle({ ...newRun(1, 'expert', inf), status: 'victory' }, inf)).toBe(false);
@@ -2052,7 +2048,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   it('seguir de ciclo volta ao estágio 1 com tudo e sorteia mapa e chefes novos', () => {
     const done = playCycle(newGenericRun(11, 'expert', 'common', data));
     expect(done.status).toBe('victory');
-    const next = continueCycle(done, withInfinite('expert'));
+    const next = continueCycle(done, data);
     expect(next.cycle).toBe(1);
     expect([next.status, next.stageIndex, next.stopIndex, next.bossChoice, next.path, next.nodeId]).toEqual(['inProgress', 0, 0, null, [], null]);
     expect(choosingNode(next)).toBe(true);
@@ -2062,8 +2058,8 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
       expect(next[k]).toEqual(done[k]);
     }
     // Mesma seed, mesmo ciclo: mesmo mapa; ciclos diferentes: mapas diferentes.
-    expect(continueCycle(done, withInfinite('expert')).map).toEqual(next.map);
-    const third = continueCycle({ ...done, cycle: 1 }, withInfinite('expert'));
+    expect(continueCycle(done, data).map).toEqual(next.map);
+    const third = continueCycle({ ...done, cycle: 1 }, data);
     expect(third.cycle).toBe(2);
     expect(JSON.stringify(third.map)).not.toBe(JSON.stringify(next.map));
     // O ciclo 2 inteiro também chega ao fim.
@@ -2071,7 +2067,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   });
 
   it('a Vontade do Fogo volta ao mínimo do caminho a cada ciclo, sem tirar as que sobraram', () => {
-    const inf = withInfinite('expert');
+    const inf = data;
     const base = { ...newGenericRun(3, 'expert', 'common', inf), status: 'victory' as const };
     expect(continueCycle({ ...base, willOfFire: 0 }, inf).willOfFire).toBe(inf.j.run.willOfFire.expert);
     expect(continueCycle({ ...base, willOfFire: 2 }, inf).willOfFire).toBe(2);
@@ -2085,7 +2081,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     const done = playCycle(run);
     expect(done.status).toBe('victory');
     // O Aventureiro garante a vitória do bot; quem segue de ciclo é o Ninja Experiente.
-    expect(continueCycle({ ...done, difficulty: 'expert' }, withInfinite('expert')).status).toBe('inProgress');
+    expect(continueCycle({ ...done, difficulty: 'expert' }, data).status).toBe('inProgress');
   });
 
   it('árvore completa: nada a aprender nem a subir; bifurcação, elemento e conquista contam como nunca', () => {
@@ -2140,7 +2136,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   it('as conquistas que a árvore usa vão para o retrato da run (a Ōdama saiu na v0.67.0)', () => {
     const run = { ...newGenericRun(2, 'expert', 'uchiha', data, new Set(['j_unlockUchiha'])), status: 'victory' as const };
     // Nenhuma árvore usa nó preso à conta desde a v0.86.0 (o ramo do Sasuke saiu): nada a guardar.
-    expect(continueCycle(run, withInfinite('expert'), new Set(['j_sasukeEgg', 'j_unlockUchiha'])).unlocks).toEqual([]);
+    expect(continueCycle(run, data, new Set(['j_sasukeEgg', 'j_unlockUchiha'])).unlocks).toEqual([]);
     expect(newRun(1, 'adventurer', data, new Set(['j_canonWin', 'j_bell'])).unlocks).toEqual([]);
   });
 

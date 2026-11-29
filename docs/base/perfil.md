@@ -31,6 +31,8 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 
 ## Recorde do modo infinito
 
+O modo infinito é só do Ninja Experiente ([decisões](../decisoes.md), item 53). A run que passa do fim original continua sendo uma vitória e, no Registro, ganha a etiqueta **Infinito · ciclo N** (o ciclo alcançado), no Arcade e na Campanha.
+
 - **Roleta** (v0.46.0): o perfil guarda o ciclo alcançado e as lutas vencidas na melhor run (`roleta`); ciclo maior passa, no mesmo ciclo mais lutas. A tela final mostra "Recorde!" quando bate ([roleta/run.md](../roleta/run.md#modo-infinito)). O "Melhor ciclo" da Ficha do ninja vem desse recorde (e do histórico, para quem jogou antes dele).
 
 - O Caminho Ninja vencido pode seguir de ciclo ([run.md](../jornada/run.md#modo-infinito)). O perfil guarda até onde uma run chegou (`jornada.generic`): o ciclo e o estágio (contando do 1) e se venceu esse ciclo. Ciclo maior passa; no mesmo ciclo, vencer passa qualquer estágio; senão, o estágio maior.

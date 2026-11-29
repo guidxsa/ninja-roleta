@@ -26,6 +26,9 @@ export type ProfileTab = 'history' | 'achievements' | 'bingo' | 'origins' | 'rel
 export type RegistryPage = 'history' | 'bingo' | 'relics' | 'achievements';
 export const registryPages: readonly RegistryPage[] = ['history', 'bingo', 'relics', 'achievements'];
 export type HistoryMode = RegistryMode;
+/** Etiqueta da run que passou do fim original (modo infinito do Ninja Experiente), com o ciclo alcançado. */
+const infiniteChip = (cycle: number | undefined) => ((cycle ?? 0) > 0 ? ` <span class="chip jcycle">${icon('cycle')} ${S.ui.infiniteTag((cycle ?? 0) + 1)}</span>` : '');
+
 export type HistoryFilter = 'general' | 'origins' | 'difficulty';
 /** Filtro das Conquistas: todas, só as do Arcade ou só as da Jornada. */
 export type AchievementFilter = 'all' | 'roleta' | 'jornada';
@@ -241,7 +244,7 @@ export function historyTab(container: HTMLElement) {
                     ? S.ui.reachedStage(stageName(stage))
                     : '';
             const line = [runDate(r.startedAt), reached, r.revivesUsed > 0 ? S.ui.revivesUsed(r.revivesUsed) : ''].filter(Boolean).join(' · ');
-            const tags = `${r.difficulty ? diffChip(r.difficulty) : ''} <span class="chip st-${r.status}">${S.ui.runStatus[r.status]}</span>`;
+            const tags = `${r.difficulty ? diffChip(r.difficulty) : ''} <span class="chip st-${r.status}">${S.ui.runStatus[r.status]}</span>${infiniteChip(r.cycle)}`;
             return runRow(`r${i}`, clanSymbol(o.lineageId), 'roleta', origin, line, tags, roletaDetails(r, origin, reached));
           })
           .join('')
@@ -344,7 +347,7 @@ export function jornadaHistory(mode: 'story' | 'path'): string {
       const title = [r.mode === 'generic' ? klass : hero, element].filter(Boolean).join(' · ');
       const reached = R.stage(r.cycle + 1, r.stageIndex + 1, r.stopIndex + 1, jornadaStageName(r));
       const line = [runDate(r.updatedAt), reached].filter(Boolean).join(' · ');
-      const tags = `${diffChip(r.difficulty)} <span class="chip st-${r.status}">${S.ui.runStatus[r.status]}</span>`;
+      const tags = `${diffChip(r.difficulty)} <span class="chip st-${r.status}">${S.ui.runStatus[r.status]}</span>${infiniteChip(r.cycle)}`;
       const facts = [
         fact(R.hero, hero),
         fact(R.klass, klass),

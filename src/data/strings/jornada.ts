@@ -1578,6 +1578,7 @@ export const jornadaPtBR = {
     homeSavedTip: (n: number) => `A run fica salva: dá para seguir para o ciclo ${n} depois, pelo Continuar.`,
     cycleStartText: (pct: number) => `De volta ao estágio 1, com chefes e caminho novos. Os inimigos estão ${pct}% mais fortes que no 1º ciclo.`,
     cycleWonTitle: (n: number) => `Ciclo ${n} vencido!`,
+    continueAsk: 'A vitória já é sua. Quer continuar no modo infinito? A cada ciclo os inimigos ficam mais fortes, e o recorde é o ciclo mais longe.',
     runWonGeneric: 'O Caminho Ninja terminou: você venceu os três chefes.',
     infiniteOverTitle: 'Fim do modo infinito',
     infiniteReached: (cycle: number, stage: number, stop: string) => `Você chegou ao ciclo ${cycle}, estágio ${stage}${stop ? `: ${stop}` : ''}.`,

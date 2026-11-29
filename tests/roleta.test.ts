@@ -51,8 +51,6 @@ import { roletaExtraVillains, roletaVillainsById as villainsById } from '../src/
 import { ptBR } from '../src/data/strings/ptBR';
 import { runRoletaRun } from '../src/sim/roletaRunner';
 
-/** Os dados com o infinito ligado no Ninja Experiente: no jogo ele volta com o "continuar?" (decisoes.md, item 53, PR 3). */
-const infData = { ...data, r: { ...data.r, infinite: { ...data.r.infinite, difficulty: 'expert' as const } } };
 
 /** Rng que devolve sempre o mesmo valor (0 = acerta e dispara tudo; 0,99 = erra). */
 const fixed = (v: number) => () => v;
@@ -325,7 +323,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     const after = chooseChest(res.run, res.run.bossChoice![0]!, data);
     expect(after.status).toBe('victory');
     expect(after.player.relics).toContain(res.run.bossChoice![0]);
-    const next = continueRoletaCycle(after, infData);
+    const next = continueRoletaCycle(after, data);
     expect([next.cycle, next.step, next.used, next.status]).toEqual([1, 0, [], 'inProgress']);
     expect(cycleMult(next, data)).toBeCloseTo(1 + data.r.infinite.perCycle);
     const v0 = villainFor({ ...after, villainId: 'mizuki' }, villainsById, data);
@@ -333,13 +331,13 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     expect(v1.hp).toBeGreaterThan(v0.hp);
   });
 
-  it('modo infinito só no caminho do infinito: até o PR 3, nenhum; nos outros, vencer encerra a run', () => {
+  it('modo infinito só no Ninja Experiente: no Aventureiro, vencer encerra a run', () => {
     const won = { ...newRoletaRun(p0(), 'expert'), status: 'victory' as const };
-    expect(data.r.infinite.difficulty).toBeNull();
-    expect(canContinueRoleta(won, data)).toBe(false);
-    expect(() => continueRoletaCycle(won, data)).toThrow();
-    expect(canContinueRoleta(won, infData)).toBe(true);
-    expect(canContinueRoleta({ ...won, difficulty: 'adventurer' }, infData)).toBe(false);
+    expect(data.r.infinite.difficulty).toBe('expert');
+    expect(canContinueRoleta(won, data)).toBe(true);
+    const adv = { ...won, difficulty: 'adventurer' as const };
+    expect(canContinueRoleta(adv, data)).toBe(false);
+    expect(() => continueRoletaCycle(adv, data)).toThrow();
   });
 
   it('ciclo novo: todo status de um Genin fica acima do último chefe (o kit não muda)', () => {
@@ -347,7 +345,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     const boss = villainFor(run, villainsById, data);
     const b = { ...startRoletaBattle(run.player, boss, {}, data, fixed(0.5)), status: 'won' as const };
     const res = finishRoletaFight(run, b, data, fixed(0.3));
-    run = continueRoletaCycle(chooseChest(res.run, res.run.bossChoice![0]!, data), infData);
+    run = continueRoletaCycle(chooseChest(res.run, res.run.bossChoice![0]!, data), data);
     const genin = villainFor({ ...run, villainId: data.categories.genin[0]! }, villainsById, data);
     expect(genin.hp).toBeGreaterThan(boss.hp);
     expect(genin.speed).toBeGreaterThan(boss.speed);

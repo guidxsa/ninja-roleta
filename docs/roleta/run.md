@@ -44,7 +44,7 @@ Desde a v0.47.0, o sorteio também traz fichas só do Roleta (`roletaExtraVillai
 
 ## Modo infinito
 
-- O modo infinito existe **só no Ninja Experiente** ([decisões](../decisoes.md), item 53). Nos dois caminhos, vencer o chefe do 1º ciclo é a **vitória da run** (histórico e conquistas); no Aventureiro a run termina aí. No Ninja Experiente, a tela de vitória pergunta se quer seguir para o ciclo 2 (o "continuar?" chega no PR 3 do item 53; até lá, a run termina na vitória).
+- O modo infinito existe **só no Ninja Experiente** ([decisões](../decisoes.md), item 53). Nos dois caminhos, vencer o chefe do 1º ciclo é a **vitória da run** (histórico e conquistas); no Aventureiro a run termina aí. No Ninja Experiente, a tela de vitória pergunta se o jogador quer continuar no modo infinito, com **Seguir para o ciclo 2** e **Nova run**. Qualquer avanço além do fim original conta como vitória: o histórico mostra a etiqueta **Infinito · ciclo N** e o perfil guarda o recorde ([perfil.md](../base/perfil.md#recorde-do-modo-infinito)).
 - Uma run vencida continua vencida: sair, abandonar ou cair depois só atualiza até onde chegou (ciclo e lutas) ([perfil.md](../base/perfil.md#recorde-do-modo-infinito)).
 - Cada ciclo novo volta aos genin com os vilões sorteados de novo e **mais fortes**: HP, ataques, resistências e dano × caminho × **(1 + 0,3 × ciclo)**, com o ciclo contando do 0 (`infinite.perCycle`; rascunho).
 - **Piso do ciclo novo** (`infinite.floor`, proposta): cada status do vilão (HP, chakra, speed, ataques, resistências) é no mínimo o do **último chefe vencido** × Genin 1,05, Chunin 1,10, Jounin 1,18, Chefe 1,28. O kit (técnicas) não muda.

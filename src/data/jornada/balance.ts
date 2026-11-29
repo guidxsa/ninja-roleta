@@ -152,9 +152,9 @@ export const jornadaBalance = {
   },
 
   // Modo infinito do Caminho Ninja (docs/jornada/run.md#modo-infinito): os inimigos ficam × caminho × enemyCycleMult ^
-  // ciclo, com o ciclo contando do 0. `difficulty`: o caminho que continua depois do chefe final; nenhum até o
-  // "continuar?" do Ninja Experiente (decisoes.md, item 53, PR 3).
-  infinite: { enemyCycleMult: 1.5, difficulty: null as Difficulty | null },
+  // ciclo, com o ciclo contando do 0. `difficulty`: o caminho que continua depois do chefe final, o Ninja Experiente
+  // (decisoes.md, item 53).
+  infinite: { enemyCycleMult: 1.5, difficulty: 'expert' as Difficulty | null },
 
   // Força dos inimigos da Jornada por caminho (própria: o Arcade usa a dele). Multiplica HP, ataques e resistências.
   // Histórico da calibração em docs/registro.md (v0.51.0, v0.65.0).

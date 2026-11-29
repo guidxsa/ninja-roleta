@@ -61,7 +61,9 @@ export function seedRunHistory(storage: KeyValueStorage, count: number): void {
     startRun(storage, { id, origin: rollOrigin(rng, data).origin, now: day(i), seed: 1000 + i }, max);
     // A cada quatro, uma run de antes do histórico detalhado (sem vilões, relíquias nem eventos).
     const details = i % 4 === 3 ? {} : runDetailsFixture(i);
-    updateRun(storage, id, { status: statuses[i % statuses.length]!, difficulty: difficulties[i % difficulties.length]!, cycle: i % 3, fights: 2 + (i % 6), ...details }, day(i), max);
+    const difficulty = difficulties[i % difficulties.length]!;
+    // Só o Ninja Experiente passa do 1º ciclo (o infinito é dele).
+    updateRun(storage, id, { status: statuses[i % statuses.length]!, difficulty, cycle: difficulty === 'expert' ? i % 3 : 0, fights: 2 + (i % 6), ...details }, day(i), max);
   }
 }
 
