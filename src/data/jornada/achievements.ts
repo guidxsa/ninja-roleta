@@ -1,7 +1,7 @@
 import type { JRun } from '../../core/jornada/run';
 
 // Conquistas da Jornada (docs/base/perfil.md#categorias): ficam no mesmo perfil, na categoria Jornada.
-// Algumas liberam coisas de vez: `j_canonHard` abre o Hardcore da Jornada.
+// Algumas liberam coisas de vez: as classes Uchiha e Hyuuga (docs/jornada/classes.md#desbloqueios).
 
 export interface JornadaAchievement {
   id: string;
@@ -11,28 +11,25 @@ export interface JornadaAchievement {
 
 const won = (r: JRun) => r.status === 'victory' && r.mode === 'canon';
 const wonGeneric = (r: JRun) => r.status === 'victory' && r.mode === 'generic';
-const notEasy = (r: JRun) => r.difficulty !== 'easy';
 /** Modo infinito do Caminho Ninja: venceu o ciclo `n` (contando do 1). */
 const beatCycle = (n: number) => (r: JRun) => wonGeneric(r) && (r.cycle ?? 0) >= n - 1;
-const hard = (r: JRun) => r.difficulty === 'hard' || r.difficulty === 'hardcore';
+const adventurer = (r: JRun) => r.difficulty === 'adventurer';
 
 export const jornadaAchievements: JornadaAchievement[] = [
   { id: 'j_bell', check: (r) => r.cleared.includes('bells') },
   { id: 'j_waves', check: (r) => r.cleared.includes('haku') },
   { id: 'j_exam', check: (r) => r.cleared.includes('gaara') },
   { id: 'j_canonWin', check: won },
-  { id: 'j_canonHard', check: (r) => won(r) && hard(r) },
-  { id: 'j_canonHardcore', check: (r) => won(r) && r.difficulty === 'hardcore' },
   { id: 'j_noneLeftBehind', check: (r) => won(r) && r.stats.alliesLost === 0 },
   { id: 'j_rich', check: (r) => r.ryo >= 200 },
   { id: 'j_collector', check: (r) => r.relics.length >= 8 },
   { id: 'j_genericWin', check: wonGeneric },
-  // Desbloqueios de classe (docs/jornada/classes.md#desbloqueios).
-  { id: 'j_unlockUchiha', check: (r) => wonGeneric(r) && notEasy(r) && r.hero === 'commonNinja' && r.elements[r.hero] === 'fire' },
-  { id: 'j_unlockHyuuga', check: (r) => wonGeneric(r) && notEasy(r) && r.hero === 'prodigy' },
+  // Desbloqueios de classe (docs/jornada/classes.md#desbloqueios): vencer como Aventureiro, com a classe escolhida.
+  { id: 'j_unlockUchiha', check: (r) => wonGeneric(r) && adventurer(r) && r.hero === 'commonNinja' && r.elements[r.hero] === 'fire' },
+  { id: 'j_unlockHyuuga', check: (r) => wonGeneric(r) && adventurer(r) && r.hero === 'prodigy' },
   { id: 'j_winUchiha', check: (r) => wonGeneric(r) && r.hero === 'uchihaNinja' },
   { id: 'j_winHyuuga', check: (r) => wonGeneric(r) && r.hero === 'hyuugaNinja' },
-  // Modo infinito (docs/jornada/run.md#modo-infinito).
+  // Modo infinito do Ninja Experiente (docs/jornada/run.md#modo-infinito).
   { id: 'j_cycle2', check: beatCycle(2) },
   { id: 'j_cycle3', check: beatCycle(3) },
   { id: 'j_cycle5', check: beatCycle(5) },

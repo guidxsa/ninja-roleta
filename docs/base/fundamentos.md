@@ -128,7 +128,7 @@ senão               → erro (dano 0)
 - Genjutsu usa uma rolagem própria (ver [efeitos.md](efeitos.md#efeitos-de-genjutsu)) e não tem crítico.
 - O **Foco** (guru) soma +25% à chance de crítico do próximo ataque, ainda limitada a 50% e à chance de acerto.
 - O **Gênio** (Nara) gira a roleta duas vezes e fica com o melhor resultado (crítico > acerto > erro).
-- O crítico garantido (Mizuki no hardcore) pula a roleta: o golpe é crítico.
+- O crítico garantido (Mizuki na passiva cruel) pula a roleta: o golpe é crítico.
 
 ## Dano
 
@@ -358,6 +358,6 @@ O combate clássico (reserva) mantém os Portões antigos.
 ## Vontade do Fogo (revive)
 
 - Ao chegar a 0 de HP com uma Vontade do Fogo, ela é consumida e o jogador volta à luta com HP e chakra cheios e sem efeitos negativos.
-- Na Jornada ela funciona diferente: recomeça a luta perdida, e vem por dificuldade (Fácil 2, Médio 1, Difícil 1, Hardcore nenhuma; v0.77.0) ([jornada/run.md](../jornada/run.md#dificuldade)).
+- Na Jornada ela funciona diferente: recomeça a luta perdida, e vem pelo caminho (Aventureiro 2, Ninja Experiente 1; v0.77.0) ([jornada/run.md](../jornada/run.md#caminhos)).
 - Sem nenhuma: fim da run. No exame chunin a derrota não consome o item nem encerra a run (ver [campanha.md](../roleta/campanha.md#exame-chunin)).
 - Como conseguir: [itens.md](../roleta/itens.md).

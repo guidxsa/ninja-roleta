@@ -1,5 +1,4 @@
 // O que a Jornada precisa do resto do protótipo (main.ts): armazenamento, preferências, perfil e som.
-import type { Difficulty } from '../../src/core/difficulty';
 import type { JRun } from '../../src/core/jornada/run';
 import type { JBattle } from '../../src/core/jornada/types';
 import type { JornadaReach } from '../../src/state/profile';
@@ -19,8 +18,6 @@ export interface JornadaHost {
   unlocked: () => ReadonlySet<string>;
   /** Libera conquistas no perfil e mostra o aviso. */
   unlock: (ids: string[]) => void;
-  difficulty: () => Difficulty;
-  setDifficulty: (d: Difficulty) => void;
   mood: (m: Mood) => void;
   /** Pergunta o nome do jogador se ainda não perguntou (uma vez, no perfil). */
   ensurePlayerName: () => Promise<void>;

@@ -138,7 +138,7 @@ describe('talentos de combinação (v0.71.0)', () => {
   });
 
   it('na run: comprando as duas junções, a combinação entra e soma os bônus', () => {
-    let run = { ...newRun(1, 'normal', data), talentPoints: 30 };
+    let run = { ...newRun(1, 'adventurer', data), talentPoints: 30 };
     const unlocked = new Set<string>();
     for (const id of ['tMoreClones', 'tRendan', 'tCloneBlast', 'tPrankKing', 'tHarem']) run = buyTalent(run, id, unlocked, data);
     expect(canBuyTalent(node('tCloneDecoy'), data.talents, talentContext(run, unlocked))).toBe(false);

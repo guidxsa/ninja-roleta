@@ -8,11 +8,11 @@ Cenários padronizados para acompanhar o desempenho dos três modos a cada mudan
 |---|---|---|
 | Vitória por origem (Roleta) | `npm run sim:origens -- --runs 300 --seed 2` | 2 min |
 | Auditoria do Roleta (nível, relíquias por raridade, como as lutas correm) | `npm run sim:origens -- --runs 300 --seed 2 --auditoria` | 2 min |
-| Valor marginal das relíquias do Roleta (Comum, Médio) | `npm run sim:origens -- --runs 400 --seed 2 --reliquias` | 4 min |
+| Valor marginal das relíquias do Roleta (Comum, Ninja Experiente) | `npm run sim:origens -- --runs 400 --seed 2 --reliquias` | 4 min |
 | Vitória por run e dificuldade (Jornada) | `npm run sim:jornada -- 300 2` | 3 min |
 | Auditoria da Jornada, por estágio | `npm run sim:jornada -- 300 2 --auditoria` | 3 min |
-| Só um modo e algumas dificuldades | `npm run sim:jornada -- 300 2 --modo=canon --dif=normal,hard` (combina com `--auditoria`) | 20 s |
-| Valor marginal das relíquias da Jornada (História e Comum, Difícil) e iniciais | `npm run sim:jornada -- 400 2 --reliquias` | 25 min |
+| Só um grupo e um caminho | `npm run sim:jornada -- 300 2 --modo=generic:common --dif=expert` (combina com `--auditoria`) | 20 s |
+| Valor marginal das relíquias da Jornada (História e Comum, Ninja Experiente) e iniciais | `npm run sim:jornada -- 400 2 --reliquias` | 25 min |
 | Só as iniciais das classes | `npm run sim:jornada -- 400 2 --iniciais` | 3 min |
 | Classe aleatória da Campanha e cada classe com e sem a relíquia do sorteio | `npm run sim:jornada -- 300 2 --aleatoria` | 2 min |
 | Builds da árvore do Naruto | `npm run sim:jornada -- 300 2 --ramos --talentos` | 5 min |
@@ -47,7 +47,9 @@ Nas colunas por estágio da Jornada, os totais (pontos, ryō, compras, kits, Von
 
 ## Cenários de referência
 
-Meta (17/11/2026, por origem ou classe, ±5): Fácil 90%, Médio 65%, Difícil 40%, Hardcore 15% ([decisoes.md](../decisoes.md)).
+Meta (28/11/2026, por origem ou classe, ±5, até o fim original): Aventureiro 75%, Ninja Experiente 50% ([decisoes.md](../decisoes.md), item 53). A Jornada mede a História no Aventureiro, cada classe escolhida no cardápio (sem a relíquia do sorteio) no Aventureiro e cada classe sorteada pela Classe aleatória (com a relíquia) no Ninja Experiente.
+
+As tabelas abaixo são de antes dos caminhos e usam os nomes dos quatro níveis antigos (Fácil, Médio, Difícil, Hardcore); ficam como histórico. A primeira medida com os caminhos está no [registro](../registro.md#aventureiro-e-ninja-experiente-28112026).
 
 | Cenário | Como medir | Linha de base (v0.77.0, seed 2) | Atual (v0.88.3) |
 |---|---|---|---|

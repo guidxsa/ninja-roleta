@@ -32,7 +32,6 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 ## Recorde do modo infinito
 
 - **Roleta** (v0.46.0): o perfil guarda o ciclo alcançado e as lutas vencidas na melhor run (`roleta`); ciclo maior passa, no mesmo ciclo mais lutas. A tela final mostra "Recorde!" quando bate ([roleta/run.md](../roleta/run.md#modo-infinito)). O "Melhor ciclo" da Ficha do ninja vem desse recorde (e do histórico, para quem jogou antes dele).
-- **Hardcore do Roleta liberado** (`hardcoreUnlocked`, v0.60.0): fica no perfil. Antes era recalculado do histórico, que guarda só as últimas 100 runs, e a vitória no Difícil que liberou podia sair dele e travar o Hardcore de novo.
 
 - O Caminho Ninja vencido pode seguir de ciclo ([run.md](../jornada/run.md#modo-infinito)). O perfil guarda até onde uma run chegou (`jornada.generic`): o ciclo e o estágio (contando do 1) e se venceu esse ciclo. Ciclo maior passa; no mesmo ciclo, vencer passa qualquer estágio; senão, o estágio maior.
 - Grava no fim da run (vitória ou queda) e quando uma run salva que já andou é apagada por uma nova. Sem o campo, nunca registrou.
@@ -48,7 +47,7 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 
 ## Categorias
 
-O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **Jornada** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (a Ōdama Rasengan, o Hardcore da Jornada).
+O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **Jornada** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (as classes Uchiha e Hyuuga).
 
 ## Conquistas
 
@@ -63,8 +62,8 @@ O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Mar
 | Roda da fortuna | No modo infinito do Roleta, vencer o ciclo 3 |
 | Lenda da roleta | No modo infinito do Roleta, vencer o ciclo 5 |
 | Despertar | Chegar ao nível 7 |
-| Sem medo do escuro | Vencer no Difícil (ou no Hardcore) |
-| Lenda | Vencer no Hardcore |
+| Sem medo do escuro | Vencer como Ninja Experiente |
+| Lenda | Como Ninja Experiente, vencer o ciclo 2 do modo infinito |
 | Monstro interno | Vencer como jinchuuriki |
 | Uma por origem (8) | Vencer com cada origem que sai no Roleta; Yamanaka, Nara e Aburame viraram clássicas (v0.52.0) |
 | Mestre dos clãs | Vencer com as 8 origens (mostra o progresso) |
@@ -111,7 +110,7 @@ O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Mar
 | Ichiraku de novo | Evento do ramen 3 vezes na mesma run |
 | Ero-sennin | Sapo no nível 3 |
 | Quero esse corpo | Uchiha com a invocação de cobra |
-| Hokage | Vencer o Hardcore com a origem Comum |
+| Hokage | Com a origem Comum, vencer o ciclo 2 como Ninja Experiente |
 | Segundo Hokage | Vencer como Senju com água como elemento principal |
 | Princesa das Lesmas | Senju com a invocação de lesma e a Palma Curativa |
 | Vingador | Uchiha com raio |

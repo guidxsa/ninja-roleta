@@ -3,8 +3,7 @@ import type { FoeFight } from '../core/jornada/foes';
 import type { FightSummary } from '../core/runStats';
 import { winAchievementId } from '../data/achievements';
 import { RELIC_RENAMES } from '../data/jornada/relics';
-import type { Difficulty } from '../core/difficulty';
-import { backupUnreadable, isHardcoreUnlocked, type KeyValueStorage, type RunRecord } from './runHistory';
+import { backupUnreadable, type KeyValueStorage, type RunRecord } from './runHistory';
 
 /**
  * Perfil local (Fase 2): conquistas liberadas e o Livro Bingo (contadores por vilão).
@@ -43,8 +42,6 @@ export interface Profile {
   jornada?: { generic?: JornadaReach };
   /** Recorde do Roleta (v0.46.0): ciclo alcançado (contando do 1) e lutas vencidas na run. */
   roleta?: RoletaReach;
-  /** Hardcore liberado (v0.60.0). Sem o campo: vale o histórico (`syncHardcoreUnlock`). */
-  hardcoreUnlocked?: true;
   /** Avatar escolhido (chave de retrato, `ninja:<chave>`; v0.63.0). Sem o campo: o padrão. */
   avatar?: string;
   /** Livro Bingo da Jornada: id do inimigo → contadores (separado do Arcade: os números diferem entre os modos). */
@@ -98,7 +95,6 @@ export function loadProfile(storage: KeyValueStorage): Profile {
       ...(typeof parsed.playerName === 'string' ? { playerName: cleanPlayerName(parsed.playerName) } : {}),
       ...(isReach(parsed.jornada?.generic) ? { jornada: { generic: parsed.jornada!.generic } } : {}),
       ...(typeof parsed.roleta?.cycle === 'number' && typeof parsed.roleta?.fights === 'number' ? { roleta: parsed.roleta } : {}),
-      ...(parsed.hardcoreUnlocked === true ? { hardcoreUnlocked: true as const } : {}),
       ...(typeof parsed.avatar === 'string' && parsed.avatar.length <= 64 ? { avatar: parsed.avatar } : {}),
       ...(parsed.jornadaFoes && typeof parsed.jornadaFoes === 'object' && !Array.isArray(parsed.jornadaFoes) ? { jornadaFoes: parsed.jornadaFoes } : {}),
       ...(Array.isArray(parsed.jornadaAllies) ? { jornadaAllies: parsed.jornadaAllies.filter((id): id is string => typeof id === 'string') } : {}),
@@ -109,14 +105,6 @@ export function loadProfile(storage: KeyValueStorage): Profile {
   }
 }
 
-/**
- * Hardcore liberado fica no perfil: o histórico guarda só as últimas runs, e a vitória que liberou pode sair dele.
- * Sem mudança, devolve o mesmo perfil.
- */
-export function syncHardcoreUnlock(profile: Profile, runs: RunRecord[], unlockedBy: Difficulty): Profile {
-  if (profile.hardcoreUnlocked || !isHardcoreUnlocked(runs, unlockedBy)) return profile;
-  return { ...profile, hardcoreUnlocked: true };
-}
 
 /** Melhor ciclo do Roleta (contando do 1): o recorde do perfil, ou o do histórico para quem jogou antes dele. */
 export function bestRoletaCycle(profile: Profile, runs: RunRecord[]): number | null {
@@ -224,9 +212,7 @@ export function achievementsFromHistory(runs: RunRecord[]): string[] {
     ids.add('leafNinja');
     ids.add(winAchievementId(lineage));
     if (r.origin.jinchuuriki) ids.add('innerBeast');
-    if (r.difficulty === 'hard' || r.difficulty === 'hardcore') ids.add('noFear');
-    if (r.difficulty === 'hardcore') ids.add('legend');
-    if (r.difficulty === 'hardcore' && lineage === 'common') ids.add('hokage');
+    if (r.difficulty === 'expert') ids.add('noFear');
   }
   return [...ids];
 }

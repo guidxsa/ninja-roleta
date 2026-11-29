@@ -36,7 +36,7 @@ Diferenças do que está descrito abaixo:
   <id>` (ou `--all`) acha a seed; `tests/uilab.test.ts` confere todas.
 - **Runs da Jornada jogadas, não montadas à mão**: `playUntil(run, parada)` joga pelas regras reais, como o bot da
   simulação (IA nas lutas, primeira opção nos eventos), até a parada pedida. A run chega com equipe, flags, nível e
-  pontos que teria. O bot não gasta talentos, então as paradas do fim da História usam o Fácil. O teste confere que as
+  pontos que teria. O bot não gasta talentos, então as paradas do fim da História usam outra seed. O teste confere que as
   paradas usadas continuam alcançáveis.
 - Run do Roleta por `roletaCamp(fixture)`: origem por `labOrigin`, nível pelo `levelUp` real, passo e ciclo escolhidos.
 - Lutas no meio: `battleAt(run, downAllies)` e `hpAt(aliados, inimigos)` na Jornada; `from` com HP ajustado na Roleta.

@@ -6,7 +6,7 @@
 
 ## 1. Diagnóstico
 
-O que foi medido (Médio / Difícil, build focada num ramo):
+O que foi medido (nos dois níveis intermediários de antes dos caminhos, build focada num ramo):
 
 | Classe | Ramo que ganha | Ramo que perde | Bot padrão (compra o mais barato) |
 |---|---|---|---|
@@ -105,7 +105,7 @@ A História é linear, então a variedade tem que vir dos talentos (decisão do 
 | Custo de um modificador | 1 ponto (os de 2 pontos de hoje viram 2 cartões fracos ou 1 forte com custo 2) |
 | Regra final do núcleo | 4 modificadores da tag do núcleo |
 | Segundo núcleo | 4 pontos, a partir do estágio 2 |
-| Meta de diferença entre núcleos (Difícil) | até 10 pontos, hoje 17 a 29 |
+| Meta de diferença entre núcleos (Ninja Experiente) | até 10 pontos, hoje 17 a 29 |
 
 ## 5. O que mudaria no código
 
@@ -114,7 +114,7 @@ Ordem sugerida: **primeiro o Comum** (Caminho Ninja, o mais estável), medir, de
 **Core (`src/core/jornada/`)**
 - `talents.ts`: `TalentNode` ganha `tags`, `core` (nó de núcleo) e `seed` (efeito guardado até um marco). Funções puras novas: `offerCores(rng, owner, data)`, `draftTalents(run, rng, data, n)` (pesos por tag do núcleo e das relíquias) e `tagCounts(run, data)`. `talentState` continua valendo para pré-requisitos; `treeComplete` passa a olhar o baralho.
 - `battle.ts`: separar em `FighterMods` o que é por golpe (crítico, acerto) do que é por técnica (dano fixo, chance de efeito, chakra por golpe). Hoje `hitDamage` soma o fixo em cada golpe dentro de `strike`; a proposta é aplicar uma vez no primeiro golpe que acerta, ou dividir pelos golpes. Teste antes da fórmula, como manda o CLAUDE.md.
-- `run.ts`: estado do rascunho na run (`draft`, `rerolls`, `heldPoints`, `core`), salvo em `jornada_run_v1` (precisa de migração do save em `src/state/`). O ganho de ponto deixa de ir direto para a conta e abre o rascunho.
+- `run.ts`: estado do rascunho na run (`draft`, `rerolls`, `heldPoints`, `core`), salvo no save do modo (`jornada_story_v1` ou `jornada_path_v1`, em `src/state/`). O ganho de ponto deixa de ir direto para a conta e abre o rascunho.
 - `relics.ts`: `RelicDef` ganha `tags` para pesar o rascunho e contar degraus; as reações ficam no nó (`reactsTo: relicId`).
 
 **Dados (`src/data/jornada/`)**

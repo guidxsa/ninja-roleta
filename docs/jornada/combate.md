@@ -2,7 +2,7 @@
 
 > Implementado na v0.35.0 ([README.md](README.md)). Código em `src/core/jornada/battle.ts`, números em `src/data/jornada/balance.ts`.
 
-Um motor próprio, de equipe, separado do combate do Roleta. Compartilha com a base só as fórmulas: acerto e crítico ([fundamentos.md](../base/fundamentos.md)), dano (`base + ataque − resistência usada`, arredondado para baixo, mínimo 1) e a força da dificuldade. Fichas: [personagens.md](personagens.md) e [inimigos.md](inimigos.md).
+Um motor próprio, de equipe, separado do combate do Roleta. Compartilha com a base só as fórmulas: acerto e crítico ([fundamentos.md](../base/fundamentos.md)), dano (`base + ataque − resistência usada`, arredondado para baixo, mínimo 1) e a força do caminho. Fichas: [personagens.md](personagens.md) e [inimigos.md](inimigos.md).
 
 ## Equipes
 
@@ -103,7 +103,7 @@ Itens não gastam o turno, mas é um por turno. Limite de 5 na bolsa.
 ## Vitória e derrota
 
 - Vence quem derruba todos os inimigos, ou cumpre a vitória especial da luta ([historia.md](historia.md#vitórias-especiais)).
-- Derrota (todos os aliados no chão) acaba a run. Até o **Difícil**, a Vontade do Fogo (Fácil 2, Médio 1, Difícil 1 por run; reposta a cada ciclo do modo infinito; ou por relíquia; v0.77.0) recomeça a luta com a equipe em pelo menos 50% do HP e do chakra. O Hardcore não tem.
+- Derrota (todos os aliados no chão) acaba a run. A Vontade do Fogo (Aventureiro 2, Ninja Experiente 1 por run; reposta a cada ciclo do modo infinito; ou por relíquia; v0.77.0) recomeça a luta com a equipe em pelo menos 50% do HP e do chakra.
 
 ## Interface
 

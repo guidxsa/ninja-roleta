@@ -19,10 +19,10 @@ Um ciclo tem 6 lutas: **2 genin → 2 chunin → 1 jounin → 1 chefe**. Cada lu
 - O evento é um passo à parte: no mapa, o botão é "Seguir: evento pré-luta"; no resultado do evento dá para **Lutar** ou **Voltar ao mapa** (aí o botão do mapa vira "Lutar", e o evento não se repete).
 - **Abandonar run** (no mapa e na luta, com confirmação): a run termina, conta como abandonada no histórico e vai para a tela de fim.
 - **A vitória recupera HP e chakra por inteiro** (v0.61.0; na v0.59.0 a cura vinha no começo da luta). O que acontece entre as lutas chega na seguinte: a Akatsuki que tira metade do HP e do chakra faz o jogador entrar ferido. A run começa cheia.
-- **Força dos vilões por categoria** (`villainPower`, × HP e ataques, calibrado pela simulação): Genin, Chunin e Jounin ×1, Chefe ×0,9. Por cima, a **força da dificuldade** do Roleta (`difficultyPower`, v0.92.0: Fácil 1,3, Médio 1,2, Difícil 1,12, Hardcore 1,22; [combate.md](combate.md#chakra-e-itens)). Por cima, a **forma do chefe** (`villainShape`, v0.81.0): HP ×0,85 e ataques ×1,1, para a luta ficar mais curta e mais perigosa (no total, HP ×0,765 e ataques ×0,99).
+- **Força dos vilões por categoria** (`villainPower`, × HP e ataques, calibrado pela simulação): Genin, Chunin e Jounin ×1, Chefe ×0,9. Por cima, a **força do caminho** do Arcade (`difficultyPower`, v0.92.0: Aventureiro 1,43, Ninja Experiente 1,06; [combate.md](combate.md#chakra-e-itens)). Por cima, a **forma do chefe** (`villainShape`, v0.81.0): HP ×0,85 e ataques ×1,1, para a luta ficar mais curta e mais perigosa (no total, HP ×0,765 e ataques ×0,99).
 - **Bolsa inicial** (`startBag`, v0.81.0): a run começa com 1 Kit médico e 1 Pílula de soldado.
 - **Chefe**: vencer abre o **baú**: escolher 1 entre 3 relíquias de chefe.
-- O Orochimaru do Roleta volta da derrota no máximo **1 vez** (`villains.insaneRevivesCap`), em qualquer dificuldade, porque o ciclo é curto.
+- O Orochimaru do Roleta volta da derrota no máximo **1 vez** (`villains.insaneRevivesCap`), nos dois caminhos, porque o ciclo é curto.
 
 ### Vilões vindos da Jornada
 
@@ -44,9 +44,9 @@ Desde a v0.47.0, o sorteio também traz fichas só do Roleta (`roletaExtraVillai
 
 ## Modo infinito
 
-- O modo infinito existe **só no Hardcore** (v0.59.0). Em qualquer dificuldade, vencer o chefe do 1º ciclo é a **vitória da run** (histórico e conquistas); no Fácil, Médio e Difícil a run termina aí. No Hardcore, a tela de vitória oferece **Seguir para o ciclo 2**.
-- Uma run vencida continua vencida: sair, abandonar ou cair depois só atualiza até onde chegou (ciclo e lutas). O Hardcore libera com uma run vencida no Difícil, e fica liberado de vez no perfil ([perfil.md](../base/perfil.md#recorde-do-modo-infinito)).
-- Cada ciclo novo volta aos genin com os vilões sorteados de novo e **mais fortes**: HP, ataques, resistências e dano × dificuldade × **(1 + 0,3 × ciclo)**, com o ciclo contando do 0 (`infinite.perCycle`; rascunho).
+- O modo infinito existe **só no Ninja Experiente** ([decisões](../decisoes.md), item 53). Nos dois caminhos, vencer o chefe do 1º ciclo é a **vitória da run** (histórico e conquistas); no Aventureiro a run termina aí. No Ninja Experiente, a tela de vitória pergunta se quer seguir para o ciclo 2 (o "continuar?" chega no PR 3 do item 53; até lá, a run termina na vitória).
+- Uma run vencida continua vencida: sair, abandonar ou cair depois só atualiza até onde chegou (ciclo e lutas) ([perfil.md](../base/perfil.md#recorde-do-modo-infinito)).
+- Cada ciclo novo volta aos genin com os vilões sorteados de novo e **mais fortes**: HP, ataques, resistências e dano × caminho × **(1 + 0,3 × ciclo)**, com o ciclo contando do 0 (`infinite.perCycle`; rascunho).
 - **Piso do ciclo novo** (`infinite.floor`, proposta): cada status do vilão (HP, chakra, speed, ataques, resistências) é no mínimo o do **último chefe vencido** × Genin 1,05, Chunin 1,10, Jounin 1,18, Chefe 1,28. O kit (técnicas) não muda.
 - Mantém tudo: nível, status, técnicas, relíquias, bolsa e Vontades do Fogo. Do 2º ciclo em diante, o próximo emenda sozinho.
 - Cair a partir do ciclo 2 é "Vitória · fim do modo infinito": a run segue registrada como vitória, com o ciclo e as lutas alcançados.
@@ -104,8 +104,8 @@ O catálogo é o mesmo da Jornada, e cada relíquia diz em que modo sai ([reliqu
 - Contratos: um animal por vez. Com um contrato, os outros não saem.
 - A barra de relíquias aparece no painel do jogador e na ficha; a dica mostra o efeito no Roleta.
 
-## Dificuldade e histórico
+## Caminhos e histórico
 
-- Dificuldade: a mesma da base ([campanha.md](campanha.md#dificuldade)). O Hardcore libera ao vencer a run (o 1º ciclo) no Difícil.
-- **Lobby** (`prototype/roleta/screens/lobby.ts`): o card Arcade do Portão abre o lobby antes das roletas. Nele se escolhe a dificuldade (padrão: a última escolhida, `proto_settings_v1`, a mesma da Jornada; o Hardcore fica travado até ser liberado), com o desempenho na opção marcada, e se vê o desempenho no modo no card do ciclo: runs, vitórias, melhor ciclo e origens vencidas (`src/state/arcadeLobby.ts`). O card do ciclo abre o Livro Bingo do Arcade no Registro; as últimas runs e as conquistas ficam no Registro. **Girar** (o card Girar a origem) segue para o nome (só na primeira vez) e as roletas da origem, que só mostram a dificuldade escolhida. O fim da run (Nova run ou abandono) volta ao lobby; o Voltar do lobby, ao Portão.
+- Caminhos: os da base ([campanha.md](campanha.md#caminhos)).
+- **Lobby** (`prototype/roleta/screens/lobby.ts`): o card Arcade do Portão abre o lobby antes das roletas. Os dois cards são os dois caminhos: **Aventureiro** (`spin`) e **Ninja Experiente** (`cycle`), cada um com o desempenho nele (runs, vitórias e melhor ciclo, `src/state/arcadeLobby.ts`). O caminho de cada card vem de `balance.difficulty.cards` e não fica salvo. As últimas runs, as conquistas e o Livro Bingo ficam no Registro. O **Girar** de cada card segue para o nome (só na primeira vez) e as roletas da origem, que mostram o caminho escolhido. O fim da run (Nova run ou abandono) volta ao lobby; o Voltar do lobby, ao Portão.
 - Histórico (`runs_v1`): a run só entra no histórico ao **Começar campanha**, depois das roletas da origem; re-rolar ou sair durante o sorteio não deixa registro. Os registros novos guardam o ciclo e as lutas vencidas (`cycle`, `fights`); as abas Histórico e Origens mostram "Ciclo N · X lutas". Os registros da campanha antiga continuam mostrando a etapa.

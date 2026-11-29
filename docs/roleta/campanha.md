@@ -2,7 +2,7 @@
 
 > **Campanha clássica (reserva)**: desde a v0.46.0, o Roleta usa a run de [run.md](run.md) (ciclo sorteado por categoria, modo infinito, relíquias). A ordem fixa, os blocos, o exame chunin, o guru e a Lição do clã abaixo ficaram guardados ([reserva/README.md](../reserva/README.md)); as seções de Dificuldade, Histórico, Akatsuki, Treino, Jokenpô e Seed continuam valendo.
 
-Estrutura de uma run: ordem dos confrontos, eventos entre eles, encontros, invocações, exame chunin, dificuldade e histórico. O combate é o enxuto ([combate.md](combate.md)).
+Estrutura de uma run: ordem dos confrontos, eventos entre eles, encontros, invocações, exame chunin, caminhos e histórico. O combate é o enxuto ([combate.md](combate.md)).
 
 ## Ordem
 
@@ -145,24 +145,22 @@ Regras do veneno em [efeitos.md](../base/efeitos.md#envenenamento). O sapo não 
 
 - Futuro: provas sem combate ligadas a um status de inteligência.
 
-## Dificuldade
+## Caminhos
 
-Escolhida no lobby do Arcade, antes das roletas da origem ([run.md](run.md#dificuldade-e-histórico)); fica salva como preferência do aparelho e no histórico.
+Dois caminhos no lugar dos níveis de dificuldade ([decisões](../decisoes.md), item 53). Cada card do lobby do Arcade começa um deles ([run.md](run.md#caminhos-e-histórico)); o caminho fica no histórico, não nas preferências.
 
-| Dificuldade | Força dos vilões (HP, ataques e resistências) |
+| Caminho | Força dos vilões (HP, ataques e resistências) |
 |---|---|
-| Fácil | 90% |
-| Médio | 110% |
-| Difícil | 125% |
-| Hardcore | 125% (como o Difícil) + passivas hardcore |
+| Aventureiro | 90% |
+| Ninja Experiente | 125% |
 
-- O hardcore só é liberado depois de uma vitória no difícil (consulta o histórico).
-- A dificuldade também define o ganho por nível ([progressao.md](../base/progressao.md)).
+- O caminho também define o ganho por nível ([progressao.md](../base/progressao.md)).
+- A versão cruel das passivas (`cruelPassive`) não entra em nenhum caminho: fica guardada para os modificadores por ciclo.
 
 ## Histórico de runs
 
 - `localStorage`, chave versionada (`runs_v1`), separada do estado da campanha (que vive só em memória; F5 reseta a run).
-- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), dificuldade, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**.
+- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), caminho, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**.
 - Ao iniciar a run, grava um registro "em andamento" e atualiza a cada vilão. Ao abrir a página, qualquer registro "em andamento" vira "abandonada".
 - O botão do **Portão da Vila** (torii, no cabeçalho) volta ao menu principal sem recarregar a página. No meio de uma run, pede confirmação e a run vira "abandonada" na hora. Ele some no próprio Portão da Vila; o botão Ficha só aparece quando há uma run em andamento.
 - Re-rolls ficam ocultos por padrão na tela de histórico. Limite: últimas 100 runs.

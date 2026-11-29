@@ -28,7 +28,7 @@ export function copyable(t: VillainTechnique): boolean {
 
 export const copyTechniques: Record<string, TechniqueDef> = {};
 for (const def of villains) {
-  const monsters = [def.passive, def.hardcorePassive].flatMap((p) => (p?.kind === 'cloak' && p.monster ? p.monster.techniques : []));
+  const monsters = [def.passive, def.cruelPassive].flatMap((p) => (p?.kind === 'cloak' && p.monster ? p.monster.techniques : []));
   for (const t of [...def.techniques, ...monsters]) {
     if (copyable(t)) copyTechniques[copyTechniqueId(def.id, t.id)] = copyOf(def, t);
   }

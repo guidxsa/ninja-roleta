@@ -103,7 +103,7 @@ As fichas que precisam de regra nova são três (as outras são só dados): o **
 
 A relíquia inicial (Pergaminho do Punho Suave: Palmas +15% e +5% de crítico) e a evolução dela ficam iguais. Os suportes Hyuuga (guardiã e atacante) seguem com a Palma Suave nova; a IA deles liga o Byakugan só com chakra acima de 50%.
 
-**O que se espera:** o Hyuuga passa a gastar chakra de verdade e a escolher entre manter o Byakugan, as Palmas e a Rotação. As relíquias e talentos de chakra passam a valer para ele. A força deve cair no Difícil, que hoje está muito acima da meta; o rebalanceamento acerta depois.
+**O que se espera:** o Hyuuga passa a gastar chakra de verdade e a escolher entre manter o Byakugan, as Palmas e a Rotação. As relíquias e talentos de chakra passam a valer para ele. A força deve cair no Ninja Experiente, que hoje está muito acima da meta; o rebalanceamento acerta depois.
 
 ### Para decidir
 

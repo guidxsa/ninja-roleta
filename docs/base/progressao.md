@@ -9,11 +9,10 @@ Como o personagem cresce durante a run: XP, níveis, estágios de status e marco
 - **Subir de nível restaura tudo**: HP, chakra e efeitos negativos (ver [fundamentos.md](fundamentos.md#restauração)). No clássico ([reserva](../reserva/README.md)), a luta não começa restaurada (cada vitória devolve só 25%) e o nível novo é o principal respiro da run. No Roleta, desde a v0.61.0, cada vitória recupera tudo ([roleta/run.md](../roleta/run.md)).
 - Ganho por nível, sem roleta:
 
-| Dificuldade | HP máximo | Chakra máximo |
+| Caminho | HP máximo | Chakra máximo |
 |---|---|---|
-| Fácil | +10 | +2 |
-| Médio | +8 | +1 |
-| Difícil e Hardcore | +6 | +1 |
+| Aventureiro | +8 | +1 |
+| Ninja Experiente | +6 | +1 |
 
 ### XP acumulado
 
@@ -34,7 +33,7 @@ Como o personagem cresce durante a run: XP, níveis, estágios de status e marco
 
 ## Curva no Roleta (ciclo)
 
-Um ciclo tem 6 lutas: 2 genin (60 a 100 de XP), 2 chunin (100 a 150), 1 jounin (150 a 250) e o chefe (Orochimaru, 300). Somam-se o Treino (+60), o Pergaminho de experiência (+100) e o XP da relíquia esgotada. Na simulação (auditoria da v0.77.0, [benchmark](../balanceamento/benchmark.md)), o bot termina o 1º ciclo perto do **nível 6** no Médio (de 5 a 6, conforme a origem), do 4 ao 6 no Difícil e no Hardcore: os marcos dos níveis 4 e 7 caem perto do jounin e do chefe.
+Um ciclo tem 6 lutas: 2 genin (60 a 100 de XP), 2 chunin (100 a 150), 1 jounin (150 a 250) e o chefe (Orochimaru, 300). Somam-se o Treino (+60), o Pergaminho de experiência (+100) e o XP da relíquia esgotada. Na simulação (auditoria da v0.77.0, [benchmark](../balanceamento/benchmark.md)), o bot terminava o 1º ciclo perto do **nível 6** (de 4 a 6, conforme a origem e a força dos vilões): os marcos dos níveis 4 e 7 caem perto do jounin e do chefe.
 
 ### Curva da campanha clássica (reserva)
 

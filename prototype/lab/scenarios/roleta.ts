@@ -72,15 +72,15 @@ const SEEDS: Record<string, number> = {
 export const roleta: Scenario[] = [
   { id: 'roleta.lobby', title: 'Lobby do Arcade, primeiro acesso', group: 'Roleta', mount: () => arcadeLobby() },
   { id: 'roleta.lobby:mid', title: 'Lobby com histórico e conquistas', group: 'Roleta', profile: profiles.mid, setup: (s) => seedRunHistory(s, 8), mount: () => arcadeLobby() },
-  { id: 'roleta.lobby:full', title: 'Lobby com o Hardcore liberado', group: 'Roleta', profile: profiles.full, setup: (s) => seedRunHistory(s, 20), mount: () => arcadeLobby() },
+  { id: 'roleta.lobby:full', title: 'Lobby com histórico longo nos dois caminhos', group: 'Roleta', profile: profiles.full, setup: (s) => seedRunHistory(s, 20), mount: () => arcadeLobby() },
 
-  { id: 'roleta.origin', title: 'Roletas de origem (dificuldade do lobby)', group: 'Roleta', mount: () => originScreen() },
-  { id: 'roleta.origin:hardcore', title: 'Origem com o Hardcore escolhido', group: 'Roleta', profile: profiles.full, mount: () => ((ses.settings.difficulty = 'hardcore'), originScreen()) },
+  { id: 'roleta.origin', title: 'Roletas de origem (Aventureiro)', group: 'Roleta', mount: () => originScreen() },
+  { id: 'roleta.origin:expert', title: 'Origem como Ninja Experiente', group: 'Roleta', profile: profiles.full, mount: () => ((ses.path = 'expert'), originScreen()) },
 
   { id: 'roleta.map', title: 'Mapa do ciclo, antes do evento', group: 'Roleta', mount: () => (roletaCamp(), mapScreen(false)) },
   { id: 'roleta.map:fight', title: 'Mapa depois do evento (botão Lutar)', group: 'Roleta', mount: () => (roletaCamp({ step: 2, level: 3 }), mapScreen(true)) },
   { id: 'roleta.map:boss', title: 'Mapa no chefe, com etapas vencidas', group: 'Roleta', mount: () => (roletaCamp({ step: 5, level: 6, lineage: 'uchiha' }), mapScreen(false)) },
-  { id: 'roleta.map:cycle2', title: 'Mapa no ciclo 2 (chip de ciclo)', group: 'Roleta', mount: () => (roletaCamp({ cycle: 1, step: 1, level: 8, difficulty: 'hardcore' }), mapScreen(false)) },
+  { id: 'roleta.map:cycle2', title: 'Mapa no ciclo 2 (chip de ciclo)', group: 'Roleta', mount: () => (roletaCamp({ cycle: 1, step: 1, level: 8, difficulty: 'expert' }), mapScreen(false)) },
   {
     id: 'roleta.map:weights',
     title: 'Mapa com Pesos de treino guardados',
@@ -156,7 +156,7 @@ export const roleta: Scenario[] = [
     title: 'Aviso de ciclo novo',
     group: 'Roleta',
     mount: () => {
-      roletaCamp({ cycle: 1, level: 7, difficulty: 'hardcore' });
+      roletaCamp({ cycle: 1, level: 7, difficulty: 'expert' });
       return noticeScreen(RR.cycle(2), RR.cycleStart(Math.round((cycleMult(getRun(), rdata) - 1) * 100)));
     },
   },
@@ -172,23 +172,23 @@ export const roleta: Scenario[] = [
   },
   {
     id: 'roleta.end:victory',
-    title: 'Fim da run: vitória no Médio (ciclo 2 travado)',
+    title: 'Fim da run: vitória como Aventureiro (ciclo 2 travado)',
     group: 'Fim da run',
     mount: () => (roletaCamp({ step: 5, level: 7, run: { status: 'victory', wins: 6 } }), endScreen(true, null, true)),
   },
   {
-    id: 'roleta.end:victory-hardcore',
-    title: 'Fim da run: vitória no Hardcore (Seguir para o ciclo 2)',
+    id: 'roleta.end:victory-expert',
+    title: 'Fim da run: vitória como Ninja Experiente',
     group: 'Fim da run',
     profile: profiles.full,
-    mount: () => (roletaCamp({ step: 5, level: 7, difficulty: 'hardcore', run: { status: 'victory', wins: 6 } }), endScreen(true, null)),
+    mount: () => (roletaCamp({ step: 5, level: 7, difficulty: 'expert', run: { status: 'victory', wins: 6 } }), endScreen(true, null)),
   },
   {
     id: 'roleta.end:infinite',
     title: 'Fim da run: queda no modo infinito (ciclo 3)',
     group: 'Fim da run',
     mount: () => {
-      const c = roletaCamp({ cycle: 2, step: 4, level: 10, difficulty: 'hardcore' });
+      const c = roletaCamp({ cycle: 2, step: 4, level: 10, difficulty: 'expert' });
       return endScreen(false, villainName(c.run.villainId!), true);
     },
   },

@@ -88,8 +88,8 @@ Fluxo: Portão → lobby → nome → origem → (mapa → evento → luta → r
 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
-| `roleta.lobby` | Lobby do Arcade | `arcadeLobby()` em `roleta/screens/lobby.ts` | Card Arcade no Portão; fim da run | Perfil, `runs_v1`, `proto_settings_v1` (dificuldade), conquistas do Arcade | Primeiro acesso (`roleta.lobby`); perfil com histórico (`:mid`); Hardcore liberado e histórico cheio (`:full`); conta por dificuldade recolhida | Casca `.gate.jgate.jhub.rlobby`: pilha no celular (painel, cards "Girar a origem" e "Seis lutas por ciclo", dificuldade); no desktop, painel e cards à esquerda e a dificuldade na coluna | Sim (1 clique) / não |
-| `roleta.origin` | Roletas de origem | `originScreen()` | Girar no lobby | RNG, `rollOrigin`, dificuldade do lobby | Antes, durante e depois dos giros (`rolled`); 1 a N roletas conforme a linhagem (elementos, kekkei genkai, jinchuuriki); chip da dificuldade escolhida (`:hardcore`); "Girar de novo" | `rwheel`: palco + coluna `rside` lado a lado no PC | Sim (2 cliques) / não |
+| `roleta.lobby` | Lobby do Arcade | `arcadeLobby()` em `roleta/screens/lobby.ts` | Card Arcade no Portão; fim da run | Perfil, `runs_v1`, conquistas do Arcade | Primeiro acesso (`roleta.lobby`); perfil com histórico (`:mid`); histórico cheio nos dois caminhos (`:full`); desempenho por caminho em cada card | Casca `.gate.jgate.jhub.rlobby`: pilha no celular (painel, cards Aventureiro e Ninja Experiente, Voltar); no desktop, painel e cards à esquerda e a dificuldade na coluna | Sim (1 clique) / não |
+| `roleta.origin` | Roletas de origem | `originScreen()` | Girar no lobby | RNG, `rollOrigin`, caminho do card do lobby (`ses.path`) | Antes, durante e depois dos giros (`rolled`); 1 a N roletas conforme a linhagem (elementos, kekkei genkai, jinchuuriki); chip da dificuldade escolhida (`:hardcore`); "Girar de novo" | `rwheel`: palco + coluna `rside` lado a lado no PC | Sim (2 cliques) / não |
 | `roleta.map` | Mapa do ciclo | `mapScreen(eventDone)` | Depois da origem e entre lutas | `camp.run`, vilão sorteado, `camp.log` | Botão "Evento" ou "Lutar" (`eventDone`); chip de ciclo só do ciclo 2; botão Pesos (equipar/tirar) só com o item; trilha com etapas feitas que expandem (`<details>`); categoria genin/chunin/jounin/chefe muda arte e selo | Ficha em painéis (`sheetPanels`) no PC; `sticky-cta` | Lab (campanha a partir de etapa) / não |
 | `roleta.event` | Evento pré-luta | `eventScreen()` | Botão Evento no mapa | RNG (`roletaPreFightEvents`, 7 eventos com peso, total 100) | Um subfluxo por evento (abaixo); Moeda viciada oferece girar de novo (`spinRoll`); resultado com efeito e HUD pulsando | `rwheel` | Não / não |
 | `roleta.event.training` | Treino | `eventScreen` case `training` | Evento sorteado | RNG | Escolha de foco elemental existe no código mas `focus` está sempre vazio (só a roleta roda) | — | Não / não |
@@ -104,7 +104,7 @@ Fluxo: Portão → lobby → nome → origem → (mapa → evento → luta → r
 | `roleta.relic` | Relíquia da vitória | `relicRewardScreen(cat)` | Vitória fora do chefe | RNG, categoria, relíquias que faltam | Roleta de raridade + roleta da relíquia; sem relíquia disponível: vira XP | `rwheel` | Não / não |
 | `roleta.chest` | Baú do chefe | `chestScreen(options)` | Vitória sobre o chefe | `run.bossChoice` (3 relíquias) | Nada escolhido (botão desligado) ou uma destacada com o card | `jrboss` (mesmo da Jornada) | Não / não |
 | `roleta.notice` | Aviso entre ciclos | `noticeScreen()` | Começo de cada ciclo depois do 1º | Ciclo, multiplicador | — | `rwheel` | Não / não |
-| `roleta.end` | Fim da run | `endScreen(won, ...)` | Derrota, vitória do ciclo 1 ou abandono | `camp` inteiro | Vitória (com ou sem "Seguir para o ciclo 2", que é só Hardcore), derrota, queda no modo infinito (ciclo ≥ 2, conta como vencida), abandonada; chip de recorde; Compartilhar (menu nativo ou cópia + toast) | `rend-l` + `rend-r` lado a lado no PC | Não / não |
+| `roleta.end` | Fim da run | `endScreen(won, ...)` | Derrota, vitória do ciclo 1 ou abandono | `camp` inteiro | Vitória (com ou sem "Seguir para o ciclo 2", que é só do Ninja Experiente e chega com o PR 3 do item 53), derrota, queda no modo infinito (ciclo ≥ 2, conta como vencida), abandonada; chip de recorde; Compartilhar (menu nativo ou cópia + toast) | `rend-l` + `rend-r` lado a lado no PC | Não / não |
 
 ### 2.3 Jornada
 
@@ -114,10 +114,10 @@ Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jorna
 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
-| `jornada.entry` | Entrada da Jornada | `entryScreen()` em `jornada/index.ts` | Cenário legado do UI Lab | Save, conquistas (`j_canonHard` libera Hardcore), recentes | Com ou sem card de progresso; Hardcore travado/liberado; com ou sem conquistas recentes; frase sorteada | Composição do Portão: `gate-main` + `gate-aside` | Sim (1 clique) / não |
-| `jornada.story.pick` | Modo História (composição do Portão) | `campaignScreen()` | Card História | `data.campaigns`, save, `jornada_runs_v1`, conquistas (`j_canonHard`, recentes) | Cards Naruto e Sasuke (em breve); coluna com o Progresso (Continuar) da História salva (`:saved`; com a Campanha também salva, `:other`), dificuldade e conquistas recentes; Hardcore travado ou aberto (`:full`); histórico para a janela (`:history`) | Painel de arte + cards + coluna; no celular, a pilha na ordem do HTML | Sim (2 cliques) / não |
+| `jornada.entry` | Entrada da Jornada | `entryScreen()` em `jornada/index.ts` | Cenário legado do UI Lab | Save, conquistas recentes | Com ou sem card de progresso; com ou sem conquistas recentes; frase sorteada | Composição do Portão: `gate-main` + `gate-aside` | Sim (1 clique) / não |
+| `jornada.story.pick` | Modo História (composição do Portão) | `campaignScreen()` | Card História | `data.campaigns`, save, `jornada_runs_v1`, conquistas recentes | Cards Naruto e Sasuke (em breve); coluna com o Progresso (Continuar) da História salva (`:saved`; com a Campanha também salva, `:other`), conquistas recentes; tudo liberado (`:full`); histórico para a janela (`:history`) | Painel de arte + cards + coluna; no celular, a pilha na ordem do HTML | Sim (2 cliques) / não |
 | `jornada.story.dialog` | Janela da perspectiva | `perspectiveDialog()` | Card Naruto ou Sasuke | Save, `jornada_runs_v1` | Arcos concluído, atual, próximo e ainda não alcançado; Continuar e Recomeçar com a História salva, Começar sem ela; Sasuke em breve (`:sasuke`); confirmação de sobrescrever save | Janela maior que as outras, centrada no PC | Sim (2 cliques) / não |
-| `jornada.path.setup` | Modo Campanha (composição da História) | `pathSetupScreen()` | Card Campanha | Conquistas (classes, `j_canonHard`, recentes), recorde, save | Cards Escolher a classe e Classe aleatória; coluna com o Continuar da Campanha salva (`:saved`; com a História também salva, `:other`), dificuldade, recorde e conquistas | Painel de arte + cards + coluna | Sim (2 cliques) / não |
+| `jornada.path.setup` | Modo Campanha (composição da História) | `pathSetupScreen()` | Card Campanha | Conquistas (classes, recentes), recorde, save | Cards Escolher a classe e Classe aleatória; coluna com o Continuar da Campanha salva (`:saved`; com a História também salva, `:other`), recorde e conquistas | Painel de arte + cards + coluna | Sim (2 cliques) / não |
 | `jornada.path.menu` | Cardápio de classes | `classMenuDialog()` | Card Escolher a classe | Conquistas (Uchiha/Hyuuga) | Classes abertas ou travadas (`:locked`); retrato e descrição da escolhida; elemento só no Comum, sem Sortear; Prodígio no Comum sem elemento | Janela maior, lista e destaque lado a lado no PC | Sim (2 cliques) / não |
 | `jornada.path.random` | Classe aleatória | `randomClassDialog()` | Card Classe aleatória | Conquistas (classes liberadas) | O que pode sair (retratos) e a recompensa; Sortear e começar leva à revelação "Sorteio da classe" com a relíquia | Janela | Sim (2 cliques) / não |
 | `jornada.path.reveal` | Revelação do herói | `revealScreen()` | Começar o Caminho Ninja | Run nova (RNG) | Elemento sorteado vs escolhido; prodígio sem elemento; Hyuuga sem elemento; 2º elemento do Uchiha; relíquia bônus de quem sorteou | Coluna centralizada | Não / não |
@@ -235,8 +235,8 @@ abandono (Roleta: `window.confirm`; Jornada: `confirmDialog`) e o compartilhar (
        │                    │              │
        ▼                    ▼              ▼
   casca + ritmo      Portão, Registro,  entrada/progresso
-  (todas as telas)   avatares, Hardcore  da Jornada, retomar
-                     liberado, classes
+  (todas as telas)   avatares,           da Jornada, retomar
+                     classes
 
   RNG (seed) ──► Roleta: origem → vilão → evento → acerto/dano → relíquia → baú
              └─► Jornada: run nova → mapa (Caminho) → RNG por parada → luta/minijogo/tesouro
@@ -257,7 +257,7 @@ Dependências entre telas (o que precisa ter acontecido antes):
 | Roleta: qualquer tela de run | `camp` montado (origem ou lab) |
 | `roleta.event.*` específico | Sorteio do evento (peso 10 a 25 num total de 100) |
 | `roleta.chest` | Vencer o chefe (fim do ciclo) |
-| `roleta.end` com "Seguir" | Vencer o ciclo 1 no Hardcore (que exige ter liberado o Hardcore) |
+| `roleta.end` com "Seguir" | Vencer o ciclo 1 como Ninja Experiente (o "continuar?" chega com o PR 3 do item 53) |
 | `roleta.notice` | Ciclo 2 em diante |
 | `jornada.trail` / `jornada.map` | Run da História / Caminho Ninja em andamento |
 | `jornada.story-relic` | Eventos específicos da História |
@@ -265,7 +265,7 @@ Dependências entre telas (o que precisa ter acontecido antes):
 | `jornada.talents` com ramos ocultos/abertos | Conquistas de conta e estágio da run |
 | `jornada.shop` com Purificar | Run amaldiçoada |
 | `jornada.end` com "Seguir ciclo" | Vencer o Caminho Ninja |
-| Classes Uchiha/Hyuuga, Hardcore da Jornada | Conquistas no perfil |
+| Classes Uchiha/Hyuuga | Conquistas no perfil |
 
 ## 5. Estados especiais
 
@@ -278,7 +278,7 @@ Estados que mudam muito a interface e valem um caso próprio no lab:
 5. **Faixa de tela**: celular estreito (≤ 380), celular, tablet (600–899), PC `DESK`, `WIDE`, e PC com altura baixa.
 6. **Toque vs ponteiro** (`pointer: coarse`): dicas e tamanhos.
 7. **Mood** (`mood('good'|'bad'|'neutral')`): muda o clima da tela depois de resultados.
-8. **Dificuldade**: chips e cores `diff-*`; Hardcore travado com cadeado.
+8. **Caminho**: chips e cores `diff-*` (Aventureiro e Ninja Experiente).
 9. **Ciclo infinito** (ciclo ≥ 2): chip de ciclo, fim "queda no infinito" em vez de derrota.
 10. **Perfil vazio vs cheio**: Portão sem recentes/progresso, Registro vazio, Bingo todo "desconhecido", poucos avatares.
 11. **Sem arte vs com arte**: cenário em CSS no lugar da ilustração.
@@ -311,7 +311,7 @@ Estados que mudam muito a interface e valem um caso próprio no lab:
 
 ### Difíceis de reproduzir
 
-- Fim de ciclo da Roleta com "Seguir para o ciclo 2" (Hardcore vencido) e a queda no infinito.
+- Fim de ciclo da Roleta com "Seguir para o ciclo 2" (Ninja Experiente vencido) e a queda no infinito.
 - Fim da Jornada em cada variante (cada final da História pelo flag, Caminho vencido, infinito, derrota).
 - Lição (derrota inevitável) e "tentar de novo" da Jornada.
 - Relíquia de história com troca; relíquia de evolução na escolha do chefe.

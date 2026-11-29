@@ -26,11 +26,11 @@ O design do jogo. Os números de balanceamento vivem em `src/data/` (`balance` e
 | [roleta/run.md](roleta/run.md) | Run do Roleta: ciclo por categoria, modo infinito, eventos, recompensa, itens e relíquias |
 | [roleta/combate.md](roleta/combate.md) | Combate enxuto do Roleta: turno, esquiva, efeitos, técnicas e kits |
 | [reserva/README.md](reserva/README.md) | O que ficou guardado do combate clássico e onde está escrito |
-| [roleta/campanha.md](roleta/campanha.md) | Ordem, eventos, encontros, invocações, exame, dificuldade, histórico |
+| [roleta/campanha.md](roleta/campanha.md) | Ordem, eventos, encontros, invocações, exame, caminhos, histórico |
 | [roleta/itens.md](roleta/itens.md) | Itens, bolsa e roleta de recompensa |
 | [jornada/README.md](jornada/README.md) | Visão geral, pilares, tipos de run, simulação, ordem de construção, pendências |
 | [jornada/historia.md](jornada/historia.md) | História: estágios, paradas, quem luta, vitórias especiais, eventos |
-| [jornada/run.md](jornada/run.md) | Tipos de run, paradas, eventos e minijogos, dificuldade, salvamento, mapa ramificado |
+| [jornada/run.md](jornada/run.md) | Tipos de run, paradas, eventos e minijogos, caminhos, salvamento, mapa ramificado |
 | [jornada/combate.md](jornada/combate.md) | Combate de equipe, ordem, ações, efeitos, levantar, bolsa, moveset, interface |
 | [jornada/personagens.md](jornada/personagens.md) | Fichas, técnicas e comportamento dos aliados |
 | [jornada/inimigos.md](jornada/inimigos.md) | Fichas e técnicas dos inimigos |

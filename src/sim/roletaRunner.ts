@@ -288,7 +288,7 @@ export function runRoletaRun(
   villainsById: Record<string, VillainDef>,
   rng: Rng,
   data: RoletaData,
-  difficulty: Difficulty = 'normal',
+  difficulty: Difficulty = 'adventurer',
   maxCycles = 1,
   progression = true,
   onFight?: RoletaFightHook,
@@ -326,9 +326,9 @@ export function runRoletaRun(
       cyclesWon++;
       if (cyclesWon >= maxCycles) return done(true, null);
       if (run.status === 'victory') {
-        // O modo infinito existe só no Hardcore.
-        if (!canContinueRoleta(run)) return done(true, null);
-        run = continueRoletaCycle(run);
+        // O modo infinito existe só no caminho de `r.infinite.difficulty`.
+        if (!canContinueRoleta(run, data)) return done(true, null);
+        run = continueRoletaCycle(run, data);
       }
     }
   }

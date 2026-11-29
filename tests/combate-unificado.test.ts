@@ -25,7 +25,7 @@ const fixed = (v: number) => () => v;
 const origin = (lineageId: string | null, elements: Origin['elements'] = [], extra: Partial<Origin> = {}): Origin => ({ lineageId, elements, jinchuuriki: false, ...extra });
 function battle(o: Origin, villainId = 'mizuki', over: Partial<RBattle['player']> = {}): RBattle {
   const p = { ...createRoletaPlayer(o, data), ...over };
-  return startRoletaBattle(p, scaleVillain(roletaVillainsById[villainId]!, 'normal', data.base), { playerStartsFirst: true }, data, fixed(0.5));
+  return startRoletaBattle(p, scaleVillain(roletaVillainsById[villainId]!, 'adventurer', data.base), { playerStartsFirst: true }, data, fixed(0.5));
 }
 const ctx = { kekkeiGenkai: gameData.kekkeiGenkai, beats: gameData.beats, elements: balance.elements };
 
@@ -319,7 +319,7 @@ describe('especificação de balanceamento dos clones (15/11/2026)', () => {
   });
 
   it('Jornada: no Caminho Ninja, o Comum de água luta com o Mizu Bunshin', () => {
-    const run = newGenericRun(7, 'normal', 'common', jdata, new Set(), null, 'water');
+    const run = newGenericRun(7, 'adventurer', 'common', jdata, new Set(), null, 'water');
     // Linha 0 do mapa: só lutas.
     const setup = battleSetup(chooseNode(run, nodeChoices(run)[0]!.id), jdata);
     expect(setup.allies[0]!.techniques).toContain('jMizuBunshin');

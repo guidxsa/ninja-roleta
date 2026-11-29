@@ -1,6 +1,5 @@
 // Modo Jornada no protótipo (docs/jornada/): início, trilha da História, paradas, talentos, moveset e
 // relíquias. As regras ficam em src/core/jornada; aqui só a interface. A run salva a cada parada.
-import type { Difficulty } from '../../src/core/difficulty';
 import { eventOptions, type EventEffect } from '../../src/core/jornada/events';
 import {
   afterWinRecovery,
@@ -94,7 +93,6 @@ const J = S.jornada;
 const U = J.ui;
 const G = J.genericStart;
 const M = J.map;
-const DIFFICULTIES = Object.keys(data.base.difficulty.multipliers) as Difficulty[];
 
 const STOP_ICONS: Record<string, string> = {
   story: 'scroll',
@@ -261,12 +259,6 @@ const cyclePct = (run: JRun) => Math.round((cycleEnemyMult(run, data) - 1) * 100
 /** Chip do ciclo no cabeçalho (só a partir do ciclo 2), com a força dos inimigos na dica. */
 const cycleChip = (run: JRun) => (run.cycle > 0 ? `<span class="chip jcycle"${tip(U.cycle(run.cycle + 1), U.cycleTip(cyclePct(run)))}>${icon('cycle')} ${U.cycle(run.cycle + 1)}</span>` : '');
 
-/** Recuperação depois de cada vitória na dificuldade (configuração da run, sem relíquias). */
-const recoveryLine = (d: Difficulty) => {
-  const r = data.j.run.afterWinRecovery[d]!;
-  return `${icon('heart')} ${J.start.recovery(r.hp, r.chakra)}`;
-};
-
 /**
  * Confirma trocar a run salva deste modo (o recorde dela conta antes) e libera o começo de uma nova. A salva não é apagada aqui:
  * a nova a substitui quando é salva pela primeira vez, então sair no meio (nome, revelação) não perde as duas.
@@ -287,7 +279,6 @@ function persist(host: JornadaHost, run: JRun): void {
 }
 
 export async function entryScreen(host: JornadaHost, saved: JRun | null): Promise<'continue' | 'story' | 'path' | 'back'> {
-  const box = difficultyBox(host);
   const hero = sceneMedia('jornada');
   const quote = J.start.quotes[Math.floor(Math.random() * J.start.quotes.length)]!;
   const root = show(
@@ -308,38 +299,11 @@ export async function entryScreen(host: JornadaHost, saved: JRun | null): Promis
       </div>
       <aside class="gate-aside">
         ${saved ? progressCard(saved) : ''}
-        ${box.html}
         ${recentSection(host)}
       </aside>
     </div>`),
   );
-  box.wire(root);
   return choose<'continue' | 'story' | 'path' | 'back'>(root);
-}
-
-/**
- * Dificuldade da Jornada (a mesma do Arcade: `ses.settings.difficulty`), nas telas da História e da Campanha. O Hardcore
- * fica travado até vencer a História no Difícil; a run salva guarda a dela, e a escolha vale para a próxima.
- */
-function difficultyBox(host: JornadaHost): { html: string; wire: (root: HTMLElement) => void } {
-  const hardcoreOk = host.unlocked().has('j_canonHard');
-  const diff = currentDifficulty(host);
-  const html = `<div class="difficulty-box parchment"><h3>${J.start.difficulty}</h3>
-          <div class="segmented">${DIFFICULTIES.map(
-            (d) => `<button class="btn seg diff-${d}" data-diff="${d}" aria-pressed="${d === diff}" ${d === 'hardcore' && !hardcoreOk ? 'disabled' : ''}>${d === 'hardcore' && !hardcoreOk ? `${icon('lock')} ` : ''}${S.difficulty[d].name}</button>`,
-          ).join('')}</div>
-          <p class="center small" data-recovery>${recoveryLine(diff)}</p>
-          <p class="muted center small">${hardcoreOk ? J.start.willOfFireNote : J.start.hardcoreLocked}</p></div>`;
-  const wire = (root: HTMLElement) =>
-    root.querySelector('.difficulty-box .segmented')!.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-diff]');
-      if (!b || b.disabled) return;
-      const d = b.dataset.diff as Difficulty;
-      host.setDifficulty(d);
-      root.querySelectorAll('[data-diff]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      root.querySelector('[data-recovery]')!.innerHTML = recoveryLine(d);
-    });
-  return { html, wire };
 }
 
 /** As 3 conquistas mais novas do perfil (coluna das telas da Jornada). */
@@ -379,12 +343,11 @@ const PERSPECTIVES = [
 
 /**
  * Modo História, na casca do Portão: o painel com a arte `jornada`, um card por perspectiva (Naruto; Sasuke em breve) e
- * a coluna com a run salva, a dificuldade e as conquistas recentes. O card abre a janela da perspectiva
+ * a coluna com a run salva e as conquistas recentes. A História é sempre no Aventureiro. O card abre a janela da perspectiva
  * (`perspectiveDialog`), com os arcos e o Começar. A ordem do HTML é a da tela (o celular não reordena, issue #95).
  */
 export async function campaignScreen(host: JornadaHost, saved: JRun | null): Promise<JRun | null> {
   const C = J.start.campaigns;
-  const box = difficultyBox(host);
   const records = loadJornadaRuns(host.storage);
   const quote = J.start.quotes[Math.floor(Math.random() * J.start.quotes.length)]!;
   const root = show(
@@ -398,13 +361,11 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null): Pro
       </div>
       <aside class="gate-aside">
         ${saved ? progressCard(saved) : ''}
-        ${box.html}
         ${recentSection(host)}
         <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
       </aside>
     </div>`),
   );
-  box.wire(root);
   for (;;) {
     const c = await choose<string>(root);
     if (c === 'back') return null;
@@ -414,7 +375,7 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null): Pro
     const pick = await perspectiveDialog(p, saved, records);
     if (pick === 'continue' && saved?.mode === 'canon') return saved;
     if (pick !== 'start' || !data.campaigns[p.id] || !(await replaceSaved(host, saved))) continue;
-    return newRun(host.nextSeed(), currentDifficulty(host), data, host.unlocked());
+    return newRun(host.nextSeed(), data.base.difficulty.cards.story, data, host.unlocked());
   }
 }
 
@@ -453,12 +414,6 @@ function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null,
   });
 }
 
-/** Dificuldade válida para começar (o Hardcore só depois de liberado). */
-function currentDifficulty(host: JornadaHost): Difficulty {
-  const d = host.difficulty();
-  return d === 'hardcore' && !host.unlocked().has('j_canonHard') ? 'normal' : d;
-}
-
 /** Herói da run que a escolha daria: o da classe, ou o Prodígio quando o Comum fica sem elemento. */
 function choiceHero(classId: string, element: ElementChoice): string {
   const def = data.generic.classes.find((c) => c.id === classId);
@@ -468,11 +423,11 @@ function choiceHero(classId: string, element: ElementChoice): string {
 
 /**
  * Campanha (Caminho Ninja), na composição da História: o painel com a arte e os três estágios, dois cards (Escolher a
- * classe, que abre o cardápio, e Classe aleatória, que abre a janela da recompensa) e a coluna com a run salva, a
- * dificuldade, o recorde e as conquistas recentes. Depois do Começar, a revelação.
+ * classe, que abre o cardápio, e Classe aleatória, que abre a janela da recompensa) e a coluna com a run salva, o recorde
+ * e as conquistas recentes. Escolher a classe é o Aventureiro; a Classe aleatória, o Ninja Experiente (decisoes.md, item
+ * 53). Depois do Começar, a revelação.
  */
 export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Promise<JRun | null> {
-  const box = difficultyBox(host);
   const mine = saved?.mode === 'generic';
   const stages = `<div class="parchment gate-quote jpath-stages-card"><h3>${J.start.pathStages}</h3>
       <ol class="jpath-stages">${data.generic.stages.map((g, i) => `<li><span class="seal ghost">${ARC_NUMERALS[i] ?? i + 1}</span>${J.stages[g.id] ?? g.id}</li>`).join('')}</ol></div>`;
@@ -487,14 +442,12 @@ export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Pr
       </div>
       <aside class="gate-aside">
         ${saved ? progressCard(saved) : ''}
-        ${box.html}
         ${bestLine(host)}
         ${recentSection(host)}
         <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
       </aside>
     </div>`),
   );
-  box.wire(root);
   for (;;) {
     const c = await choose<'pick' | 'random' | 'continue' | 'back'>(root);
     if (c === 'back') return null;
@@ -507,11 +460,11 @@ export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Pr
       const pick = await classMenuDialog(host, mine);
       if (!pick || !(await replaceSaved(host, saved))) continue;
       await host.ensurePlayerName();
-      run = newGenericRun(host.nextSeed(), currentDifficulty(host), pick.classId, data, host.unlocked(), null, pick.classId === 'common' ? pick.element : 'random');
+      run = newGenericRun(host.nextSeed(), data.base.difficulty.cards.campaign.pick, pick.classId, data, host.unlocked(), null, pick.classId === 'common' ? pick.element : 'random');
     } else {
       if (!(await randomClassDialog(host, mine)) || !(await replaceSaved(host, saved))) continue;
       await host.ensurePlayerName();
-      run = newRandomGenericRun(host.nextSeed(), currentDifficulty(host), data, host.unlocked());
+      run = newRandomGenericRun(host.nextSeed(), data.base.difficulty.cards.campaign.random, data, host.unlocked());
     }
     await revealScreen(host, run);
     return run;

@@ -30,11 +30,6 @@ export const jornadaHost: JornadaHost = {
     const name = (id: string) => S.jornada.achievements.list[id]?.name ?? S.achievements.list[id]?.name ?? id;
     ids.forEach((id, i) => setTimeout(() => toast(S.achievements.unlocked(name(id)), 'medal'), i * 2800));
   },
-  difficulty: () => ses.settings.difficulty,
-  setDifficulty: (d) => {
-    ses.settings.difficulty = d;
-    saveSettings();
-  },
   mood,
   ensurePlayerName,
   playerName: () => ses.profile.playerName ?? '',

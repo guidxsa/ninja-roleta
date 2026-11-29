@@ -1,4 +1,4 @@
-// Valor marginal medido de cada relíquia na Jornada (pontos de vitória no Difícil, média da História e do Comum;
+// Valor marginal medido de cada relíquia na Jornada (pontos de vitória no Ninja Experiente, média da História e do Comum;
 // `npm run sim:jornada -- 400 2 --reliquias`, medição da v0.79.0). O bot da loja e do baú do chefe escolhe por esta
 // tabela (v0.82.0, J6), não pela mais barata. Relíquia fora da tabela vale `DEFAULT_RELIC_VALUE`.
 export const DEFAULT_RELIC_VALUE = 3;

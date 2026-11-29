@@ -55,7 +55,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`.padStart(5);
 const difficulties = Object.keys(gameData.balance.difficulty.multipliers) as Difficulty[];
 
 // `--reliquias` (docs/balanceamento/benchmark.md): valor marginal de cada relíquia do Roleta, dada no começo da run, no
-// Comum do Médio (a vitória perto de 50% mostra melhor a diferença). As mesmas seeds em todas as medidas.
+// Comum do Ninja Experiente (a vitória perto de 50% mostra melhor a diferença). As mesmas seeds em todas as medidas.
 if (process.argv.includes('--reliquias')) {
   const common = origins[0]!;
   const seed = arg('seed', 1);
@@ -65,14 +65,14 @@ if (process.argv.includes('--reliquias')) {
     const r2 = createRng(seed);
     let wins = 0;
     for (let i = 0; i < runs; i++) {
-      const p0 = createRoletaPlayer(made[i]!, roletaData, 'normal');
+      const p0 = createRoletaPlayer(made[i]!, roletaData, 'expert');
       const p = give ? gainRoletaRelic(p0, give, roletaData) : p0;
-      if (runRoletaRun(p, villainsById, r2, roletaData, 'normal', 1, progression).won) wins++;
+      if (runRoletaRun(p, villainsById, r2, roletaData, 'expert', 1, progression).won) wins++;
     }
     return (wins / runs) * 100;
   };
   const base = rate(null);
-  console.log(`\nValor marginal das relíquias do Roleta · Comum · Médio · ${runs} runs · linha de base ${base.toFixed(1)}%`);
+  console.log(`\nValor marginal das relíquias do Roleta · Comum · Ninja Experiente · ${runs} runs · linha de base ${base.toFixed(1)}%`);
   console.log('relíquia | classificação | categoria | Δ');
   for (const r of roletaData.relics) console.log(`${r.id} | ${r.tier} | ${relicCategory(r.roleta ?? r)} | ${(rate(r.id) - base).toFixed(1)}`);
   console.log('');

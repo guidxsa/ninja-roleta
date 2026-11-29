@@ -39,7 +39,7 @@ export const jornadaBalance = {
     // Kits: valor curado.
     hpKit: 35,
     chakraKit: 12,
-    // Vontade do Fogo (só no Fácil e por relíquia): levanta o protagonista com esta fração do HP.
+    // Vontade do Fogo (pelo caminho e por relíquia): levanta o protagonista com esta fração do HP.
     willOfFireHpPct: 0.5,
   },
 
@@ -66,20 +66,18 @@ export const jornadaBalance = {
     // Aliado que caiu na luta volta para a próxima com esta fração do HP.
     downedAllyReturnPct: 0.3,
     restHeal: { hp: 40, chakra: 12 },
-    // Recuperação de HP e chakra de cada membro da equipe depois de cada vitória, pela dificuldade (configuração da run).
+    // Recuperação de HP e chakra de cada membro da equipe depois de cada vitória, pelo caminho (configuração da run).
     // Relíquias como o Cupom do Ichiraku somam a ela.
     afterWinRecovery: {
-      easy: { hp: 35, chakra: 10 },
-      normal: { hp: 25, chakra: 8 },
-      hard: { hp: 20, chakra: 6 },
-      hardcore: { hp: 15, chakra: 5 },
+      adventurer: { hp: 25, chakra: 8 },
+      expert: { hp: 20, chakra: 6 },
     } as Record<string, { hp: number; chakra: number }>,
     // Ryō com que toda run começa (História e Caminho Ninja), uma vez só, ao criar a run (v0.69.0).
     startRyo: 60,
     bagLimit: 5,
     startConsumables: { hpKit: 1, chakraKit: 1 } as Record<string, number>,
-    // Vontades do Fogo por dificuldade, até o Difícil (v0.77.0): recomeçam uma luta perdida. O Hardcore não tem.
-    willOfFire: { easy: 2, normal: 1, hard: 1, hardcore: 0 } as Record<string, number>,
+    // Vontades do Fogo por caminho (v0.77.0): recomeçam uma luta perdida.
+    willOfFire: { adventurer: 2, expert: 1 } as Record<string, number>,
   },
 
   // Recompensa por tipo de luta (docs/jornada/progressao.md).
@@ -153,29 +151,29 @@ export const jornadaBalance = {
     goalWeight: 2,
   },
 
-  // Modo infinito do Caminho Ninja, só no Hardcore (docs/jornada/run.md#modo-infinito): os inimigos ficam × dificuldade
-  // × enemyCycleMult ^ ciclo, com o ciclo contando do 0. Rascunho: a simulação decide e o usuário ajusta.
-  infinite: { enemyCycleMult: 1.5, difficulty: 'hardcore' as Difficulty },
+  // Modo infinito do Caminho Ninja (docs/jornada/run.md#modo-infinito): os inimigos ficam × caminho × enemyCycleMult ^
+  // ciclo, com o ciclo contando do 0. `difficulty`: o caminho que continua depois do chefe final; nenhum até o
+  // "continuar?" do Ninja Experiente (decisoes.md, item 53, PR 3).
+  infinite: { enemyCycleMult: 1.5, difficulty: null as Difficulty | null },
 
-  // Força dos inimigos da Jornada por dificuldade (própria: o Roleta usa a dele). Multiplica HP, ataques e resistências.
-  // Calibrada com o bot na v0.51.0 (docs/registro.md); antes de a Jornada ter a própria, o dano contava o fator duas vezes.
-  // v0.65.0 (aprovado pelo usuário): tudo um pouco mais forte, e o Hardcore separado do Difícil.
-  enemyStrength: { easy: 1, normal: 1.25, hard: 1.4, hardcore: 1.5 } as Record<Difficulty, number>,
-  // História: multiplica por cima da dificuldade (v0.65.0). A trilha fixa e os aliados fortes deixavam a História bem
-  // mais fácil que o Caminho Ninja na mesma dificuldade.
+  // Força dos inimigos da Jornada por caminho (própria: o Arcade usa a dele). Multiplica HP, ataques e resistências.
+  // Histórico da calibração em docs/registro.md (v0.51.0, v0.65.0).
+  enemyStrength: { adventurer: 1, expert: 1.4 } as Record<Difficulty, number>,
+  // História: multiplica por cima do caminho (v0.65.0). A trilha fixa e os aliados fortes deixavam a História bem
+  // mais fácil que o Caminho Ninja no mesmo caminho.
   // v0.68.0 (escolhido pelo usuário): a cronologia nova tirou 5 lutas de desgaste; 1,1 → 1,2.
   storyStrength: 1.2,
   // Força por estágio da História, por cima da `storyStrength` (v0.82.0, H1 aprovado pelo usuário). Calibrada junto do
-  // XP 100 + 30 (J5) e do bot novo da loja (J6): o ponto de partida 0,9 / 0,95 / 1,25 / 1,3 deixava o Médio em 100%.
+  // XP 100 + 30 (J5) e do bot novo da loja (J6): histórico em docs/registro.md.
   // As derrotas ficam quase todas nos estágios 1 e 2; o fim quase não pesa (×2 nele muda ~4 pontos). Proposta para o
   // usuário (tabela em docs/registro.md).
   storyStageStrength: [1.15, 1.2, 1.7, 1.9] as readonly number[],
-  // J1 (diagnóstico 2, v0.88.0, escolhido pelo usuário): força por estágio própria de uma dificuldade, no lugar da de
-  // cima (sem a chave, vale a de cima). O Difícil com 1,05 / 1,1 nos estágios 1 e 2: 20% → ~54% de vitória do bot.
-  storyStageStrengthBy: { hard: [1.05, 1.1, 1.7, 1.9], hardcore: [1.04, 1.08, 1.7, 1.9] } as Partial<Record<Difficulty, readonly number[]>>,
+  // J1 (diagnóstico 2, v0.88.0, escolhido pelo usuário): força por estágio própria de um caminho, no lugar da de cima
+  // (sem a chave, vale a de cima).
+  storyStageStrengthBy: { expert: [1.05, 1.1, 1.7, 1.9] } as Partial<Record<Difficulty, readonly number[]>>,
   // J2 (diagnóstico 2, v0.88.0, aprovado pelo usuário): perfil por estágio da História, por cima da força: `hp`
   // multiplica HP, resistências e cura; `offense`, os ataques. 1 / 1 é a força igual em tudo. O estágio 3 (Sannin) era
-  // maratona sem risco (21 rodadas, 6 de dano recebido por rodada no Médio); com menos HP e mais ataque, ~8 e ~14.
+  // maratona sem risco (21 rodadas, 6 de dano recebido por rodada); com menos HP e mais ataque, ~8 e ~14.
   storyStageShape: [
     { hp: 1, offense: 1 },
     { hp: 1, offense: 1 },
@@ -183,13 +181,13 @@ export const jornadaBalance = {
     { hp: 1, offense: 1 },
   ] as readonly { hp: number; offense: number }[],
   // J3 (diagnóstico 2, C1; v0.88.1, escolhido pelo usuário): força por estágio do Caminho Ninja, por cima da dificuldade
-  // (e do ciclo do infinito). Menos no começo, mais no fim: o Médio caiu de 78–89% para 61–70% nas quatro classes.
+  // (e do ciclo do infinito). Menos no começo, mais no fim (registro, v0.88.1).
   genericStageStrength: [0.95, 1.05, 1.25] as readonly number[],
   // Rebalanceamento para a meta 90/65/40/15 (v0.95.0, decisoes.md): força por dificuldade própria de cada tipo de run,
   // por cima de `enemyStrength` (a História e o Caminho Ninja reagem diferente ao mesmo degrau). Calibrada pela simulação.
   difficultyMult: {
-    story: { easy: 1.26, normal: 1.05, hard: 1.04, hardcore: 1 } as Record<Difficulty, number>,
-    generic: { easy: 1.24, normal: 1.11, hard: 1.08, hardcore: 1.04 } as Record<Difficulty, number>,
+    story: { adventurer: 1.34, expert: 1.04 } as Record<Difficulty, number>,
+    generic: { adventurer: 1.38, expert: 1.05 } as Record<Difficulty, number>,
   },
   // H3 (v0.82.0): cada cena presenciada do estágio 3 da História (índice 2) dá este ryō a mais.
   storyWitnessRyo: { stageIndex: 2, ryo: 20 },
@@ -208,7 +206,7 @@ export const jornadaBalance = {
     kunai: {
       throws: 3,
       winPoints: 4,
-      center: { easy: 0.16, normal: 0.12, hard: 0.1, hardcore: 0.08 },
+      center: { adventurer: 0.16, expert: 0.1 },
       ring: 0.12,
       periodTicks: 36,
       speedUp: 0.15,
@@ -218,13 +216,13 @@ export const jornadaBalance = {
       relicCenterMax: 0.06,
       // Sem pressa: 12 posições em ordem sorteada; pode passar esta quantidade de vezes por kunai.
       calmPositions: 12,
-      calmSkips: { easy: 4, normal: 3, hard: 2, hardcore: 2 },
+      calmSkips: { adventurer: 4, expert: 2 },
     },
     // Andar sobre a água: ficar `ticks` com o ponteiro na faixa; perde com mais de `tolerance` ticks fora.
     water: {
       ticks: 160,
-      band: { easy: 0.3, normal: 0.25, hard: 0.22, hardcore: 0.18 },
-      tolerance: { easy: 40, normal: 30, hard: 24, hardcore: 20 },
+      band: { adventurer: 0.3, expert: 0.22 },
+      tolerance: { adventurer: 40, expert: 24 },
       fall: 0.007,
       tap: 0.075,
       waveEvery: [12, 24] as readonly [number, number],
@@ -234,7 +232,7 @@ export const jornadaBalance = {
       chakraBand: 0.01,
       chakraBandMax: 0.06,
       // Sem pressa: 10 passos; subir, manter ou descer `calmStep`. A direção da próxima onda é anunciada; a força (entre
-      // `calmWaveMin` e `calmWaveMax`) só aparece depois da escolha. Jogando bem: ~88/78/69/50% do Fácil ao Hardcore.
+      // `calmWaveMin` e `calmWaveMax`) só aparece depois da escolha. Jogando bem, a chance cai do Aventureiro para o Ninja Experiente.
       calmSteps: 10,
       calmMaxOut: 2,
       calmStep: 0.1,
@@ -243,9 +241,9 @@ export const jornadaBalance = {
     },
     // O clone verdadeiro: figuras, trocas e ticks por troca.
     clone: {
-      figures: { easy: 3, normal: 4, hard: 4, hardcore: 5 },
-      swaps: { easy: 4, normal: 5, hard: 7, hardcore: 8 },
-      swapTicks: { easy: 14, normal: 12, hard: 10, hardcore: 9 },
+      figures: { adventurer: 3, expert: 4 },
+      swaps: { adventurer: 4, expert: 7 },
+      swapTicks: { adventurer: 14, expert: 10 },
       // Gancho de status: protagonista com dōjutsu vê o fluxo a troca toda; um aliado com dōjutsu dá um brilho no meio.
       eyes: ['sasuke', 'uchihaNinja', 'uchihaGenin', 'uchihaGeninB', 'hyuugaNinja', 'hyuugaGenin', 'hyuugaGeninB', 'nejiAlly'] as readonly string[],
     },
@@ -254,7 +252,7 @@ export const jornadaBalance = {
       rounds: 3,
       toWin: 2,
       signalTicks: [30, 80] as readonly [number, number],
-      windowMs: { easy: 900, normal: 700, hard: 550, hardcore: 450 },
+      windowMs: { adventurer: 900, expert: 550 },
       windowMinMs: 400,
       // Gancho de status: +`speedMs` por ponto de speed do protagonista acima de `speedBase` (até `speedMsMax`).
       speedBase: 10,
@@ -262,12 +260,12 @@ export const jornadaBalance = {
       speedMsMax: 150,
       // Sem pressa: 5 páginas por rodada; uma é a distração de verdade e `calmDecoys` só parecem.
       calmPages: 5,
-      calmDecoys: { easy: 1, normal: 1, hard: 1, hardcore: 2 },
+      calmDecoys: { adventurer: 1, expert: 1 },
     },
     // Chance do bot da simulação ganhar (scripts/sim-jornada.ts): os de selos e o jokenpô ficam nos 60% de sempre.
     botWin: {
       flat: 0.6,
-      timed: { easy: 0.65, normal: 0.6, hard: 0.55, hardcore: 0.5 },
+      timed: { adventurer: 0.65, expert: 0.55 },
     },
   },
 

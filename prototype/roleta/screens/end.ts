@@ -27,8 +27,8 @@ export async function endScreen(won: boolean, stoppedAt: string | null, record =
   (good ? victory : defeat)();
   const title = abandoned ? RR.abandoned : won ? S.ui.victoryTitle : infinite ? RR.infiniteOver : S.ui.defeatTitle;
   const pct = Math.round(rdata.r.infinite.perCycle * (c.run.cycle + 1) * 100);
-  // O modo infinito existe só no Hardcore: nas outras dificuldades, a vitória encerra a run.
-  const canGo = won && canContinueRoleta(getRun());
+  // O modo infinito existe só no caminho de `r.infinite.difficulty`: nos outros, a vitória encerra a run.
+  const canGo = won && canContinueRoleta(getRun(), rdata);
   const cont = canGo
     ? `<button class="btn primary big" data-choice="continue"${tip(RR.nextCycle(c.run.cycle + 2), RR.nextCycleTip(pct))}>${icon('cycle')} ${RR.nextCycle(c.run.cycle + 2)}</button>`
     : '';
@@ -46,7 +46,7 @@ export async function endScreen(won: boolean, stoppedAt: string | null, record =
       ${stoppedAt ? `<p class="center">${S.ui.defeatBy(stoppedAt)}</p>` : ''}
       <p class="center">${RR.reached(c.run.cycle + 1, c.run.wins)}${record ? ` <span class="chip jrecord">${icon('medal')} ${RR.record}</span>` : ''}</p>
       ${c.player.revivesUsed > 0 ? `<p class="center muted">${S.ui.revivesUsed(c.player.revivesUsed)}</p>` : ''}
-      ${won && !canGo ? `<p class="center muted small">${icon('lock')} ${RR.infiniteHardcoreOnly}</p>` : ''}
+      ${won && !canGo ? `<p class="center muted small">${icon('lock')} ${RR.infiniteExpertOnly}</p>` : ''}
       </div>
       <div class="rend-r">
       ${stageTrail(c.run)}

@@ -457,9 +457,9 @@ function stopFromNode(run: JRun, data: JornadaData): StopDef {
   }
   if (kind === 'elite') {
     let enemies = pickFrom(stage.elites, rng);
-    // Elite rara (Itachi e Kisame): nunca no 1º ciclo do Fácil.
+    // Elite rara (Itachi e Kisame): nunca no 1º ciclo do Aventureiro.
     const rare = stage.rareElite;
-    if (rare && !(run.difficulty === 'easy' && run.cycle === 0) && rng() < rare.chance) enemies = rare.enemies;
+    if (rare && !(run.difficulty === 'adventurer' && run.cycle === 0) && rng() < rare.chance) enemies = rare.enemies;
     return { kind: 'elite', id, enemies, ...extras(enemies) };
   }
   if (kind === 'boss') {
@@ -957,7 +957,7 @@ function advanceNode(run: JRun, data: JornadaData): void {
   run.map = generateMap(stopRng(run, 31), data);
 }
 
-/** O modo infinito existe só no Caminho Ninja e no Hardcore: a run vencida pode seguir para o próximo ciclo. */
+/** O modo infinito existe só no Caminho Ninja, no caminho de `infinite.difficulty`: a run vencida segue para o próximo ciclo. */
 export const canContinueCycle = (run: JRun, data: JornadaData) => run.mode === 'generic' && run.status === 'victory' && run.difficulty === data.j.infinite.difficulty;
 
 /**

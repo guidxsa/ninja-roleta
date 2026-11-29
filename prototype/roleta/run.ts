@@ -105,7 +105,7 @@ export async function runCampaign(): Promise<void> {
       track({ status: 'victory', cycle: 0, fights: c.run.wins });
       checkAchievements('victory', null);
       if ((await endScreen(true, null, record)) !== 'continue') return;
-      setRun(continueRoletaCycle(getRun()));
+      setRun(continueRoletaCycle(getRun(), rdata));
     } else {
       // Do 2º ciclo em diante, o próximo emenda sozinho.
       track({ cycle: c.run.cycle, fights: c.run.wins });

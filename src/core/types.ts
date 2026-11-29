@@ -261,8 +261,10 @@ export interface VillainDef {
   techniques: VillainTechnique[];
   /** Passiva única do vilão. */
   passive?: VillainPassive;
-  /** Versão da passiva no modo hardcore (substitui `passive`). */
-  hardcorePassive?: VillainPassive;
+  /**
+   * Versão cruel da passiva, guardada para os modificadores por ciclo (docs/decisoes.md, item 53). Nenhum caminho a usa.
+   */
+  cruelPassive?: VillainPassive;
   behavior?: VillainBehavior;
   /** Retrato emprestado (Roleta, vilões vindos da Jornada): `ninja:<clã>` ou `villain:<id>`. Sem o campo: o desenho do id. */
   portrait?: string;
@@ -289,7 +291,7 @@ export type VillainPassive =
   /** Espelhos: `actions` ações por turno, cada uma com `damageMult` do dano. */
   | { kind: 'mirrors'; actions: number; damageMult: number }
   /** Névoa oculta: começa a luta na névoa; a chance de erro do jogador × `evasionMult`.
-   * `lastStand` (hardcore): ao tomar o golpe fatal, volta com parte do HP, mais forte e fazendo sangrar. */
+   * `lastStand` (passiva cruel): ao tomar o golpe fatal, volta com parte do HP, mais forte e fazendo sangrar. */
   | {
       kind: 'mist';
       turns: number;
@@ -297,7 +299,7 @@ export type VillainPassive =
       lastStand?: { healPct: number; damageMult: number };
     }
   /** Jinchuuriki ou marca da maldição. `resistanceMult` vale a luta toda.
-   * `monster` (Gaara no hardcore): ao ser derrotado pela 1ª vez, volta na forma do bijuu com `healPct` do HP,
+   * `monster` (Gaara na passiva cruel): ao ser derrotado pela 1ª vez, volta na forma do bijuu com `healPct` do HP,
    * troca as técnicas pelas de monstro e fica com os multiplicadores do manto até morrer (sem custo nem cura). */
   | {
       kind: 'cloak';
@@ -308,12 +310,12 @@ export type VillainPassive =
       resistanceMult?: Partial<Resistances>;
       monster?: { healPct: number; techniques: VillainTechnique[]; reactions?: ReactionWeights };
     }
-  /** Bisturi: crítico extra e críticos fazem sangrar; no hardcore todos os golpes sangram e furam a resistência. */
+  /** Bisturi: crítico extra e críticos fazem sangrar; na versão cruel, todos os golpes sangram e furam a resistência. */
   | { kind: 'scalpel'; critBonus: number; bleedOnHit?: boolean; resistancePierce?: number }
   /** Insano: cobra (veneno nos acertos). Abaixo do limiar de HP, se não for derrotado em `killWindow`
    * rodadas, revive com `revivePct` do HP máximo, até `maxRevives` vezes por luta (omitido = sem limite).
-   * `revivesByDifficulty`: o limite por dificuldade (`scaleVillain` o copia para `maxRevives`; sem
-   * escala, vale o do normal). `critImmune` (hardcore): não recebe acerto crítico. */
+   * `revivesByDifficulty`: o limite por caminho (`scaleVillain` o copia para `maxRevives`).
+   * `critImmune` (passiva cruel): não recebe acerto crítico. */
   | {
       kind: 'insane';
       snakeBonus: number;
@@ -321,7 +323,7 @@ export type VillainPassive =
       killWindow: number;
       revivePct: number;
       maxRevives?: number;
-      revivesByDifficulty?: { easy: number; normal: number; hard: number };
+      revivesByDifficulty?: { adventurer: number; expert: number };
       critImmune?: boolean;
     };
 

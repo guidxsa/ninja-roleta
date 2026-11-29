@@ -176,7 +176,7 @@ export function runCampaign(
   villainsById: Record<string, VillainDef>,
   rng: Rng,
   data: GameData,
-  difficulty: Difficulty = 'normal',
+  difficulty: Difficulty = 'adventurer',
   options: CampaignOptions = {},
 ): CampaignResult {
   let player = initial;

@@ -21,7 +21,7 @@ Conferido no `staging` (`cb31db3`):
 - A dificuldade do Arcade se escolhe na tela de origem, depois das roletas (`prototype/roleta/screens/origin.ts`, bloco `#after`); trocar refaz `withDifficulty` e `newRoletaRun` sobre o jogador já sorteado. O Hardcore cai para o padrão quando ainda não foi liberado (`hardcoreUnlocked()`).
 - Dados já prontos: `difficultyStats()` (`prototype/gate.ts`, HTML com runs, vitórias, % e melhor ciclo por dificuldade), `bestRoletaCycle()` e `originRecords()` (`src/state/profile.ts`), `loadRuns()` (`runs_v1`, mais recente primeiro) e `profile.achievements` (id → data). As conquistas do Arcade são as de `src/data/achievements.ts`; o `recentAchievements` do host da Jornada só sabe filtrar as da Jornada.
 - Modelo de composição: as telas da História e da Campanha (PRs #94 e #98) usam a casca do Portão `.screen.gate.jgate.jhub` — `gate-main` com o painel de arte (`gate-banner`, letreiro "Modo …") e os cards, e a `gate-aside` com a dificuldade, a run salva e as conquistas recentes. O usuário aprovou essa composição ("me agradou muito", 27/11).
-- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual.md#roleta-no-pc), [docs/roleta/run.md](../roleta/run.md#dificuldade-e-histórico), [docs/roleta/campanha.md](../roleta/campanha.md#dificuldade), [fluxo.md](../processo/fluxo.md) e [delegacao.md](../processo/delegacao.md).
+- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual.md#roleta-no-pc), [docs/roleta/run.md](../roleta/run.md#caminhos-e-histórico), [docs/roleta/campanha.md](../roleta/campanha.md#caminhos), [fluxo.md](../processo/fluxo.md) e [delegacao.md](../processo/delegacao.md).
 
 ## Plano
 
@@ -34,7 +34,7 @@ Conferido no `staging` (`cb31db3`):
 4. **Origem** (`origin.ts`): sai o `.difficulty-box`; a run nasce com a dificuldade do lobby (o Hardcore travado continua caindo para o padrão) e a tela mostra um chip da dificuldade (`diffChip`) junto do Re-rolar e do Começar.
 5. **CSS mínimo** (`prototype/styles/roleta-lobby.css`, importado no `index.css`), só com tokens: a ordem das peças no celular (a `.jgate` usa `display: contents` na coluna), o bloco de começar e as listas compactas. O resto vem da casca `.jhub`.
 6. **UI Lab**: cenários `roleta.lobby` (perfil vazio), `roleta.lobby:mid` e `roleta.lobby:full` (Hardcore liberado, histórico e conquistas), com fixtures de `runs_v1` quando faltar; `roleta.origin` passa a mostrar o chip.
-7. **Docs**: [run.md](../roleta/run.md#dificuldade-e-histórico) e [campanha.md](../roleta/campanha.md#dificuldade) (a dificuldade se escolhe no lobby), [visual.md](../visual.md) (lobby do Arcade e o sorteio da origem sem a dificuldade), o `SCREEN_INVENTORY` (árvore da navegação e a linha da tela) e o fragmento `changelog.d/arcade-lobby.md` com `peso: alto`.
+7. **Docs**: [run.md](../roleta/run.md#caminhos-e-histórico) e [campanha.md](../roleta/campanha.md#caminhos) (a dificuldade se escolhe no lobby), [visual.md](../visual.md) (lobby do Arcade e o sorteio da origem sem a dificuldade), o `SCREEN_INVENTORY` (árvore da navegação e a linha da tela) e o fragmento `changelog.d/arcade-lobby.md` com `peso: alto`.
 8. **PR** para o `staging` com a seção **Briefing visual para o Codex**.
 
 ## Fica para o Codex (segunda branch, depois do merge)

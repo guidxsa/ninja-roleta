@@ -46,7 +46,7 @@ describe('auditoria de luta', () => {
 
   it('Roleta: entrada e dano dos dois lados', () => {
     const p = createRoletaPlayer({ lineageId: null, elements: ['fire'], jinchuuriki: false }, roletaData);
-    const v = scaleVillain(roletaVillainsById.mizuki!, 'normal', roletaData.base);
+    const v = scaleVillain(roletaVillainsById.mizuki!, 'adventurer', roletaData.base);
     const rng = createRng(5);
     const start = startRoletaBattle({ ...p, hp: Math.floor(p.maxHp / 2) }, v, {}, roletaData, rng);
     let s = start;

@@ -20,7 +20,7 @@ import { roletaData as rdata } from '../../src/data/roleta/index';
 import { type RTechniqueDef } from '../../src/data/roleta/techniques';
 import { roletaVillainsById as villainsById } from '../../src/data/roleta/villains';
 import { ptBR as S } from '../../src/data/strings/ptBR';
-import { achievementsFromHistory, saveProfile, syncHardcoreUnlock, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
+import { achievementsFromHistory, saveProfile, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
 import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state/runHistory';
 import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia } from '../art';
 import { type Mood, mood } from '../audio';
@@ -289,18 +289,6 @@ export function backfillProfile() {
   saveProfile(ses.storage, ses.profile);
 }
 
-/**
- * Hardcore liberado: guardado no perfil (o histórico tem só as últimas runs). Toda run passa pela tela da origem, então
- * a vitória que libera é vista aqui enquanto ainda está no histórico.
- */
-export function hardcoreUnlocked(): boolean {
-  const next = syncHardcoreUnlock(ses.profile, loadRuns(ses.storage), data.balance.difficulty.hardcoreUnlockedBy);
-  if (next !== ses.profile) {
-    ses.profile = next;
-    saveProfile(ses.storage, ses.profile);
-  }
-  return Boolean(ses.profile.hardcoreUnlocked);
-}
 
 /** Uma luta da campanha: entra nas estatísticas da run e no Livro Bingo. */
 export function noteFight(villainId: string, exam: boolean, battle: RBattle) {

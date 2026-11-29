@@ -14,13 +14,15 @@ Três modos, cada um com uma finalidade:
 
 | Modo | Finalidade | Como se joga |
 |---|---|---|
-| **Roleta** | Rápido e simples: uma sessão curta no celular (lutas de poucas rodadas, combate explosivo) | Origem sorteada; kit de 1 passiva que evolui com o nível e 2–3 técnicas-chave, sem ativas para gerenciar; ciclo de 6 lutas com evento e relíquia sorteados; infinito no Hardcore |
+| **Roleta** | Rápido e simples: uma sessão curta no celular (lutas de poucas rodadas, combate explosivo) | Origem sorteada; kit de 1 passiva que evolui com o nível e 2–3 técnicas-chave, sem ativas para gerenciar; ciclo de 6 lutas com evento e relíquia sorteados; infinito no Ninja Experiente |
 | **História** (Jornada) | Longa e narrativa: viver a história do Naruto | Linear, segue o mangá; equipe, roteiro de luta, cenas e treinos; a rejogabilidade vem da variedade de talentos |
-| **Caminho Ninja** (Jornada) | Roguelike de builds | Classe e elemento escolhidos, mapa ramificado, relíquias, loja e árvore; a rejogabilidade vem dos inimigos, dos caminhos e das builds; infinito no Hardcore |
+| **Caminho Ninja** (Jornada) | Roguelike de builds | Classe e elemento escolhidos, mapa ramificado, relíquias, loja e árvore; a rejogabilidade vem dos inimigos, dos caminhos e das builds; infinito no Ninja Experiente |
 
 História e Caminho Ninja dividem o combate de equipe, a loja, as relíquias e as árvores (a run da Jornada é salva a cada parada). Em desenvolvimento: campanha do Sasuke e outras classes na Jornada.
 
-**Meta de vitória do bot** (por origem ou classe, ±5): Fácil 90%, Médio 65%, Difícil 40%, Hardcore 15% ([docs/decisoes.md](docs/decisoes.md)).
+**Dois caminhos** em vez de níveis de dificuldade: **Aventureiro** (casual) e **Ninja Experiente** (competitivo, com o infinito depois do chefe final). A História é só Aventureiro ([docs/decisoes.md](docs/decisoes.md), item 53).
+
+**Meta de vitória do bot** até o fim original (por origem ou classe, ±5): Aventureiro 75%, Ninja Experiente 50% ([docs/decisoes.md](docs/decisoes.md)).
 
 ## Onde está cada coisa
 
@@ -51,7 +53,7 @@ Pastas dos docs: `base/` (regras comuns ao Roleta e à Jornada), `roleta/`, `jor
 
 - **Celular e desktop são pares**: no celular, um toque, layout vertical e botões grandes; no desktop, composição própria (colunas, painéis fixos), não o celular ampliado. Mesma lógica nos dois; faixas e situação por tela em [docs/visual.md](docs/visual.md).
 - **Offline**: PWA com service worker (`prototype/sw.ts`; [docs/base/plataforma.md](docs/base/plataforma.md)). **Sem backend.**
-- **Run do Roleta só em memória** (F5 reseta); a Jornada é salva a cada parada (`jornada_run_v1`). Perfil e histórico em `localStorage`.
+- **Run do Roleta só em memória** (F5 reseta); a Jornada é salva a cada parada, num save por modo (`jornada_story_v1` e `jornada_path_v1`). Perfil e histórico em `localStorage`.
 - **Lógica separada da interface**: regras são funções puras, sem DOM.
 - **RNG injetável**: toda função que sorteia recebe `rng()`; testes com seed.
 - **Tudo é dado**: origens, técnicas, vilões, eventos, itens e recompensas em arquivos de dados; textos em PT-BR nos arquivos de strings.

@@ -1,6 +1,6 @@
 # Run da Jornada
 
-Estrutura de uma run: tipos de run, paradas, eventos e minijogos, dificuldade, salvamento e modo infinito.
+Estrutura de uma run: tipos de run, paradas, eventos e minijogos, caminhos, salvamento e modo infinito.
 
 ## Tipos de run
 
@@ -9,13 +9,12 @@ Estrutura de uma run: tipos de run, paradas, eventos e minijogos, dificuldade, s
 
 ## Tela de início
 
-Cada modo tem a sua, na mesma composição ([visual.md](../visual.md#entrada-da-jornada)): o painel de arte, dois cards que abrem uma janela cada e a coluna com a run salva, a **Dificuldade da Jornada** e as conquistas recentes.
+Cada modo tem a sua, na mesma composição ([visual.md](../visual.md#entrada-da-jornada)): o painel de arte, dois cards que abrem uma janela cada e a coluna com a run salva e as conquistas recentes. Não há seletor de dificuldade: o card escolhe o caminho ([caminhos](#caminhos)).
 
 - **Modo História**: os cards **Naruto** e **Sasuke** (em breve) abrem a janela da perspectiva, com a descrição, os arcos e o Começar.
 - **Modo Campanha**: o card **Escolher a classe** abre o cardápio (a lista de classes, o retrato da escolhida em destaque com a descrição ao lado e, no Comum, o elemento ou o Prodígio); o card **Classe aleatória** abre a janela com o que pode sair e a recompensa ([classes.md](classes.md#classe-aleatória)).
-- **Run salva deste modo**: na coluna, o card **Progresso da Jornada** (capítulo, parada, % de conclusão e o botão **Continuar**, com a dificuldade dela e, no modo infinito, o chip do ciclo). O Continuar segue a run sem passar pela preparação. Na janela da perspectiva, o Continuar e o **Recomeçar a História**; no cardápio da Campanha, o botão vira **Começar uma nova run**. Recomeçar pede a confirmação de substituir a salva.
+- **Run salva deste modo**: na coluna, o card **Progresso da Jornada** (capítulo, parada, % de conclusão e o botão **Continuar**, com o caminho dela e, no modo infinito, o chip do ciclo). O Continuar segue a run sem passar pela preparação. Na janela da perspectiva, o Continuar e o **Recomeçar a História**; no cardápio da Campanha, o botão vira **Começar uma nova run**. Recomeçar pede a confirmação de substituir a salva.
 - **Um save por modo**: a História e a Campanha guardam uma run cada, e a do outro modo não aparece nem é apagada.
-- **Dificuldade da Jornada**: a mesma do Arcade (uma escolha só, `proto_settings_v1`), com o Hardcore travado até vencer a História no Difícil. A dificuldade da run salva não muda: a escolha vale para a próxima run.
 - **Retrato do cardápio**: acompanha a escolha (o herói da classe, ou o Prodígio quando o Comum fica sem elemento), o mesmo que a run vai ter.
 
 Na janela da perspectiva, passar o mouse ou tocar num arco mostra uma descrição breve dele (a dica, não uma janela), e os arcos do Naruto marcam o progresso do jogador: **concluído** (alguma run já passou dele, pelo histórico `jornada_runs_v1`, ou a run salva o deixou para trás), **Você está aqui** (o arco da run salva), o próximo a jogar sem marca e os outros **ainda não alcançados**, desbotados. É só leitura: a História é linear e sempre começa no primeiro arco (`storyArcsCleared`, `src/state/jornadaRuns.ts`). A Campanha mostra o recorde do modo infinito a partir de um ciclo vencido.
@@ -61,14 +60,14 @@ Recompensas interativas no lugar da roleta visual. Ganhar dá o prêmio do event
 | O clone verdadeiro (v0.91.0) | O verdadeiro brilha e as figuras trocam de lugar, duas a duas; toque no verdadeiro |
 | Pegar o sino (v0.91.0) | Toque depois que o mestre vira a página e antes de ele levantar os olhos; tocar antes perde a rodada. Melhor de 3 |
 
-**A dificuldade pesa nos 4 de tempo** (Memória, Sequência e Jokenpô são iguais em todas):
+**O caminho pesa nos 4 de tempo** (Memória, Sequência e Jokenpô são iguais nos dois):
 
-| | Fácil | Médio | Difícil | Hardcore |
-|---|---|---|---|---|
-| Kunai: centro (fração da faixa; anel de 12% de cada lado) | 16% | 12% | 10% | 8% |
-| Água: faixa do medidor · tempo fora tolerado | 30% · 2 s | 25% · 1,5 s | 22% · 1,2 s | 18% · 1 s |
-| Clone: figuras · trocas | 3 · 4 | 4 · 5 | 4 · 7 | 5 · 8 |
-| Sino: janela depois do sinal (nunca abaixo de 400 ms) | 900 ms | 700 ms | 550 ms | 450 ms |
+| | Aventureiro | Ninja Experiente |
+|---|---|---|
+| Kunai: centro (fração da faixa; anel de 12% de cada lado) | 16% | 10% |
+| Água: faixa do medidor · tempo fora tolerado | 30% · 2 s | 22% · 1,2 s |
+| Clone: figuras · trocas | 3 · 4 | 4 · 7 |
+| Sino: janela depois do sinal (nunca abaixo de 400 ms) | 900 ms | 550 ms |
 
 **Status pesam** (o jogador sempre influencia o sorteio):
 
@@ -79,18 +78,18 @@ Recompensas interativas no lugar da roleta visual. Ganhar dá o prêmio do event
 
 **Sem pressa** (acessibilidade): cada jogo de tempo tem uma variante sem reflexo, ligada sozinha quando o aparelho pede menos movimento e pelo botão **Sem pressa** antes de começar (a escolha fica guardada no aparelho, `calmGames`). A regra e o roteiro são os mesmos:
 
-- Kunai: o marcador para em cada uma de 12 posições, em ordem sorteada; solte ou passe (até 4/3/2/2 vezes por kunai, do Fácil ao Hardcore). As duas posições do meio são sempre centro.
+- Kunai: o marcador para em cada uma de 12 posições, em ordem sorteada; solte ou passe (até 4 vezes por kunai no Aventureiro e 2 no Ninja Experiente). As duas posições do meio são sempre centro.
 - Água: 10 passos; concentre (sobe), mantenha ou solte (desce). A direção da próxima onda é anunciada, a força não; pode sair do ponto 2 vezes.
 - Clone: uma troca por vez, descrita em texto ("Trocam 2 e 4"), com o botão Próxima.
-- Sino: 5 páginas por rodada; em cada uma, espere ou pegue. Uma distração é de verdade e outra só parece (duas no Hardcore).
+- Sino: 5 páginas por rodada; em cada uma, espere ou pegue. Uma distração é de verdade e outra só parece.
 
-O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Agora!") numa linha `aria-live`; o tabuleiro é um botão grande, que aceita toque, Espaço ou Enter. O modo instantâneo não encurta a parte jogável. Na simulação, o bot ganha 60% dos de selos e do jokenpô, e dos de tempo 65/60/55/50% do Fácil ao Hardcore (`minigames.botWin`). A proposta que originou os 4 está em [proposta-minijogos.md](proposta-minijogos.md).
+O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Agora!") numa linha `aria-live`; o tabuleiro é um botão grande, que aceita toque, Espaço ou Enter. O modo instantâneo não encurta a parte jogável. Na simulação, o bot ganha 60% dos de selos e do jokenpô, e dos de tempo 65% no Aventureiro e 55% no Ninja Experiente (`minigames.botWin`). A proposta que originou os 4 está em [proposta-minijogos.md](proposta-minijogos.md).
 
-## Dificuldade
+## Caminhos
 
-- As 4 do Roleta ([campanha.md](../roleta/campanha.md#dificuldade)), com a mesma força nos inimigos.
-- A Vontade do Fogo vai até o Difícil (v0.77.0; antes, só no Fácil): Fácil 2, Médio 1, Difícil 1 por run, repostas a cada ciclo do modo infinito, mais as de relíquia. Recomeça uma luta perdida. O Hardcore não tem.
-- O Hardcore da Jornada libera ao vencer a História no Difícil.
+- Os dois do Arcade ([campanha.md](../roleta/campanha.md#caminhos); [decisões](../decisoes.md), item 53), com força própria nos inimigos ([inimigos.md](inimigos.md)).
+- A **História** é sempre no Aventureiro. Na **Campanha**, Escolher a classe é o Aventureiro, e a Classe aleatória, o Ninja Experiente ([classes.md](classes.md#classe-aleatória)). O caminho de cada card fica em `balance.difficulty.cards`.
+- A Vontade do Fogo vem pelo caminho (v0.77.0): Aventureiro 2, Ninja Experiente 1 por run, repostas a cada ciclo do modo infinito, mais as de relíquia. Recomeça uma luta perdida.
 
 ## Salvamento
 
@@ -125,11 +124,11 @@ Do Caminho Ninja ([caminho-ninja.md](caminho-ninja.md)), implementado na v0.36.0
 
 ## Modo infinito
 
-Só no **Caminho Ninja** e só no **Hardcore** (implementado na v0.44.0; só no Hardcore desde a v0.51.0; a História termina no Vale do Fim). Run antiga já em ciclo 2 ou mais em outra dificuldade termina o ciclo em que está. A vitória conta como hoje (conquistas de vitória, desbloqueios); depois dela, a tela oferece **Seguir para o ciclo N+1** ou Voltar ao início (a run fica salva para seguir depois).
+Só no **Caminho Ninja** e só no **Ninja Experiente** (implementado na v0.44.0; a História termina no Vale do Fim). Até o "continuar?" do PR 3 do item 53 das [decisões](../decisoes.md), o infinito fica desligado (`infinite.difficulty` vazio). Run em ciclo 2 ou mais em outro caminho termina o ciclo em que está. A vitória conta como hoje (conquistas de vitória, desbloqueios); depois dela, a tela oferece **Seguir para o ciclo N+1** ou Voltar ao início (a run fica salva para seguir depois).
 
 - **Mantém**: nível, XP, talentos e níveis, técnicas e moveset, relíquias, ryō, bolsa, suportes e os elementos sorteados. As contas da run (lutas, vitórias, aliados caídos) somam.
-- **Recomeça**: estágio 1, com **chefes e mapa sorteados de novo** (da seed e do ciclo), as marcas dos eventos limpas (os eventos voltam a ser novos) e a equipe cheia. A Vontade do Fogo volta ao mínimo da dificuldade (o modo infinito é do Hardcore, que não tem; as de relíquia ficam), sem tirar as que sobraram.
-- **Inimigos mais fortes**: HP, ataques e resistências × dificuldade × **1,5 ^ ciclo**, com o ciclo contando do 0 (`infinite.enemyCycleMult`; rascunho). Ciclo 2: ×1,5; ciclo 3: ×2,25; ciclo 4: ×3,4; ciclo 5: ×5,1.
+- **Recomeça**: estágio 1, com **chefes e mapa sorteados de novo** (da seed e do ciclo), as marcas dos eventos limpas (os eventos voltam a ser novos) e a equipe cheia. A Vontade do Fogo volta ao mínimo do caminho (as de relíquia ficam), sem tirar as que sobraram.
+- **Inimigos mais fortes**: HP, ataques e resistências × caminho × **1,5 ^ ciclo**, com o ciclo contando do 0 (`infinite.enemyCycleMult`; rascunho). Ciclo 2: ×1,5; ciclo 3: ×2,25; ciclo 4: ×3,4; ciclo 5: ×5,1.
 - Pontos de talento que sobram com a árvore toda comprada viram ryō ([talentos.md](talentos.md#árvore-completa)).
 - Com muitos ciclos as relíquias podem acabar: o tesouro fica vazio, a elite não deixa nada e o chefe não oferece escolha (o jogo segue).
 - **Na tela**: chip "Ciclo N" no cabeçalho da trilha e do mapa (a dica mostra o +% dos inimigos), no Continuar e na tela final. Cair a partir do ciclo 2 não é uma derrota comum: "Fim do modo infinito", com o ciclo, o estágio e a parada alcançados.

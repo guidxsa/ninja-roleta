@@ -97,15 +97,15 @@ describe('estágios de status', () => {
     expect(up.offense).toEqual({ taijutsu: 12, ninjutsu: 12, genjutsu: 12 });
     expect(up.resistance).toEqual({ physical: 12, mental: 12 });
     expect(up.speed).toBe(12);
-    // HP e chakra máximos sobem o mesmo que 2 níveis no Médio (+8 HP e +1 chakra cada).
+    // HP e chakra máximos sobem o mesmo que 2 níveis no Aventureiro (+8 HP e +1 chakra cada).
     expect([up.maxHp, up.hp]).toEqual([116, 66]);
     expect([up.maxChakra, up.chakra]).toEqual([32, 32]);
   });
 
-  it('o ganho de HP e chakra do estágio segue a dificuldade', () => {
-    const easy = applyStatStages(createPlayer(common, gameData, 'easy'), 1, gameData);
-    expect([easy.maxHp, easy.maxChakra]).toEqual([110, 32]);
-    const hard = applyStatStages(createPlayer(common, gameData, 'hard'), 1, gameData);
+  it('o ganho de HP e chakra do estágio segue o caminho', () => {
+    const easy = applyStatStages(createPlayer(common, gameData, 'adventurer'), 1, gameData);
+    expect([easy.maxHp, easy.maxChakra]).toEqual([108, 31]);
+    const hard = applyStatStages(createPlayer(common, gameData, 'expert'), 1, gameData);
     expect([hard.maxHp, hard.maxChakra]).toEqual([106, 31]);
   });
 
@@ -638,17 +638,15 @@ describe('nível e XP', () => {
     expect(p.pendingUpgrades).toBe(3);
   });
 
-  it('o ganho por nível depende da dificuldade', () => {
-    const gain = (d: 'easy' | 'normal' | 'hard' | 'hardcore') => {
+  it('o ganho por nível depende do caminho', () => {
+    const gain = (d: Difficulty) => {
       const p = { ...createPlayer(common, gameData, d), xp: 100 };
       const up = applyLevelUp(p, gameData);
       return [up.maxHp - p.maxHp, up.maxChakra - p.maxChakra];
     };
-    expect(gain('easy')).toEqual([10, 2]);
-    expect(gain('normal')).toEqual([8, 1]);
-    expect(gain('hard')).toEqual([6, 1]);
-    expect(gain('hardcore')).toEqual([6, 1]);
-    expect(withDifficulty(createPlayer(common, gameData), 'easy', gameData).growth).toEqual({ hp: 10, chakra: 2 });
+    expect(gain('adventurer')).toEqual([8, 1]);
+    expect(gain('expert')).toEqual([6, 1]);
+    expect(withDifficulty(createPlayer(common, gameData), 'adventurer', gameData).growth).toEqual({ hp: 8, chakra: 1 });
   });
 
   it('levelUp descreve o efeito para a UI', () => {
@@ -681,56 +679,50 @@ describe('nível e XP', () => {
   });
 });
 
-describe('dificuldade', () => {
+describe('caminhos', () => {
   const v = testVillain({
     hp: 100,
     offense: { taijutsu: 4, ninjutsu: 0, genjutsu: 6 },
     resistance: { physical: 10, mental: 8 },
   });
 
-  it('fácil (90%), médio (110%), difícil e hardcore (125%) escalam HP, dano base, ataques e resistências', () => {
-    const easy = scaleVillain(v, 'easy', gameData);
+  it('Aventureiro (90%) e Ninja Experiente (125%) escalam HP, dano base, ataques e resistências', () => {
+    const easy = scaleVillain(v, 'adventurer', gameData);
     expect(easy.hp).toBe(90);
     // Ataque zerado continua zerado.
     expect(easy.offense).toEqual({ taijutsu: 3, ninjutsu: 0, genjutsu: 5 });
     expect(easy.resistance).toEqual({ physical: 9, mental: 7 });
     expect(easy.techniques[0]!.baseDamage).toBe(9);
-    const normal = scaleVillain(v, 'normal', gameData);
-    expect([normal.hp, normal.techniques[0]!.baseDamage]).toEqual([110, 11]);
-    const hard = scaleVillain(v, 'hard', gameData);
+    const hard = scaleVillain(v, 'expert', gameData);
     expect(hard.hp).toBe(125);
     expect(hard.techniques[0]!.baseDamage).toBe(12);
-    // O hardcore tem a força do difícil; a diferença são as passivas.
-    expect(scaleVillain(v, 'hardcore', gameData).techniques[0]!.baseDamage).toBe(12);
   });
 
-  it('hardcore troca as passivas dos vilões pelas versões hardcore', () => {
+  it('a passiva cruel fica guardada nos dados e não entra em nenhum caminho', () => {
     for (const id of ['mizuki', 'haku', 'zabuza', 'jirobo', 'kabuto']) {
       const def = villainsById[id]!;
-      expect(scaleVillain(def, 'hard', gameData).passive).toEqual(def.passive);
-      expect(scaleVillain(def, 'hardcore', gameData).passive).toEqual(def.hardcorePassive);
+      expect(def.cruelPassive).toBeDefined();
+      for (const d of ['adventurer', 'expert'] as const) expect(scaleVillain(def, d, gameData).passive).toEqual(def.passive);
     }
-    expect(scaleVillain(villainsById.gaara!, 'hardcore', gameData).passive).toMatchObject({ kind: 'cloak', monster: { healPct: 0.5 } });
-    expect(scaleVillain(villainsById.orochimaru!, 'hardcore', gameData).passive).toMatchObject({ kind: 'insane', critImmune: true });
   });
 
-  it('Orochimaru revive no máximo 1× no fácil, 2× no normal, 3× no difícil e sem limite no hardcore', () => {
+  it('Orochimaru revive no máximo 1× no Aventureiro e 3× no Ninja Experiente', () => {
     const max = (d: Difficulty) => {
       const passive = scaleVillain(villainsById.orochimaru!, d, gameData).passive;
       return passive?.kind === 'insane' ? passive.maxRevives : null;
     };
-    expect([max('easy'), max('normal'), max('hard'), max('hardcore')]).toEqual([1, 2, 3, undefined]);
+    expect([max('adventurer'), max('expert')]).toEqual([1, 3]);
   });
 
-  it('a forma de monstro do Gaara também escala com a dificuldade', () => {
-    const passive = scaleVillain(villainsById.gaara!, 'hardcore', gameData).passive;
-    const base = villainsById.gaara!.hardcorePassive;
+  it('a forma de monstro (na passiva cruel do Gaara) também escala com o caminho', () => {
+    const base = villainsById.gaara!.cruelPassive;
+    const passive = scaleVillain({ ...villainsById.gaara!, passive: base }, 'expert', gameData).passive;
     if (passive?.kind !== 'cloak' || base?.kind !== 'cloak') throw new Error('manto esperado');
     expect(passive.monster!.techniques[0]!.baseDamage).toBe(Math.floor(base.monster!.techniques[0]!.baseDamage * 1.25));
   });
 
   it('speed, chakra e XP não mudam', () => {
-    const hard = scaleVillain(v, 'hard', gameData);
+    const hard = scaleVillain(v, 'expert', gameData);
     expect([hard.speed, hard.chakra, hard.xp]).toEqual([v.speed, v.chakra, v.xp]);
   });
 });
