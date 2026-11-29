@@ -429,6 +429,8 @@ function choiceHero(classId: string, element: ElementChoice): string {
  */
 export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Promise<JRun | null> {
   const mine = saved?.mode === 'generic';
+  // A Classe aleatória é o Ninja Experiente: libera com uma vitória no Aventureiro da Campanha (decisoes.md, item 53).
+  const expertLock = host.campaignExpertOpen() ? undefined : { title: G.randomCard.name, reason: G.expertLocked };
   const stages = `<div class="parchment gate-quote jpath-stages-card"><h3>${J.start.pathStages}</h3>
       <ol class="jpath-stages">${data.generic.stages.map((g, i) => `<li><span class="seal ghost">${ARC_NUMERALS[i] ?? i + 1}</span>${J.stages[g.id] ?? g.id}</li>`).join('')}</ol></div>`;
   const root = show(
@@ -437,7 +439,7 @@ export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Pr
         ${hubBanner(J.modes.path.name, 'caminho-ninja', stages)}
         <nav class="gate-modes" aria-label="${J.modes.path.name}">
           ${modeCard({ id: 'pick', art: classFan(), artVars: '--ratio:1.25', name: G.chooseCard.name, desc: G.chooseCard.desc, cta: G.chooseCard.cta })}
-          ${modeCard({ id: 'random', art: mysteryFan(), artVars: '--ratio:1.25', name: G.randomCard.name, desc: G.randomCard.desc, cta: G.randomCard.cta })}
+          ${modeCard({ id: 'random', art: mysteryFan(), artVars: '--ratio:1.25', name: G.randomCard.name, desc: G.randomCard.desc, cta: G.randomCard.cta, locked: expertLock })}
         </nav>
       </div>
       <aside class="gate-aside">

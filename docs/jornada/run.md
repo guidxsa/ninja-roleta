@@ -88,7 +88,7 @@ O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Ag
 ## Caminhos
 
 - Os dois do Arcade ([campanha.md](../roleta/campanha.md#caminhos); [decisões](../decisoes.md), item 53), com força própria nos inimigos ([inimigos.md](inimigos.md)).
-- A **História** é sempre no Aventureiro. Na **Campanha**, Escolher a classe é o Aventureiro, e a Classe aleatória, o Ninja Experiente ([classes.md](classes.md#classe-aleatória)). O caminho de cada card fica em `balance.difficulty.cards`.
+- A **História** é sempre no Aventureiro. Na **Campanha**, Escolher a classe é o Aventureiro, e a Classe aleatória, o Ninja Experiente ([classes.md](classes.md#classe-aleatória)). O caminho de cada card fica em `balance.difficulty.cards`. A Classe aleatória fica **travada** (cadeado, motivo na dica) até a primeira vitória como Aventureiro na Campanha; a liberação fica no perfil ([perfil.md](../base/perfil.md#ninja-experiente-liberado)).
 - A Vontade do Fogo vem pelo caminho (v0.77.0): Aventureiro 2, Ninja Experiente 1 por run, repostas a cada ciclo do modo infinito, mais as de relíquia. Recomeça uma luta perdida.
 
 ## Salvamento

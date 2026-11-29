@@ -2,8 +2,9 @@
 import { ptBR as S } from '../src/data/strings/ptBR';
 import { foeFights } from '../src/core/jornada/foes';
 import { balance } from '../src/data/balance';
-import { jornadaRunRecord, recordJornadaRun } from '../src/state/jornadaRuns';
-import { unlockAchievements, saveProfile, discoverRelics, recordJornadaReach, recordJornadaFight, reachOf } from '../src/state/profile';
+import { jornadaRunRecord, loadJornadaRuns, recordJornadaRun } from '../src/state/jornadaRuns';
+import { unlockAchievements, saveProfile, discoverRelics, recordJornadaReach, recordJornadaFight, reachOf, expertOpen, syncExpertUnlock } from '../src/state/profile';
+import { loadRuns } from '../src/state/runHistory';
 import { mood } from './audio';
 import { ensurePlayerName } from './gate';
 import { type JornadaHost } from './jornada/host';
@@ -31,6 +32,14 @@ export const jornadaHost: JornadaHost = {
     ids.forEach((id, i) => setTimeout(() => toast(S.achievements.unlocked(name(id)), 'medal'), i * 2800));
   },
   mood,
+  campaignExpertOpen: () => {
+    const next = syncExpertUnlock(ses.profile, loadRuns(ses.storage), loadJornadaRuns(ses.storage));
+    if (next !== ses.profile) {
+      ses.profile = next;
+      saveProfile(ses.storage, ses.profile);
+    }
+    return expertOpen(ses.profile, 'path');
+  },
   ensurePlayerName,
   playerName: () => ses.profile.playerName ?? '',
   played: (entry) => {

@@ -34,7 +34,7 @@ export const profiles = {
     p = discoverRelics(p, allRelics.slice(0, 10).map((r) => r.id), day(10));
     const villains = Object.fromEntries(roletaVillains.slice(0, 6).map((v, i) => [v.id, villain(i + 2, i + 1, i % 2)]));
     const jornadaFoes = Object.fromEntries(enemies.slice(0, 8).map((e, i) => [e.id, villain(i + 1, i, i % 2)]));
-    return { ...p, villains, jornadaFoes, jornadaAllies: ['naruto', 'sasuke', 'sakura'], jornada: { generic: { cycle: 1, stage: 3, won: false } }, roleta: { cycle: 1, fights: 4 } };
+    return { ...p, villains, jornadaFoes, jornadaAllies: ['naruto', 'sasuke', 'sakura'], jornada: { generic: { cycle: 1, stage: 3, won: false } }, roleta: { cycle: 1, fights: 4 }, expertUnlocked: { roleta: true, path: true } };
   },
 
   /** Tudo liberado: todas as conquistas (com as legadas), vilões, relíquias e recordes altos. */
@@ -45,7 +45,7 @@ export const profiles = {
     p = discoverRelics(p, allRelics.map((r) => r.id), day(5));
     const villains = Object.fromEntries(roletaVillains.map((v, i) => [v.id, villain(5 + i, 4 + i, 1 + (i % 3))]));
     const jornadaFoes = Object.fromEntries(enemies.map((e, i) => [e.id, villain(3 + (i % 5), 2 + (i % 4), i % 3)]));
-    return { ...p, villains, jornadaFoes, jornada: { generic: { cycle: 4, stage: 2, won: false } }, roleta: { cycle: 3, fights: 17 } };
+    return { ...p, villains, jornadaFoes, jornada: { generic: { cycle: 4, stage: 2, won: false } }, roleta: { cycle: 3, fights: 17 }, expertUnlocked: { roleta: true, path: true } };
   },
 };
 

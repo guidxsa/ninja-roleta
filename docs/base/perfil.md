@@ -29,6 +29,11 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 - Na Ficha, o avatar mostra o retrato inteiro, com o fundo original da arte, num quadro de tinta. O recorte de `AVATAR_CUTS` (`prototype/art.ts`) só desenha a silhueta do avatar bloqueado na escolha (sem recorte próprio, a silhueta genérica), conferido no cenário “Ficha com cada avatar” do UI Lab.
 - Fica no perfil (`avatar`) como a chave do retrato (`ninja:<chave>`; a imagem vem de img/ninja ou img/viloes). Se o escolhido deixar de estar liberado, vale o padrão.
 
+## Ninja Experiente liberado
+
+- O Ninja Experiente de cada modo libera com uma vitória no Aventureiro **desse modo**: o Arcade pelo `runs_v1`, a Campanha pelas runs do Caminho Ninja do `jornada_runs_v1`. Um modo não libera o outro, e a História não tem Ninja Experiente ([decisões](../decisoes.md), item 53).
+- Fica no perfil (`expertUnlocked`, com `roleta` e `path`), porque o histórico guarda só as últimas runs. O lobby do Arcade e a tela da Campanha conferem o histórico ao abrir.
+
 ## Recorde do modo infinito
 
 O modo infinito é só do Ninja Experiente ([decisões](../decisoes.md), item 53). A run que passa do fim original continua sendo uma vitória e, no Registro, ganha a etiqueta **Infinito · ciclo N** (o ciclo alcançado), no Arcade e na Campanha.

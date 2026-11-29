@@ -6,6 +6,8 @@ import { type Difficulty } from '../../../src/core/difficulty';
 import { roletaCategories, roletaCycle } from '../../../src/data/roleta/villains';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { difficultyRecord } from '../../../src/state/arcadeLobby';
+import { loadJornadaRuns } from '../../../src/state/jornadaRuns';
+import { expertOpen, saveProfile, syncExpertUnlock } from '../../../src/state/profile';
 import { loadRuns, type RunRecord } from '../../../src/state/runHistory';
 import { ninjaPortrait, sceneFx, sceneMedia } from '../../art';
 import { choose, h, show } from '../../dom';
@@ -27,6 +29,13 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
 
   const L = S.roleta.lobby;
   const runs = loadRuns(ses.storage);
+  // O Ninja Experiente libera com uma vitória no Aventureiro do Arcade (decisoes.md, item 53); fica no perfil.
+  const synced = syncExpertUnlock(ses.profile, runs, loadJornadaRuns(ses.storage));
+  if (synced !== ses.profile) {
+    ses.profile = synced;
+    saveProfile(ses.storage, ses.profile);
+  }
+  const expertLock = expertOpen(ses.profile, 'roleta') ? undefined : { title: L.cycleCard.name, reason: L.expertLocked };
   const hero = sceneMedia('arcade');
   const desc = (d: Difficulty, base: string) => [base, pathLine(runs, d)].filter(Boolean).join(' ');
 
@@ -40,7 +49,7 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
           ${modeCard({ id: 'spin', art: originFan(), artVars: '--ratio:1.25', name: L.spinCard.name, desc: desc('adventurer', L.spinCard.desc), cta: L.spin })}
-          ${modeCard({ id: 'cycle', art: cycleFan(), artVars: '--ratio:1.25', name: L.cycleCard.name, desc: desc('expert', L.cycleCard.desc), cta: L.spin })}
+          ${modeCard({ id: 'cycle', art: cycleFan(), artVars: '--ratio:1.25', name: L.cycleCard.name, desc: desc('expert', L.cycleCard.desc), cta: L.spin, locked: expertLock })}
         </nav>
       </div>
       <aside class="gate-aside">

@@ -3,6 +3,7 @@ import type { FoeFight } from '../core/jornada/foes';
 import type { FightSummary } from '../core/runStats';
 import { winAchievementId } from '../data/achievements';
 import { RELIC_RENAMES } from '../data/jornada/relics';
+import type { JornadaRunRecord } from './jornadaRuns';
 import { backupUnreadable, type KeyValueStorage, type RunRecord } from './runHistory';
 
 /**
@@ -48,7 +49,15 @@ export interface Profile {
   jornadaFoes?: Record<string, VillainRecord>;
   /** Aliados que já lutaram na Jornada (ids das fichas), para a escolha de avatar. */
   jornadaAllies?: string[];
+  /**
+   * Ninja Experiente liberado por modo (docs/decisoes.md, item 53): vencer o Aventureiro do Arcade (`roleta`) ou da
+   * Campanha (`path`). Fica no perfil porque o histórico guarda só as últimas runs.
+   */
+  expertUnlocked?: Partial<Record<ExpertMode, true>>;
 }
+
+/** Modos que têm Ninja Experiente: o Arcade e a Campanha (a História é só Aventureiro). */
+export type ExpertMode = 'roleta' | 'path';
 
 export interface RoletaReach {
   cycle: number;
@@ -98,6 +107,9 @@ export function loadProfile(storage: KeyValueStorage): Profile {
       ...(typeof parsed.avatar === 'string' && parsed.avatar.length <= 64 ? { avatar: parsed.avatar } : {}),
       ...(parsed.jornadaFoes && typeof parsed.jornadaFoes === 'object' && !Array.isArray(parsed.jornadaFoes) ? { jornadaFoes: parsed.jornadaFoes } : {}),
       ...(Array.isArray(parsed.jornadaAllies) ? { jornadaAllies: parsed.jornadaAllies.filter((id): id is string => typeof id === 'string') } : {}),
+      ...(parsed.expertUnlocked && typeof parsed.expertUnlocked === 'object'
+        ? { expertUnlocked: Object.fromEntries((['roleta', 'path'] as const).filter((m) => parsed.expertUnlocked![m] === true).map((m) => [m, true as const])) }
+        : {}),
     };
   } catch {
     if (raw) backupUnreadable(storage, PROFILE_STORAGE_KEY, raw);
@@ -188,6 +200,25 @@ export function reachBeats(a: JornadaReach, b?: JornadaReach): boolean {
 export function recordJornadaReach(profile: Profile, reach: JornadaReach): Profile {
   if (!reachBeats(reach, profile.jornada?.generic)) return profile;
   return { ...profile, jornada: { ...profile.jornada, generic: reach } };
+}
+
+/** O Ninja Experiente do modo já foi liberado. */
+export const expertOpen = (profile: Profile, mode: ExpertMode): boolean => profile.expertUnlocked?.[mode] === true;
+
+/** Libera o Ninja Experiente do modo. Já liberado, devolve o mesmo perfil. */
+export function unlockExpert(profile: Profile, mode: ExpertMode): Profile {
+  return expertOpen(profile, mode) ? profile : { ...profile, expertUnlocked: { ...profile.expertUnlocked, [mode]: true } };
+}
+
+/**
+ * Libera o Ninja Experiente de cada modo que tem uma vitória no Aventureiro no histórico: o Arcade pelo `runs_v1`, a
+ * Campanha pelo `jornada_runs_v1` (só as runs do Caminho Ninja). Um modo não libera o outro. Sem mudança, o mesmo perfil.
+ */
+export function syncExpertUnlock(profile: Profile, runs: readonly RunRecord[], jornada: readonly JornadaRunRecord[]): Profile {
+  let next = profile;
+  if (runs.some((r) => r.status === 'victory' && r.difficulty === 'adventurer')) next = unlockExpert(next, 'roleta');
+  if (jornada.some((r) => r.mode === 'generic' && r.status === 'victory' && r.difficulty === 'adventurer')) next = unlockExpert(next, 'path');
+  return next;
 }
 
 /** Recorde do Roleta: ciclo maior passa; no mesmo ciclo, mais lutas vencidas. Sem melhora, devolve o mesmo perfil. */

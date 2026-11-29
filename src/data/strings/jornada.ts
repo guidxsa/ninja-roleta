@@ -1042,6 +1042,7 @@ export const jornadaPtBR = {
       hyuuga: 'Sem ninjutsu elemental: luta com o Byakugan e o Punho Suave.',
     } as Record<string, string>,
     chooseCard: { name: 'Escolher a classe', desc: 'Aventureiro: monte o seu ninja, com a classe e o elemento do seu jeito.', cta: 'Escolher' },
+    expertLocked: 'Vença a Campanha como Aventureiro para liberar.',
     randomCard: { name: 'Classe aleatória', desc: 'Ninja Experiente: a sorte escolhe a classe e o elemento, e os inimigos são mais fortes. Recompensa: uma relíquia extra.', cta: 'Sortear' },
     randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu). Quem deixa a sorte escolher começa com uma relíquia comum extra.',
     randomPool: 'Pode sair',

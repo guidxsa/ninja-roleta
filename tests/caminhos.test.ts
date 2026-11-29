@@ -10,6 +10,9 @@ import { jornadaData } from '../src/data/jornada';
 import { newJornadaAchievements } from '../src/data/jornada/achievements';
 import { ptBR as S } from '../src/data/strings/ptBR';
 import { villainsById } from '../src/data/villains';
+import type { JornadaRunRecord } from '../src/state/jornadaRuns';
+import { emptyProfile, expertOpen, loadProfile, saveProfile, syncExpertUnlock } from '../src/state/profile';
+import type { RunRecord } from '../src/state/runHistory';
 
 const cards = gameData.balance.difficulty.cards;
 
@@ -69,5 +72,33 @@ describe('infinito do Ninja Experiente (decisoes.md, item 53)', () => {
 
   it('a etiqueta de infinito diz o ciclo alcançado', () => {
     expect(S.ui.infiniteTag(2)).toBe('Infinito · ciclo 2');
+  });
+});
+
+describe('cadeado do Ninja Experiente (decisoes.md, item 53)', () => {
+  const run = (o: Partial<RunRecord>) => ({ id: 'a', startedAt: '2026-11-28T00:00:00Z', status: 'victory', difficulty: 'adventurer', ...o }) as RunRecord;
+  const jrun = (o: Partial<JornadaRunRecord>) => ({ mode: 'generic', status: 'victory', difficulty: 'adventurer', ...o }) as JornadaRunRecord;
+
+  it('cada modo libera com uma vitória no Aventureiro dele, e um não libera o outro', () => {
+    const p0 = emptyProfile();
+    expect([expertOpen(p0, 'roleta'), expertOpen(p0, 'path')]).toEqual([false, false]);
+    const arcade = syncExpertUnlock(p0, [run({})], []);
+    expect([expertOpen(arcade, 'roleta'), expertOpen(arcade, 'path')]).toEqual([true, false]);
+    const campanha = syncExpertUnlock(p0, [], [jrun({})]);
+    expect([expertOpen(campanha, 'roleta'), expertOpen(campanha, 'path')]).toEqual([false, true]);
+  });
+
+  it('não libera com derrota, com vitória no Ninja Experiente nem com a História', () => {
+    const p0 = emptyProfile();
+    expect(syncExpertUnlock(p0, [run({ status: 'defeat' }), run({ difficulty: 'expert' })], [jrun({ mode: 'canon' }), jrun({ difficulty: 'expert' })])).toBe(p0);
+  });
+
+  it('a liberação fica no perfil depois que a vitória sai do histórico', () => {
+    const st = new Map<string, string>();
+    const storage = { getItem: (k: string) => st.get(k) ?? null, setItem: (k: string, v: string) => void st.set(k, v) };
+    saveProfile(storage, syncExpertUnlock(emptyProfile(), [run({})], []));
+    const loaded = loadProfile(storage);
+    expect(syncExpertUnlock(loaded, [], [])).toBe(loaded);
+    expect(expertOpen(loaded, 'roleta')).toBe(true);
   });
 });
