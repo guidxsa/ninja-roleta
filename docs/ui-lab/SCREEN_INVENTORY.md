@@ -104,7 +104,7 @@ Fluxo: Portão → lobby → nome → origem → (mapa → evento → luta → r
 | `roleta.relic` | Relíquia da vitória | `relicRewardScreen(cat)` | Vitória fora do chefe | RNG, categoria, relíquias que faltam | Roleta de raridade + roleta da relíquia; sem relíquia disponível: vira XP | `rwheel` | Não / não |
 | `roleta.chest` | Baú do chefe | `chestScreen(options)` | Vitória sobre o chefe | `run.bossChoice` (3 relíquias) | Nada escolhido (botão desligado) ou uma destacada com o card | `jrboss` (mesmo da Jornada) | Não / não |
 | `roleta.notice` | Aviso entre ciclos | `noticeScreen()` | Começo de cada ciclo depois do 1º | Ciclo, multiplicador | — | `rwheel` | Não / não |
-| `roleta.end` | Fim da run | `endScreen(won, ...)` | Derrota, vitória do ciclo 1 ou abandono | `camp` inteiro | Vitória (com ou sem "Seguir para o ciclo 2", que é só do Ninja Experiente e chega com o PR 3 do item 53), derrota, queda no modo infinito (ciclo ≥ 2, conta como vencida), abandonada; chip de recorde; Compartilhar (menu nativo ou cópia + toast) | `rend-l` + `rend-r` lado a lado no PC | Não / não |
+| `roleta.end` | Fim da run | `endScreen(won, ...)` | Derrota, vitória do ciclo 1 ou abandono | `camp` inteiro | Vitória (com ou sem "Seguir para o ciclo 2" e a pergunta de continuar, que são só do Ninja Experiente), derrota, queda no modo infinito (ciclo ≥ 2, conta como vencida), abandonada; chip de recorde; Compartilhar (menu nativo ou cópia + toast) | `rend-l` + `rend-r` lado a lado no PC | Não / não |
 
 ### 2.3 Jornada
 
@@ -257,7 +257,7 @@ Dependências entre telas (o que precisa ter acontecido antes):
 | Roleta: qualquer tela de run | `camp` montado (origem ou lab) |
 | `roleta.event.*` específico | Sorteio do evento (peso 10 a 25 num total de 100) |
 | `roleta.chest` | Vencer o chefe (fim do ciclo) |
-| `roleta.end` com "Seguir" | Vencer o ciclo 1 como Ninja Experiente (o "continuar?" chega com o PR 3 do item 53) |
+| `roleta.end` com "Seguir" | Vencer o ciclo 1 como Ninja Experiente |
 | `roleta.notice` | Ciclo 2 em diante |
 | `jornada.trail` / `jornada.map` | Run da História / Caminho Ninja em andamento |
 | `jornada.story-relic` | Eventos específicos da História |

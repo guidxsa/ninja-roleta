@@ -89,13 +89,10 @@ describe('fixtures', () => {
     expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
     expect(playToEnd(storyRun(7)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
-    // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite), com o infinito ligado nos dados como no
-    // cenário: segue para o ciclo 2, e nele o bot cai. No jogo o infinito volta com o PR 3 (decisoes.md, item 53).
+    // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue para o ciclo 2, e nele o bot cai.
     const expert = { ...playToEnd(pathRun(7)), difficulty: 'expert' as const };
-    const inf = { ...jornadaData, j: { ...jornadaData.j, infinite: { ...jornadaData.j.infinite, difficulty: 'expert' as const } } };
-    expect(canContinueCycle(expert, jornadaData)).toBe(false);
-    expect(canContinueCycle(expert, inf)).toBe(true);
-    expect(playToEnd(continueCycle(expert, inf))).toMatchObject({ status: 'defeat', cycle: 1 });
+    expect(canContinueCycle(expert, jornadaData)).toBe(true);
+    expect(playToEnd(continueCycle(expert, jornadaData))).toMatchObject({ status: 'defeat', cycle: 1 });
   });
 
   it('histórico e saves da Jornada são lidos como os do jogo', () => {

@@ -124,7 +124,7 @@ Do Caminho Ninja ([caminho-ninja.md](caminho-ninja.md)), implementado na v0.36.0
 
 ## Modo infinito
 
-Só no **Caminho Ninja** e só no **Ninja Experiente** (implementado na v0.44.0; a História termina no Vale do Fim). Até o "continuar?" do PR 3 do item 53 das [decisões](../decisoes.md), o infinito fica desligado (`infinite.difficulty` vazio). Run em ciclo 2 ou mais em outro caminho termina o ciclo em que está. A vitória conta como hoje (conquistas de vitória, desbloqueios); depois dela, a tela oferece **Seguir para o ciclo N+1** ou Voltar ao início (a run fica salva para seguir depois).
+Só no **Caminho Ninja** e só no **Ninja Experiente** (implementado na v0.44.0; a História termina no Vale do Fim). O caminho do infinito é `infinite.difficulty` ([decisões](../decisoes.md), item 53). Run em ciclo 2 ou mais em outro caminho termina o ciclo em que está. A vitória conta como hoje (conquistas de vitória, desbloqueios); depois dela, a tela pergunta se o jogador quer continuar no modo infinito e oferece **Seguir para o ciclo N+1** ou Voltar ao início (a run fica salva para seguir depois).
 
 - **Mantém**: nível, XP, talentos e níveis, técnicas e moveset, relíquias, ryō, bolsa, suportes e os elementos sorteados. As contas da run (lutas, vitórias, aliados caídos) somam.
 - **Recomeça**: estágio 1, com **chefes e mapa sorteados de novo** (da seed e do ciclo), as marcas dos eventos limpas (os eventos voltam a ser novos) e a equipe cheia. A Vontade do Fogo volta ao mínimo do caminho (as de relíquia ficam), sem tirar as que sobraram.

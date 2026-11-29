@@ -188,6 +188,7 @@ export const roletaPtBR = {
     relicRewardTitle: 'Relíquia da vitória',
     reached: (cycle: number, fights: number) => `Ciclo ${cycle} · ${fights} ${fights === 1 ? 'luta vencida' : 'lutas vencidas'}`,
     record: 'Recorde!',
+    continueAsk: 'A vitória já é sua. Quer continuar no modo infinito? A cada ciclo os vilões ficam mais fortes, e o recorde é o ciclo mais longe.',
     best: (cycle: number, fights: number) => `Recorde: ciclo ${cycle} · ${fights} lutas`,
     relicsTitle: 'Relíquias',
     eventRow: 'Evento',

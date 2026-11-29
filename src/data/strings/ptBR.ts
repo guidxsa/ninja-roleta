@@ -801,6 +801,8 @@ export const ptBR = {
     reachedStage: (name: string) => `parou em ${name}`,
     /** Vazio sem nenhuma usada: a linha some (antes aparecia "0 Vontade(s)..." em toda run). */
     revivesUsed: (n: number) => (n <= 0 ? '' : n === 1 ? '1 Vontade do Fogo usada' : `${n} Vontades do Fogo usadas`),
+    /** Etiqueta da run que passou do fim original no modo infinito (ciclo contando do 1). */
+    infiniteTag: (n: number) => `Infinito · ciclo ${n}`,
     disclaimer: 'Projeto de fã, sem fins lucrativos e sem afiliação oficial.',
     // "Rumo a Ninja da Grama" pedia artigo; com o nome primeiro serve para qualquer vilão.
     towards: (name: string) => `${name} à frente`,

@@ -71,12 +71,12 @@ export const roletaBalance = {
   // As conquistas delas viram clássicas e os dados seguem em `gameData`.
   retiredLineages: ['nara', 'yamanaka', 'aburame'] as readonly string[],
   // Modo infinito: força por ciclo e o piso do ciclo novo, que parte dos status do último chefe (cada status do vilão ≥
-  // o do chefe × floor da categoria; proposta, v0.59.0). `difficulty`: o caminho que continua depois do chefe final;
-  // nenhum até o "continuar?" do Ninja Experiente (decisoes.md, item 53, PR 3).
+  // o do chefe × floor da categoria; proposta, v0.59.0). `difficulty`: o caminho que continua depois do chefe final, o
+  // Ninja Experiente (decisoes.md, item 53).
   infinite: {
     perCycle: 0.3,
     floor: { genin: 1.05, chunin: 1.1, jounin: 1.18, boss: 1.28 } as Record<string, number>,
-    difficulty: null as Difficulty | null,
+    difficulty: 'expert' as Difficulty | null,
   },
   // Toda luta começa com HP e chakra cheios (v0.59.0): força dos vilões por categoria (× HP e ataques). Calibrado pela
   // simulação (`npm run sim:origens`): sem a roleta de recompensa o jogador cresce menos, e a vitória só volta à meta com o

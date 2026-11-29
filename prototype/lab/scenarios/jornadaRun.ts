@@ -111,8 +111,6 @@ const classMid = (run: JRun): JRun => playUntil(run, (r) => choosingNode(r) && r
  * Aventureiro com o caminho marcado como Ninja Experiente.
  */
 const expertWin = (): JRun => ({ ...playToEnd(pathRun(7)), difficulty: 'expert' });
-/** O infinito só volta com o "continuar?" do Ninja Experiente (decisoes.md, item 53, PR 3): o cenário o liga nos dados. */
-const infiniteData = { ...data, j: { ...data.j, infinite: { ...data.j.infinite, difficulty: 'expert' as const } } };
 
 export const jornadaRun: Scenario[] = [
   // Início do Caminho Ninja
@@ -275,7 +273,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.end:story-defeat', title: 'Fim: derrota na História', group: 'Fim da run', mount: end(() => playToEnd(storyRun(7))) },
   { id: 'jornada.end:path-victory', title: 'Fim: Caminho Ninja vencido como Aventureiro', group: 'Fim da run', mount: end(() => playToEnd(pathRun(7))) },
   { id: 'jornada.end:path-victory-expert', title: 'Fim: Caminho Ninja vencido como Ninja Experiente', group: 'Fim da run', mount: end(expertWin) },
-  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito (ciclo 2)', group: 'Fim da run', mount: end(() => playToEnd(continueCycle(expertWin(), infiniteData))) },
+  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito (ciclo 2)', group: 'Fim da run', mount: end(() => playToEnd(continueCycle(expertWin(), data))) },
 
   // Sistemas
   {
