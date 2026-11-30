@@ -18,7 +18,8 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 
 ## Trilha dos arcos
 
-- O painel da trilha mostra a **arte do arco atual** no lugar do cenário desenhado. No desktop, a lista de paradas fica numa célula (rola por dentro) e a arte na célula ao lado, com a borda de tinta. No celular e no tablet, a arte vai no alto do painel.
+- O painel da trilha mostra a **arte do arco atual** no lugar do cenário desenhado. No desktop, a lista de paradas fica numa célula estreita (rola por dentro) e a arte na célula ao lado, com a maior parte da largura e a borda de tinta. No celular e no tablet, a arte vai no alto do painel.
+- Cada parada mostra o ícone e o nome; o tipo (evento, elite, luta) sai da vista e fica para o leitor de tela.
 - O número e o nome do arco vão em selo e letra de mão, dentro da arte. Sem arte, volta o cenário do local.
 - O foco de cada arte (onde estão os rostos) vem do `SCENE_ART`.
 
@@ -32,7 +33,8 @@ Um componente só (`prototype/jornada/scene.ts`) para evento, vitória, lição,
 - **Vitória e lição**: as linhas entram uma a uma; na lição, quem está em cena é quem a deu, e a primeira linha lê como fala.
 - **Picos** (vitória, estágio concluído, ciclo novo e fim da run): o selo vira **carimbo grande** (96 a 128px), batido no alto do pergaminho, e o título vai em letreiro (`.jc-peak`). Os outros momentos mantêm o selo pequeno no canto.
 - **Desktop**: **local ao fundo, evento à frente**. O quadro de mangá vira o palco inteiro (até 1560px, na altura da janela), com o desenho do local apagado e um véu do lado do texto. O pergaminho grande fica **centrado**, com título, texto e opções em tamanho de desktop, e é o foco. Uma vinheta escurece atrás dele e deixa o local mais à vista nas bordas. Quem está em cena fica pequeno no canto de baixo à esquerda (até 170px). Nos picos, o carimbo grande fica no canto de cima do pergaminho. Quando o conteúdo passa da altura (o relatório do fim da run), o palco cresce e a página rola.
-- **Paradas e recompensas no desktop**: descanso, tesouro, relíquia de história e escolha da relíquia do chefe usam o mesmo palco: o local da parada ao fundo (`.jstage-bg` em `.jstaged`, com moldura, desenho apagado e a mesma vinheta) e o conteúdo centrado na frente. No celular, o fundo não aparece.
+- **Paradas e recompensas no desktop**: descanso, tesouro, relíquia de história e escolha da relíquia do chefe usam o mesmo palco. Ao fundo vai a arte do arco atual, apagada e com a vinheta (`.jstage-bg.jstage-arc` em `.jstaged`); sem arte, vai o cenário desenhado do local. O conteúdo fica centrado na frente. No celular, o fundo não aparece.
+- **Descanso**: as duas escolhas (Descansar e Treinar) vêm primeiro, como tiras de papel com o filete vermelho, no estilo das opções da cena. A equipe fica embaixo, para conferir.
 - **Abertura do Time 7**: a faixa do capítulo, o Kakashi no telhado e as escolhas no pergaminho.
 
 ### Quem aparece na cena

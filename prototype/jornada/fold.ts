@@ -8,11 +8,14 @@ import { tip } from '../tooltip';
 
 const KEY = `${prefixoDoCanal(CANAL)}jornada_folds_v1`;
 const U = S.jornada.ui;
+/** Painéis que começam minimizados na primeira visita (sem escolha salva). */
+const FOLDED_AT_FIRST = ['shop'];
 
 function load(): Set<string> {
   try {
     const raw = localStorage.getItem(KEY);
-    return new Set(raw ? (JSON.parse(raw) as string[]) : []);
+    // Primeira visita: a loja da trilha começa minimizada (a arte do arco ganha espaço); depois vale a escolha salva.
+    return new Set(raw ? (JSON.parse(raw) as string[]) : FOLDED_AT_FIRST);
   } catch {
     return new Set();
   }

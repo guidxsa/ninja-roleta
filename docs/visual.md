@@ -103,7 +103,7 @@ Em `prototype/jornada/cards.ts` e `styles/jornada-cards.css`.
 
 - **Cartão de técnica**: um desenho só para o moveset e a ficha ([Moveset](visual/componentes/moveset.md)).
 - **Cartão de relíquia**: um só (`relicCard`, com os tamanhos `reveal`, `pop` e `stack`). O container segue a regra dos [materiais](#materiais): papel na revelação e na recompensa, laca no HUD.
-- **Loja**: um container só, de papel, em tela cheia no celular e num painel ao lado da trilha no PC.
+- **Loja**: um container só, de papel, em tela cheia no celular e num painel ao lado da trilha no PC. O preço de cada item vai num chip, e o botão diz só "Comprar" (ou "Já tem" e "Esgotado" quando não dá).
 - **Fim da run como relatório de missão**, na mesma cena da narrativa: os números (lutas vencidas, nível, melhor golpe), o **caminho percorrido** (um selo por parada, a derrota em vermelho e o que faltou tracejado), a equipe (quem caiu fica cinza), as relíquias e os talentos finais. Os números e o caminho entram em sequência.
 - **Trilha**: a próxima parada e a dica ninja são papel; o HUD, a loja embutida e o resumo da run são laca.
 - **Painéis minimizáveis** (widescreen): botão no canto, e a escolha fica salva no navegador. Na trilha e no mapa: relíquias e bolsa, loja, próxima parada, caminhos abertos, sua run e dica. Na luta: ordem da rodada e as fichas. O registro da luta recolhe sozinho; as ações nunca recolhem.
