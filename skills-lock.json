@@ -5,7 +5,8 @@
       "source": "pbakaus/impeccable",
       "sourceType": "github",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": "20bb60ceec725033aa062ab280516922cf17ace30afd273706845757010c0dfa"
+      "computedHash": "234be67eac266e5641ca94c04a1e13a8bc8d811ae6913db63a899cac5fc7fd41",
+      "commit": "e133001fee028d577d3640aecc107f4d6805cf34"
     }
   }
 }
