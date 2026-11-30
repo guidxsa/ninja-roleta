@@ -8,7 +8,7 @@ Herda a [Base](../visual.md). Vale para o que fica fora da partida: o Portão, a
 |---|---|
 | **Finalidade** | Levar o jogador ao modo certo em um toque e mostrar quem ele é, sem competir com a arte |
 | **Modo (Impeccable)** | Portão e telas de modo: *Experience* (a arte-chave é o palco). Registro e janelas: *Operate* (leitura e escolha rápidas) |
-| **Identidade** | Painel noturno com letreiro em pincel; cards em pergaminho com rolos de madeira e a arte inteira; título em etiqueta de papel; moldura de laca (barra lateral, selo do perfil) |
+| **Identidade** | Painel noturno com letreiro em pincel; cards como placa no chumbo da barra, com filete dourado fino, canto cortado e a arte inteira; título em etiqueta de papel; moldura de laca (barra lateral com a fita vermelha no item ativo, selo do perfil) |
 | **Herda da Base** | Materiais, tipografia, tokens, foco, alvos de toque, faixas de tela, "cada peça no seu espaço" |
 | **Pode quebrar** | Nada. É a superfície que define o padrão de navegação das outras |
 | **Código** | `prototype/gate.ts`, `prototype/gateCover.ts`, `prototype/modeCard.ts`, `prototype/registry.ts`, `prototype/back.ts`, `prototype/roleta/screens/lobby.ts`, `prototype/jornada/index.ts` (telas de modo), `prototype/jornada/storyCover.ts`; estilos em `prototype/styles/shinobi/` (`portao-home.css`, `cards-etiqueta.css`, `perfil-selo.css`, `jornada-modos.css`, `historia-capas.css`), `roleta-lobby.css` e `carousel.css` |
@@ -18,7 +18,15 @@ Herda a [Base](../visual.md). Vale para o que fica fora da partida: o Portão, a
 
 ## Composição comum das telas de modo
 
-O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **painel** de arte com o letreiro em pincel e, embaixo, os **cards** em pergaminho.
+O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **painel** de arte com o letreiro em pincel e, embaixo, os **cards**.
+
+### Moldura
+
+`prototype/styles/shinobi/menus-moldura.css`. Decisão do usuário, depois de comparar no UI Lab três direções (tinta contemporânea, laca ousada, moldura premium) e um meio-termo entre elas. A moldura é moderna, e o mundo de papel e tinta fica nas etiquetas e no selo:
+- **Card**: placa no chumbo da barra (`--sh-sumi-2`), com filete dourado fino e o canto de baixo à direita cortado em diagonal, fechado por um traço dourado. A arte acompanha o corte. Sem rolos de madeira.
+- **Hover e foco**: o filete fica vermelho, e a ação do card ("Girar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
+- **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
+- O pergaminho continua nas cenas, nas runs e nas janelas de história: papel é história e recompensa ([Base](../visual.md#materiais)).
 
 - **Celular** (até 1023px no Portão e nas telas de modo): painel, cards em pilha e, nas telas de modo, o **Voltar** depois dos cards. A partir de 600px, os cards ficam lado a lado. A navegação fica na barra inferior.
 - **Desktop** (a partir de 1024px): o painel vai da barra lateral até a borda direita, sem coluna à direita, e os cards ficam lado a lado embaixo, na mesma altura em todas as telas. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
@@ -121,8 +129,8 @@ No desktop, no pé da barra lateral, em todas as telas, inclusive no meio da par
 
 ## Navegação
 
-- **Barra lateral** (desktop, `#side-nav`): a marca, Início, Arcade, História e Campanha, as quatro seções do Registro e, no pé, o selo do perfil. Conserva largura, tamanho e alinhamento em todas as telas.
-- **Barra inferior** (até 1023px no Portão e nas telas de modo, `#gate-nav`): Início, Arcade, História, Campanha e Registro, com alvos de pelo menos 44px.
+- **Barra lateral** (desktop, `#side-nav`): a marca, Início, Arcade, História e Campanha, as quatro seções do Registro e, no pé, o selo do perfil. Conserva largura, tamanho e alinhamento em todas as telas. O item ativo é uma fita vermelha com a ponta cortada; o hover marca um traço vermelho à esquerda.
+- **Barra inferior** (até 1023px no Portão e nas telas de modo, `#gate-nav`): Início, Arcade, História, Campanha e Registro, com alvos de pelo menos 44px. A aba ativa tem um traço vermelho com as pontas cortadas.
 - **Ferramentas**: a alça de Konoha abre a barra superior por toque, foco do teclado ou aproximação do mouse à borda de cima. Os controles ficam acessíveis enquanto têm foco. A barra recolhe ao sair, tocar fora, tocar de novo na alça ou usar Esc. Com menos movimento, a troca é imediata.
 
 ### Voltar e Esc
@@ -144,5 +152,5 @@ O voltar do navegador (e do Android) faz o mesmo: cada janela, o Registro inclus
 
 ## Em aberto
 
-- O estudo de uma direção visual mais moderna começa por esta superfície (pedido do usuário).
+- Conteúdo dos cards: texto demais em alguns cards e artes que parecem cortadas (levantamento pedido pelo usuário, numa tarefa à parte).
 - O cenário `jornada.entry` do UI Lab guarda a entrada antiga, com História e Campanha num só lugar. Não está no jogo.
