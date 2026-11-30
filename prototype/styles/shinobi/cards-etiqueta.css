@@ -1,0 +1,46 @@
+/*
+ * Título dos cards de modo (docs/visual.md, "Cards de modo"; tarefa cards-etiqueta): a mesma etiqueta de papel em todos
+ * eles, nas capas do Portão, nos cards do Naruto e do Sasuke na História e nos cards do Arcade e da Campanha. É o objeto
+ * da frase do painel do Arcade e dos estágios da Campanha: papel com grão, tinta escura, inclinado, com a sombra dura das
+ * peças de papel. Fica no pé esquerdo do card, numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
+ */
+.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
+.gate.jhub .story-cover-face .mode-cover-caption,
+.gate.jhub.ghome .gate-cover-face .mode-cover-caption {
+  justify-self: start;
+  align-self: end;
+  max-width: 100%;
+  padding: var(--sp-1) var(--sp-4) calc(var(--sp-1) / 2);
+  overflow: hidden;
+  background: var(--grain-dark), var(--sh-papel-5);
+  color: var(--paper-ink);
+  box-shadow: 3px 4px 0 var(--shadow-soft);
+  font: 400 clamp(var(--fs-2xl), 2.2vw, var(--fs-5xl)) / 1.1 var(--font-display);
+  letter-spacing: .02em;
+  text-align: start;
+  text-overflow: ellipsis;
+  text-shadow: none;
+  white-space: nowrap;
+  rotate: -2deg;
+}
+
+/* Cards com arte (Portão e História): a arte fica limpa, sem véu, e a etiqueta desce para o pé esquerdo. */
+.gate.jhub .story-cover-face,
+.gate.jhub.ghome .gate-cover-face {
+  place-items: end start;
+  padding: 0 var(--sp-4) var(--sp-5);
+}
+/* Com os pontos do carrossel e o ⓘ no pé, a etiqueta fica logo acima deles (a mesma altura no Naruto e no Sasuke). */
+.gate.jhub .story-cover-card--touch .story-cover-face {
+  padding-bottom: calc(44px + clamp(7px, 2vw, 16px) + var(--sp-3));
+}
+
+/* Cards sólidos (Arcade e Campanha): nota, retratos, a etiqueta e, na última linha, a descrição e a ação. */
+.mode-card--cover .mode-cover-face {
+  grid-template:
+    "note note" minmax(min-content, 1fr)
+    "portraits portraits" auto
+    "title title" auto
+    "description action" auto / minmax(0, 1fr) auto;
+}
+.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption { margin: var(--sp-2) 0 var(--sp-2); }
