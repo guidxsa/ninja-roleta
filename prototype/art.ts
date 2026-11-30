@@ -276,11 +276,15 @@ const DEFAULT_FOCUS: readonly [number, number] = [50, 35];
 export const SCENE_ART: Record<string, SceneArt> = {
   portao: { focus: [62, 35] },
   // Os pôsteres pertencem à escolha da perspectiva da História.
-  'perspectiva-naruto': { file: 'dia', focus: [64, 62] },
+  // Foco alto: os rostos do Monte Hokage e o Naruto no telhado cabem no card e no pôster.
+  'perspectiva-naruto': { file: 'dia', focus: [60, 22] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
   // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
   'jornada': { focus: [62, 46] },
   arcade: { focus: [55, 49] },
+  // Capas do Portão: a mesma arte do painel do modo, com o enquadramento do card (quase quadrado).
+  'capa-historia': { file: 'jornada', focus: [78, 40] },
+  'capa-campanha': { file: 'caminho-ninja', focus: [72, 45] },
   // Arcos da História do Naruto, pelo id do estágio (src/data/jornada/stages.ts).
   'arco-waves': { file: 'waves', focus: [62, 34] },
   'arco-exam': { file: 'chunnin', focus: [50, 58] },

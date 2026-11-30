@@ -152,7 +152,7 @@ export const roletaPtBR = {
     cycleCard: { name: 'Ninja Experiente', desc: 'Seis lutas com adversários mais fortes.' },
     expertLocked: 'Vença o Arcade como Aventureiro para liberar.',
     pathRecord: (runs: number, wins: number, best: number | null) =>
-      `${runs} ${runs === 1 ? 'partida' : 'partidas'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? ` · Melhor ciclo ${best}` : ''}`,
+      `${runs} ${runs === 1 ? 'run' : 'runs'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? ` · ciclo ${best}` : ''}`,
   },
 
   run: {
