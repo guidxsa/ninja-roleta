@@ -18,7 +18,7 @@ const jornada =
 
 /** Abre a janela de um card (perspectiva da História, cardápio ou Classe aleatória) logo depois de montar a tela. */
 function openPerspective(screen: Promise<unknown>, id: 'naruto' | 'sasuke' | 'pick' | 'random'): Promise<unknown> {
-  document.querySelector<HTMLElement>(`.mode-card[data-choice="${id}"]`)?.click();
+  document.querySelector<HTMLElement>(`.gate-modes button[data-choice="${id}"]`)?.click();
   return screen;
 }
 

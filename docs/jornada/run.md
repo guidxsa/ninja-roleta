@@ -11,13 +11,12 @@ Estrutura de uma run: tipos de run, paradas, eventos e minijogos, caminhos, salv
 
 Cada modo tem um painel de arte e dois cards ([visual.md](../visual.md#entrada-da-jornada)). Na Campanha, o card escolhe o caminho ([caminhos](#caminhos)).
 
-- **Modo História**: os cards **Naruto** e **Sasuke** (em breve) abrem a janela da perspectiva, com a descrição, os arcos e o Começar.
+- **Modo História**. A capa **Naruto** abre a janela da perspectiva, com a descrição, os arcos e as ações da partida. O carrossel oferece **Nova partida** com a arte do primeiro arco. Com uma História salva, **Continuar** mostra o arco e a parada atuais e retoma a aventura. A capa **Sasuke** abre os detalhes da perspectiva em desenvolvimento.
 - **Modo Campanha**. **Aventureiro** abre o cardápio de classes e elementos. **Ninja Experiente** abre a janela de [classe aleatória](classes.md#classe-aleatória). Quando há uma partida salva naquele caminho, o card tem um slide com o capítulo, o estágio, a porcentagem de progresso e **Continuar aventura**. A opção retoma a partida direto.
-- **História salva**. A coluna mostra o capítulo, a parada, a porcentagem e **Continuar**. A janela da perspectiva oferece também **Recomeçar a História**.
 - **Saves independentes**. A História guarda uma aventura. A Campanha guarda uma de Aventureiro e outra de Ninja Experiente. Começar de novo pede confirmação para a aventura do caminho selecionado.
 - **Retrato do cardápio**: acompanha a escolha (o herói da classe, ou o Prodígio quando o Comum fica sem elemento), o mesmo que a run vai ter.
 
-Na janela da perspectiva, passar o mouse ou tocar num arco mostra uma descrição breve dele (a dica, não uma janela), e os arcos do Naruto marcam o progresso do jogador: **concluído** (alguma run já passou dele, pelo histórico `jornada_runs_v1`, ou a run salva o deixou para trás), **Você está aqui** (o arco da run salva), o próximo a jogar sem marca e os outros **ainda não alcançados**, desbotados. É só leitura: a História é linear e sempre começa no primeiro arco (`storyArcsCleared`, `src/state/jornadaRuns.ts`). A Campanha mostra o recorde do modo infinito a partir de um ciclo vencido.
+Na janela do Naruto, selecionar um arco troca a imagem e a descrição. **Visão geral** restaura a capa e a descrição da perspectiva. Os arcos marcam o progresso do jogador como **concluído** (alguma run já passou dele, pelo histórico `jornada_runs_v1`, ou a run salva o deixou para trás), **Você está aqui** (o arco da run salva), o próximo a jogar sem marca e os outros **ainda não alcançados**, desbotados. Uma nova História sempre começa no primeiro arco. A Campanha mostra o recorde do modo infinito a partir de um ciclo vencido.
 
 A antiga entrada da Jornada (os cartões Modo História e Caminho Ninja) ficou só como cenário do UI Lab; a composição dela é a das telas de modo. A conclusão é `journeyProgress` (`src/core/jornada/run.ts`): na História, paradas feitas sobre todas; no Caminho Ninja, estágios vencidos mais as linhas andadas no mapa.
 
