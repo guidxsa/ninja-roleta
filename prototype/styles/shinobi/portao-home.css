@@ -5,11 +5,11 @@
  * Ficha horizontal sobre o painel, no canto superior direito. O HTML traz os dois conjuntos; cada faixa mostra o seu.
  */
 
-/* Capas: a mesma do card da História, com o nome no centro, a frase e a ação no pé. */
+/* Capas: a mesma do card da História, só com o título no centro, no pincel dos letreiros dos painéis ("Modo Arcade"):
+   creme com a sombra dura vermelha e de tinta. A frase do modo fica só para o leitor de tela. */
 .gate-cover-face {
-  grid-template-rows: 1fr auto auto 1fr;
-  gap: var(--sp-1);
-  padding: var(--sp-4) var(--sp-4) var(--sp-5);
+  container: gate-cover / inline-size;
+  padding: var(--sp-4);
   color: var(--cover-ink);
   text-align: center;
 }
@@ -19,36 +19,22 @@
   object-fit: cover;
   object-position: var(--fx, 50%) var(--fy, 50%);
 }
-/* Véu de tinta atrás do texto, para o nome e a frase lerem sobre qualquer arte. */
+/* Véu de tinta atrás do título, para ele ler sobre qualquer arte. */
 .gate-cover-face .art-frame::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(70% 60% at 50% 50%, var(--story-stage-shade), transparent 80%);
+  background: radial-gradient(64% 40% at 50% 50%, var(--story-stage-shade), transparent 85%);
   pointer-events: none;
 }
-.gate-cover-face .mode-cover-caption { grid-row: 2; }
-.gate-cover-desc {
-  grid-row: 3;
-  max-width: 34ch;
-  font: 700 var(--fs-md)/1.3 var(--font-body);
-  text-shadow: 0 1px 4px var(--cover-title-shadow), 0 0 2px var(--cover-title-shadow);
-  text-wrap: balance;
+.gate-cover-face .mode-cover-caption {
+  max-width: 100%;
+  color: var(--primary-ink);
+  font: 400 clamp(var(--fs-4xl), 11cqi, calc(68 * var(--ui-unit)))/1 var(--font-display);
+  letter-spacing: .02em;
+  text-shadow: var(--title-shadow), 4px 4px 0 var(--ink);
+  overflow-wrap: normal;
 }
-.gate-cover-cta {
-  position: absolute;
-  inset-inline-end: var(--sp-3);
-  inset-block-end: var(--sp-3);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3);
-  background: var(--cover-label-bg);
-  color: var(--cover-ink);
-  font: 700 var(--fs-md)/1.2 var(--font-hud);
-}
-.gate-cover-cta .ico { width: 1.1em; height: 1.1em; }
-.gate-cover-face:is(:hover, :focus-visible) .gate-cover-cta { background: var(--primary); color: var(--primary-ink); }
 
 /* Letreiro: o mesmo do Portão, claro e inclinado sobre os telhados. */
 .gate.jhub.ghome .gate-head .logo {
