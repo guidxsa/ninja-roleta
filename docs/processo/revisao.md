@@ -17,7 +17,7 @@ A revisão da release olha com atenção a seção "Mudanças no processo" do PR
 
 ## O que conferir
 
-1. **Contexto**: o `AGENTS.md` e o contrato da tarefa (`docs/tarefas/<tema>.md`, citado no PR). O PR faz o que o contrato pede, e só isso? Na release, cada contrato dos PRs integrados.
+1. **Contexto**: o `AGENTS.md`, o contrato da tarefa (`docs/tarefas/<tema>.md`, citado no PR) e, se o PR mexe em interface, o contrato visual da superfície (`superficie:`, em `docs/visual/`). O PR faz o que o contrato pede, e só isso? A tela segue o contrato visual, ou o contrato visual mudou junto? Na release, cada contrato dos PRs integrados.
 2. **Verificação**: `npm run check` passa. Mudou o jogo (dano, vida, chance, recompensa): a CI roda o `check:meta`; confira o resultado. Na revisão pedida por `@claude`, o workflow não executa código do PR (o comentário roda com os segredos do repositório, mesmo num PR de fork): a verificação é o resultado da CI (`gh pr checks`).
 3. **Escopo**: arquivo fora do `escopo` ou dentro do `fora` do contrato; refatoração "de passagem"; agente fora da sua área sem motivo.
 4. **Regras do projeto**:

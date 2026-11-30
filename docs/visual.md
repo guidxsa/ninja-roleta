@@ -33,7 +33,7 @@ Este arquivo é a **Base**: o que vale para todas as telas. Cada parte do jogo t
 | [Livro Bingo](visual/componentes/livro-bingo.md) | A seção do Registro e a ficha de cartaz | `meta.registry.bingo` |
 | [Minigames](visual/componentes/minigames.md) | Os desafios dentro das cenas | `jornada.minigame.*` |
 
-Cada contrato abre com a finalidade e o modo da superfície (no vocabulário do Impeccable), a identidade, o que herda da Base e o que pode quebrar, as telas e os cenários, as peças que são contrato com o código e o que está em aberto.
+O contrato de cada tarefa diz qual destes contratos ela segue, no campo `superficie:` ([modelo](processo/tarefa-modelo.md)). Cada contrato abre com a finalidade e o modo da superfície (no vocabulário do Impeccable), a identidade, o que herda da Base e o que pode quebrar, as telas e os cenários, as peças que são contrato com o código e o que está em aberto.
 
 ## Princípios
 

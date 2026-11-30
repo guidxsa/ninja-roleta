@@ -2,6 +2,14 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Campo superficie no contrato de tarefa (sem versão, 30/11/2026)
+
+Tarefa de processo [harness-superficies](tarefas/harness-superficies.md), aprovada pelo usuário:
+- **Campo novo:** o contrato de tarefa ganhou o campo `superficie:` (contratos de `docs/visual/`, `base` ou `nenhuma`).
+- **Conferência no `check:escopo`:** dá erro para um nome que não existe e aviso quando o diff mexe em interface sem superfície. Fica como aviso para não travar o loop das issues.
+- **Processo:** delegação, revisão, a skill `revisar-visual` e o modelo de PR passam a citar o contrato visual.
+- **Nomes dos modos no `AGENTS.md`:** Arcade, História e Campanha. Jornada fica só como o sistema comum e o nome de código.
+
 ## Contratos visuais por superfície (sem versão, 30/11/2026)
 
 Tarefa [contratos-visuais](tarefas/contratos-visuais.md), com o contrato aprovado pelo usuário. Nenhuma tela nem regra de jogo mudou. O `docs/visual.md` virou a Base, com o glossário e o índice, e cada superfície ganhou um contrato em `docs/visual/`: Menus, Run do Arcade, Run da História, Run da Campanha, Combate e os componentes Roleta, Árvore de talentos, Moveset, Livro Bingo e Minigames. O texto foi reescrito com os termos atuais:

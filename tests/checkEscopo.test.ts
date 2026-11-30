@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { gitChanges } from '../scripts/harness';
-import { checkEscopo, ETIQUETA_AUTOMATICA, EXIGIR_CONTRATO_A_PARTIR, parseContrato, temaDaTarefa } from '../scripts/check-escopo';
+import { checkEscopo, ETIQUETA_AUTOMATICA, EXIGIR_CONTRATO_A_PARTIR, parseContrato, superficiesDisponiveis, temaDaTarefa } from '../scripts/check-escopo';
 
 const contrato = (escopo: string[], fora: string[] = []) =>
   `---\nobjetivo: Teste.\nescopo: ${JSON.stringify(escopo)}\nfora: ${JSON.stringify(fora)}\n---\n\n# Tarefa\n`;
@@ -203,5 +203,36 @@ describe('fluxo com staging (docs/processo/fluxo.md)', () => {
     expect(temaDaTarefa('hotfix/texto', []).tema).toBe('texto');
     const md = contrato(['docs/roleta/**']);
     expect(run(['docs/roleta/a.md', 'changelog.d/texto.md', 'docs/tarefas/texto.md'], md, { branch: 'hotfix/texto' })).toEqual([]);
+  });
+});
+
+describe('superficie', () => {
+  const comSuperficie = (sup: string) =>
+    `---\nobjetivo: Teste.\nescopo: ["prototype/**", "src/core/**"]\nsuperficie: ${sup}\n---\n\n# Tarefa\n`;
+  const validas = ['base', 'menus', 'combate', 'componentes/roleta'];
+  const sup = (files: string[], md: string) => run(files, md, { superficies: validas }).filter((f) => f.rule === 'superficie');
+
+  it('lê a lista dos contratos visuais de docs/visual/, com subpastas, mais a base', () => {
+    const lista = superficiesDisponiveis();
+    expect(lista).toContain('base');
+    expect(lista).toContain('menus');
+    expect(lista).toContain('componentes/roleta');
+  });
+
+  it('superfície válida, em lista ou nome solto, passa', () => {
+    expect(sup(['prototype/gate.ts'], comSuperficie('["menus", "componentes/roleta"]'))).toEqual([]);
+    expect(sup(['prototype/gate.ts'], comSuperficie('base'))).toEqual([]);
+  });
+
+  it('nome que não existe em docs/visual/ é erro', () => {
+    expect(rules(sup(['src/core/a.ts'], comSuperficie('["menu"]')))).toEqual(['erro:superficie']);
+  });
+
+  it('interface no diff sem superfície, ou com "nenhuma", dá aviso; o UI Lab não conta', () => {
+    const semCampo = contrato(['prototype/**']);
+    expect(rules(sup(['prototype/styles/menu.css'], semCampo))).toEqual(['aviso:superficie']);
+    expect(rules(sup(['public/img/cenas/x.webp'], comSuperficie('nenhuma')))).toEqual(['aviso:superficie']);
+    expect(sup(['prototype/lab/scenarios/gate.ts'], semCampo)).toEqual([]);
+    expect(sup(['src/core/a.ts'], comSuperficie('nenhuma'))).toEqual([]);
   });
 });
