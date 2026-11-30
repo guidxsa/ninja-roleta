@@ -141,7 +141,7 @@ export function relicCollection(container: HTMLElement, found: Readonly<Record<s
     const shownMode: RelicMode = mode === 'roleta' ? 'roleta' : 'jornada';
     // Bloco próprio: o contêiner é reaproveitado entre as abas, e o clique não pode ficar preso nele.
     const root = h(`<div class="jrcollection"><p class="muted small">${P.relicsIntro}</p>
-      <div class="segmented jrmode" role="group">${(['all', 'jornada', 'roleta'] as const)
+      <div class="segmented jrmode" role="group">${(['all', 'roleta', 'jornada'] as const)
         .map((m) => `<button type="button" class="btn seg" data-mode="${m}" aria-pressed="${m === mode}">${P.relicModes[m]}</button>`)
         .join('')}</div>
       <p class="jrcount"><b>${P.relicsCount(count, total)}</b></p>
