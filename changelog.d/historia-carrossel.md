@@ -1,0 +1,1 @@
+- A entrada da História ganhou o carrossel de pergaminhos, com atalhos para começar e retomar a aventura. Na janela do Naruto, os arcos mostram sua própria arte e descrição.

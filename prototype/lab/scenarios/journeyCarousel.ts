@@ -7,7 +7,6 @@ export interface JourneyFace {
   title: string;
   description: string;
   art: string;
-  stage?: string;
   dialog?: boolean;
   activate: () => void;
 }

@@ -71,6 +71,7 @@ import { ptBR as S } from '../../src/data/strings/ptBR';
 import { loadJornada, saveJornada } from '../../src/state/jornadaSave';
 import { loadJornadaRuns, storyArcsCleared, type JornadaRunRecord } from '../../src/state/jornadaRuns';
 import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars } from '../art';
+import { createStoryCover, enableStoryArcPreview, type StoryCoverFace } from './storyCover';
 import { choose, confirmDialog, esc, h, openDialog, show, sleep } from '../dom';
 import { tip } from '../tooltip';
 import { achievementIcon } from '../achievementIcons';
@@ -346,40 +347,67 @@ const PERSPECTIVES = [
   { id: 'sasuke', art: 'perspectiva-sasuke', seal: '影', time: 'night' },
 ] as const;
 
-/**
- * Modo História, na casca do Portão: o painel com a arte `jornada`, um card por perspectiva (Naruto; Sasuke em breve) e
- * a coluna com a run salva e as conquistas recentes. A História é sempre no Aventureiro. O card abre a janela da perspectiva
- * (`perspectiveDialog`), com os arcos e o Começar. A ordem do HTML é a da tela (o celular não reordena, issue #95).
- */
-export async function campaignScreen(host: JornadaHost, saved: JRun | null): Promise<JRun | null> {
+type StoryLayout = 'covers' | 'covers-plain' | 'legacy';
+
+function storyCovers(saved: JRun | null, showDetails: boolean): HTMLElement[] {
+  const [naruto, sasuke] = PERSPECTIVES;
+  const names = J.start.campaigns;
+  const art = sceneMedia(naruto.art) ?? '';
+  const first = storyStages({ campaign: naruto.id }, data)[0]!.id;
+  const faces: StoryCoverFace[] = [
+    { id: 'classico', choice: naruto.id, description: '', art, dialog: true },
+    { id: 'nova', choice: 'start', description: J.stages[first] ?? first, art: arcMedia(first) ?? art, stage: first, dialog: Boolean(saved) },
+  ];
+  if (saved?.mode === 'canon' && (saved.campaign ?? naruto.id) === naruto.id) {
+    const stage = stageId(saved, data);
+    const stop = currentStop(saved, data);
+    faces.push({
+      id: 'continuar', choice: 'continue', art: arcMedia(stage) ?? art, stage,
+      description: stop ? `${stageName(saved)} · ${stopName(stop)}` : stageName(saved),
+    });
+  }
+  return [
+    createStoryCover(names.naruto.name, faces, showDetails),
+    createStoryCover(names.sasuke.name, [
+      { id: 'classico', choice: sasuke.id, description: J.start.soonCta, art: sceneMedia(sasuke.art) ?? '', dialog: true },
+    ], showDetails),
+  ];
+}
+
+/** Entrada da História, com a janela da perspectiva e atalhos para começar e retomar a partida. */
+export async function campaignScreen(host: JornadaHost, saved: JRun | null, layout: StoryLayout = 'covers'): Promise<JRun | null> {
   const C = J.start.campaigns;
   const records = loadJornadaRuns(host.storage);
   const quote = J.start.quotes[Math.floor(Math.random() * J.start.quotes.length)]!;
+  const legacy = layout === 'legacy';
   const root = show(
-    h(`<div class="screen gate jgate jhub jstory">
+    h(`<div class="screen gate jgate jhub jstory${legacy ? '' : ' story-art'}">
       <div class="gate-main">
         ${hubBanner(J.modes.story.name, 'jornada', `<blockquote class="parchment gate-quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>`)}
-        <nav class="gate-modes" aria-label="${C.pick}">${PERSPECTIVES.map((p) => {
+        <nav class="gate-modes" aria-label="${C.pick}">${legacy ? PERSPECTIVES.map((p) => {
           const open = Boolean(data.campaigns[p.id]);
           return modeCard({ id: p.id, art: sceneMedia(p.art) ?? '', artVars: sceneVars(p.art), seal: p.seal, name: C[p.id].name, desc: C[p.id].desc, cta: open ? J.start.storyCta : J.start.soonCta });
-        }).join('')}</nav>
+        }).join('') : ''}</nav>
       </div>
       <aside class="gate-aside">
-        ${saved ? progressCard(saved) : ''}
-        ${recentSection(host)}
+        ${legacy && saved ? progressCard(saved) : ''}
+        ${legacy ? recentSection(host) : ''}
         <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
       </aside>
     </div>`),
   );
+  if (!legacy) root.querySelector('.gate-modes')!.append(...storyCovers(saved, layout === 'covers'));
   for (;;) {
-    const c = await choose<string>(root);
+    const c = await choose<'naruto' | 'sasuke' | 'start' | 'continue' | 'back'>(root);
     if (c === 'back') return null;
-    if (c === 'continue' && saved?.mode === 'canon') return saved;
-    const p = PERSPECTIVES.find((x) => x.id === c);
-    if (!p) continue;
-    const pick = await perspectiveDialog(p, saved, records);
+    let pick: 'start' | 'continue' | null;
+    if (c === 'start' || c === 'continue') pick = c;
+    else {
+      const p = PERSPECTIVES.find((x) => x.id === c)!;
+      pick = await perspectiveDialog(p, saved, records, layout);
+    }
     if (pick === 'continue' && saved?.mode === 'canon') return saved;
-    if (pick !== 'start' || !data.campaigns[p.id] || !(await replaceSaved(host, saved))) continue;
+    if (pick !== 'start' || !(await replaceSaved(host, saved))) continue;
     return newRun(host.nextSeed(), data.base.difficulty.cards.story, data, host.unlocked());
   }
 }
@@ -389,7 +417,7 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null): Pro
  * salva (desta perspectiva), Continuar e Recomeçar; sem ela, Começar. A do Sasuke só conta o que vem ("Em breve").
  * Fecha pelo X, pelo fundo, pelo Esc e pelo voltar do navegador (openDialog).
  */
-function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null, records: readonly JornadaRunRecord[]): Promise<'start' | 'continue' | null> {
+function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null, records: readonly JornadaRunRecord[], layout: StoryLayout): Promise<'start' | 'continue' | null> {
   const C = J.start.campaigns;
   const open = Boolean(data.campaigns[p.id]);
   const mine = open && saved?.mode === 'canon' && (saved.campaign ?? 'naruto') === p.id;
@@ -401,6 +429,11 @@ function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null,
     ${open ? arcStrip(saved, records) : `<p class="jc-soon">${icon('lock')} ${C.soon}</p>`}
     ${open ? `<div class="jpersp-actions">${mine ? `<button type="button" class="btn primary big" data-pick="continue">${icon('scroll')} ${J.start.continue}</button>` : ''}<button type="button" class="btn${mine ? '' : ' primary'} big" data-pick="start">${icon('scroll')} ${mine ? J.start.restartCanon : J.start.startCanon}</button></div>` : ''}
   </div></div>`);
+  if (layout !== 'legacy') {
+    const body = el.querySelector<HTMLElement>('.jpersp')!;
+    body.classList.add('story-art');
+    if (open) enableStoryArcPreview(body, layout === 'covers');
+  }
   openDialog(el);
   scrollToNowArc(el);
   return new Promise((resolve) => {

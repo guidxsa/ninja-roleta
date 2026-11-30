@@ -9,7 +9,6 @@ import { pathRun, playUntil, saveRun, storyRun } from '../fixtures/jornada';
 import { profiles } from '../fixtures/profiles';
 import type { LabContext, Scenario } from '../types';
 import { createJourneyCarousel, type JourneyFace } from './journeyCarousel';
-import { mountCarousel } from '../../carousel.cjs';
 
 type Mode = 'canon' | 'generic';
 type Variant = 'atual' | 'primeiro-acesso' | 'deslizar' | 'botoes' | 'detalhes' | 'detalhes-novo' | 'carrossel' | 'carrossel-novo' | 'cartoes' | 'cartoes-novo' | 'capas' | 'capas-novo' | 'capas-toque' | 'capas-toque-novo';
@@ -62,16 +61,15 @@ export const journeyCardExperiments: Scenario[] = modes.flatMap(({ id, name, mod
 async function mount(ctx: LabContext, mode: Mode, variant: Variant): Promise<unknown> {
   document.body.classList.add('mode-jornada');
   const saved = loadJornada(ctx.storage, mode);
-  const result = mode === 'canon' ? campaignScreen(ctx.jornadaHost, saved) : pathSetupScreen(ctx.jornadaHost);
-  if (variant !== 'atual') {
+  const isCover = variant.startsWith('capas');
+  const layout = isCover ? (variant.startsWith('capas-toque') ? 'covers' : 'covers-plain') : 'legacy';
+  const result = mode === 'canon' ? campaignScreen(ctx.jornadaHost, saved, layout) : pathSetupScreen(ctx.jornadaHost);
+  if (variant !== 'atual' && !isCover) {
     const choice = mode === 'canon' ? 'naruto' : saved?.difficulty === 'expert' ? 'random' : 'pick';
-    const touchPreview = variant === 'capas-toque' || variant === 'capas-toque-novo';
     if (variant === 'carrossel' || variant === 'carrossel-novo') {
       mountIllustratedChoices(choice, mode, saved, 'carousel');
     } else if (variant === 'cartoes' || variant === 'cartoes-novo') {
       mountIllustratedChoices(choice, mode, saved, 'tiles');
-    } else if (variant === 'capas' || variant === 'capas-novo' || touchPreview) {
-      mountIllustratedChoices(choice, mode, saved, 'covers', touchPreview);
     } else {
       mountCard(choice, variant);
     }
@@ -81,7 +79,7 @@ async function mount(ctx: LabContext, mode: Mode, variant: Variant): Promise<unk
   return 'Voltou da entrada';
 }
 
-function mountIllustratedChoices(choice: string, mode: Mode, saved: JRun | null, layout: 'carousel' | 'tiles' | 'covers', touchPreview = false): void {
+function mountIllustratedChoices(choice: string, mode: Mode, saved: JRun | null, layout: 'carousel' | 'tiles'): void {
   const root = document.querySelector<HTMLElement>('.gate.jhub')!;
   const original = root.querySelector<HTMLButtonElement>(`.gate-modes button[data-choice="${choice}"]`)!;
   const progress = root.querySelector('.jprogress, .campaign-continue');
@@ -101,7 +99,6 @@ function mountIllustratedChoices(choice: string, mode: Mode, saved: JRun | null,
     title: 'Carregar partida',
     description: savedStatus,
     art: savedArt || firstArt || oldArt,
-    stage: stageId(saved, jornadaData),
     activate: () => resume.click(),
   } : undefined;
   const classicFace: JourneyFace = {
@@ -115,7 +112,6 @@ function mountIllustratedChoices(choice: string, mode: Mode, saved: JRun | null,
       if (mode === 'canon') {
         original.click();
         if (layout === 'tiles') queueMicrotask(() => document.querySelector('.jpersp-modal')?.classList.add('lab-info-only'));
-        if (layout === 'covers') queueMicrotask(() => enableArcPreview(touchPreview));
       } else {
         openCampaignInfo(root, original, layout === 'carousel' ? { resume } : undefined);
       }
@@ -127,141 +123,13 @@ function mountIllustratedChoices(choice: string, mode: Mode, saved: JRun | null,
     title: 'Nova jornada',
     description: ptBR.jornada.stages[firstStage] ?? firstStage,
     art: firstArt ?? oldArt,
-    stage: firstStage,
     dialog: Boolean(saved) || mode === 'generic',
     activate: () => startNewJourney(original, choice),
   };
   const saveFaces = continueFace ? [continueFace] : [];
-  const card = layout === 'covers' ? createJourneyCoverCarousel(title, [classicFace, newFace, ...saveFaces], touchPreview)
-    : layout === 'carousel' ? createJourneyCarousel(title, [...saveFaces, classicFace, newFace])
+  const card = layout === 'carousel' ? createJourneyCarousel(title, [...saveFaces, classicFace, newFace])
     : createJourneyTiles(classicFace, [newFace, ...saveFaces]);
   replaceCard(root, original, card);
-  if (layout === 'covers') {
-    root.classList.add('lab-story-art');
-    const sasuke = root.querySelector<HTMLButtonElement>('.mode-card[data-choice=sasuke]');
-    if (sasuke) {
-      const lockedFace: JourneyFace = {
-        id: 'classico', label: 'Sasuke', title: 'Sasuke', description: 'Em breve',
-        art: sasuke.querySelector('.mode-art')?.innerHTML ?? '',
-        dialog: true,
-        activate: () => {
-          sasuke.click();
-          queueMicrotask(() => document.querySelector('.jpersp[data-campaign=sasuke]')?.classList.add('lab-story-art'));
-        },
-      };
-      replaceCard(root, sasuke, createJourneyCoverCarousel('Sasuke', [lockedFace], touchPreview));
-    }
-  }
-}
-
-function enableArcPreview(showOverview: boolean): void {
-  const modal = document.querySelector('.jpersp[data-campaign=naruto]');
-  if (!modal) return;
-  const picture = modal.querySelector<HTMLElement>('.jpersp-art');
-  const description = modal.querySelector('.jpersp-desc');
-  if (!picture || !description) return;
-  modal.classList.add('lab-story-art');
-  picture.id = 'lab-arc-preview-art';
-  description.id = 'lab-arc-preview-desc';
-  description.setAttribute('aria-live', 'polite');
-
-  const buttons = [...modal.querySelectorAll<HTMLElement>('.jarcs [data-arc]')].map(arc => {
-    const id = arc.dataset.arc!;
-    const art = arc.querySelector('.jarc-art')!;
-    const text = ptBR.jornada.start.arcInfo[id] ?? ptBR.jornada.stages[id] ?? id;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `${arc.className} lab-arc-button`;
-    button.setAttribute('aria-controls', 'lab-arc-preview-art lab-arc-preview-desc');
-    button.setAttribute('aria-pressed', 'false');
-    button.append(...arc.childNodes);
-    arc.className = 'lab-arc-option';
-    arc.removeAttribute('tabindex');
-    arc.removeAttribute('data-tip');
-    arc.append(button);
-    return { id, art, text, button };
-  });
-
-  const close = modal.querySelector('.modal-head [data-close]');
-  const heading = modal.querySelector<HTMLElement>('.modal-head h2');
-  let overviewButton: HTMLElement | undefined;
-  if (showOverview && close && heading) {
-    const initialArt = [...picture.childNodes];
-    const initialText = description.textContent ?? '';
-    overviewButton = h(`<button type="button" class="btn small lab-arc-overview" aria-controls="lab-arc-preview-art lab-arc-preview-desc" hidden>
-      ${icon('chevron')} Visão geral
-    </button>`);
-    close.before(overviewButton);
-    heading.tabIndex = -1;
-    modal.classList.add('lab-story-overview');
-
-    // As descrições invisíveis reservam o espaço que o texto mais alto ocupa em cada largura.
-    const copy = h(`<div class="lab-arc-copy">
-      ${[initialText, ...buttons.map(option => option.text)].map(text => `<span aria-hidden="true">${esc(text)}</span>`).join('')}
-    </div>`);
-    description.before(copy);
-    copy.append(description);
-
-    const backToOverview = overviewButton;
-    backToOverview.addEventListener('click', () => {
-      delete picture.dataset.arc;
-      picture.replaceChildren(...initialArt);
-      description.textContent = initialText;
-      buttons.forEach(({ button }) => button.setAttribute('aria-pressed', 'false'));
-      backToOverview.hidden = true;
-      modal.scrollTop = 0;
-      heading.focus({ preventScroll: true });
-    });
-  }
-
-  for (const { id, art, text, button } of buttons) {
-    button.addEventListener('click', () => {
-      if (button.getAttribute('aria-pressed') === 'true') return;
-      picture.dataset.arc = id;
-      picture.replaceChildren(...Array.from(art.childNodes, node => node.cloneNode(true)));
-      description.textContent = text;
-      buttons.forEach(option => option.button.setAttribute('aria-pressed', String(option.button === button)));
-      if (overviewButton) overviewButton.hidden = false;
-    });
-  }
-}
-
-function createJourneyCoverCarousel(name: string, faces: JourneyFace[], touchPreview: boolean): HTMLElement {
-  const labels: Record<string, string> = { classico: name, nova: 'Nova partida', continuar: 'Continuar' };
-  const coverId = name.toLowerCase();
-  const sliding = faces.length > 1;
-  const card = h(`<article class="parchment mode-card lab-cover-card${touchPreview ? ' lab-cover-card--touch' : ''}" data-cover-id="${esc(coverId)}">
-    <div class="mode-body lab-cover-body">
-      <section class="game-carousel" aria-label="Opções de ${esc(name)}"${sliding ? ' aria-roledescription="carrossel" tabindex="0"' : ''}>
-        <div class="game-carousel__viewport">
-          ${faces.map((face, i) => {
-            const classical = face.id === 'classico';
-            const hasDetail = !classical || !sliding;
-            const titleId = `lab-cover-${coverId}-${face.id}`;
-            return `<div class="game-carousel__slide game-carousel__slide--cover"${sliding ? ` role="group" aria-roledescription="slide" aria-label="${i + 1} de ${faces.length}"` : ''}>
-              <button type="button" class="mode-cover-face lab-cover-face" data-cover-face="${face.id}"${face.dialog ? ' aria-haspopup="dialog"' : ''}
-                  aria-labelledby="${titleId}"${hasDetail ? ` aria-describedby="${titleId}-detail"` : ''}>
-                <span class="art-frame" aria-hidden="true"${face.stage ? ` data-arc="${esc(face.stage)}"` : ''}>${face.art}</span>
-                ${hasDetail ? `<span class="${classical ? 'lab-cover-status' : 'lab-cover-stage'}" id="${titleId}-detail">${esc(face.description)}</span>` : ''}
-                <span class="mode-cover-caption lab-cover-caption" id="${titleId}">${esc(labels[face.id] ?? face.label)}</span>
-                ${touchPreview && classical && face.dialog ? `<span class="lab-cover-details-icon" aria-hidden="true">${icon('info')}</span>` : ''}
-              </button>
-            </div>`;
-          }).join('')}
-        </div>
-        ${sliding ? `<div class="game-carousel__indicators" role="group" aria-label="Escolher slide">
-          ${faces.map(face => `<button type="button" aria-label="${esc(labels[face.id] ?? face.label)}"></button>`).join('')}
-        </div>
-        <span class="game-carousel__status" aria-live="polite" aria-atomic="true"></span>` : ''}
-      </section>
-    </div>
-    <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
-  </article>`);
-  for (const face of faces) {
-    card.querySelector(`[data-cover-face="${face.id}"]`)!.addEventListener('click', face.activate);
-  }
-  if (sliding) mountCarousel(card.querySelector<HTMLElement>('.game-carousel')!);
-  return card;
 }
 
 function createJourneyTiles(cover: JourneyFace, actions: JourneyFace[]): HTMLElement {
