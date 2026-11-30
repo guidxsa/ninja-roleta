@@ -229,12 +229,6 @@
     gap: var(--gap) var(--gap-lg);
     padding: var(--sp-3);
   }
-  .jbattle .jb-head {
-    font-size: var(--fs-5xl);
-  }
-  .jbattle .jb-head [data-round] {
-    font-size: var(--fs-xl);
-  }
   .jbattle :is(.jb-left, .jb-right),
   .jbattle .jb-right .jb-menu {
     padding: var(--sp-3);

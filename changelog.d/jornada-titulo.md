@@ -1,0 +1,1 @@
+**Títulos mais claros na Jornada.** A abertura do Time 7 e os combates ganham títulos manuscritos com selo em uma tira de papel. A rodada fica à vista, as escolhas dos eventos usam a mesma fonte e a arte das cenas e paradas recupera a luz no centro.

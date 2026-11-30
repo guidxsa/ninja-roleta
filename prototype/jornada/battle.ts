@@ -428,10 +428,15 @@ export async function jornadaBattle(
   const kind = currentStop(run0, data)?.kind;
   const big = kind === 'boss' || kind === 'elite' ? kind : null;
   const kindChip = big ? `<b class="jb-kind">${J.stopKinds[big]}</b>` : '';
+  const kindIcon = icon(big === 'boss' ? 'intent' : big === 'elite' ? 'warning' : 'swords');
   const root = show(
     h(`<div class="screen jbattle scene-${scene}${bridge ? ' bridge' : ''}${big ? ` jb-k-${big}` : ''}">
       <div class="jb-field-art" aria-hidden="true"></div>
-      <div class="jb-head"><span>${icon(big === 'boss' ? 'intent' : big === 'elite' ? 'warning' : 'swords')} ${kindChip}${esc(label)}</span><span data-round></span></div>
+      <div class="jb-head">
+        <span class="seal jtitle-seal${big === 'elite' ? ' gold' : ''}" aria-hidden="true">${kindIcon}</span>
+        <div class="jb-headline">${kindChip}<b class="jtitle-name">${esc(label)}</b></div>
+        <span data-round></span>
+      </div>
       ${run0.relics.length ? `<div class="jb-relics">${relicStrip(run0)}</div>` : ''}
       ${goal ? `<p class="jb-goal">${esc(goal)}</p>` : ''}
       <div class="jb-side jb-enemies" data-side="enemy"></div>

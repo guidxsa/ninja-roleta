@@ -1,24 +1,27 @@
 /* Evento e relatório de missão (docs/visual/run-historia.md): papel na frente da arte do arco. */
 .jc-panel:has(> .jc-arc-art)::before { display: none; }
 .jc-panel > .jc-arc-art { position: absolute; inset: 0; }
-.jc-arc-art > .scene-media > :is(img, video) { filter: brightness(.42) saturate(.85); }
-.jc-arc-art::after {
+.jc-arc-art::after,
+.jc-panel.jscene:not(:has(> .jc-arc-art))::after,
+.jstaged > .jstage-bg::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--bg) 72%, transparent) 0 42%, color-mix(in srgb, var(--bg) 30%, transparent) 80%, transparent);
+  background: radial-gradient(ellipse, transparent 55%, color-mix(in srgb, var(--bg) 55%, transparent) 100%);
 }
 
 /* O filete de laca marca a ação, como nas escolhas de descanso. */
-.jevent:not(.team-seven) .jc-foot .joptions .btn[data-choice] {
+.jevent .jc-foot .joptions .btn[data-choice] {
   padding-inline-start: var(--sp-5);
   background: var(--grain-dark), var(--sh-papel-5);
-  border-inline-start: 4px solid var(--primary);
+  border-inline-start: var(--sp-1) solid var(--primary);
   box-shadow: 3px 4px 0 var(--shadow-soft);
-  font-family: var(--font-hand);
   font-weight: 700;
 }
-.jevent:not(.team-seven) .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
+.jevent .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
   background: var(--grain-dark), var(--paper);
   border-inline-start-color: var(--gold);
+}
+.jevent .jc-foot .joptions .btn[data-choice].chosen[aria-disabled='true'] {
+  background: var(--grain-dark), var(--paper);
 }
 
 .jreport-path li { width: var(--fs-4xl); height: var(--fs-4xl); }
@@ -29,11 +32,6 @@
 @media (max-width: 899px), (max-height: 559px) {
   .jreport .jc-cast { right: var(--sp-3); bottom: 0; align-items: center; }
   .jreport .jc-name { margin: 0 0 var(--sp-5); }
-}
-
-/* No tablet em pé o quadro usa toda a largura acima do papel. */
-@media (min-width: 600px) and (max-width: 899px) {
-  .jc-arc-art > .scene-media > :is(img, video) { filter: brightness(.5) saturate(.85); }
 }
 
 @media (min-width: 900px) and (min-height: 560px) {
