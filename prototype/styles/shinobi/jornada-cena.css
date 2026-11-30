@@ -1,0 +1,56 @@
+/* Evento e relatório de missão (docs/visual/run-historia.md): papel na frente da arte do arco. */
+.jc-panel:has(> .jc-arc-art)::before { display: none; }
+.jc-panel > .jc-arc-art { position: absolute; inset: 0; }
+.jc-arc-art > .scene-media > :is(img, video) { filter: brightness(.42) saturate(.85); }
+.jc-arc-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--bg) 72%, transparent) 0 42%, color-mix(in srgb, var(--bg) 30%, transparent) 80%, transparent);
+}
+
+/* O filete de laca marca a ação, como nas escolhas de descanso. */
+.jevent:not(.team-seven) .jc-foot .joptions .btn[data-choice] {
+  padding-inline-start: var(--sp-5);
+  background: var(--grain-dark), var(--sh-papel-5);
+  border-inline-start: 4px solid var(--primary);
+  box-shadow: 3px 4px 0 var(--shadow-soft);
+  font-family: var(--font-hand);
+  font-weight: 700;
+}
+.jevent:not(.team-seven) .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--grain-dark), var(--paper);
+  border-inline-start-color: var(--gold);
+}
+
+.jreport-path li { width: var(--fs-4xl); height: var(--fs-4xl); }
+.jreport-path li .ico { width: var(--fs-md); height: var(--fs-md); }
+.jreport .jc-name { overflow-wrap: anywhere; }
+.jreport .jc-foot.sticky-cta { z-index: 4; }
+
+@media (max-width: 899px), (max-height: 559px) {
+  .jreport .jc-cast { right: var(--sp-3); bottom: 0; align-items: center; }
+  .jreport .jc-name { margin: 0 0 var(--sp-5); }
+}
+
+/* No tablet em pé o quadro usa toda a largura acima do papel. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .jc-arc-art > .scene-media > :is(img, video) { filter: brightness(.5) saturate(.85); }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .jc-panel:has(> .jc-arc-art)::after { display: none; }
+  .jreport .jc-frame { --report-width: min(62%, 860px); }
+  .jreport .jc-side { width: var(--report-width); }
+  .jreport .jc-cast {
+    left: auto;
+    right: calc(50% + var(--report-width) / 2);
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: clamp(88px, 12vh, 150px);
+  }
+  .jreport .jc-cast .portrait { width: 100%; height: auto; aspect-ratio: 1; }
+  .jreport .jc-name { max-width: 100%; }
+  .jreport .jc-foot.sticky-cta { position: static; padding: 0; background: none; }
+  .jreport-path li { width: calc(26 * var(--ui-unit)); height: calc(26 * var(--ui-unit)); }
+  .jreport-path li .ico { width: var(--fs-lg); height: var(--fs-lg); }
+}
