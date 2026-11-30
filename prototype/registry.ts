@@ -107,12 +107,16 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
       else body.innerHTML = filter === 'origins' ? originsTab() : difficultyStats();
       return;
     }
-    const saved = loadJornada(ses.storage, mode === 'story' ? 'canon' : 'generic');
+    const saves = mode === 'story' ? [loadJornada(ses.storage, 'canon')]
+      : (['adventurer', 'expert'] as const).map(difficulty => loadJornada(ses.storage, 'generic', difficulty));
+    const saveCards = saves.filter(saved => saved !== null).map(saved => `
+      <div class="registry-save">
+        <strong>${saved.mode === 'generic' ? `${S.difficulty[saved.difficulty].name} · ` : ''}${D.savedStop(saved.stageIndex + 1, saved.stopIndex + 1)}</strong>
+        <button type="button" class="btn primary" data-choice="continue"${saved.mode === 'generic' ? ` data-difficulty="${saved.difficulty}"` : ''}>${S.ui.continue}</button>
+      </div>`).join('');
     const best = mode === 'path' && ses.profile.jornada?.generic;
     const record = mode === 'path' ? `<p><b>${D.campaignRecord}</b> · ${best ? D.campaignResult(best.cycle, best.stage, best.won) : D.none}</p>` : '';
-    body.innerHTML = `${record}${saved
-      ? `<div class="registry-save"><strong>${D.savedStop(saved.stageIndex + 1, saved.stopIndex + 1)}</strong><button type="button" class="btn primary" data-choice="continue">${S.ui.continue}</button></div>`
-      : `<p class="muted">${D.historyEmpty[mode]}</p>`}${jornadaHistory(mode)}${jornadaAchievementsSection(new Set(Object.keys(ses.profile.achievements)))}`;
+    body.innerHTML = `${record}${saveCards || `<p class="muted">${D.historyEmpty[mode]}</p>`}${jornadaHistory(mode)}${jornadaAchievementsSection(new Set(Object.keys(ses.profile.achievements)))}`;
     const list = body.querySelector<HTMLElement>('.history');
     if (list) bindRunRows(list);
   };
@@ -135,7 +139,8 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
     // Retomar a Jornada salva sai da tela atual: fecha a janela e segue pela confirmação de sair da partida, como antes.
     if (button.dataset.choice === 'continue') {
       root.remove();
-      navigateGate({ mode, resume: true });
+      const difficulty = button.dataset.difficulty;
+      navigateGate({ mode, resume: difficulty === 'adventurer' || difficulty === 'expert' ? difficulty : true });
       return;
     }
     if (button.dataset.page) {

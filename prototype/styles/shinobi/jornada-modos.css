@@ -131,7 +131,6 @@
   background: none;
   box-shadow: none;
 }
-.jfan-mystery .portrait { visibility: hidden; }
 /* Contornos dos três retratos de classe, derivados dos recortes do avatar (AVATAR_CUTS).
    Usar a forma no papel mantém a silhueta disponível mesmo sem carregar o retrato. */
 .jfan-mystery .jarc-fan-i::before {
@@ -169,29 +168,18 @@
 }
 .jfan-mark {
   position: absolute;
-  inset: 0;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
   display: grid;
   place-items: center;
-  color: var(--paper);
-  font: 400 clamp(var(--fs-6xl), 50cqh, calc(80 * var(--ui-unit)))/1 var(--font-display);
-  text-shadow: var(--title-shadow);
-}
-.jfan-bonus {
-  position: absolute;
-  right: max(var(--sp-2), 5cqw);
-  bottom: max(var(--sp-2), 5cqh);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-1);
-  padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--gold);
+  inline-size: 1.45em;
+  block-size: 1.45em;
+  border: 1px solid var(--paper-2);
+  border-radius: 50%;
   background: var(--paper-ink);
-  color: var(--primary-ink);
-  font: 700 var(--fs-sm)/1 var(--font-hud);
+  color: var(--paper);
+  font: 400 clamp(var(--fs-2xl), 36cqh, var(--fs-5xl)) / 1 var(--font-display);
 }
-.jfan-bonus .ico { width: var(--fs-lg); height: var(--fs-lg); color: var(--gold-2); }
-.jfan-bonus b { font: inherit; color: inherit; }
-.jfan-bonus b::after { content: none; }
 .gate.jhub .mode-txt {
   flex: none;
   gap: var(--sp-1);
@@ -217,6 +205,292 @@
   font: 500 var(--fs-md)/1.25 var(--font-body);
   text-shadow: none;
 }
+.mode-cover-face {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+  color: var(--cover-ink, var(--cover-text));
+}
+.mode-cover-face::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 48% at center, var(--cover-center-shade), transparent);
+  content: '';
+}
+.mode-cover-caption {
+  font: 700 var(--fs-4xl) / 1.12 var(--font-hand);
+  text-shadow: 0 2px 6px var(--cover-title-shadow);
+}
+.gate.jhub .mode-card--cover {
+  --cover-min-height: 224px;
+  min-height: calc(var(--cover-min-height) + 2 * (var(--roll-h) + var(--sp-1)));
+}
+@media (min-width: 1280px) {
+  .gate.jhub .mode-card--cover { --cover-min-height: 240px; }
+}
+.gate.jhub .mode-card--cover > .mode-body {
+  display: flex;
+  min-width: 0;
+}
+.mode-card--cover .mode-cover-face {
+  display: grid;
+  grid-template:
+    "note note" minmax(min-content, 1fr)
+    "title title" auto
+    "portraits portraits" auto
+    "description action" minmax(min-content, 1fr) / minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-1) var(--sp-3);
+  flex: 1;
+  min-height: var(--cover-min-height);
+  padding: var(--sp-2);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.mode-card--cover .mode-cover-face::before { content: none; }
+.mode-card--cover .mode-cover-face::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(to top, var(--cover-footer-shade), transparent 43%);
+  pointer-events: none;
+  content: '';
+}
+.gate.jhub .mode-card--cover .mode-cover-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  aspect-ratio: auto;
+  background: var(--surface);
+}
+.mode-cover-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--cover-field), var(--cover-ground));
+}
+.mode-cover-background[data-cover-mode='arcade'] {
+  --cover-field: color-mix(in srgb, var(--plum) 78%, var(--navy));
+  --cover-ground: color-mix(in srgb, var(--navy) 46%, var(--ink));
+  --cover-line: color-mix(in srgb, var(--gold-2) 26%, transparent);
+}
+.mode-cover-background[data-cover-mode='arcade'][data-expert] {
+  --cover-field: color-mix(in srgb, var(--plum) 65%, var(--primary-deep));
+  --cover-line: color-mix(in srgb, var(--primary-ink) 22%, transparent);
+}
+.mode-cover-background[data-cover-mode='arcade']::before {
+  position: absolute;
+  inset: -48% -11% auto auto;
+  inline-size: max(235px, 75%);
+  aspect-ratio: 1;
+  border: 1px solid var(--cover-line);
+  border-radius: 50%;
+  outline: 1px solid var(--cover-line);
+  outline-offset: -13px;
+  background: repeating-conic-gradient(from 8deg, var(--cover-line) 0deg 1deg, transparent 1deg 15deg) center / 100% 100%;
+  mask-image: radial-gradient(circle, transparent 0 47%, #000 47% 51%, transparent 51% 64%, #000 64%);
+  content: '';
+}
+.mode-cover-background[data-cover-mode='campaign'] {
+  --cover-field: color-mix(in srgb, var(--leaf-deep) 46%, var(--navy));
+  --cover-ground: color-mix(in srgb, var(--leaf-deep) 14%, var(--ink));
+  --cover-line: color-mix(in srgb, var(--gold-2) 30%, transparent);
+}
+.mode-cover-background[data-cover-mode='campaign'][data-expert] {
+  --cover-field: color-mix(in srgb, var(--navy) 72%, var(--leaf-deep));
+  --cover-ground: color-mix(in srgb, var(--navy) 19%, var(--ink));
+}
+.mode-cover-background[data-cover-mode='campaign']::before,
+.mode-cover-background[data-cover-mode='campaign']::after {
+  position: absolute;
+  border: 1px solid var(--cover-line);
+  outline: 1px solid var(--cover-line);
+  outline-offset: 12px;
+  content: '';
+}
+.mode-cover-background[data-cover-mode='campaign']::before {
+  inset: -45% -9% 24% 54%;
+  border-radius: 40% 60% 44% 56% / 45% 55% 45% 55%;
+  rotate: 16deg;
+}
+.mode-cover-background[data-cover-mode='campaign']::after {
+  inset: 36% 58% -58% -13%;
+  border-radius: 48% 52% 43% 57% / 60% 43% 57% 40%;
+  rotate: -13deg;
+}
+.mode-card--cover .mode-txt { display: contents; }
+.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption {
+  grid-area: title;
+  align-self: center;
+  justify-self: center;
+  color: inherit;
+  font-size: clamp(var(--fs-4xl), 8.6cqw, calc(var(--fs-6xl) + var(--sp-1)));
+  text-align: center;
+}
+.mode-cover-portraits {
+  grid-area: portraits;
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc(544 * var(--ui-unit)));
+  height: clamp(calc(58 * var(--ui-unit)), 21cqw, calc(110 * var(--ui-unit)));
+}
+.rlobby .mode-cover-portraits {
+  width: 100%;
+  height: clamp(calc(54 * var(--ui-unit)), 20cqw, calc(170 * var(--ui-unit)));
+}
+.mode-cover-portraits .jarc-fan-i {
+  border-width: 1px;
+  border-color: var(--paper-2);
+}
+.mode-cover-portraits .jfan-mystery .jarc-fan-i {
+  border: 1px solid var(--paper);
+  background: var(--grain-dark), var(--paper-2);
+  box-shadow: 2px 3px 0 var(--shadow-soft);
+}
+.gate.jhub .mode-card--cover .mode-txt > .mode-cover-desc {
+  grid-area: description;
+  align-self: end;
+  display: block;
+  min-height: 0;
+  color: var(--primary-ink);
+  text-align: start;
+  font: 500 clamp(var(--fs-md), 2.7cqw, var(--fs-base)) / 1.38 var(--font-body);
+  text-shadow: 0 1px 3px var(--shadow-soft);
+}
+.mode-cover-note, .mode-cover-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius);
+  background: var(--cover-label-bg);
+}
+.mode-cover-note {
+  grid-area: note;
+  align-self: start;
+  justify-self: start;
+  max-width: 100%;
+  font: 700 var(--fs-md) / 1.3 var(--font-body);
+  text-align: start;
+}
+.mode-cover-action {
+  grid-area: action;
+  justify-self: end;
+  font: 700 var(--fs-lg) / 1.2 var(--font-hud);
+  letter-spacing: .025em;
+  white-space: nowrap;
+}
+.mode-card--cover:hover:not([aria-disabled='true']) .mode-cover-action,
+.mode-card--cover:focus-visible .mode-cover-action { background: var(--paper); color: var(--paper-ink); }
+.mode-card--cover .campaign-carousel {
+  flex: 1;
+  min-height: var(--cover-min-height);
+  max-block-size: none;
+  aspect-ratio: auto;
+  --carousel-radius: var(--radius);
+}
+.campaign-carousel .game-carousel__slide {
+  display: block;
+  padding: 0;
+  background: var(--surface);
+}
+.campaign-carousel .game-carousel__slide::before { content: none; }
+.campaign-cover-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.campaign-cover-button[aria-disabled='true'] { cursor: help; }
+.campaign-cover-button[aria-disabled='true'] .mode-cover-art { filter: saturate(.25); }
+.campaign-cover-button:focus-visible {
+  outline: 2px solid var(--gold-2);
+  outline-offset: -3px;
+}
+.mode-card--cover .campaign-carousel .mode-cover-face {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.campaign-carousel .game-carousel__indicators {
+  inset: var(--sp-1) var(--sp-1) auto auto;
+  gap: 0;
+  padding: 0;
+  background: transparent;
+}
+.campaign-carousel .game-carousel__indicators button {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--radius);
+}
+.mode-card--cover .campaign-continue {
+  grid-template-areas: none;
+  grid-template-rows: repeat(3, max-content);
+  grid-template-columns: minmax(0, 24rem);
+  align-content: center;
+  justify-content: center;
+  align-items: stretch;
+  gap: var(--sp-2);
+  padding: 44px var(--sp-3) var(--sp-2);
+}
+.campaign-continue .mode-cover-note {
+  position: absolute;
+  inset: var(--sp-2) auto auto var(--sp-2);
+  grid-area: auto;
+}
+.campaign-progress-chapter small {
+  display: block;
+  color: var(--primary-ink);
+  font: 700 var(--fs-sm) / 1.3 var(--font-body);
+}
+.campaign-progress-chapter b {
+  display: block;
+  font: 700 clamp(var(--fs-xl), 6.8cqw, var(--fs-5xl)) / 1.12 var(--font-hand);
+}
+.campaign-carousel .campaign-progress-chapter p {
+  margin: 0;
+  color: var(--primary-ink);
+  font: 500 var(--fs-md) / 1.35 var(--font-body);
+}
+.campaign-progress-meter {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  font: 500 var(--fs-md) / 1.35 var(--font-body);
+  text-align: start;
+}
+.campaign-progress-meter b {
+  font: 700 var(--fs-xl) / 1 var(--font-hud);
+  font-variant-numeric: tabular-nums;
+}
+.campaign-continue progress {
+  appearance: none;
+  grid-column: 1 / -1;
+  width: 100%;
+  height: var(--sp-2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--cover-meter-track);
+}
+.campaign-continue progress::-webkit-progress-bar { background: transparent; }
+.campaign-continue progress::-webkit-progress-value { background: var(--paper-2); }
+.campaign-continue progress::-moz-progress-bar { background: var(--paper-2); }
+.campaign-continue-action {
+  min-height: 44px;
+  padding: var(--sp-1) var(--sp-2);
+  font-size: var(--fs-base);
+  letter-spacing: .04em;
+}
+@media (max-width: 899px), (max-height: 559px) {
+  .mode-card--cover .mode-cover-face { aspect-ratio: 16 / 9; }
+}
 .gate.jhub .mode-cta {
   gap: var(--sp-2);
   min-height: max(var(--tap), var(--sp-6));
@@ -227,10 +501,10 @@
   letter-spacing: .05em;
   text-transform: uppercase;
 }
-.gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-art {
+.gate.jhub .mode-card:not(.mode-card--cover):is([data-choice='cycle'], [data-choice='random']) .mode-art {
   background: var(--grain-dark), color-mix(in srgb, var(--paper-2) 76%, var(--accent));
 }
-.gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-txt > b {
+.gate.jhub .mode-card:not(.mode-card--cover):is([data-choice='cycle'], [data-choice='random']) .mode-txt > b {
   color: var(--accent-deep);
 }
 .gate.jhub .mode-card:is([data-choice='cycle'], [data-choice='random']) .mode-cta {
@@ -302,7 +576,20 @@
   color: var(--gold-2);
 }
 
-.jpath-stages-card h3 {
+.jcamp-status:not([hidden]) {
+  display: grid;
+  align-items: start;
+  gap: var(--sp-2);
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .gate.jcamp .jcamp-status {
+    grid-area: status;
+    padding: 0 var(--sp-2) var(--sp-2);
+  }
+}
+
+.jpath-stages-card h2 {
   margin: 0 0 var(--sp-2);
   color: var(--paper-ink);
   font: 700 var(--fs-lg)/1.1 var(--font-hand);
@@ -310,6 +597,7 @@
   text-transform: none;
   letter-spacing: 0;
 }
+.jpath-stages-card h2::after { content: none; }
 .jpath-stages {
   display: grid;
   gap: var(--sp-1);
@@ -388,6 +676,9 @@
     gap: 0;
     min-height: 0;
   }
+  .gate.jhub .gate-main:has(> .gate-modes > .mode-card--cover:not([hidden])) {
+    grid-template-rows: minmax(215px, 1.12fr) minmax(max-content, .88fr);
+  }
   .gate.jhub .gate-banner {
     display: block;
     height: 100%;
@@ -421,6 +712,17 @@
   }
   .gate.jhub > .gate-aside:has(> .jstart-back:only-child) {
     display: contents;
+  }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  body:has(main > .jcamp > .jcamp-status:not([hidden])) {
+    min-height: max(100dvh, var(--floor-h));
+    height: auto;
+  }
+  .gate.jhub.jcamp:has(> .jcamp-status:not([hidden])) {
+    grid-template-areas: 'main' 'status';
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: min-content;
   }
 }
 @media (min-width: 2200px) and (min-height: 1200px) {

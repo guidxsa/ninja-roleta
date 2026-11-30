@@ -1,4 +1,5 @@
 import { heroMovable, MOVESET_SIZE, silentNatures, STORY_ARCS, storyStages, syncGrantedTalents, type JRun } from '../core/jornada/run';
+import type { Difficulty } from '../core/difficulty';
 import { jornadaData } from '../data/jornada';
 import { RELIC_RENAMES } from '../data/jornada/relics';
 import { jTechniquesById } from '../data/jornada/techniques';
@@ -6,10 +7,14 @@ import type { KeyValueStorage } from './runHistory';
 
 // Run da Jornada salva no aparelho a cada parada (docs/jornada/run.md#salvamento). É a exceção ao
 // "F5 reseta": uma Jornada dura mais que uma sessão. Uma luta em andamento não é salva: volta para o
-// começo da parada. A História e a Campanha têm um save cada: uma run de um modo não apaga a do outro.
+// começo da parada. A História tem um save e a Campanha tem um por dificuldade.
 
-/** Chave do save de cada modo: História (`canon`) e Campanha (`generic`). */
+/** Chave da História e do save único da Campanha em versões anteriores. */
 export const JORNADA_SAVE_KEYS: Readonly<Record<JRun['mode'], string>> = { canon: 'jornada_story_v1', generic: 'jornada_path_v1' };
+const CAMPAIGN_SAVE_KEYS: Readonly<Record<Difficulty, string>> = {
+  adventurer: 'jornada_path_adventurer_v1',
+  expert: 'jornada_path_expert_v1',
+};
 const STARTER_RELICS = ['aviatorGoggles', 'irukaHeadband'];
 const STARTER_EVOLVED = 'firstHokageNecklace';
 /** História: em que parada de cada estágio ficava o mercador, antes de a loja ficar sempre aberta (v0.50.0). */
@@ -215,10 +220,15 @@ export function withNewTree(run: JRun): JRun {
 /** Troca os ids de relíquia que mudaram (v0.43.0: iniciais novas e o Talismã da Vontade do Fogo). */
 export const renameRelicIds = (ids: readonly string[]) => [...new Set(ids.map((id) => RELIC_RENAMES[id] ?? id))];
 
-/** A run salva do modo, ou `null` se não há uma em andamento. */
-export function loadJornada(storage: KeyValueStorage, mode: JRun['mode']): JRun | null {
+/** Sem dificuldade, os atalhos antigos da Campanha preferem o Aventureiro. */
+export function loadJornada(storage: KeyValueStorage, mode: JRun['mode'], difficulty?: Difficulty): JRun | null {
+  if (mode === 'generic' && !difficulty) {
+    return loadJornada(storage, mode, 'adventurer') ?? loadJornada(storage, mode, 'expert');
+  }
   try {
-    const raw = storage.getItem(JORNADA_SAVE_KEYS[mode]);
+    const slot = mode === 'generic' && difficulty ? storage.getItem(CAMPAIGN_SAVE_KEYS[difficulty]) : null;
+    // Uma chave vazia já foi limpa. Só uma chave ausente consulta o save antigo.
+    const raw = slot ?? storage.getItem(JORNADA_SAVE_KEYS[mode]);
     if (!raw) return null;
     const run = JSON.parse(raw) as JRun;
     if (run?.version !== 1 || run.status !== 'inProgress' || typeof run.stageIndex !== 'number') return null;
@@ -248,7 +258,7 @@ export function loadJornada(storage: KeyValueStorage, mode: JRun['mode']): JRun 
     const cycle = typeof run.cycle === 'number' ? run.cycle : 0;
     const unlocks = Array.isArray(run.unlocks) ? run.unlocks : [];
     const loaded: JRun = { ...legacy, ...run, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
-    if (loaded.mode !== mode) return null;
+    if (loaded.mode !== mode || (mode === 'generic' && loaded.difficulty !== difficulty)) return null;
     return withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined)))))));
   } catch {
     return null;
@@ -313,22 +323,27 @@ function withSilentNatures(saved: JRun): JRun {
 }
 
 /**
- * Grava a run no save do modo dela; a que terminou apaga só esse save. `false`: o aparelho não guardou (cheio ou bloqueado)
+ * Grava a run no save dela; a que terminou apaga só esse save. `false`: o aparelho não guardou (cheio ou bloqueado)
  * e a run segue só na memória: a interface avisa.
  */
 export function saveJornada(storage: KeyValueStorage, run: JRun): boolean {
   try {
-    if (run.status === 'inProgress') storage.setItem(JORNADA_SAVE_KEYS[run.mode], JSON.stringify(run));
-    else clearJornada(storage, run.mode);
+    const key = run.mode === 'generic' ? CAMPAIGN_SAVE_KEYS[run.difficulty] : JORNADA_SAVE_KEYS.canon;
+    storage.setItem(key, run.status === 'inProgress' ? JSON.stringify(run) : '');
     return true;
   } catch {
     return false;
   }
 }
 
-export function clearJornada(storage: KeyValueStorage, mode: JRun['mode']): void {
+export function clearJornada(storage: KeyValueStorage, mode: JRun['mode'], difficulty?: Difficulty): void {
   try {
-    storage.setItem(JORNADA_SAVE_KEYS[mode], '');
+    if (mode === 'generic') {
+      const keys = difficulty ? [CAMPAIGN_SAVE_KEYS[difficulty]] : Object.values(CAMPAIGN_SAVE_KEYS);
+      for (const key of keys) storage.setItem(key, '');
+    } else {
+      storage.setItem(JORNADA_SAVE_KEYS.canon, '');
+    }
   } catch {
     /* conveniência */
   }

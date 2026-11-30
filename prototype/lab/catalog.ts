@@ -11,6 +11,7 @@ const SIZES = [
   { id: '390', w: 390, h: 844, label: '390 · celular' },
   { id: '768', w: 768, h: 1024, label: '768 · tablet' },
   { id: '1024', w: 1024, h: 720, label: '1024 · PC' },
+  { id: '1280', w: 1280, h: 800, label: '1280 · desktop' },
   { id: '1440', w: 1440, h: 900, label: '1440 · widescreen' },
 ] as const;
 const GROUPS: Group[] = ['Entrada', 'Roleta', 'Jornada', 'Narrativa', 'Combate', 'Progressão', 'Recompensas', 'Loja', 'Fim da run', 'Sistemas'];
@@ -117,10 +118,16 @@ export function runCatalog(params: URLSearchParams): void {
     state.instant = (e.target as HTMLInputElement).checked;
     sync();
   });
-  root.querySelector<HTMLInputElement>('.uilab-search')!.addEventListener('input', (e) => {
-    const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
+  const search = root.querySelector<HTMLInputElement>('.uilab-search')!;
+  const filter = () => {
+    const q = search.value.trim().toLowerCase();
     root.querySelectorAll<HTMLElement>('.uilab-list li').forEach((li) => (li.hidden = Boolean(q) && !li.textContent!.toLowerCase().includes(q)));
-  });
+  };
+  search.addEventListener('input', filter);
+  if (state.id.startsWith('jornada.experimento')) {
+    search.value = 'Experimento';
+    filter();
+  }
   window.addEventListener('resize', fit);
   window.addEventListener('message', (e) => {
     if (e.origin !== window.location.origin || e.source !== iframe.contentWindow) return;

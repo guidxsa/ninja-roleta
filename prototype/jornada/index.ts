@@ -1,6 +1,7 @@
 // Modo Jornada no protótipo (docs/jornada/): início, trilha da História, paradas, talentos, moveset e
 // relíquias. As regras ficam em src/core/jornada; aqui só a interface. A run salva a cada parada.
 import { eventOptions, type EventEffect } from '../../src/core/jornada/events';
+import type { Difficulty } from '../../src/core/difficulty';
 import {
   afterWinRecovery,
   battleSetup,
@@ -87,7 +88,8 @@ import { relicIcon } from './relicIcons';
 import { coreChoiceScreen, talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
 import { prefersStill, WIDE } from '../layout';
-import { modeCard } from '../modeCard';
+import { modeCard, modeCoverBackground } from '../modeCard';
+import { mountCarousel } from '../carousel.cjs';
 
 const J = S.jornada;
 const U = J.ui;
@@ -127,17 +129,19 @@ const keep = (run: JRun): JRun => (live = run);
 
 export type JornadaEntry = 'story' | 'path';
 export const entryForRun = (run: JRun): JornadaEntry => run.mode === 'canon' ? 'story' : 'path';
-/** O modo da run de cada tela: a História guarda a run `canon` e a Campanha a `generic`, cada uma no próprio save. */
+/** O modo da run de cada tela. */
 export const modeForEntry = (entry: JornadaEntry): JRun['mode'] => (entry === 'story' ? 'canon' : 'generic');
+export type JornadaResume = boolean | Difficulty;
 
-export async function runJornada(host: JornadaHost, opts: { entry: JornadaEntry; resume?: boolean }): Promise<void> {
+export async function runJornada(host: JornadaHost, opts: { entry: JornadaEntry; resume?: JornadaResume }): Promise<void> {
   // Layout próprio (mais largo no PC).
   document.body.classList.add('mode-jornada');
   forgetLiveBattle();
   try {
-    const saved = loadJornada(host.storage, modeForEntry(opts.entry));
-    const setup = opts.entry === 'story' ? campaignScreen : pathSetupScreen;
-    const run = opts.resume && saved ? saved : await setup(host, saved);
+    const mode = modeForEntry(opts.entry);
+    const difficulty = typeof opts.resume === 'string' ? opts.resume : undefined;
+    const saved = mode === 'canon' || opts.resume ? loadJornada(host.storage, mode, difficulty) : null;
+    const run = opts.resume && saved ? saved : mode === 'canon' ? await campaignScreen(host, saved) : await pathSetupScreen(host);
     if (run) {
       host.played?.(entryForRun(run));
       await jornadaLoop(host, run);
@@ -265,7 +269,8 @@ const cycleChip = (run: JRun) => (run.cycle > 0 ? `<span class="chip jcycle"${ti
  */
 async function replaceSaved(host: JornadaHost, saved: JRun | null): Promise<boolean> {
   if (!saved) return true;
-  if (!(await confirmDialog(J.start.overwrite, U.overwriteYes, J.battle.cancel))) return false;
+  const message = saved.mode === 'generic' ? J.start.overwriteCampaign(S.difficulty[saved.difficulty].name) : J.start.overwrite;
+  if (!(await confirmDialog(message, U.overwriteYes, J.battle.cancel))) return false;
   if (saved.cycle > 0 || saved.stageIndex > 0 || saved.stopIndex > 0) host.recordJornada(saved, true);
   return true;
 }
@@ -422,49 +427,51 @@ function choiceHero(classId: string, element: ElementChoice): string {
 }
 
 /**
- * Campanha (Caminho Ninja), na composição da História: o painel com a arte e os três estágios, dois cards (Escolher a
- * classe, que abre o cardápio, e Classe aleatória, que abre a janela da recompensa) e a coluna com a run salva, o recorde
- * e as conquistas recentes. Escolher a classe é o Aventureiro; a Classe aleatória, o Ninja Experiente (decisoes.md, item
- * 53). Depois do Começar, a revelação.
+ * Campanha (Caminho Ninja): o painel com a arte e os três estágios, seguido dos cards Aventureiro e Ninja Experiente.
+ * O Aventureiro escolhe a classe e o Ninja Experiente sorteia. Cada card abre o progresso da própria run.
  */
-export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Promise<JRun | null> {
-  const mine = saved?.mode === 'generic';
-  // A Classe aleatória é o Ninja Experiente: libera com uma vitória no Aventureiro da Campanha (decisoes.md, item 53).
-  const expertLock = host.campaignExpertOpen() ? undefined : { title: G.randomCard.name, reason: G.expertLocked };
-  const stages = `<div class="parchment gate-quote jpath-stages-card"><h3>${J.start.pathStages}</h3>
+export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
+  const adventurerSave = loadJornada(host.storage, 'generic', 'adventurer');
+  const expertSave = loadJornada(host.storage, 'generic', 'expert');
+  // O Ninja Experiente libera com uma vitória no Aventureiro da Campanha (decisoes.md, item 53).
+  const { adventurer, expert } = S.difficulty;
+  const expertLock = host.campaignExpertOpen() ? undefined : { title: expert.name, reason: G.expertLocked };
+  const record = bestLine(host);
+  const stages = `<div class="parchment gate-quote jpath-stages-card"><h2>${J.start.pathStages}</h2>
       <ol class="jpath-stages">${data.generic.stages.map((g, i) => `<li><span class="seal ghost">${ARC_NUMERALS[i] ?? i + 1}</span>${J.stages[g.id] ?? g.id}</li>`).join('')}</ol></div>`;
   const root = show(
     h(`<div class="screen gate jgate jhub jcamp">
       <div class="gate-main">
         ${hubBanner(J.modes.path.name, 'caminho-ninja', stages)}
         <nav class="gate-modes" aria-label="${J.modes.path.name}">
-          ${modeCard({ id: 'pick', art: classFan(), artVars: '--ratio:1.25', name: G.chooseCard.name, desc: G.chooseCard.desc, cta: G.chooseCard.cta })}
-          ${modeCard({ id: 'random', art: mysteryFan(), artVars: '--ratio:1.25', name: G.randomCard.name, desc: G.randomCard.desc, cta: G.randomCard.cta, locked: expertLock })}
+          ${modeCard({ id: 'pick', art: modeCoverBackground('campaign'), name: adventurer.name,
+            desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: { portraits: classFan() } })}
+          ${modeCard({ id: 'random', art: modeCoverBackground('campaign', true), name: expert.name,
+            desc: G.randomCard.desc, cta: G.randomCard.cta, cover: { portraits: mysteryFan(), note: G.randomBonusBadge }, locked: expertLock })}
         </nav>
       </div>
+      ${record ? `<div class="jcamp-status">${record}</div>` : ''}
       <aside class="gate-aside">
-        ${saved ? progressCard(saved) : ''}
-        ${bestLine(host)}
-        ${recentSection(host)}
         <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
       </aside>
     </div>`),
   );
+  if (adventurerSave) addCampaignProgress(root, 'pick', adventurerSave);
+  if (expertSave) addCampaignProgress(root, 'random', expertSave);
+
   for (;;) {
-    const c = await choose<'pick' | 'random' | 'continue' | 'back'>(root);
+    const c = await choose<'pick' | 'random' | 'continue-adventurer' | 'continue-expert' | 'back'>(root);
     if (c === 'back') return null;
-    if (c === 'continue') {
-      if (saved && mine) return saved;
-      continue;
-    }
+    if (c === 'continue-adventurer') return adventurerSave;
+    if (c === 'continue-expert') return expertSave;
     let run: JRun;
     if (c === 'pick') {
-      const pick = await classMenuDialog(host, mine);
-      if (!pick || !(await replaceSaved(host, saved))) continue;
+      const pick = await classMenuDialog(host, Boolean(adventurerSave));
+      if (!pick || !(await replaceSaved(host, adventurerSave))) continue;
       await host.ensurePlayerName();
       run = newGenericRun(host.nextSeed(), data.base.difficulty.cards.campaign.pick, pick.classId, data, host.unlocked(), null, pick.classId === 'common' ? pick.element : 'random');
     } else {
-      if (!(await randomClassDialog(host, mine)) || !(await replaceSaved(host, saved))) continue;
+      if (!(await randomClassDialog(host, Boolean(expertSave))) || !(await replaceSaved(host, expertSave))) continue;
       await host.ensurePlayerName();
       run = newRandomGenericRun(host.nextSeed(), data.base.difficulty.cards.campaign.random, data, host.unlocked());
     }
@@ -473,19 +480,60 @@ export async function pathSetupScreen(host: JornadaHost, saved: JRun | null): Pr
   }
 }
 
+function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: JRun): void {
+  const cover = root.querySelector<HTMLButtonElement>(`.mode-card[data-choice="${choice}"]`)!;
+  const face = cover.querySelector('.mode-cover-face')!;
+  const difficulty = S.difficulty[run.difficulty].name;
+  const chapter = stageName(run);
+  const stage = J.start.stageOf(run.stageIndex + 1, stageCount(run, data));
+  const pct = Math.round(journeyProgress(run, data) * 100);
+  const card = h(`<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
+    <div class="mode-body">
+      <section class="game-carousel campaign-carousel" aria-label="Opções de ${esc(difficulty)}" aria-roledescription="carrossel" tabindex="0">
+        <div class="game-carousel__viewport">
+          <div class="game-carousel__slide" role="group" aria-label="Nova aventura" aria-roledescription="slide"></div>
+          <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" aria-hidden="true">
+            <div class="mode-cover-face campaign-continue">
+              <span class="mode-cover-art art-frame" aria-hidden="true">${modeCoverBackground('campaign', run.difficulty === 'expert')}</span>
+              <span class="mode-cover-note">${esc(difficulty)}</span>
+              <div class="campaign-progress-chapter">
+                <small>${J.start.chapter}</small><b>${esc(chapter)}</b><p>${stage}${run.cycle > 0 ? ` · ${U.cycle(run.cycle + 1)}` : ''}</p>
+              </div>
+              <div class="campaign-progress-meter"><span>${J.start.progressTitle}</span><b>${pct}%</b>
+                <progress max="100" value="${pct}" aria-label="Progresso em ${esc(difficulty)}"></progress>
+              </div>
+              <button type="button" class="btn primary campaign-continue-action" data-choice="continue-${run.difficulty}">${icon('scroll')} ${J.start.continueAdventure}</button>
+            </div>
+          </div>
+        </div>
+        <div class="game-carousel__indicators" role="group" aria-label="Escolher slide">
+          <button type="button" aria-label="Nova aventura"></button><button type="button" aria-label="Partida salva"></button>
+        </div>
+        <span class="game-carousel__status" aria-live="polite" aria-atomic="true"></span>
+      </section>
+    </div>
+    <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
+  </article>`);
+  cover.before(card);
+  cover.className = 'campaign-cover-button';
+  cover.replaceChildren(face);
+  const carousel = card.querySelector<HTMLElement>('.game-carousel')!;
+  carousel.querySelector('.game-carousel__slide')!.append(cover);
+  mountCarousel(carousel);
+}
+
 const classFace = (id: string, size: 'sm' | 'md' | 'lg' = 'lg') => fighterPortrait(id, portraitSpec(id), size);
 
-/** Os retratos das classes em leque (como o leque de arcos): a arte do card Escolher a classe. */
+/** Os retratos das classes em leque (como o leque de arcos): a arte do card Aventureiro. */
 function classFan(): string {
   return `<span class="jarc-fan jclass-fan">${data.generic.classes.map((c, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${classFace(c.hero)}</span>`).join('')}</span>`;
 }
 
 /**
- * Arte do card Classe aleatória: os mesmos retratos em sombra (quem vai sair ainda é segredo), uma interrogação e o selo
- * da vantagem (+1 relíquia). O acabamento é do tema (shinobi/jornada-modos.css).
+ * Leque do Ninja Experiente: os contornos das classes e a interrogação sinalizam o sorteio.
  */
 function mysteryFan(): string {
-  return `<span class="jarc-fan jclass-fan jfan-mystery">${data.generic.classes.map((c, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${classFace(c.hero)}</span>`).join('')}<span class="jfan-mark" aria-hidden="true">?</span><span class="jfan-bonus" aria-hidden="true">${icon('chest')}<b>${G.randomBonusBadge}</b></span></span>`;
+  return `<span class="jarc-fan jclass-fan jfan-mystery">${data.generic.classes.map((_, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}"></span>`).join('')}<span class="jfan-mark" aria-hidden="true">?</span></span>`;
 }
 
 /** Espera a escolha de uma janela: o `data-pick` tocado, ou `null` pelo X, pelo fundo, pelo Esc ou pelo voltar. */
@@ -569,8 +617,8 @@ async function classMenuDialog(host: JornadaHost, mine: boolean): Promise<{ clas
  */
 async function randomClassDialog(host: JornadaHost, mine: boolean): Promise<boolean> {
   const pool = openGenericClasses(data, host.unlocked());
-  const el = h(`<div class="modal jrandom-modal" aria-label="${G.randomCard.name}"><div class="modal-body jmodal jrandom-class">
-    <div class="modal-head"><h2>${G.randomCard.name}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+  const el = h(`<div class="modal jrandom-modal" aria-label="${G.randomTitle}"><div class="modal-body jmodal jrandom-class">
+    <div class="modal-head"><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
     <p>${G.randomDesc}</p>
     <div class="jrandom-pool"><h3>${G.randomPool}</h3><ul>${pool.map((c) => `<li>${classFace(c.hero, 'sm')}<b>${G.classes[c.id]?.name ?? c.id}</b></li>`).join('')}</ul></div>
     <p class="jrandom-reward">${icon('chest')} ${G.randomReward}</p>

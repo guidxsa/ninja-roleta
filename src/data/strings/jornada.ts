@@ -34,6 +34,7 @@ export const jornadaPtBR = {
     canon: 'História · Naruto',
     canonDesc: 'A história do mangá, do Mizuki ao Vale do Fim. Linear: o Naruto e quem estiver com ele em cada luta.',
     continue: 'Continuar a jornada',
+    continueAdventure: 'Continuar aventura',
     tagline: 'Siga os passos do Naruto ou trace o seu Caminho Ninja.',
     progressTitle: 'Progresso da Jornada',
     arcsTitle: 'Arcos da História',
@@ -58,6 +59,7 @@ export const jornadaPtBR = {
     when: (days: number) => (days <= 0 ? 'Hoje' : days === 1 ? 'Ontem' : `Há ${days} dias`),
     startCanon: 'Começar a História',
     overwrite: 'Começar de novo apaga a run salva deste modo. Continuar?',
+    overwriteCampaign: (difficulty: string) => `Começar uma nova aventura em ${difficulty} substitui a partida salva dessa dificuldade. Continuar?`,
     infiniteNote: 'O modo infinito do Caminho Ninja é só no Ninja Experiente.',
     back: 'Voltar',
     /** Recorde do modo infinito do Caminho Ninja (ciclo e estágio contando do 1). */
@@ -1041,13 +1043,14 @@ export const jornadaPtBR = {
       uchiha: 'Sempre do Fogo, com o Sharingan.',
       hyuuga: 'Sem ninjutsu elemental: luta com o Byakugan e o Punho Suave.',
     } as Record<string, string>,
-    chooseCard: { name: 'Escolher a classe', desc: 'Aventureiro: monte o seu ninja, com a classe e o elemento do seu jeito.', cta: 'Escolher' },
+    chooseCard: { desc: 'Escolha a classe e o elemento do seu ninja.', cta: 'Escolher' },
     expertLocked: 'Vença a Campanha como Aventureiro para liberar.',
-    randomCard: { name: 'Classe aleatória', desc: 'Ninja Experiente: a sorte escolhe a classe e o elemento, e os inimigos são mais fortes. Recompensa: uma relíquia extra.', cta: 'Sortear' },
+    randomCard: { desc: 'Sorteie a classe e o elemento para enfrentar inimigos mais fortes.', cta: 'Sortear' },
+    randomTitle: 'Classe aleatória',
     randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu). Quem deixa a sorte escolher começa com uma relíquia comum extra.',
     randomPool: 'Pode sair',
     randomReward: 'Recompensa: +1 relíquia comum',
-    /** Selo da vantagem na arte do card Classe aleatória. */
+    /** Selo da vantagem na arte do card Ninja Experiente. */
     randomBonusBadge: '+1 relíquia',
     randomStart: 'Sortear e começar',
     revealClassTitle: 'Sorteio da classe',

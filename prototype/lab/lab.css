@@ -1,5 +1,6 @@
 /* UI Lab: o design system do jogo inteiro, mais o catálogo e a faixa do quadro. Só tokens. */
 @import '../styles/index.css';
+@import './journey-card.css';
 
 /* Catálogo: a casca do jogo some; fica a lista e o aparelho. */
 .uilab-catalog > header.top,

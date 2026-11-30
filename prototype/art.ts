@@ -326,7 +326,13 @@ function sceneInner(name: string): string {
   }
   if (!img) return '';
   const fallback = name === 'portao' ? ' onerror="this.remove()"' : '';
-  return `<img src="${img}" alt=""${fallback}>`;
+  const hd = `img/cenas/${sceneFile(name)}-lab-hd.webp`;
+  const originalWidth = IMAGE_META[img]?.[0];
+  const hdWidth = IMAGE_META[hd]?.[0];
+  const responsive = originalWidth && hdWidth
+    ? ` srcset="${img} ${originalWidth}w, ${hd} ${hdWidth}w" sizes="100vw"`
+    : '';
+  return `<img src="${img}" alt=""${responsive}${fallback}>`;
 }
 
 /**

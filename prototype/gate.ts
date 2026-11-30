@@ -13,7 +13,7 @@ import { achievementIcon } from './achievementIcons';
 import { pushLayer } from './back';
 import { AVATAR_CUTS, GENERIC_AVATAR_CUT, sceneMedia, sceneFx, emblem, sceneVars, icon, ninjaPortrait } from './art';
 import { h, show, goHome, esc, openDialog } from './dom';
-import type { JornadaEntry } from './jornada';
+import type { JornadaEntry, JornadaResume } from './jornada';
 import { jornadaHost } from './jornadaHost';
 import { modeCard } from './modeCard';
 import { askPlayerName } from './playerName';
@@ -23,7 +23,7 @@ import { ses, DIFFICULTIES } from './roleta/session';
 import { tip } from './tooltip';
 
 type GateMode = 'roleta' | JornadaEntry;
-interface GatePick { mode: GateMode; resume?: boolean }
+interface GatePick { mode: GateMode; resume?: JornadaResume }
 
 type GateRoute = { page: 'home' } | GatePick;
 type NavId = GateMode | RegistryPage | 'home' | 'registry';

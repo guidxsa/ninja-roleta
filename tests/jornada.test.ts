@@ -1383,7 +1383,7 @@ describe('run da Jornada', () => {
     expect(loadJornada(storage, 'canon')!.relics).toEqual(['aviatorGoggles', 'goggles']);
   });
 
-  it('História e Campanha têm um save cada: uma run não apaga a do outro modo', () => {
+  it('História e Campanha guardam saves independentes', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const story = { ...newRun(7, 'adventurer', data), ryo: 11 };
@@ -1403,6 +1403,27 @@ describe('run da Jornada', () => {
     // Uma run gravada na chave do outro modo não é lida como a deste.
     mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(path));
     expect(loadJornada(storage, 'canon')).toBeNull();
+  });
+
+  it.each(['adventurer', 'expert'] as const)('isola o save legado de Campanha em %s', (difficulty) => {
+    const mem = new Map<string, string>();
+    const storage = { getItem: (key: string) => mem.get(key) ?? null, setItem: (key: string, value: string) => void mem.set(key, value) };
+    const otherDifficulty = difficulty === 'adventurer' ? 'expert' : 'adventurer';
+    const legacy = newGenericRun(7, difficulty, 'common', data);
+    const other = newGenericRun(8, otherDifficulty, 'common', data);
+    mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify(legacy));
+    expect(loadJornada(storage, 'generic', difficulty)).toMatchObject({ seed: 7, difficulty });
+    expect(loadJornada(storage, 'generic', otherDifficulty)).toBeNull();
+
+    expect(saveJornada(storage, other)).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)?.seed).toBe(7);
+    const replacement = newGenericRun(9, difficulty, 'common', data);
+    expect(saveJornada(storage, replacement)).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)?.seed).toBe(9);
+
+    expect(saveJornada(storage, { ...replacement, status: 'defeat' })).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)).toBeNull();
+    expect(loadJornada(storage, 'generic', otherDifficulty)).toMatchObject({ seed: 8, difficulty: otherDifficulty });
   });
 });
 
@@ -2157,6 +2178,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     const old = JSON.parse(JSON.stringify(run));
     delete old.cycle;
     delete old.unlocks;
+    mem.clear();
     mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify(old));
     const loaded = loadJornada(storage, 'generic')!;
     expect([loaded.cycle, loaded.unlocks]).toEqual([0, []]);
