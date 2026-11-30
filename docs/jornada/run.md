@@ -9,12 +9,12 @@ Estrutura de uma run: tipos de run, paradas, eventos e minijogos, caminhos, salv
 
 ## Tela de início
 
-Cada modo tem a sua, na mesma composição ([visual.md](../visual.md#entrada-da-jornada)): o painel de arte, dois cards que abrem uma janela cada e a coluna com a run salva e as conquistas recentes. Não há seletor de dificuldade: o card escolhe o caminho ([caminhos](#caminhos)).
+Cada modo tem um painel de arte e dois cards ([visual.md](../visual.md#entrada-da-jornada)). Na Campanha, o card escolhe o caminho ([caminhos](#caminhos)).
 
 - **Modo História**: os cards **Naruto** e **Sasuke** (em breve) abrem a janela da perspectiva, com a descrição, os arcos e o Começar.
-- **Modo Campanha**: o card **Escolher a classe** abre o cardápio (a lista de classes, o retrato da escolhida em destaque com a descrição ao lado e, no Comum, o elemento ou o Prodígio); o card **Classe aleatória** abre a janela com o que pode sair e a recompensa ([classes.md](classes.md#classe-aleatória)).
-- **Run salva deste modo**: na coluna, o card **Progresso da Jornada** (capítulo, parada, % de conclusão e o botão **Continuar**, com o caminho dela e, no modo infinito, o chip do ciclo). O Continuar segue a run sem passar pela preparação. Na janela da perspectiva, o Continuar e o **Recomeçar a História**; no cardápio da Campanha, o botão vira **Começar uma nova run**. Recomeçar pede a confirmação de substituir a salva.
-- **Um save por modo**: a História e a Campanha guardam uma run cada, e a do outro modo não aparece nem é apagada.
+- **Modo Campanha**. **Aventureiro** abre o cardápio de classes e elementos. **Ninja Experiente** abre a janela de [classe aleatória](classes.md#classe-aleatória). Quando há uma partida salva naquele caminho, o card tem um slide com o capítulo, o estágio, a porcentagem de progresso e **Continuar aventura**. A opção retoma a partida direto.
+- **História salva**. A coluna mostra o capítulo, a parada, a porcentagem e **Continuar**. A janela da perspectiva oferece também **Recomeçar a História**.
+- **Saves independentes**. A História guarda uma aventura. A Campanha guarda uma de Aventureiro e outra de Ninja Experiente. Começar de novo pede confirmação para a aventura do caminho selecionado.
 - **Retrato do cardápio**: acompanha a escolha (o herói da classe, ou o Prodígio quando o Comum fica sem elemento), o mesmo que a run vai ter.
 
 Na janela da perspectiva, passar o mouse ou tocar num arco mostra uma descrição breve dele (a dica, não uma janela), e os arcos do Naruto marcam o progresso do jogador: **concluído** (alguma run já passou dele, pelo histórico `jornada_runs_v1`, ou a run salva o deixou para trás), **Você está aqui** (o arco da run salva), o próximo a jogar sem marca e os outros **ainda não alcançados**, desbotados. É só leitura: a História é linear e sempre começa no primeiro arco (`storyArcsCleared`, `src/state/jornadaRuns.ts`). A Campanha mostra o recorde do modo infinito a partir de um ciclo vencido.
@@ -93,10 +93,10 @@ O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Ag
 
 ## Salvamento
 
-- A run **fica salva no aparelho** (`localStorage`) a cada parada: uma Jornada dura mais que uma sessão. É a exceção ao "F5 reseta", só neste modo. Cada modo tem o próprio save: `jornada_story_v1` (História) e `jornada_path_v1` (Campanha), e uma run de um não apaga nem substitui a do outro.
+- A run **fica salva no aparelho** (`localStorage`) a cada parada. A História usa `jornada_story_v1`. A Campanha usa `jornada_path_adventurer_v1` e `jornada_path_expert_v1`. O save anterior da Campanha (`jornada_path_v1`) é lido na sua dificuldade até a primeira gravação no slot correspondente.
 - Uma luta em andamento não é salva: o F5, ou o botão do Portão da Vila (torii, no cabeçalho, que volta ao menu sem recarregar), leva de volta ao começo da parada. O botão pede confirmação; ao continuar a Jornada, a run segue de onde parou.
 - **Abandonar a jornada** acaba a run em derrota (entra no histórico; a Vontade do Fogo não é usada): pelo Abandonar do título do estágio, na trilha e no mapa, ou, desde a v0.57.2, pelo **Desistir** do turno do protagonista, no meio da luta. Os dois pedem confirmação.
-- Recomeçar substitui a run salva do mesmo modo (a que já andou conta antes para o recorde do modo infinito). Desde a v0.60.0, a salva só é trocada quando a nova é salva pela primeira vez: sair no meio do nome ou da revelação mantém a antiga. Terminar também apaga o save do modo, com uma exceção: o **Caminho Ninja vencido** já salva o próximo ciclo, então fechar o app ou voltar ao início na tela de vitória não perde o modo infinito (o Continuar segue de lá).
+- Recomeçar substitui a aventura salva da História ou do caminho selecionado na Campanha. A aventura anterior conta para o recorde se já avançou. A troca ocorre na primeira gravação da nova, então sair durante a escolha do nome ou a revelação mantém a antiga. Terminar encerra apenas a aventura jogada. No **Caminho Ninja vencido** em modo infinito, o próximo ciclo já fica salvo.
 - Se o aparelho não conseguir salvar (armazenamento cheio ou bloqueado), a run segue aberta e um aviso diz que fechar a página perde o progresso (uma vez por sessão).
 - Ao carregar, quem tem natureza silenciosa (Hyuuga, suportes sem ninjutsu elemental; [fundamentos.md](../base/fundamentos.md#natureza)) a mantém. Saves que a perderam (até a v0.59.1 o carregamento a zerava) recebem a da seed, a mesma de uma run nova. O Prodígio não tem natureza (v0.87.1): saves de antes com elemento nele o perdem.
 

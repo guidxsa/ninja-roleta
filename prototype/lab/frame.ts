@@ -15,7 +15,7 @@ export interface FrameStatus {
 const embedded = window.parent !== window;
 
 function report(status: FrameStatus): void {
-  if (embedded) window.parent.postMessage({ uilab: status }, window.location.origin);
+  if (embedded) window.parent.postMessage({ uilab: status }, window.location.protocol === 'file:' ? '*' : window.location.origin);
   const bar = document.getElementById('uilab-bar');
   if (!bar || embedded) return;
   const text = { running: 'em andamento', done: `fim do cenário${status.detail ? ` · ${status.detail}` : ''}`, home: 'interrompido (Portão)', error: `erro · ${status.detail ?? ''}` }[status.state];

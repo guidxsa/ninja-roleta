@@ -6,6 +6,7 @@ import { loadJornada } from '../../../src/state/jornadaSave';
 import { jornadaRunRecord, recordJornadaRun } from '../../../src/state/jornadaRuns';
 import { balance } from '../../../src/data/balance';
 import type { LabContext, Scenario } from '../types';
+import { journeyCardExperiments } from './journeyCard';
 
 /** As telas da Jornada esperam o corpo no modo Jornada (como `runJornada` deixa). */
 const jornada =
@@ -22,6 +23,7 @@ function openPerspective(screen: Promise<unknown>, id: 'naruto' | 'sasuke' | 'pi
 }
 
 export const jornadaScenarios: Scenario[] = [
+  ...journeyCardExperiments,
   {
     id: 'jornada.entry',
     title: 'Entrada da Jornada (sem save)',
@@ -116,33 +118,33 @@ export const jornadaScenarios: Scenario[] = [
     title: 'Campanha: cardápio de classes (tudo liberado)',
     group: 'Jornada',
     profile: profiles.full,
-    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost, null), 'pick')),
+    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost), 'pick')),
   },
   {
     id: 'jornada.path.menu:locked',
     title: 'Campanha: cardápio com Uchiha e Hyuuga travados',
     group: 'Jornada',
-    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost, null), 'pick')),
+    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost), 'pick')),
   },
   {
     id: 'jornada.path.random',
     title: 'Campanha: Classe aleatória (o que pode sair e a recompensa)',
     group: 'Jornada',
     profile: profiles.full,
-    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost, null), 'random')),
+    mount: jornada((ctx) => openPerspective(pathSetupScreen(ctx.jornadaHost), 'random')),
   },
   {
     id: 'jornada.path.setup',
     title: 'Caminho Ninja: preparação (classes travadas)',
     group: 'Jornada',
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, null)),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
   },
   {
     id: 'jornada.path.setup:saved',
     title: 'Caminho Ninja com a run salva (Continuar e nova run)',
     group: 'Jornada',
     setup: (s) => saveRun(s, pathRun()),
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
   },
   {
     id: 'jornada.path.setup:other',
@@ -152,13 +154,13 @@ export const jornadaScenarios: Scenario[] = [
       saveRun(s, storyRun());
       saveRun(s, pathRun());
     },
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
   },
   {
     id: 'jornada.path.setup:full',
     title: 'Caminho Ninja com todas as classes e o visual do Sasuke',
     group: 'Jornada',
     profile: profiles.full,
-    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost, null)),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
   },
 ];

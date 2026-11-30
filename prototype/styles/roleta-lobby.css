@@ -14,6 +14,7 @@
   font-size: clamp(var(--fs-3xl), 6cqw, var(--fs-brand));
 }
 .gate.jhub.rlobby .jlogo .l1 {
+  font-size: max(var(--fs-xs), .4em);
   text-shadow: var(--sp-1) var(--sp-1) var(--plum);
 }
 .gate.jhub.rlobby .jlogo .l2 {
@@ -35,15 +36,6 @@
 
 .gate.jhub.rlobby .gate-modes {
   grid-auto-rows: 1fr;
-}
-.gate.jhub.rlobby .mode-txt {
-  flex: 1;
-}
-.gate.jhub.rlobby .mode-cta {
-  margin-block-start: auto;
-}
-.gate.jhub.rlobby .mode-txt small {
-  max-width: none;
 }
 
 .rlobby .jclass-fan {
@@ -95,31 +87,6 @@
   }
 }
 
-@media (max-width: 599px) {
-  .gate.jhub.rlobby .mode-card .mode-art {
-    flex: none;
-  }
-}
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 600px) {
-    /* Os dois pergaminhos usam as mesmas linhas para a arte e para o texto com a ação. */
-    .gate.jhub.rlobby .gate-modes {
-      grid-template-rows: minmax(0, 1fr) auto;
-      row-gap: var(--sp-2);
-    }
-    .gate.jhub.rlobby :is(.mode-card, .mode-body) {
-      display: grid;
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-    }
-    .gate.jhub.rlobby .mode-card {
-      container-type: normal;
-    }
-    .gate.jhub.rlobby .mode-body {
-      height: auto;
-    }
-  }
-}
 @media (min-width: 600px) and (max-width: 1023px) {
   .gate.jhub.rlobby .gate-banner {
     height: clamp(210px, 40vw, 320px);
@@ -135,17 +102,6 @@
   .gate.jhub.rlobby .gate-main {
     grid-template-rows: auto auto;
   }
-  .gate.jhub.rlobby .mode-card .mode-art {
-    aspect-ratio: 2.5;
-  }
-}
-@media (min-width: 900px) and (min-height: 721px) {
-  .gate.jhub.rlobby .mode-txt small {
-    display: block;
-    -webkit-line-clamp: unset;
-    min-height: auto;
-    overflow: visible;
-  }
 }
 @media (min-width: 1024px) {
   .gate.jhub.rlobby .gate-main {
@@ -154,9 +110,6 @@
   .gate.jhub.rlobby .gate-modes {
     column-gap: var(--gap);
     padding: 0 0 var(--sp-2);
-  }
-  .gate.jhub.rlobby .mode-card .mode-art {
-    aspect-ratio: auto;
   }
   .gate.jhub.rlobby .gate-banner .rlobby-tag {
     inset: auto auto var(--sp-4) var(--sp-4);

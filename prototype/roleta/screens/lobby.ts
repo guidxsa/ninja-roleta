@@ -11,7 +11,7 @@ import { expertOpen, saveProfile, syncExpertUnlock } from '../../../src/state/pr
 import { loadRuns, type RunRecord } from '../../../src/state/runHistory';
 import { ninjaPortrait, sceneFx, sceneMedia } from '../../art';
 import { choose, h, show } from '../../dom';
-import { modeCard } from '../../modeCard';
+import { modeCard, modeCoverBackground } from '../../modeCard';
 import { data, foePortrait, syncSheetBtn } from '../common';
 import { ses } from '../session';
 
@@ -37,7 +37,6 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
   }
   const expertLock = expertOpen(ses.profile, 'roleta') ? undefined : { title: L.cycleCard.name, reason: L.expertLocked };
   const hero = sceneMedia('arcade');
-  const desc = (d: Difficulty, base: string) => [base, pathLine(runs, d)].filter(Boolean).join(' ');
 
   const root = show(
     h(`<div class="screen gate jgate jhub rlobby">
@@ -48,8 +47,10 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
           <p class="parchment gate-quote rlobby-tag">${S.jornada.modes.roleta.desc}</p>
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
-          ${modeCard({ id: 'spin', art: originFan(), artVars: '--ratio:1.25', name: L.spinCard.name, desc: desc('adventurer', L.spinCard.desc), cta: L.spin })}
-          ${modeCard({ id: 'cycle', art: cycleFan(), artVars: '--ratio:1.25', name: L.cycleCard.name, desc: desc('expert', L.cycleCard.desc), cta: L.spin, locked: expertLock })}
+          ${modeCard({ id: 'spin', art: modeCoverBackground('arcade'), name: L.spinCard.name,
+            desc: L.spinCard.desc, cta: L.spin, cover: { portraits: originFan(), note: pathLine(runs, 'adventurer') } })}
+          ${modeCard({ id: 'cycle', art: modeCoverBackground('arcade', true), name: L.cycleCard.name,
+            desc: L.cycleCard.desc, cta: L.spin, cover: { portraits: cycleFan(), note: pathLine(runs, 'expert') }, locked: expertLock })}
         </nav>
       </div>
       <aside class="gate-aside">

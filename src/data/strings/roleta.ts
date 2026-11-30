@@ -148,11 +148,11 @@ export const roletaPtBR = {
     achEmpty: 'Suas conquistas do Arcade aparecem aqui.',
     seeAchievements: 'Ver todas',
     chosenDifficulty: 'Caminho da run',
-    spinCard: { name: 'Aventureiro', desc: 'A roleta sorteia o seu clã e o kit, e você enfrenta seis lutas: dois genin, dois chunin, um jounin e o chefe.' },
-    cycleCard: { name: 'Ninja Experiente', desc: 'O mesmo ciclo de seis lutas, com vilões mais fortes.' },
+    spinCard: { name: 'Aventureiro', desc: 'Sorteie seu clã e kit. Enfrente 2 genin, 2 chunin, 1 jounin e o chefe.' },
+    cycleCard: { name: 'Ninja Experiente', desc: 'Seis lutas com adversários mais fortes.' },
     expertLocked: 'Vença o Arcade como Aventureiro para liberar.',
     pathRecord: (runs: number, wins: number, best: number | null) =>
-      `Você: ${runs} ${runs === 1 ? 'run' : 'runs'}, ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? `, melhor ciclo ${best}` : ''}.`,
+      `${runs} ${runs === 1 ? 'partida' : 'partidas'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? ` · Melhor ciclo ${best}` : ''}`,
   },
 
   run: {
