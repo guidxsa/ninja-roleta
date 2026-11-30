@@ -1,7 +1,7 @@
 // Cenários de entrada: Portão da Vila, nome do jogador e avatar.
 import { AVATAR_CUTS } from '../../art';
 import { choose, esc, h, show } from '../../dom';
-import { avatarArt, avatarName, modeScreen, openAvatarPicker } from '../../gate';
+import { avatarArt, avatarName, modeScreen, openAvatarPicker, openProfileDialog } from '../../gate';
 import { askPlayerName } from '../../playerName';
 import { profiles, seedRunHistory } from '../fixtures/profiles';
 import { pathRun, saveRun, storyRun } from '../fixtures/jornada';
@@ -56,6 +56,28 @@ export const gate: Scenario[] = [
       const spec = 'ninja:' + key;
       return `<figure>${avatarArt(spec, 'md', true)}${avatarArt(spec, 'md', true, true)}<figcaption>${esc(avatarName(spec))}</figcaption></figure>`;
     }).join('')}</section>`))),
+  },
+  {
+    id: 'gate.profile',
+    title: 'Janela da Ficha aberta pela aba do perfil (celular e tablet)',
+    group: 'Entrada',
+    profile: profiles.full,
+    setup: (s) => seedRunHistory(s, 12),
+    mount: () => {
+      const gate = modeScreen();
+      openProfileDialog();
+      return gate;
+    },
+  },
+  {
+    id: 'gate.profile:empty',
+    title: 'Janela da Ficha no primeiro acesso (sem nome)',
+    group: 'Entrada',
+    mount: () => {
+      const gate = modeScreen();
+      openProfileDialog();
+      return gate;
+    },
   },
   { id: 'gate.name', title: 'Pedir o nome do ninja', group: 'Entrada', mount: () => askPlayerName() },
   {

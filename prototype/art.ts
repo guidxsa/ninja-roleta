@@ -278,10 +278,8 @@ export const SCENE_ART: Record<string, SceneArt> = {
   // Os pôsteres pertencem à escolha da perspectiva da História.
   'perspectiva-naruto': { file: 'dia', focus: [64, 62] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
-  // Entrada da Jornada e card do modo: o time 7, com o Naruto à direita.
+  // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
   'jornada': { focus: [62, 46] },
-  'modo-jornada': { focus: [50, 50] },
-  'modo-roleta': { focus: [50, 50] },
   arcade: { focus: [55, 49] },
   // Arcos da História do Naruto, pelo id do estágio (src/data/jornada/stages.ts).
   'arco-waves': { file: 'waves', focus: [62, 34] },
@@ -290,7 +288,6 @@ export const SCENE_ART: Record<string, SceneArt> = {
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
   // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
   'caminho-ninja': { focus: [62, 45] },
-  'modo-caminho': { focus: [50, 50] },
   // Roleta no PC (todas opcionais; sem imagem, vale o cenário desenhado): palco do sorteio e uma por categoria de vilão.
   'roleta-boss': { file: 'roleta-chefe' },
 };
@@ -301,7 +298,7 @@ const sceneFocus = (key: string): readonly [number, number] => SCENE_ART[key]?.f
 export function sceneImage(name: string): string | null {
   const image = customImage('cenas', sceneFile(name));
   // O SVG de amostra contém instruções de substituição. Sem a pintura, vale a cena de Konoha do CSS.
-  const sample = name === 'portao' || name === 'modo-jornada' || name === 'modo-roleta';
+  const sample = name === 'portao';
   return sample && image?.endsWith('.svg') ? null : image;
 }
 

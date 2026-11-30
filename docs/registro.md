@@ -2,6 +2,14 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Portão em carrossel (sem versão, 30/11/2026)
+
+Tarefa [portao-carrossel](tarefas/portao-carrossel.md), com contrato e respostas aprovados pelo usuário. Nenhuma regra nem número de jogo mudou. Na nuvem não havia Codex, então o Claude fez o visual, como exceção desta tarefa. O usuário pediu "pasta de reserva" para as artes antigas, e o Claude decidiu sozinho três pontos:
+
+- **Local das artes:** os pergaminhos em tinta foram para `public/reserva/portao-pergaminhos/`, e não para `public/img/reserva/`. Assim ficam fora do build sem mexer no script de build, que é processo.
+- **Entrada antiga da Jornada:** o card do Caminho Ninja do cenário de laboratório `jornada.entry` perdeu a arte `modo-caminho` e cai no retrato de reserva.
+- **Ficha no PC:** fica com até 34% da largura do painel no canto superior direito, onde o usuário pediu. Pode cobrir a borda do último rosto do Monte Hokage, e o `docs/visual.md` registra isso.
+
 ## Incongruências do harness (sem versão, 27/11/2026)
 
 Tarefa de processo [harness-incongruencias](tarefas/harness-incongruencias.md), com o contrato e as opções aprovados pelo usuário. Nenhuma regra nem número de jogo mudou. A trava de balanceamento da correção automática passa a cobrir o `balance.ts` de cada modo (#51); as negações do Claude Code valem também no PowerShell e pegam as formas que escapavam (#52); a lista `PROTECTED` ganha a configuração do Codex, o `skills-lock.json` e os scripts que workflows e hooks executam (#53); os hooks do Impeccable ficam, protegidos e com o risco escrito (#54); no push, os jobs da CI se chamam `check (push)` e `meta (push)` (#55); o `check:regras` avisa da cópia de skill em `.agents/skills/` (#58); o `revisar-visual` lê os cenários do registro do lab e fotografa também em 1280 px (#68, #81).

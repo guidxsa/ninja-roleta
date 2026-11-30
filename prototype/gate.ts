@@ -9,13 +9,11 @@ import { roletaVillains } from '../src/data/roleta/villains';
 import { ptBR as S } from '../src/data/strings/ptBR';
 import { saveProfile, bestRoletaCycle, PLAYER_NAME_MAX, cleanPlayerName } from '../src/state/profile';
 import { loadRuns } from '../src/state/runHistory';
-import { achievementIcon } from './achievementIcons';
 import { pushLayer } from './back';
-import { AVATAR_CUTS, GENERIC_AVATAR_CUT, sceneMedia, sceneFx, emblem, sceneVars, icon, ninjaPortrait } from './art';
+import { AVATAR_CUTS, GENERIC_AVATAR_CUT, sceneMedia, sceneFx, icon, ninjaPortrait } from './art';
 import { h, show, goHome, esc, openDialog } from './dom';
 import type { JornadaEntry, JornadaResume } from './jornada';
-import { jornadaHost } from './jornadaHost';
-import { modeCard } from './modeCard';
+import { gateModes } from './gateCover';
 import { askPlayerName } from './playerName';
 import { type RegistryPage, registryPages, openRegistry, setRegistryContext } from './registry';
 import { data, syncSheetBtn } from './roleta/common';
@@ -94,30 +92,55 @@ export async function modeScreen(): Promise<GatePick> {
 }
 
 function gateScreen(): HTMLElement {
-  const M = S.jornada.modes;
-  const artKeys = { roleta: 'modo-roleta', story: 'modo-jornada', path: 'modo-caminho' };
-  const gateCard = (id: GateMode) => modeCard({
-    id, art: sceneMedia(artKeys[id]) ?? emblem(id === 'roleta' ? 'roleta' : 'jornada'),
-    artVars: sceneVars(artKeys[id]), ...M[id],
-  });
-  const root = show(h(`<div class="screen jmodes gate">
-    <div class="gate-banner">
-      <div class="gate-hero" aria-hidden="true">${sceneMedia('portao') ?? ''}${sceneFx()}</div>
-      <header class="gate-head"><h1 class="logo">${S.ui.title.split(' ').map((word, i) => `<span class="l${i + 1}">${word}</span>`).join(' ')}</h1></header>
+  const root = show(h(`<div class="screen gate jhub ghome">
+    <div class="gate-main">
+      <div class="gate-banner">
+        <div class="gate-hero" aria-hidden="true">${sceneMedia('portao') ?? ''}${sceneFx()}</div>
+        <header class="gate-head"><h1 class="logo">${S.ui.title.split(' ').map((word, i) => `<span class="l${i + 1}">${word}</span>`).join(' ')}</h1></header>
+        ${profileTab()}
+        <div class="ghome-ficha jmodes">${profileCard()}</div>
+      </div>
     </div>
-    <aside class="gate-aside">${profileCard()}${recentCard()}</aside>
-    <nav class="gate-modes" aria-label="${M.title}">${modes.map(gateCard).join('')}</nav>
   </div>`));
-  root.addEventListener('error', event => {
-    const media = event.target;
-    if (!(media instanceof HTMLImageElement || media instanceof HTMLVideoElement)) return;
-    const art = media.closest('.mode-art');
-    if (art) art.innerHTML = emblem(art.closest('[data-choice="roleta"]') ? 'roleta' : 'jornada');
-  }, true);
-  root.querySelectorAll<HTMLButtonElement>('.mode-card').forEach(button =>
-    button.addEventListener('click', () => navigateGate({ mode: button.dataset.choice as GateMode })));
-  wireProfileCard(root);
+  root.querySelector('.gate-main')!.append(gateModes(mode => navigateGate({ mode })));
+  root.querySelector('[data-profile-open]')!.addEventListener('click', openProfileDialog);
+  wireProfileCard(root.querySelector<HTMLElement>('.ghome-ficha')!);
+  // O nome trocado na Ficha do PC também vale para a aba (que aparece se a janela estreitar).
+  root.addEventListener('focusout', syncProfileTab);
   return root;
+}
+
+/** Aba do perfil (até 1023 px): avatar e nome sobre a cena, no canto superior direito; o toque abre a Ficha. */
+function profileTab(): string {
+  const D = S.ui.desk;
+  const spec = currentAvatar(ses.profile.avatar, avatarOptions());
+  return `<button type="button" class="ghome-tab" data-profile-open aria-haspopup="dialog" aria-label="${D.profileOpen}">
+    <span class="ghome-tab-avatar" data-avatar-preview aria-hidden="true">${avatarArt(spec, 'md', true)}</span>
+    <span class="ghome-tab-name" data-tab-name>${esc(ses.profile.playerName || D.namePlaceholder)}</span>
+  </button>`;
+}
+
+function syncProfileTab(): void {
+  document.querySelectorAll<HTMLElement>('[data-tab-name]').forEach(el => (el.textContent = ses.profile.playerName || S.ui.desk.namePlaceholder));
+}
+
+/** Janela da Ficha (aba do perfil): a Ficha inteira, com a troca do avatar e do nome e o Registro do ninja aberto. */
+export function openProfileDialog(): void {
+  const D = S.ui.desk;
+  const overlay = h(`<div class="modal ghome-profile-modal" aria-label="${D.profileTitle}"><div class="modal-body ghome-profile jmodes">
+    <div class="modal-head"><h2>${D.profileTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    ${profileCard()}
+  </div></div>`);
+  overlay.querySelector<HTMLDetailsElement>('.ninja-record')!.open = true;
+  wireProfileCard(overlay);
+  overlay.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (e.target !== overlay && !t.closest('[data-close]')) return;
+    overlay.remove();
+    syncProfileTab();
+    document.querySelectorAll<HTMLElement>('.ghome-ficha [data-display-name]').forEach(el => (el.textContent = ses.profile.playerName || D.namePlaceholder));
+  });
+  openDialog(overlay);
 }
 
 /** Liga a Ficha: o avatar abre a escolha e o nome vira campo no lugar. */
@@ -299,15 +322,6 @@ export function profileCard(): string {
     <details class="ninja-record"><summary><b>${D.recordTitle} ${icon('chevron')}</b></summary>
     <dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
   </section>`;
-}
-
-/** Conquistas recentes (coluna direita do Início), com o atalho para a página. */
-export function recentCard(): string {
-  const recent = jornadaHost.recentAchievements(3);
-  const J = S.jornada.start;
-  return `<section class="parchment jrecent desk-recent"><h3>${J.recentTitle} <button type="button" class="btn small desk-all" data-profile="achievements">${S.ui.desk.seeAll} ${icon('chevron')}</button></h3>${recent.length ? `<ul>${recent
-    .map((a) => `<li><span class="seal ach-ico" aria-hidden="true">${achievementIcon(a.id)}</span><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span><time>${J.when(a.days)}</time></li>`)
-    .join('')}</ul>` : `<p class="small">${S.ui.desk.emptyAchievements}</p>`}</section>`;
 }
 
 /** Estatística por dificuldade (filtro do Histórico): runs, vitórias, % e o melhor ciclo do Roleta. */
