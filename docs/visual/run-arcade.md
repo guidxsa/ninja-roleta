@@ -1,0 +1,34 @@
+# Contrato visual: Run do Arcade
+
+Herda a [Base](../visual.md). Vale do sorteio da origem ao fim da run do Arcade. A luta tem contrato próprio ([Combate](combate.md)), e a roda também ([Roleta](componentes/roleta.md)).
+
+## Resumo
+
+| | |
+|---|---|
+| **Finalidade** | Uma sessão curta e ritmada: sortear, ver o próximo confronto, lutar, ganhar. Cada sorteio é um pequeno espetáculo |
+| **Modo (Impeccable)** | *Experience* nas roletas; *Operate* no mapa do ciclo |
+| **Identidade** | A barraca de festival da roda no centro; a categoria da luta (genin, chunin, jounin, chefe) como cenário; ameixa e dourado |
+| **Herda da Base** | Materiais (o popup de resultado é papel; a Ficha aberta, laca), tipografia, tokens, faixas de tela |
+| **Pode quebrar** | A roda e a barraca usam cor fixa de objeto do mundo |
+| **Código** | `prototype/roleta/` (`session.ts`, `screens/`), `prototype/wheel.ts`, `prototype/wheelLabel.ts`; estilos `wheel.css`, `campaign.css`, `roleta-desk.css`, `shinobi/sorteios.css` |
+| **Cenários** | `roleta.origin`, `roleta.map`, `roleta.event.*`, `roleta.chest`, `roleta.relic`, `roleta.levelup`, `roleta.upgrade`, `roleta.notice`, `roleta.end`, `meta.sheet.roleta` |
+
+**Peças que são contrato com o código**: `.rwheel`, `.rmap`, `.rb-desk`, `data-choice` das ações, o botão Girar e as classes que o `wheel.ts` consulta.
+
+## Composição
+
+No desktop, o Arcade tem composição própria e cabe na janela (`prototype/styles/roleta-desk.css`). No celular, as telas seguem a pilha: a roda, a legenda e as ações.
+
+- **Sorteio da origem**: a roda no centro, sobre a arte `roleta`. Com os resultados, a roda sai e entram as opções centradas: a Ficha à esquerda; à direita, o caminho escolhido no lobby numa faixa de grafite, o **Re-rolar** e o **Começar**. O botão Ficha da barra só aparece depois das roletas, para não entregar a classe. Na barraca de linhagem, os emblemas aparecem na roda e na legenda, junto do nome e da chance, e tocar no emblema da legenda destaca a fatia.
+- **Outras telas de roleta** (evento, recompensa, nível, melhoria, aviso: `.rwheel`): a roda sozinha no centro, sobre a arte da categoria, sem a Ficha. Durante as roletas, o nome do evento fica como etiqueta no alto do palco. No fim, o resultado e as mudanças aparecem num popup de papel sobre o palco, com **Ficha** (abre a janela) e a ação. Nas telas com carimbo grande e sem roda (aviso, nível, melhoria), o carimbo fica no palco à esquerda e o card à direita, sem escurecer. O jokenpô do evento usa mãos grandes no palco. Na vitória, a relíquia sorteada ganha um cartão junto da roda, com acesso à Ficha e à próxima parada.
+- **Mapa do ciclo** (`.rmap`), em duas colunas no desktop:
+  - à esquerda, a **Ficha aberta em painéis minimizáveis** (ficha e atributos, relíquias e bolsa, técnicas, passivas), no papel da janela da Ficha;
+  - à direita, o título, a trilha e a cena da categoria com o **vilão por cima** da arte, no meio da cena;
+  - o botão principal é "Seguir: evento pré-luta" até o evento acontecer, e depois "Lutar". Embaixo, **Abandonar run** em cor de perigo.
+- **Trilha** (celular e desktop): cada etapa tem duas linhas, o **Evento** pré-luta (dado e etiqueta dourada; depois de acontecer, o nome) e o **Confronto** (marco, rosto, categoria e vilão; etiqueta vermelha). A etapa vencida expande e mostra o que deu (XP, status, nível, itens, relíquia do baú).
+- **Fim da run**: à esquerda, o selo, o título, os números e a Ficha resumida; à direita, a trilha com o que cada etapa deu. Quando o Ninja Experiente pode seguir para o infinito, uma faixa de grafite apresenta a decisão logo acima das ações; no celular, ela vem depois da trilha e da Ficha.
+
+## Em aberto
+
+- As vagas de arte do Arcade (`roleta`, `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-chefe`) estão vazias e usam o cenário desenhado ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

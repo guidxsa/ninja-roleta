@@ -9,7 +9,7 @@ Estrutura de uma run: tipos de run, paradas, eventos e minijogos, caminhos, salv
 
 ## Tela de início
 
-Cada modo tem um painel de arte e dois cards ([visual.md](../visual.md#entrada-da-jornada)). Na Campanha, o card escolhe o caminho ([caminhos](#caminhos)).
+Cada modo tem um painel de arte e dois cards ([visual.md](../visual/menus.md#telas-de-modo)). Na Campanha, o card escolhe o caminho ([caminhos](#caminhos)).
 
 - **Modo História**. A capa **Naruto** abre a janela da perspectiva, com a descrição, os arcos e as ações da partida. O carrossel oferece **Nova partida** com a arte do primeiro arco. Com uma História salva, **Continuar** mostra o arco e a parada atuais e retoma a aventura. A capa **Sasuke** abre os detalhes da perspectiva em desenvolvimento.
 - **Modo Campanha**. **Aventureiro** abre o cardápio de classes e elementos. **Ninja Experiente** abre a janela de [classe aleatória](classes.md#classe-aleatória). Quando há uma partida salva naquele caminho, o card tem um slide com o capítulo, o estágio, a porcentagem de progresso e **Continuar aventura**. A opção retoma a partida direto.
