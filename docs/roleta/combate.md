@@ -1,10 +1,10 @@
-# Combate do Roleta
+# Combate do Arcade
 
-> Turno de um toque desde a v0.45.0 (Roleta enxuto I); efeitos e barreiras unificados com a Jornada na v0.77.0; kits completos das origens desde a v0.80.0. Dados em `src/data/roleta/` (`balance.ts`, `techniques.ts`, `kits.ts`); regras em `src/core/roleta/battle.ts`. O que ficou só no combate clássico (reações, disputa de ninjutsu, estados elementais, efeitos mentais com fuga, linhas elementais) está na reserva: [reserva/README.md](../reserva/README.md).
+> Turno de um toque desde a v0.45.0 (Arcade enxuto I); efeitos e barreiras unificados com a Jornada na v0.77.0; kits completos das origens desde a v0.80.0. Dados em `src/data/roleta/` (`balance.ts`, `techniques.ts`, `kits.ts`); regras em `src/core/roleta/battle.ts`. O que ficou só no combate clássico (reações, disputa de ninjutsu, estados elementais, efeitos mentais com fuga, linhas elementais) está na reserva: [reserva/README.md](../reserva/README.md).
 >
-> **v0.92.0, Roleta rápido e explosivo** ([decisoes.md](../decisoes.md), item 40): kits curtos (uma passiva que faz o que as ativas faziam e 2 ou 3 técnicas-chave), sem clones nem barreiras, lutas de 5 a 8 rodadas.
+> **v0.92.0, Arcade rápido e explosivo** ([decisoes.md](../decisoes.md), item 40): kits curtos (uma passiva que faz o que as ativas faziam e 2 ou 3 técnicas-chave), sem clones nem barreiras, lutas de 5 a 8 rodadas.
 
-O Roleta é o modo rápido: lutas curtas, decisões simples e muita roleta. Acerto, crítico, dano, resistência e caminho seguem a base ([fundamentos.md](../base/fundamentos.md)); aqui fica o que é do Roleta.
+O Arcade é o modo rápido: lutas curtas, decisões simples e muita roleta. Acerto, crítico, dano, resistência e caminho seguem a base ([fundamentos.md](../base/fundamentos.md)); aqui fica o que é do Arcade.
 
 ## Turno
 
@@ -18,12 +18,12 @@ O Roleta é o modo rápido: lutas curtas, decisões simples e muita roleta. Acer
 
 - **Uma roleta por golpe** (Erro / Acerto / Crítico; v0.77.0, como na Jornada). Técnica de vários golpes gira a roleta uma vez por golpe: um pode errar e o outro acertar. Os golpes extras dos Espelhos (Haku, Irmãos Demônio) também. O efeito da técnica rola uma vez, se pelo menos um golpe acertou; a Bomba de fumaça esquiva o ataque inteiro.
 - **Esquiva** (a antiga Substituição, agora passiva): 5% + 2% por ponto de speed acima de quem ataca, entre 0% e 30%. Sai da chance de acerto de quem ataca.
-- **Dano** = base da técnica + ataque do tipo − resistência × fração (0,4 sem fazer nada; 1 ao Defender), × 2 no crítico. **Sem multiplicador de elemento no HP**: o elemento só pesa contra uma [barreira](../base/fundamentos.md#barreiras-no-roleta-e-na-jornada).
+- **Dano** = base da técnica + ataque do tipo − resistência × fração (0,4 sem fazer nada; 1 ao Defender), × 2 no crítico. **Sem multiplicador de elemento no HP**: o elemento só pesa contra uma [barreira](../base/fundamentos.md#barreiras-no-arcade-e-na-jornada).
 - Genjutsu fere com o genjutsu contra a resistência mental; taijutsu e ninjutsu, contra a física.
 
 ## Efeitos
 
-Os mesmos da Jornada, sem roleta de fuga nem tenacidade: Atordoar (2 turnos e a trava firme), Bloqueio de chakra, Queimar, Veneno (5% por 3) e Medo. Tabela e regras em [fundamentos.md](../base/fundamentos.md#efeitos-roleta-e-jornada).
+Os mesmos da Jornada, sem roleta de fuga nem tenacidade: Atordoar (2 turnos e a trava firme), Bloqueio de chakra, Queimar, Veneno (5% por 3) e Medo. Tabela e regras em [fundamentos.md](../base/fundamentos.md#efeitos-arcade-história-e-campanha).
 
 O sangramento virou veneno; prisão, sono, possessão e congelar viraram atordoar; confusão e tormento viraram medo. O Selo dos Pontos Vitais do Hyuuga bloqueia o chakra (25%) no lugar de atordoar (v0.77.0). O vilão bloqueado só sorteia taijutsu (ou concentra).
 
@@ -44,7 +44,7 @@ Desde a v0.92.0 (kits curtos, [decisoes.md](../decisoes.md) item 40) o kit é:
 - Todo mundo: **Taijutsu básico**.
 - **A técnica da natureza** (uma por elemento), só no Comum, no Uzumaki e no Senju; a kekkei genkai (Mokuton do Senju) toma o lugar das dos elementos-pai. As outras origens têm natureza, mas sem técnica; o Prodígio não tem natureza.
 - **2 ou 3 técnicas-chave da linhagem**. As do despertar entram no nível 4 ou 7; algumas pedem o dōjutsu ou um Portão aberto, que a passiva liga sozinha.
-- **Sem clones nem barreiras no Roleta**: as técnicas continuam nos dados e no motor (com testes) e ficam na Jornada ([fundamentos.md](../base/fundamentos.md#clones)). Na tabela abaixo, as que só existem guardadas estão marcadas.
+- **Sem clones nem barreiras no Arcade**: as técnicas continuam nos dados e no motor (com testes) e ficam na Jornada ([fundamentos.md](../base/fundamentos.md#clones)). Na tabela abaixo, as que só existem guardadas estão marcadas.
 
 | Técnica | Quem | Tipo | Dano (por nível) | Golpes | Chakra | Precisão | Extra |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +97,7 @@ Desde a v0.92.0 (kits curtos, [decisoes.md](../decisoes.md) item 40) o kit é:
 
 ## Kits
 
-Desde a v0.92.0 (Roleta rápido e explosivo, aprovado pelo usuário), cada origem tem **uma passiva**, que evolui nos níveis 4 e 7 e faz sozinha o que as ativas faziam: **não há botão de ativa nem custo de chakra** para ela. A dica descreve o efeito em palavras, sem a conta. Os números ficam em `roletaBalance.auto` (`src/data/roleta/balance.ts`) e no `balance` da base (`passives`, `awakening`, `dojutsu`, `gates`, `vitalForce`, `jinchuuriki`); os kits em `src/data/roleta/kits.ts` (`auto`, `techniques`, `elementTechniques`).
+Desde a v0.92.0 (Arcade rápido e explosivo, aprovado pelo usuário), cada origem tem **uma passiva**, que evolui nos níveis 4 e 7 e faz sozinha o que as ativas faziam: **não há botão de ativa nem custo de chakra** para ela. A dica descreve o efeito em palavras, sem a conta. Os números ficam em `roletaBalance.auto` (`src/data/roleta/balance.ts`) e no `balance` da base (`passives`, `awakening`, `dojutsu`, `gates`, `vitalForce`, `jinchuuriki`); os kits em `src/data/roleta/kits.ts` (`auto`, `techniques`, `elementTechniques`).
 
 | Origem | Passiva | Nível 4 | Nível 7 |
 |---|---|---|---|
@@ -135,4 +135,4 @@ Mesmas fichas ([viloes.md](../base/viloes.md)), com o caminho aplicado. Escolhem
 
 ## Simulação
 
-`npm run sim` e `npm run sim:origens` medem o Roleta (bot: o golpe de mais dano esperado; a passiva age sozinha; Kit médico e Pílula de soldado nos apertos). O clássico continua em `npm run sim:classico`.
+`npm run sim` e `npm run sim:origens` medem o Arcade (bot: o golpe de mais dano esperado; a passiva age sozinha; Kit médico e Pílula de soldado nos apertos). O clássico continua em `npm run sim:classico`.

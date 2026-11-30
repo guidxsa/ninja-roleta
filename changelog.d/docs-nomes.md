@@ -1,0 +1,1 @@
+**A run do Arcade se chama run.** Para não confundir com o modo Campanha, o Arcade deixou de chamar a sua run de "campanha": o botão é "Começar a run", a vitória mostra "Run concluída!" e as conquistas por origem dizem "Vença uma run como…".

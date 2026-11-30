@@ -2,10 +2,10 @@
 
 O design do jogo. Os números de balanceamento vivem em `src/data/` (`balance` e afins); os docs devem bater com eles.
 
-- **[base/](base/)**: regras comuns ao Roleta e à Jornada (História e Caminho Ninja); a Jornada herda e descreve só o que muda.
-- **[roleta/](roleta/)**: o que é só do modo Roleta (combate enxuto desde a v0.45.0).
-- **[reserva/](reserva/README.md)**: o combate clássico, guardado para a Jornada.
-- **[jornada/](jornada/README.md)**: o modo Jornada (História e Caminho Ninja).
+- **[base/](base/)**: regras comuns aos três modos (Arcade, História e Campanha); `roleta/` e `jornada/` descrevem só o que muda. Os nomes estão no [glossário](visual.md#glossário).
+- **[roleta/](roleta/)**: o que é só do modo Arcade (combate enxuto desde a v0.45.0).
+- **[reserva/](reserva/README.md)**: o combate clássico, guardado para a História e a Campanha.
+- **[jornada/](jornada/README.md)**: a História e a Campanha (o sistema comum, chamado Jornada no código).
 
 | Arquivo | Conteúdo |
 |---|---|
@@ -23,10 +23,10 @@ O design do jogo. Os números de balanceamento vivem em `src/data/` (`balance` e
 | [base/progressao.md](base/progressao.md) | XP, níveis, estágios de status, marcos |
 | [base/perfil.md](base/perfil.md) | Perfil local: conquistas, Livro Bingo e estatísticas por origem |
 | [base/plataforma.md](base/plataforma.md) | Offline e instalação (PWA), acessibilidade, o que acontece quando algo falha |
-| [roleta/run.md](roleta/run.md) | Run do Roleta: ciclo por categoria, modo infinito, eventos, recompensa, itens e relíquias |
-| [roleta/combate.md](roleta/combate.md) | Combate enxuto do Roleta: turno, esquiva, efeitos, técnicas e kits |
+| [roleta/run.md](roleta/run.md) | Run do Arcade: ciclo por categoria, modo infinito, eventos, recompensa, itens e relíquias |
+| [roleta/combate.md](roleta/combate.md) | Combate enxuto do Arcade: turno, esquiva, efeitos, técnicas e kits |
 | [reserva/README.md](reserva/README.md) | O que ficou guardado do combate clássico e onde está escrito |
-| [roleta/campanha.md](roleta/campanha.md) | Ordem, eventos, encontros, invocações, exame, caminhos, histórico |
+| [roleta/campanha.md](roleta/campanha.md) | Ciclo do Arcade: ordem, eventos, encontros, invocações, exame, caminhos, histórico |
 | [roleta/itens.md](roleta/itens.md) | Itens, bolsa e roleta de recompensa |
 | [jornada/README.md](jornada/README.md) | Visão geral, pilares, tipos de run, simulação, ordem de construção, pendências |
 | [jornada/historia.md](jornada/historia.md) | História: estágios, paradas, quem luta, vitórias especiais, eventos |
@@ -37,5 +37,5 @@ O design do jogo. Os números de balanceamento vivem em `src/data/` (`balance` e
 | [jornada/talentos.md](jornada/talentos.md) | Árvores de talentos (Naruto, Comum, prodígio, Uchiha, Hyuuga) |
 | [jornada/progressao.md](jornada/progressao.md) | XP, nível, recompensas, entre lutas |
 | [jornada/reliquias.md](jornada/reliquias.md) | Relíquias: tiers, de onde vêm, catálogo |
-| [jornada/caminho-ninja.md](jornada/caminho-ninja.md) | Caminho Ninja: estrutura, pools por estágio, chefes, eventos |
+| [jornada/caminho-ninja.md](jornada/caminho-ninja.md) | Campanha: estrutura, pools por estágio, chefes, eventos |
 | [jornada/classes.md](jornada/classes.md) | Classes, sorteio do elemento, desbloqueios, ativas, suportes genéricos |

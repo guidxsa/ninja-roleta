@@ -60,7 +60,7 @@ São os mesmos acontecimentos, com regras e sentido trocados.
 - o protagonista por campanha (hoje `newRun` usa o Naruto);
 - a relíquia inicial da campanha;
 - ~~`stageTechniques` por campanha~~: resolvido na v0.66.0 com os marcos da história (`grants` em cada campanha, [roteiro.md](roteiro.md#marcos));
-- o card da campanha na entrada da Jornada;
+- o card do Sasuke na tela da História;
 - os inimigos novos (Itachi, Naruto do Vale, Yoroi);
 - os eventos;
 - a árvore do Sasuke;

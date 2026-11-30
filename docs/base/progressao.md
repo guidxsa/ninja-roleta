@@ -6,7 +6,7 @@ Como o personagem cresce durante a run: XP, níveis, estágios de status e marco
 
 - Começa no **nível 1**. **Não há nível máximo.**
 - XP para ir do nível N ao N+1: **100 + 25 × (N − 1)**. A sobra passa para o próximo nível.
-- **Subir de nível restaura tudo**: HP, chakra e efeitos negativos (ver [fundamentos.md](fundamentos.md#restauração)). No clássico ([reserva](../reserva/README.md)), a luta não começa restaurada (cada vitória devolve só 25%) e o nível novo é o principal respiro da run. No Roleta, desde a v0.61.0, cada vitória recupera tudo ([roleta/run.md](../roleta/run.md)).
+- **Subir de nível restaura tudo**: HP, chakra e efeitos negativos (ver [fundamentos.md](fundamentos.md#restauração)). No clássico ([reserva](../reserva/README.md)), a luta não começa restaurada (cada vitória devolve só 25%) e o nível novo é o principal respiro da run. No Arcade, desde a v0.61.0, cada vitória recupera tudo ([roleta/run.md](../roleta/run.md)).
 - Ganho por nível, sem roleta:
 
 | Caminho | HP máximo | Chakra máximo |
@@ -27,17 +27,17 @@ Como o personagem cresce durante a run: XP, níveis, estágios de status e marco
 | Vilão derrotado | Campo `xp` de cada vilão (ver [viloes.md](viloes.md)) |
 | Luta do exame chunin | 60 por vitória (derrota não dá XP) |
 | Evento Treino | +60, garantido ([campanha.md](../roleta/campanha.md#treino)) |
-| Roleta de recompensa, fatia XP (clássico) | Comum +60, raro +120, lendário +200. No Roleta a roleta de recompensa saiu na v0.59.0: no lugar vem a roleta de relíquia ([roleta/run.md](../roleta/run.md#recompensa)) |
+| Roleta de recompensa, fatia XP (clássico) | Comum +60, raro +120, lendário +200. No Arcade a roleta de recompensa saiu na v0.59.0: no lugar vem a roleta de relíquia ([roleta/run.md](../roleta/run.md#recompensa)) |
 | Pergaminho de experiência (roleta de itens) | +100 |
 | Passiva Determinação (comum) | +25% sobre todo XP ganho (e +1 no maior status de ataque a cada nível, ver [origens.md](origens.md#comum)) |
 
-## Curva no Roleta (ciclo)
+## Curva no Arcade (ciclo)
 
 Um ciclo tem 6 lutas: 2 genin (60 a 100 de XP), 2 chunin (100 a 150), 1 jounin (150 a 250) e o chefe (Orochimaru, 300). Somam-se o Treino (+60), o Pergaminho de experiência (+100) e o XP da relíquia esgotada. Na simulação (auditoria da v0.77.0, [benchmark](../balanceamento/benchmark.md)), o bot terminava o 1º ciclo perto do **nível 6** (de 4 a 6, conforme a origem e a força dos vilões): os marcos dos níveis 4 e 7 caem perto do jounin e do chefe.
 
-### Curva da campanha clássica (reserva)
+### Curva do ciclo clássico (reserva)
 
-A tabela abaixo é da campanha antiga, de ordem fixa ([reserva](../reserva/README.md)). Usa só o XP dos vilões e do exame; as fatias de XP das roletas adiantam essa curva, então um jogador com sorte chegava ao fim no nível 10 ou mais.
+A tabela abaixo é do ciclo antigo, de ordem fixa ([reserva](../reserva/README.md)). Usa só o XP dos vilões e do exame; as fatias de XP das roletas adiantam essa curva, então um jogador com sorte chegava ao fim no nível 10 ou mais.
 
 | Confronto | XP | Total | Nível depois | Intenção |
 |---|---|---|---|---|
@@ -52,7 +52,7 @@ A tabela abaixo é da campanha antiga, de ordem fixa ([reserva](../reserva/READM
 
 ## Marcos de nível
 
-> Só no combate clássico ([reserva/README.md](../reserva/README.md)). No Roleta enxuto (v0.45.0) não há marcos nem despertar: as técnicas sobem sozinhas com o nível ([roleta/combate.md](../roleta/combate.md#técnicas)).
+> Só no combate clássico ([reserva/README.md](../reserva/README.md)). No Arcade enxuto (v0.45.0) não há marcos nem despertar: as técnicas sobem sozinhas com o nível ([roleta/combate.md](../roleta/combate.md#técnicas)).
 
 | Nível | O que destrava |
 |---|---|

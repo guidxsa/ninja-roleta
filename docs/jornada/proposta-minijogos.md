@@ -36,7 +36,7 @@ Valem para os 4 e seguem o que já existe:
 - **Dificuldade**: tamanho do centro e do anel e velocidade do marcador. Rascunho: centro de 16% da faixa no Fácil, 12% no Médio, 10% no Difícil e 8% no Hardcore; velocidade +15% a cada kunai.
 - **Gancho de status**: uma relíquia de precisão (nova, a definir no catálogo de [reliquias.md](reliquias.md)) alarga o centro em 2 pontos percentuais.
 - **Acessibilidade**: com menos movimento, o marcador salta entre 12 posições fixas (uma por passo de 150 ms) e o centro ocupa 2 delas. Variante sem pressa: o marcador para em cada posição até o jogador tocar **Próxima** ou **Soltar**; a ordem das posições é sorteada (rng), então é um jogo de ler e decidir, não de reflexo. O leitor anuncia a posição ("Anel, à esquerda", "Centro").
-- **Eventos**: `gTraining` (Caminho Ninja, treino de arremesso no lugar dos selos) e `rasengan2` (História, bola de borracha, na variante força).
+- **Eventos**: `gTraining` (Campanha, treino de arremesso no lugar dos selos) e `rasengan2` (História, bola de borracha, na variante força).
 
 ## 2. Andar sobre a água
 
@@ -49,7 +49,7 @@ Valem para os 4 e seguem o que já existe:
 - **Dificuldade**: largura da faixa, força das ondas e tolerância fora da faixa. Rascunho: faixa de 30% / 25% / 22% / 18% do medidor; tolerância de 2,0 / 1,5 / 1,2 / 1,0 s.
 - **Gancho de status**: o chakra máximo do protagonista alarga a faixa (por exemplo, +1 ponto percentual a cada 20 de chakra acima do inicial, com teto). Combina com o tema e faz o treino da árvore (que dá chakra máximo) conversar com o resto.
 - **Acessibilidade**: o jogo já é por ticks; com menos movimento, o ponteiro salta de degrau em degrau sem deslizar e as ondas aparecem como uma seta, não como água mexendo. O leitor anuncia só as mudanças de estado ("Afundando", "No ponto", "Repelido"). Variante sem pressa: o ponteiro só anda quando o jogador age; a cada passo ele escolhe **Concentrar** (sobe) ou **Soltar** (desce), vendo a próxima onda anunciada, e precisa terminar 10 passos com no máximo 2 fora da faixa.
-- **Eventos**: `treeClimbing` (pele de árvore: o ponteiro é a altura dos pés no tronco) e `rasengan1` (pele de balão d'água: a faixa é a rotação certa). No Caminho Ninja, entra num evento novo de treino quando houver; o `ward` do `gBadOmen` continua na Sequência (o selo de proteção é a cena).
+- **Eventos**: `treeClimbing` (pele de árvore: o ponteiro é a altura dos pés no tronco) e `rasengan1` (pele de balão d'água: a faixa é a rotação certa). Na Campanha, entra num evento novo de treino quando houver; o `ward` do `gBadOmen` continua na Sequência (o selo de proteção é a cena).
 
 ## 3. O clone verdadeiro
 
@@ -62,7 +62,7 @@ Valem para os 4 e seguem o que já existe:
 - **Dificuldade**: número de figuras, de trocas e velocidade da troca. Rascunho: 3 figuras e 4 trocas no Fácil; 4 e 5 no Médio; 4 e 7 no Difícil; 5 e 8 no Hardcore.
 - **Gancho de status** (o mais natural dos 4): protagonista **Hyuuga** ou **Uchiha** (ou com o Sharingan / Byakugan desbloqueado) vê o fluxo durante toda a troca, mais fraco, em vez de só no começo. Suporte Hyuuga ou Uchiha na equipe dá um segundo brilho no meio das trocas. É o primeiro minijogo em que a classe muda a chance, e reforça a descoberta dos clãs ([classes.md](classes.md)).
 - **Acessibilidade**: com menos movimento, cada troca é instantânea (as duas figuras trocam de lugar sem atravessar a fila), marcada por um traço entre as duas posições. O leitor anuncia o roteiro como texto ("O verdadeiro está na posição 2. Trocam 2 e 4. Trocam 1 e 2..."), uma troca por vez, e o jogo espera a leitura antes da próxima (variante sem pressa: o jogador toca **Próxima** a cada troca).
-- **Eventos**: `gAkatsuki` (Caminho Ninja: a ilusão do Itachi espalha cópias do aliado; achar o verdadeiro para fugir, no lugar da Memória). Na História, `itachiKisame` (parada 33): a opção `chase` ("ir com o Sasuke") vira o clone, com as cópias do Itachi no corredor da pousada. Hoje a opção não tem minijogo; a proposta de prêmio é **+60 XP e +6 de HP máximo da equipe** se acertar e **+30 XP** se errar (hoje: +50 XP e +6 de HP, certos). Com o bot a 60%, a média fica em +48 XP e +3,6 de HP, um pouco abaixo de hoje, porque a outra opção (cura e ryō) não muda.
+- **Eventos**: `gAkatsuki` (Campanha: a ilusão do Itachi espalha cópias do aliado; achar o verdadeiro para fugir, no lugar da Memória). Na História, `itachiKisame` (parada 33): a opção `chase` ("ir com o Sasuke") vira o clone, com as cópias do Itachi no corredor da pousada. Hoje a opção não tem minijogo; a proposta de prêmio é **+60 XP e +6 de HP máximo da equipe** se acertar e **+30 XP** se errar (hoje: +50 XP e +6 de HP, certos). Com o bot a 60%, a média fica em +48 XP e +3,6 de HP, um pouco abaixo de hoje, porque a outra opção (cura e ryō) não muda.
 - **Na História, quem joga é o Naruto**: sem dōjutsu, ele não tem o gancho do clã; o Sasuke na equipe (com o Sharingan desperto desde a ponte) dá o segundo brilho.
 
 ## 4. Pegar o sino
@@ -76,7 +76,7 @@ Valem para os 4 e seguem o que já existe:
 - **Dificuldade**: largura da janela depois do sinal. Rascunho: 900 / 700 / 550 / 450 ms. Para não punir a latência do toque no celular, a janela nunca fica abaixo de 400 ms.
 - **Gancho de status**: o atributo de velocidade (iniciativa) do protagonista alarga a janela um pouco; ou uma relíquia de reflexo.
 - **Acessibilidade**: o sinal é uma troca de desenho e de texto, sem deslocamento, então funciona com menos movimento sem mudança; o aparelho vibra no sinal quando permite (`navigator.vibrate`, opcional). O leitor de tela não anuncia a tempo um jogo de 500 ms, então a variante sem pressa troca o reflexo por leitura: o mestre "vira a página" e o jogador decide em cada uma de 5 páginas se **Espera** ou **Pega**; o texto descreve o olhar do mestre ("ainda lendo", "os olhos descem a página", "vira a página") e só uma delas é a certa.
-- **Eventos**: `gGuru` (Caminho Ninja: o velho mestre propõe o teste do sino no lugar da Memória) e, na História, `team7` (parada 4, logo antes da luta do teste do sino): a opção `rival` ("Sasuke, eu vou te superar!") vira o sino, com o Naruto tentando pegar o guizo antes da hora para se exibir. Proposta de prêmio: **+60 XP** se pegar e **+20 XP** se não (hoje: +40 XP certos; média com o bot a 60%: +44 XP). A opção `hokage` (+1 ponto) não muda. A luta do teste do sino continua luta: o minijogo é o ensaio, a luta é a lição.
+- **Eventos**: `gGuru` (Campanha: o velho mestre propõe o teste do sino no lugar da Memória) e, na História, `team7` (parada 4, logo antes da luta do teste do sino): a opção `rival` ("Sasuke, eu vou te superar!") vira o sino, com o Naruto tentando pegar o guizo antes da hora para se exibir. Proposta de prêmio: **+60 XP** se pegar e **+20 XP** se não (hoje: +40 XP certos; média com o bot a 60%: +44 XP). A opção `hokage` (+1 ponto) não muda. A luta do teste do sino continua luta: o minijogo é o ensaio, a luta é a lição.
 
 ## Como fica a distribuição
 
@@ -92,12 +92,12 @@ Valem para os 4 e seguem o que já existe:
 | `rasengan2` | História | Sequência | **Kunai no alvo**, variante força (bola de borracha) |
 | `rasenganTraining` | História | Sequência | Sequência (a combinação final) |
 | `sasukeLeft` | História | Jokenpô | Jokenpô |
-| `gTraining` | Caminho Ninja | Sequência | **Kunai no alvo** |
-| `gJokenpo` | Caminho Ninja | Jokenpô | Jokenpô |
-| `gGuru` | Caminho Ninja | Memória | **Pegar o sino** |
-| `gAkatsuki` | Caminho Ninja | Memória | **O clone verdadeiro** |
-| `gSummon` | Caminho Ninja | Sequência | Sequência (o contrato) |
-| `gBadOmen` | Caminho Ninja | Sequência | Sequência (o selo de proteção) |
+| `gTraining` | Campanha | Sequência | **Kunai no alvo** |
+| `gJokenpo` | Campanha | Jokenpô | Jokenpô |
+| `gGuru` | Campanha | Memória | **Pegar o sino** |
+| `gAkatsuki` | Campanha | Memória | **O clone verdadeiro** |
+| `gSummon` | Campanha | Sequência | Sequência (o contrato) |
+| `gBadOmen` | Campanha | Sequência | Sequência (o selo de proteção) |
 
 Resultado, em 16 opções com minijogo (eram 14; entram `team7` e `itachiKisame`): Sequência de 9 para 5, Memória de 3 para 1, Jokenpô 2, Andar sobre a água 2, Kunai 2, Clone 2, Sino 2. A Sequência fica onde o selo **é** a cena (clone, invocação, selo de proteção). Nos eventos que já tinham minijogo, os prêmios não mudam: só muda o jogo que decide entre `effects` e `onLose`. Os dois que ganham minijogo têm prêmios novos, propostos acima.
 
@@ -124,7 +124,7 @@ Nada disso está feito; é o roteiro da implementação, pela skill `nova-mecani
 ## Ordem sugerida
 
 1. **Andar sobre a água** e **Kunai no alvo**: trocam 4 eventos da História, onde a repetição dos selos mais aparece.
-2. **O clone verdadeiro**: o primeiro com efeito de classe; precisa do Caminho Ninja com Hyuuga e Uchiha.
+2. **O clone verdadeiro**: o primeiro com efeito de classe; precisa da Campanha com Hyuuga e Uchiha.
 3. **Pegar o sino**: o mais sensível a latência; vale testar no celular antes de fixar a janela.
 
 ## Decisões

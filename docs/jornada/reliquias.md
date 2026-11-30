@@ -3,11 +3,11 @@
 > Implementadas na v0.35.0; 22 novas e a barra de relíquias na v0.37.1; classificações, relíquia de elite, iniciais por personagem, evoluções e coleção na v0.40.0; iniciais narrativas, sem a recuperação, na v0.43.0 ([README.md](README.md)). Dados em `src/data/jornada/relics.ts`.
 
 - Dão **vantagens passivas** para a run toda ou **recursos** na hora (kits, Vontade do Fogo). Uma run não repete relíquia.
-- Saem tanto na História quanto no Caminho Ninja, então o texto não cita personagem: efeito sem sujeito vale para o protagonista; "a equipe" inclui o protagonista; "os suportes" são só os aliados. Os nomes de artefatos marcantes (Sino do Kakashi, Chapéu do Hokage, Cachimbo do Gamabunta…) ficam. As iniciais e as evoluções são a exceção: são de uma classe só e contam a história dela.
-- Os itens permanentes do Roleta viraram relíquias (Pesos de treino). A bolsa de consumíveis continua à parte ([combate.md](combate.md#bolsa)).
+- Saem tanto na História quanto na Campanha, então o texto não cita personagem: efeito sem sujeito vale para o protagonista; "a equipe" inclui o protagonista; "os suportes" são só os aliados. Os nomes de artefatos marcantes (Sino do Kakashi, Chapéu do Hokage, Cachimbo do Gamabunta…) ficam. As iniciais e as evoluções são a exceção: são de uma classe só e contam a história dela.
+- Os itens permanentes do Arcade viraram relíquias (Pesos de treino). A bolsa de consumíveis continua à parte ([combate.md](combate.md#bolsa)).
 - O desconto da loja soma o das relíquias com o do Tazuna (História, País das Ondas), com teto de 40% (`shop.maxDiscount`).
 - **Dano geral soma** (v0.78.0): os bônus de "+x% de dano" de relíquias e talentos somam entre si (+25% e +15% dão +40%). Bônus de um tipo de ataque, de uma técnica, de HP baixo, de fortalecimento, de portão e de forma continuam multiplicando.
-- **Filtro de compatibilidade** (v0.78.0, `relicNeeds` em `src/core/jornada/relics.ts`): a relíquia só sai (elite, tesouro, loja, chefe, evento) se o kit puder usá-la. Bônus de um tipo de ataque pede uma técnica de dano desse tipo, conhecida ou ensinada pela árvore; bônus de clone (fora começar com clones) pede uma técnica ou um talento de clone. Efeitos de equipe não filtram. No Roleta, o filtro olha as técnicas da origem: o Incenso dos sonhos, por exemplo, só sai para quem tem genjutsu de dano.
+- **Filtro de compatibilidade** (v0.78.0, `relicNeeds` em `src/core/jornada/relics.ts`): a relíquia só sai (elite, tesouro, loja, chefe, evento) se o kit puder usá-la. Bônus de um tipo de ataque pede uma técnica de dano desse tipo, conhecida ou ensinada pela árvore; bônus de clone (fora começar com clones) pede uma técnica ou um talento de clone. Efeitos de equipe não filtram. No Arcade, o filtro olha as técnicas da origem: o Incenso dos sonhos, por exemplo, só sai para quem tem genjutsu de dano.
 
 ## Classificações
 
@@ -40,15 +40,15 @@ A recuperação depois da vitória **não** vem das iniciais: é uma configuraç
 
 O Naruto tem uma evolução a mais, pela história (v0.68.1): os **óculos de aviador** são uma versão mais fraca da bandana e, na **Formatura** (3ª parada da História, nas duas escolhas), o Iruka dá a **Bandana do Iruka**, que toma o lugar deles (efeito de evento `storyRelic`; campo `storyEvolves` na relíquia). A bandana nunca sai em sorteio e segue podendo evoluir no chefe para o Colar do Primeiro Hokage. Saves de antes dos óculos que já tinham a bandana ficam com ela.
 
-Desde a v0.70.0, a segunda evolução do Naruto também é da história: o **Colar do Primeiro Hokage** vem da Tsunade, na cena dos Sannin (nas duas escolhas), no lugar da bandana, e **não sai mais na escolha do chefe**. As duas entregas têm cena própria: quem entrega aparece com a fala, e a relíquia antiga se desfaz dando lugar à nova. As iniciais das classes do Caminho Ninja continuam evoluindo pela escolha do chefe.
+Desde a v0.70.0, a segunda evolução do Naruto também é da história: o **Colar do Primeiro Hokage** vem da Tsunade, na cena dos Sannin (nas duas escolhas), no lugar da bandana, e **não sai mais na escolha do chefe**. As duas entregas têm cena própria: quem entrega aparece com a fala, e a relíquia antiga se desfaz dando lugar à nova. As iniciais das classes da Campanha continuam evoluindo pela escolha do chefe.
 
 A evolução toma o lugar da inicial na barra; o HP máximo a mais entra cheio, só a diferença para a relíquia que saiu. A relíquia de chefe que dava a Vontade do Fogo se chamava Colar do Primeiro Hokage; desde a v0.43.0 ela é o **Talismã da Vontade do Fogo**, e o colar virou a evolução da Bandana do Iruka. Saves e a coleção antigos trocam os ids sozinhos (`RELIC_RENAMES`).
 
 ## Modos
 
-Desde a v0.46.0 o catálogo é **um só** para os dois modos (`src/data/relics.ts`): cada relíquia diz em que modo sai. As da tabela abaixo também saem no **Roleta**, com o efeito de lá ([roleta/run.md](../roleta/run.md#relíquias)); as outras são só da Jornada. As exclusivas do Roleta não saem na Jornada. A coleção do perfil é única, com filtro Todas / Jornada / Roleta.
+Desde a v0.46.0 o catálogo é **um só** para o Arcade, a História e a Campanha (`src/data/relics.ts`): cada relíquia diz em que modo sai. As da tabela abaixo também saem no **Arcade**, com o efeito de lá ([roleta/run.md](../roleta/run.md#relíquias)); as outras são só da Jornada. As exclusivas do Arcade não saem na Jornada. A coleção do perfil é única, com filtro Todas / Jornada / Roleta.
 
-| Relíquia | Classificação | Efeito no Roleta |
+| Relíquia | Classificação | Efeito no Arcade |
 |---|---|---|
 | Óculos de aprendiz | Comum | +8% de acerto. |
 | Bandana da Folha | Comum | +10 de HP máximo. |
@@ -60,13 +60,13 @@ Desde a v0.46.0 o catálogo é **um só** para os dois modos (`src/data/relics.t
 | Sandálias gastas | Comum | +1 de speed. |
 | Pedra de amolar | Comum | +3% de crítico. |
 | Bala de chakra | Comum | Começa as lutas com 10% a mais do chakra. |
-| Ferramenta ninja | Comum (só Roleta) | +2 de dano base em todas as técnicas. |
-| Amuleto de velocidade | Comum (só Roleta) | +2 de speed. |
+| Ferramenta ninja | Comum (só Arcade) | +2 de dano base em todas as técnicas. |
+| Amuleto de velocidade | Comum (só Arcade) | +2 de speed. |
 | Cupom do Ichiraku | Incomum | Começa as lutas com 20% de HP e de chakra acima do máximo (o excedente só se gasta: cura e regeneração param no máximo). |
 | Faixas de mão | Incomum | +10% de dano de taijutsu. |
 | Sacola de ervas | Incomum | Recupera 2% do HP por rodada. |
 | Bandana rasgada | Incomum | Abaixo de 50% do HP, +20% de dano. |
-| Amuleto de resistência | Incomum (só Roleta) | +3 de resistência física e mental. |
+| Amuleto de resistência | Incomum (só Arcade) | +3 de resistência física e mental. |
 | Sino do Kakashi | Rara | +8% de crítico. |
 | Selos explosivos | Rara | Começo de cada luta: 20 de dano no vilão. |
 | Cabaça de areia | Rara | Começa as lutas com escudo de 10% do HP. |
@@ -76,8 +76,8 @@ Desde a v0.46.0 o catálogo é **um só** para os dois modos (`src/data/relics.t
 | Incenso dos sonhos | Rara | +20% de dano de genjutsu. |
 | Reserva de chakra | Rara | Começa as lutas com 40% a mais do chakra. |
 | Pergaminho vital | Rara | +20 de HP máximo. |
-| Contrato das cobras | Rara (só Roleta) | Invocação da cobra (ataque que acerta envenena). |
-| Contrato das lesmas | Rara (só Roleta) | Invocação da lesma (recupera 3% do HP por rodada, +1% por nível). |
+| Contrato das cobras | Rara (só Arcade) | Invocação da cobra (ataque que acerta envenena). |
+| Contrato das lesmas | Rara (só Arcade) | Invocação da lesma (recupera 3% do HP por rodada, +1% por nível). |
 | Talismã da Vontade do Fogo | Chefe | Na hora: +1 Vontade do Fogo. |
 | Selo de contenção | Chefe | Recupera 3% do HP por rodada. |
 | Lâmina de chakra | Chefe | +15% de dano. |

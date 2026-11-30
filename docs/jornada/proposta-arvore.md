@@ -2,7 +2,7 @@
 
 > **Direção aprovada pelo usuário** (17/11/2026: "siga nessa direção e tome as decisões recomendadas"). **Fase 1 implementada na v0.93.0**: rascunho com núcleo no **Comum** e bônus fixo por técnica em toda a Jornada ([talentos.md](talentos.md#rascunho), [combate.md](combate.md#acerto-e-dano)). As decisões da seção 6 seguiram a recomendação; o que falta está em [Próximas fases](#próximas-fases). Regras atuais em [talentos.md](talentos.md); números medidos em [diagnóstico 2](../balanceamento/diagnostico-2.md) (J4) e nos itens 28 e 29 de [decisoes.md](../decisoes.md).
 
-**Pedido:** controle de builds mais divertido e, se valer a pena, outra forma de organizar a árvore da Jornada (História e Caminho Ninja). Decisão do usuário: **a rejogabilidade da História vem da variedade de talentos**. Meta de vitória do bot: 90/65/40/15 (Fácil/Médio/Difícil/Hardcore) por classe.
+**Pedido:** controle de builds mais divertido e, se valer a pena, outra forma de organizar a árvore da Jornada (História e Campanha). Decisão do usuário: **a rejogabilidade da História vem da variedade de talentos**. Meta de vitória do bot: 90/65/40/15 (Fácil/Médio/Difícil/Hardcore) por classe.
 
 ## 1. Diagnóstico
 
@@ -19,7 +19,7 @@ O que foi medido (nos dois níveis intermediários de antes dos caminhos, build 
 Cinco causas, em ordem de peso:
 
 1. **Vários golpes multiplicam todo o resto.** Em `strike` (`src/core/jornada/battle.ts`) cada golpe sorteia acerto e crítico à parte, soma o dano fixo (+2 no taijutsu), tenta o efeito e conta para o combo. Uma técnica de 3 golpes recebe 3 vezes cada bônus "por golpe" e ainda erra menos no total (a variância cai). Por isso Punho Bêbado, Shuriken giratória, 64 Palmas e Furacão da Folha vencem: não pela técnica em si, mas porque tudo que se compra depois rende mais nelas. Mover a técnica da raiz para a junção (v0.85.0 a v0.87.0) só atrasou dois pontos; o efeito composto continua.
-2. **O momento decide a run.** O Caminho Ninja rende 15 a 18 pontos e um ramo custa 10. Quem tem a técnica forte nos primeiros 3 a 5 pontos joga o estágio 1 inteiro com ela; o resto da árvore quase não chega a importar. No Naruto é o contrário: Sapos, Kyuubi e Rasengan abrem pela história **depois** do Haku, onde a maioria das runs cai, então a build "focada" neles joga o primeiro arco sem nada (item 28).
+2. **O momento decide a run.** A Campanha rende 15 a 18 pontos e um ramo custa 10. Quem tem a técnica forte nos primeiros 3 a 5 pontos joga o estágio 1 inteiro com ela; o resto da árvore quase não chega a importar. No Naruto é o contrário: Sapos, Kyuubi e Rasengan abrem pela história **depois** do Haku, onde a maioria das runs cai, então a build "focada" neles joga o primeiro arco sem nada (item 28).
 3. **A escolha real é uma só.** Dentro do ramo, tirando a bifurcação, os nós vêm numa ordem fixa. A decisão que importa é "qual ramo" no primeiro ponto, e ela já tem resposta certa por classe. Resposta certa conhecida mata a rejogabilidade: a quinta run do prodígio é igual à segunda.
 4. **O caminho barato é uma armadilha.** As raízes custam 1 e não ensinam técnica; quem espalha pontos ganha cinco passivos pequenos e nenhuma técnica (o bot padrão caiu no prodígio, no Uchiha e no Hyuuga, item 29). Um humano novato faz a mesma coisa.
 5. **Controle e suporte dependem de saber jogar.** Ilusões, Polícia, Casa secundária e Treino pedem atordoar na hora certa ou Defender pelo aliado. O bot não sabe (o teste da v0.88.3 foi desfeito), e o jogador no celular, com um toque por turno, também tende a não planejar isso. Parte da diferença é do bot, parte é do design: o retorno desses ramos é invisível.
@@ -109,7 +109,7 @@ A História é linear, então a variedade tem que vir dos talentos (decisão do 
 
 ## 5. O que mudaria no código
 
-Ordem sugerida: **primeiro o Comum** (Caminho Ninja, o mais estável), medir, depois prodígio, Uchiha, Hyuuga e por último o Naruto (que tem os marcos da história). O clássico não se apaga: a árvore atual fica no código atrás de uma opção até a nova ser aprovada.
+Ordem sugerida: **primeiro o Comum** (Campanha, o mais estável), medir, depois prodígio, Uchiha, Hyuuga e por último o Naruto (que tem os marcos da história). O clássico não se apaga: a árvore atual fica no código atrás de uma opção até a nova ser aprovada.
 
 **Core (`src/core/jornada/`)**
 - `talents.ts`: `TalentNode` ganha `tags`, `core` (nó de núcleo) e `seed` (efeito guardado até um marco). Funções puras novas: `offerCores(rng, owner, data)`, `draftTalents(run, rng, data, n)` (pesos por tag do núcleo e das relíquias) e `tagCounts(run, data)`. `talentState` continua valendo para pré-requisitos; `treeComplete` passa a olhar o baralho.
@@ -139,7 +139,7 @@ Ordem sugerida: **primeiro o Comum** (Caminho Ninja, o mais estável), medir, de
 
 1. **Direção**: núcleo + rascunho + tags.
 2. **Núcleo sorteado entre 3** (um de dano, um de apoio e um livre), pela seed da run.
-3. **Bônus por técnica só na Jornada** (o Roleta tem combate próprio). Vale para o dano fixo do taijutsu e o chakra do Ritmo de luta; acerto, crítico e combo continuam por golpe. Desligável em `combat.flatPerTechnique`.
+3. **Bônus por técnica só na Jornada** (o Arcade tem combate próprio). Vale para o dano fixo do taijutsu e o chakra do Ritmo de luta; acerto, crítico e combo continuam por golpe. Desligável em `combat.flatPerTechnique`.
 4. **A árvore em ordem fica no código** para as classes sem rascunho e para saves antigos (sem o campo `draft`). A lista `talentDraft.owners` diz quem usa o rascunho.
 5. **Começar pelo Comum.**
 

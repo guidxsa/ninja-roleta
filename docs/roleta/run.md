@@ -1,8 +1,8 @@
-# Run do Roleta
+# Run do Arcade
 
-> Implementada na v0.46.0 (Roleta enxuto II). Dados em `src/data/roleta/` (`villains.ts`, `balance.ts`, `index.ts`, `relics.ts`); regras em `src/core/roleta/run.ts`. O combate está em [combate.md](combate.md). A campanha antiga (ordem fixa, blocos, exame chunin, guru e Lição do clã) ficou como reserva: [campanha.md](campanha.md) e [reserva/README.md](../reserva/README.md).
+> Implementada na v0.46.0 (Arcade enxuto II). Dados em `src/data/roleta/` (`villains.ts`, `balance.ts`, `index.ts`, `relics.ts`); regras em `src/core/roleta/run.ts`. O combate está em [combate.md](combate.md). A campanha antiga (ordem fixa, blocos, exame chunin, guru e Lição do clã) ficou como reserva: [campanha.md](campanha.md) e [reserva/README.md](../reserva/README.md).
 
-O Roleta é o modo rápido: um ciclo curto de lutas sorteadas, sem história, que se repete cada vez mais forte.
+O Arcade é o modo rápido: um ciclo curto de lutas sorteadas, sem história, que se repete cada vez mais forte.
 
 ## Ciclo
 
@@ -22,11 +22,11 @@ Um ciclo tem 6 lutas: **2 genin → 2 chunin → 1 jounin → 1 chefe**. Cada lu
 - **Força dos vilões por categoria** (`villainPower`, × HP e ataques, calibrado pela simulação): Genin, Chunin e Jounin ×1, Chefe ×0,9. Por cima, a **força do caminho** do Arcade (`difficultyPower`, v0.92.0: Aventureiro 1,43, Ninja Experiente 1,06; [combate.md](combate.md#chakra-e-itens)). Por cima, a **forma do chefe** (`villainShape`, v0.81.0): HP ×0,85 e ataques ×1,1, para a luta ficar mais curta e mais perigosa (no total, HP ×0,765 e ataques ×0,99).
 - **Bolsa inicial** (`startBag`, v0.81.0): a run começa com 1 Kit médico e 1 Pílula de soldado.
 - **Chefe**: vencer abre o **baú**: escolher 1 entre 3 relíquias de chefe.
-- O Orochimaru do Roleta volta da derrota no máximo **1 vez** (`villains.insaneRevivesCap`), nos dois caminhos, porque o ciclo é curto.
+- O Orochimaru do Arcade volta da derrota no máximo **1 vez** (`villains.insaneRevivesCap`), nos dois caminhos, porque o ciclo é curto.
 
 ### Vilões vindos da Jornada
 
-Desde a v0.47.0, o sorteio também traz fichas só do Roleta (`roletaExtraVillains` em `src/data/roleta/villains.ts`), adaptadas dos inimigos da Jornada ([inimigos.md](../jornada/inimigos.md)) para o combate enxuto, com o retrato de lá. As fichas dos outros vilões estão em [viloes.md](../base/viloes.md).
+Desde a v0.47.0, o sorteio também traz fichas só do Arcade (`roletaExtraVillains` em `src/data/roleta/villains.ts`), adaptadas dos inimigos da Jornada ([inimigos.md](../jornada/inimigos.md)) para o combate enxuto, com o retrato de lá. As fichas dos outros vilões estão em [viloes.md](../base/viloes.md).
 
 | Vilão | Categoria | HP | Chakra | Speed | Tai/Nin/Gen | Res. física/mental | XP | Técnicas | Passiva |
 |---|---|---|---|---|---|---|---|---|---|
@@ -95,17 +95,17 @@ Bolsa: até 3 de cada consumível (o excedente vira 30 de XP). A Ferramenta ninj
 
 ## Relíquias
 
-O catálogo é o mesmo da Jornada, e cada relíquia diz em que modo sai ([reliquias.md](../jornada/reliquias.md#modos)). No Roleta, elas saem da **roleta de relíquia** depois da vitória e do **baú do chefe**, e não há relíquia inicial.
+O catálogo é o mesmo da Jornada, e cada relíquia diz em que modo sai ([reliquias.md](../jornada/reliquias.md#modos)). No Arcade, elas saem da **roleta de relíquia** depois da vitória e do **baú do chefe**, e não há relíquia inicial.
 
-- Os efeitos no Roleta têm números próprios (menos lutas, um lutador só); as de equipe, ryō, clones, talento e mercador ficam só na Jornada.
-- Exclusivas do Roleta: Ferramenta ninja, Amuleto de velocidade, Amuleto de resistência e os Contratos das cobras e das lesmas.
-- O **Contrato dos sapos** e os **Pesos de treino** saem nos dois modos, com efeitos diferentes. No Roleta são a invocação do sapo e +1 de taijutsu a cada 2 vitórias (v0.78.0; antes, a mecânica de equipar e tirar).
+- Os efeitos no Arcade têm números próprios (menos lutas, um lutador só); as de equipe, ryō, clones, talento e mercador ficam só na Jornada.
+- Exclusivas do Arcade: Ferramenta ninja, Amuleto de velocidade, Amuleto de resistência e os Contratos das cobras e das lesmas.
+- O **Contrato dos sapos** e os **Pesos de treino** saem nos dois modos, com efeitos diferentes. No Arcade são a invocação do sapo e +1 de taijutsu a cada 2 vitórias (v0.78.0; antes, a mecânica de equipar e tirar).
 - Só saem relíquias que a origem pode usar (filtro de compatibilidade, v0.78.0): bônus de um tipo de ataque pede uma técnica de dano desse tipo ([reliquias.md](../jornada/reliquias.md)).
 - Contratos: um animal por vez. Com um contrato, os outros não saem.
-- A barra de relíquias aparece no painel do jogador e na ficha; a dica mostra o efeito no Roleta.
+- A barra de relíquias aparece no painel do jogador e na ficha; a dica mostra o efeito no Arcade.
 
 ## Caminhos e histórico
 
 - Caminhos: os da base ([campanha.md](campanha.md#caminhos)).
 - **Lobby** (`prototype/roleta/screens/lobby.ts`): o card Arcade do Portão abre o lobby antes das roletas. Os dois cards são os dois caminhos: **Aventureiro** (`spin`) e **Ninja Experiente** (`cycle`), cada um com o desempenho nele (runs, vitórias e melhor ciclo, `src/state/arcadeLobby.ts`). O caminho de cada card vem de `balance.difficulty.cards` e não fica salvo. O card do Ninja Experiente fica **travado** (cadeado, motivo na dica) até a primeira vitória como Aventureiro no Arcade; a liberação fica no perfil ([perfil.md](../base/perfil.md#ninja-experiente-liberado)). As últimas runs, as conquistas e o Livro Bingo ficam no Registro. O **Girar** de cada card segue para o nome (só na primeira vez) e as roletas da origem, que mostram o caminho escolhido. O fim da run (Nova run ou abandono) volta ao lobby; o Voltar do lobby, ao Portão.
-- Histórico (`runs_v1`): a run só entra no histórico ao **Começar campanha**, depois das roletas da origem; re-rolar ou sair durante o sorteio não deixa registro. Os registros novos guardam o ciclo e as lutas vencidas (`cycle`, `fights`); as abas Histórico e Origens mostram "Ciclo N · X lutas". Os registros da campanha antiga continuam mostrando a etapa.
+- Histórico (`runs_v1`): a run só entra no histórico ao **Começar a run**, depois das roletas da origem; re-rolar ou sair durante o sorteio não deixa registro. Os registros novos guardam o ciclo e as lutas vencidas (`cycle`, `fights`); as abas Histórico e Origens mostram "Ciclo N · X lutas". Os registros da campanha antiga continuam mostrando a etapa.
