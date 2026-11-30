@@ -54,7 +54,7 @@ O modo infinito é só do Ninja Experiente ([decisões](../decisoes.md), item 53
 
 ## Categorias
 
-O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **Jornada** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (as classes Uchiha e Hyuuga).
+O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **História e Campanha** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (as classes Uchiha e Hyuuga).
 
 ## Conquistas
 
@@ -65,9 +65,9 @@ O perfil é um só para os dois modos. A aba Conquistas mostra as do Roleta (Mar
 | Genin | Vencer um vilão genin (até a v0.45.0: o Mizuki) |
 | Chunin | *Clássica desde a v0.46.0 (o exame saiu do Roleta)*: vencer as 3 lutas do exame |
 | Ninja da Folha | Vencer a run (o chefe do 1º ciclo) |
-| Sem descanso | No modo infinito do Roleta, vencer o ciclo 2 |
-| Roda da fortuna | No modo infinito do Roleta, vencer o ciclo 3 |
-| Lenda da roleta | No modo infinito do Roleta, vencer o ciclo 5 |
+| Sem descanso | No modo infinito do Arcade, vencer o ciclo 2 |
+| Roda da fortuna | No modo infinito do Arcade, vencer o ciclo 3 |
+| Lenda da roleta | No modo infinito do Arcade, vencer o ciclo 5 |
 | Despertar | Chegar ao nível 7 |
 | Sem medo do escuro | Vencer como Ninja Experiente |
 | Lenda | Como Ninja Experiente, vencer o ciclo 2 do modo infinito |
