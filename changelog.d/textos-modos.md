@@ -1,0 +1,1 @@
+**Nomes dos modos padronizados.** Os textos do jogo chamam os modos de Arcade, História e Campanha. "Caminho Ninja" virou Campanha no título, no botão de começar, na vitória e nas conquistas. Os botões de perigo dizem "Abandonar run" e "Desistir da run". No Registro, os filtros de relíquias e conquistas mostram "Arcade" e "História e Campanha".
