@@ -1,0 +1,67 @@
+/*
+ * Run do Arcade (docs/visual/run-arcade.md; tarefa arcade-run). Só apresentação: o HTML e a lógica não mudam.
+ * Trilha sem rótulos repetidos, vilão em destaque no mapa, Ficha resumida, resultado do evento ao lado da roda e o fim
+ * da run como relatório em papel.
+ */
+
+/* Trilha: "Evento" e "Confronto" saem da vista (o ícone diz o tipo) e ficam para o leitor de tela. */
+.rtrail .rtag {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.rtrail .rrow.ev span { color: var(--muted); font-size: var(--fs-sm); }
+.rtrail .rrow.fight b { font-size: var(--fs-md); }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  /* Mapa: o vilão no centro da cena, maior; a Ficha mostra só o primeiro painel (o resto fica no botão Ficha). */
+  .rmap-scene { justify-content: center; }
+  .rmap-foe { width: min(100%, 560px); align-items: center; }
+  .rmap-foe .villain-card { font-size: 1.15em; }
+  .rmap-foe .villain-card .portrait { width: clamp(96px, 8vw, 140px); height: auto; }
+  .rmap-sheet > :not(:first-child) { display: none; }
+
+  /* Evento: com o resultado pronto, a roda à esquerda e o resultado num cartão de papel à direita, sem escurecer. */
+  .rwheel.revent:has(.rside .sticky-cta) > .rstage-box { grid-column: 1; grid-row: 2 / span 2; }
+  .rwheel.revent:has(.rside .sticky-cta) > .rstage-box::after { display: none; }
+  .rwheel.revent:has(.rside .sticky-cta) > .rside {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: center;
+    justify-self: stretch;
+    width: auto;
+    margin-inline-end: var(--sp-5);
+    background: var(--grain-dark), var(--sh-papel-5);
+    color: var(--paper-ink);
+    border: 0;
+    border-top: 3px solid var(--primary);
+    box-shadow: 4px 6px 0 var(--shadow-soft);
+  }
+  .rwheel.revent .rside :is(.result-card, .effect) { background: none; border-color: var(--sh-terra-3); color: var(--paper-ink); }
+  .rwheel.revent .rside h3 { color: var(--paper-ink); }
+
+  /* Fim: o resultado vira um pergaminho, com o carimbo grande e o título em letreiro. */
+  .rend-l {
+    background: var(--grain-dark), var(--sh-papel-5);
+    color: var(--paper-ink);
+    border: 0;
+    box-shadow: 4px 6px 0 var(--shadow-soft);
+  }
+  .rend.win .rend-l { border: 0; }
+  .rend .rend-l > h2 { color: var(--primary); font: 400 clamp(var(--fs-5xl), 3vw, calc(44 * var(--ui-unit))) / 1 var(--font-display); text-shadow: none; }
+  .rend-l > p, .rend-l .muted { color: var(--paper-ink); }
+  .rend-l .end-seal { margin-bottom: var(--sp-4); }
+  .rend-l .end-seal > .ico { width: clamp(96px, 8vw, 128px); height: auto; aspect-ratio: 1; }
+  .rend-l .end-stamp { --s: clamp(56px, 4.6vw, 72px); right: calc(-.6 * var(--s)); bottom: calc(-.25 * var(--s)); }
+}
+
+/* Celular: no mapa, atributos e passiva saem da vista (estão na Ficha); a próxima luta aparece mais cedo. */
+@media (max-width: 899px), (max-height: 559px) {
+  .rmap .rmap-me .player-panel :is(.stats, .passive-row) { display: none; }
+  .rmap .rmap-me > p { display: none; }
+}
