@@ -43,7 +43,9 @@ Olhe as fotos (o agente lê as imagens). Fotos que o usuário vai ver: gere de n
 - Fonte certa por papel: pincel só em letreiro grande, manuscrita em título de pergaminho, números em `--font-hud`.
 - Botão simples (ícone, nome, números principais); regra, efeito e motivo de bloqueio na dica.
 
-**Direção visual** (`docs/visual.md`):
+**Contrato visual da superfície** (`superficie:` do contrato da tarefa, em `docs/visual/`; o índice está em `docs/visual.md`): a tela segue a identidade, a composição e as peças daquele contrato. Se a tarefa mudou a superfície, o contrato visual mudou no mesmo commit.
+
+**Direção visual** (a Base, `docs/visual.md`):
 - A tela usa os objetos do mundo (pergaminho, placa, carimbo) e poucas referências ligadas ao que acontece nela.
 - Celular: um toque, vertical, botões grandes, sem rolagem horizontal. Desktop: composição própria (colunas, painéis), não o celular esticado; quanto menos rolagem, melhor.
 - Texto legível no grafite e no papel (contraste WCAG AA, 4,5:1, sobre o sumi e dentro do pergaminho).

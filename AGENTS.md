@@ -6,7 +6,7 @@ Regras do projeto para qualquer agente (Claude Code, Codex) e para quem contribu
 
 Jogo de browser feito para o celular, inspirado no universo ninja de Naruto. Projeto de fã, open source, sem fins lucrativos. A roleta visual é a identidade do jogo (inspiração: https://pokemon-roulette.zeroxm.com.br/).
 
-**O RNG é o coração do jogo**: origem, iniciativa, acerto, dano, eventos e recompensas passam por sorteio, e os status do jogador sempre influenciam as chances. No Roleta, a roleta aparece na tela; na Jornada, a sorte pesa menos e só o resultado aparece.
+**O RNG é o coração do jogo**: origem, iniciativa, acerto, dano, eventos e recompensas passam por sorteio, e os status do jogador sempre influenciam as chances. No Arcade, a roleta aparece na tela; na História e na Campanha, a sorte pesa menos e só o resultado aparece.
 
 ### Modos
 
@@ -14,11 +14,11 @@ Três modos, cada um com uma finalidade:
 
 | Modo | Finalidade | Como se joga |
 |---|---|---|
-| **Roleta** | Rápido e simples: uma sessão curta no celular (lutas de poucas rodadas, combate explosivo) | Origem sorteada; kit de 1 passiva que evolui com o nível e 2–3 técnicas-chave, sem ativas para gerenciar; ciclo de 6 lutas com evento e relíquia sorteados; infinito no Ninja Experiente |
-| **História** (Jornada) | Longa e narrativa: viver a história do Naruto | Linear, segue o mangá; equipe, roteiro de luta, cenas e treinos; a rejogabilidade vem da variedade de talentos |
-| **Caminho Ninja** (Jornada) | Roguelike de builds | Classe e elemento escolhidos, mapa ramificado, relíquias, loja e árvore; a rejogabilidade vem dos inimigos, dos caminhos e das builds; infinito no Ninja Experiente |
+| **Arcade** | Rápido e simples: uma sessão curta no celular (lutas de poucas rodadas, combate explosivo) | Origem sorteada; kit de 1 passiva que evolui com o nível e 2–3 técnicas-chave, sem ativas para gerenciar; ciclo de 6 lutas com evento e relíquia sorteados; infinito no Ninja Experiente |
+| **História** | Longa e narrativa: viver a história do Naruto | Linear, segue o mangá; equipe, roteiro de luta, cenas e treinos; a rejogabilidade vem da variedade de talentos |
+| **Campanha** | Roguelike de builds | Classe e elemento escolhidos, mapa ramificado, relíquias, loja e árvore; a rejogabilidade vem dos inimigos, dos caminhos e das builds; infinito no Ninja Experiente |
 
-História e Caminho Ninja dividem o combate de equipe, a loja, as relíquias e as árvores (a run da Jornada é salva a cada parada). Em desenvolvimento: campanha do Sasuke e outras classes na Jornada.
+História e Campanha dividem o combate de equipe, a loja, as relíquias e as árvores; no código, esse sistema comum se chama Jornada (`jornada/`), e o Arcade se chama `roleta/`. A run da História e a da Campanha são salvas a cada parada. Em desenvolvimento: a perspectiva do Sasuke na História e outras classes na Campanha. Glossário completo em [docs/visual.md](docs/visual.md#glossário).
 
 **Dois caminhos** em vez de níveis de dificuldade: **Aventureiro** (casual) e **Ninja Experiente** (competitivo, com o infinito depois do chefe final). A História é só Aventureiro ([docs/decisoes.md](docs/decisoes.md), item 53).
 
@@ -30,30 +30,30 @@ História e Caminho Ninja dividem o combate de equipe, a loja, as relíquias e a
 |---|---|
 | [docs/README.md](docs/README.md) | Índice das regras do jogo |
 | [docs/decisoes.md](docs/decisoes.md) | **O que espera o usuário**: balanceamento fora do alvo e design em aberto. Ler antes de mexer em regra ou número |
-| [docs/visual.md](docs/visual.md) | Direção visual: identidade por modo, locais e regra da arte. Ler antes de mexer na interface |
+| [docs/visual.md](docs/visual.md) e [docs/visual/](docs/visual/) | Direção visual: a Base (glossário, materiais, tipografia, movimento, arte, faixas de tela) e um contrato por superfície (Menus, runs de cada modo, Combate e componentes). Ler a Base e o contrato da superfície antes de mexer na interface |
 | [docs/registro.md](docs/registro.md) | Histórico das decisões e das simulações por versão. Só consulta: não ler inteiro sem motivo |
 | [docs/balanceamento/](docs/balanceamento/benchmark.md) | Benchmark (cenários, comandos `--auditoria`, `--reliquias`, `--iniciais`, linha de base) e o diagnóstico de balanceamento. Ler antes de propor ajuste |
 | `CHANGELOG.md` | Histórico de versões (o que mudou para quem joga) |
 | [docs/ui-lab/](docs/ui-lab/ARCHITECTURE.md) | UI Lab: inventário das telas e arquitetura do laboratório (cenários em `prototype/lab/`) |
 | `.claude/skills/` | `nova-mecanica` (fluxo de regra nova) e `lancar-versao` (preparar e, com aprovação, publicar) |
 
-Pastas dos docs: `base/` (regras comuns ao Roleta e à Jornada), `roleta/`, `jornada/` e `reserva/` (combate clássico guardado para a Jornada).
+Pastas dos docs: `base/` (regras comuns aos três modos), `roleta/` (Arcade), `jornada/` (História e Campanha), `visual/` (contratos visuais de superfície) e `reserva/` (combate clássico guardado para a História e a Campanha).
 
 ### Regras para os docs
 
 - **Os docs são o design; os dados são a implementação.** Os números vivem em `balance` e `src/data/`; os docs devem bater com eles.
 - Mudou regra ou número no código: atualizar o doc no mesmo commit.
 - Código e doc divergem e não está em `docs/decisoes.md`: perguntar antes de escolher um lado.
-- Cada regra é descrita em **um** arquivo; os outros apontam com link. Regra comum ao Roleta e à Jornada fica em `docs/base/`; a Jornada só descreve o que muda.
+- Cada regra é descrita em **um** arquivo; os outros apontam com link. Regra comum aos três modos fica em `docs/base/`; `docs/roleta/` e `docs/jornada/` só descrevem o que muda.
 - Decisão tomada sem o usuário: registrar em `docs/registro.md` (frase curta + simulação de antes e depois) e, se ele precisa revisar, um item em `docs/decisoes.md`.
 - `tests/docs.test.ts` confere que toda técnica do jogador está em `docs/base/tecnicas.md` e toda de vilão em `docs/base/viloes.md`.
 - **Não apagar o clássico**: reações, disputa, barreiras, estados elementais, linhas elementais e kits ricos ficam no código (com testes, `npm run sim:classico`) e em `docs/reserva/`.
 
 ## Princípios
 
-- **Celular e desktop são pares**: no celular, um toque, layout vertical e botões grandes; no desktop, composição própria (colunas, painéis fixos), não o celular ampliado. Mesma lógica nos dois; faixas e situação por tela em [docs/visual.md](docs/visual.md).
+- **Celular e desktop são pares**: no celular, um toque, layout vertical e botões grandes; no desktop, composição própria (colunas, painéis fixos), não o celular ampliado. Mesma lógica nos dois; faixas de tela em [docs/visual.md](docs/visual.md#celular-e-desktop).
 - **Offline**: PWA com service worker (`prototype/sw.ts`; [docs/base/plataforma.md](docs/base/plataforma.md)). **Sem backend.**
-- **Run do Roleta só em memória** (F5 reseta); a Jornada é salva a cada parada, num save por modo (`jornada_story_v1` e `jornada_path_v1`). Perfil e histórico em `localStorage`.
+- **Run do Arcade só em memória** (F5 reseta); a História e a Campanha são salvas a cada parada, num save por modo (`jornada_story_v1` e `jornada_path_v1`). Perfil e histórico em `localStorage`.
 - **Lógica separada da interface**: regras são funções puras, sem DOM.
 - **RNG injetável**: toda função que sorteia recebe `rng()`; testes com seed.
 - **Tudo é dado**: origens, técnicas, vilões, eventos, itens e recompensas em arquivos de dados; textos em PT-BR nos arquivos de strings.
@@ -65,10 +65,10 @@ TypeScript sem framework de UI; Vitest; esbuild gera o protótipo (`scripts/buil
 
 ```
 docs/                design (ver acima)
-src/core/            regras puras comuns; roleta/ (motor e run do Roleta); jornada/ (combate de equipe, mapa, talentos, relíquias)
+src/core/            regras puras comuns; roleta/ (motor e run do Arcade); jornada/ (História e Campanha: combate de equipe, mapa, talentos, relíquias)
 src/data/            balance e dados; roleta/ e jornada/ com os de cada modo; strings/ptBR.ts
 src/sim/             bots da simulação
-src/state/           save da Jornada
+src/state/           save da História e da Campanha
 prototype/           interface jogável: main.ts (inicialização), roleta/ (session.ts com o estado, telas em screens/), jornada/,
                      shell.ts, gate.ts, registry.ts, art.ts com ícones e símbolos, portraits/ com os retratos (um desenho por
                      personagem), styles/
@@ -76,11 +76,11 @@ scripts/             simulações e build
 tests/               testes do core
 ```
 
-Comandos: `npm run check` (verificação completa, a mesma do pre-push e da CI), `npm run check:meta` (guarda da meta de vitória, só na CI por ser lenta), `npm test`, `npm run typecheck`, `npm run proto`, `npm run lab` (UI Lab, só local: `dist-lab/`, [docs/ui-lab/](docs/ui-lab/ARCHITECTURE.md); `npm run lab:seed -- --all` refaz as seeds dos cenários de sorteio), `npm run sim:origens -- --runs 300 --seed 2` (Roleta), `npm run sim:jornada -- [runs] [seed] [ciclos]`, `npm run sim:classico`. Auditoria de balanceamento: as mesmas simulações com `--auditoria`, `--reliquias` ou `--iniciais` ([docs/balanceamento/benchmark.md](docs/balanceamento/benchmark.md)).
+Comandos: `npm run check` (verificação completa, a mesma do pre-push e da CI), `npm run check:meta` (guarda da meta de vitória, só na CI por ser lenta), `npm test`, `npm run typecheck`, `npm run proto`, `npm run lab` (UI Lab, só local: `dist-lab/`, [docs/ui-lab/](docs/ui-lab/ARCHITECTURE.md); `npm run lab:seed -- --all` refaz as seeds dos cenários de sorteio), `npm run sim:origens -- --runs 300 --seed 2` (Arcade), `npm run sim:jornada -- [runs] [seed] [ciclos]` (História e Campanha), `npm run sim:classico`. Auditoria de balanceamento: as mesmas simulações com `--auditoria`, `--reliquias` ou `--iniciais` ([docs/balanceamento/benchmark.md](docs/balanceamento/benchmark.md)).
 
 ## Interface (design system "Shinobi")
 
-A direção está em [docs/visual.md](docs/visual.md): a interface deve parecer parte do universo.
+A direção está em [docs/visual.md](docs/visual.md) (a Base) e nos contratos de superfície em [docs/visual/](docs/visual/): a interface deve parecer parte do universo. Toda tarefa que mexe em interface segue o contrato da sua superfície, diz qual é no campo `superficie:` do contrato de tarefa e, se mudar a superfície, atualiza o contrato visual no mesmo commit.
 
 - Estilos em `prototype/styles/` (camadas: `tokens.css` → `fonts.css` → `base.css` → `components.css` → `ornaments.css` → telas); o build junta e embute as fontes.
 - Cores, fontes, durações e forma só por tokens (`var(--...)`); o tema é um só, Sumi (grafite), e mora nos tokens; o papel de cena (`.parchment`) leva a tinta escura. Texto confere contraste WCAG AA sobre o grafite e sobre o papel. `--primary` é ação e navegação e `--accent` é perigo, chefe e carimbo (hoje o mesmo vermelho). Cor solta só em arte (cenário, roda, cards de modo).
@@ -113,7 +113,7 @@ O projeto é feito pelo Claude Code e pelo Codex, com as mesmas regras. Plano de
 
 ### Escopo
 
-- Toda tarefa começa por um **contrato** com objetivo, o que fica de fora, caminhos que podem ser tocados, critério de pronto e o agente que implementa (modelo em [docs/processo/tarefa-modelo.md](docs/processo/tarefa-modelo.md); o arquivo fica em `docs/tarefas/<tema>.md`, com `<tema>` igual ao da branch `feature/<tema>`). O agente escreve o contrato a partir do pedido. É o plano e o limite de escopo da tarefa.
+- Toda tarefa começa por um **contrato** com objetivo, o que fica de fora, caminhos que podem ser tocados, critério de pronto e o agente que implementa e, se mexer em interface, a superfície visual que segue (`superficie:`; modelo em [docs/processo/tarefa-modelo.md](docs/processo/tarefa-modelo.md); o arquivo fica em `docs/tarefas/<tema>.md`, com `<tema>` igual ao da branch `feature/<tema>`). O agente escreve o contrato a partir do pedido. É o plano e o limite de escopo da tarefa.
 - Mexer só no que o contrato permite. Precisou sair do escopo: parar e pedir para atualizar o contrato; não ampliar sozinho. O `npm run check:escopo` (dentro do `npm run check`) compara o diff com o `escopo` e o `fora` do contrato; `CHANGELOG.md`, `changelog.d/*.md`, `docs/registro.md` e `docs/decisoes.md` sempre podem mudar; `package.json` e `package-lock.json`, só na versão do projeto (o resto muda o que se instala e precisa estar no escopo). O tema vem da branch `feature/<tema>` (ou `hotfix/<tema>`) ou, numa branch com outro nome (Codex na nuvem), do único `docs/tarefas/<tema>.md` alterado. Sem tema ou sem contrato é aviso, e vira erro a partir de 02/12/2026, na CI e na máquina (branch sem tema: `CHECK_TEMA=<tema>`).
 - **Aprovação do contrato**: não há etiqueta. Com o usuário na conversa, o agente mostra o contrato antes do código e, com o "aprovado" dele, grava `aprovado: AAAA-MM-DD` no frontmatter; se o contrato mudar depois, pede de novo. Sem o usuário (Codex na nuvem, loop das issues), o agente segue: o controle do usuário é a release. A CI não confere o campo. **Agente nunca põe nem tira a etiqueta `correcao-automatica`** (o `.claude/settings.json` nega o `gh` com ela): ela é do usuário e libera o loop das issues.
 - Achou bug, melhoria ou doc desatualizado fora do escopo: anotar em **Achados** no resumo final e no PR **e** abrir uma issue descritiva (ver [Issues](#issues)), sem corrigir na tarefa atual.
@@ -173,7 +173,7 @@ Toda inconsistência achada (em revisão, numa tarefa, numa simulação) vira um
 
 Seção lida por quem revisa: a revisão à mão (`@claude revise`) e a revisão de IA da release (`codex exec review`). As instruções completas estão em [docs/processo/revisao.md](docs/processo/revisao.md):
 
-- Confira o PR contra este arquivo e o contrato da tarefa (`docs/tarefas/<tema>.md`): faz o que o contrato pede e só isso. Na release, o lote inteiro, com atenção aos arquivos de processo alterados.
+- Confira o PR contra este arquivo, o contrato da tarefa (`docs/tarefas/<tema>.md`) e, se mexe em interface, o contrato visual da superfície (`docs/visual/`): faz o que o contrato pede e só isso. Na release, o lote inteiro, com atenção aos arquivos de processo alterados.
 - Prioridade: bug real; regra deste arquivo burlável num uso normal; arquivo fora do escopo; doc que não acompanha a mudança; balanceamento compensado sem o usuário.
 - Separe "bloqueia o merge" de "melhoria futura", com arquivo:linha e um cenário concreto. Cada melhoria futura vira uma issue descritiva ([docs/processo/issues.md](docs/processo/issues.md)). Não reabra decisões registradas no contrato ou em `docs/decisoes.md`.
 - Termine com o veredito: aprovado, aprovado com ressalvas ou precisa de mudanças. É só revisão: não altere arquivos. O veredito informa o usuário; não trava o merge.

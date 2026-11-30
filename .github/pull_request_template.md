@@ -5,6 +5,9 @@
 ## Objetivo
 <!-- Uma frase. Contrato: docs/tarefas/<tema>.md -->
 
+## Superfície
+<!-- O contrato visual que a tarefa segue (superficie: do contrato; docs/visual/), ou "nenhuma". -->
+
 ## Fora do escopo
 <!-- O que esta mudança não faz, de propósito. -->
 
