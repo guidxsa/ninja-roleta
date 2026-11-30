@@ -44,12 +44,6 @@
 .jlegend { font-size: var(--fs-sm); color: var(--muted); }
 .jlegend ul { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 4px; }
 .jlegend .ico { width: 14px; height: 14px; vertical-align: -2px; }
-.jb-head {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted);
-  font: 600 var(--fs-md)/1 var(--font-hud); letter-spacing: .08em; text-transform: uppercase;
-}
-.jb-head span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.jb-head [data-round] { white-space: nowrap; }
 /* Modo infinito: chip do ciclo ao lado da dificuldade; recorde e chip de árvore completa. */
 .jb-head .jcycle { margin-left: auto; white-space: nowrap; }
 .chip.jcycle .ico, .jbest .ico, .chip.jt-complete .ico, .chip.jrecord .ico { width: 14px; height: 14px; vertical-align: -2px; }

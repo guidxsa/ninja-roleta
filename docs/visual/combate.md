@@ -26,6 +26,7 @@ Herda a [Base](../visual.md). Vale para a luta do Arcade e para o combate de equ
 
 ## Combate de equipe (História e Campanha)
 
+- **Cabeçalho** (`.jb-head`): tira de papel com o ícone do tipo de luta em selo à esquerda, o nome em letra de mão no meio e a rodada (`data-round`) em fonte de HUD à direita. Elite e chefe têm também o chip do tipo (`.jb-kind`). A tira reserva espaço para o selo e a rodada, e o nome pode quebrar em mais linhas em telas estreitas.
 - **Celular**: o menu é uma bandeja de laca presa ao pé da tela, com abas. As ações de todo turno ficam ao alcance do polegar, sem rolar, e a bandeja tem altura mínima fixa para não pular ao trocar de aba.
 - **Notebook**: o campo e as ações em colunas, com o registro embaixo.
 - **Widescreen**: o campo clássico ao centro (inimigos em cima, equipe embaixo, o local cobrindo o fundo); à esquerda, a **ordem da rodada**, a **ficha dos inimigos** (HP e chakra, elemento, comportamento, contra o que é fraco e forte, passiva, estados e, a partir de 880px de altura, as técnicas com o dano) e o **registro recolhível** (fechado mostra quatro linhas; o toque abre); à direita, a **ficha da equipe** e as ações. As fichas acompanham cada golpe. Em janela baixa (até 760px), a ficha da equipe sai.

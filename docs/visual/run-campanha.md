@@ -32,6 +32,10 @@ A tela cabe na janela no desktop, e só a trilha, a carta e as colunas rolam por
 - Os botões abaixo da carta correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número de rota liga cada botão ao seu nó.
 - O nó ativo se marca com anel e sombra dura, sem brilho.
 
+## Paradas
+
+Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da História](run-historia.md#cena-narrativa) no desktop, com a arte do estágio da Campanha.
+
 ## Em aberto
 
 - A revelação da classe (`jornada.path.reveal*`) e a escolha da relíquia do chefe (`jornada.boss-choice`) não têm regra visual escrita além das peças comuns.

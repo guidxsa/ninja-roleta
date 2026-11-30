@@ -1336,6 +1336,7 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
         sceneScreen({
           cls: onRooftop ? 'jevent team-seven' : 'jevent',
           chapter: onRooftop ? stageName(run) : undefined,
+          chapterSeal: onRooftop ? ARC_NUMERALS[run.stageIndex] : undefined,
           above: gainsStrip(),
           place: stopScene(run, data),
           arcArt: onRooftop ? null : arcMedia(stageId(run, data)),
