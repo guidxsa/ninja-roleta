@@ -1,0 +1,1 @@
+**Perfil na barra lateral do PC.** A Ficha saiu de cima da pintura do Portão, que agora mostra os cinco Hokages sem nada por cima. O perfil virou um selo no pé da barra lateral, com o avatar num medalhão e o nome, presente em todas as telas. Um toque abre a Ficha, também no meio da partida.

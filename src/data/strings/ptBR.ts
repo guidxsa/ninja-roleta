@@ -608,6 +608,8 @@ export const ptBR = {
       profileTitle: 'Ficha do ninja',
       // Aba do perfil no Portão (até 1023 px): abre a Ficha numa janela.
       profileOpen: 'Abrir a Ficha do ninja',
+      // Rótulo do selo do perfil no pé da barra lateral (PC).
+      profileBadge: 'Ficha',
       // Pergaminhos de modo do Portão: carrossel no celular e no tablet, um por modo no PC.
       gateCover: { label: 'Modos de jogo', pick: 'Escolher modo' },
       namePlaceholder: 'Registre seu nome',

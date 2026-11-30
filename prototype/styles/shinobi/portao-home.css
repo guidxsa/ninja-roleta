@@ -2,7 +2,7 @@
  * Portão (docs/visual.md, "Portão da Vila"; tarefa portao-carrossel). A tela usa a casca das telas de modo (.gate.jhub)
  * com o modificador .ghome. Até 1023 px: a cena com o letreiro e a aba do perfil por cima, e um pergaminho com os modos
  * em carrossel. No PC: a grade das telas de modo (painel até a borda direita, três pergaminhos em paisagem embaixo) e a
- * Ficha horizontal sobre o painel, no canto superior direito. O HTML traz os dois conjuntos; cada faixa mostra o seu.
+ * perfil no selo do pé da barra lateral (perfil-selo.css). O HTML traz os dois conjuntos de capas; cada faixa mostra o seu.
  */
 
 /* Capas: a mesma do card da História, com a arte inteira e o título na etiqueta de papel padrão dos cards
@@ -103,7 +103,7 @@
   }
   .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(44px, 12vw, 80px); }
   .gate.jhub.ghome .ghome-tab { display: inline-flex; }
-  .gate.jhub.ghome :is(.ghome-ficha, .gate-cover-single) { display: none; }
+  .gate.jhub.ghome .gate-cover-single { display: none; }
   .gate.jhub.ghome .gate-modes { display: block; }
   .gate-cover-carousel .game-carousel { aspect-ratio: 1; max-block-size: 62svh; }
 }
@@ -112,7 +112,7 @@
   .gate.jhub.ghome .gate-banner { height: clamp(300px, 46vw, 440px); }
 }
 
-/* ---------- PC: grade das telas de modo, Ficha sobre o painel ---------- */
+/* ---------- PC: grade das telas de modo; o perfil fica no selo da barra lateral (perfil-selo.css) ---------- */
 @media (min-width: 1024px) {
   .gate.jhub.ghome {
     grid-template-areas: 'main';
@@ -125,45 +125,4 @@
   .gate.jhub.ghome .gate-head { inset: auto auto clamp(var(--sp-4), 9cqh, calc(64 * var(--ui-unit))) clamp(var(--sp-5), 5cqw, calc(70 * var(--ui-unit))); width: auto; }
   .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(var(--fs-5xl), min(8cqw, 22cqh), calc(124 * var(--ui-unit))); }
 
-  /* Ficha horizontal: avatar à esquerda; nome, números e o Registro à direita. */
-  .ghome-ficha {
-    --profile-paper: var(--sh-papel-5);
-    position: absolute;
-    z-index: 2;
-    inset-block-start: var(--sp-4);
-    inset-inline-end: var(--sp-4);
-    width: clamp(320px, 34cqw, calc(520 * var(--ui-unit)));
-    max-height: calc(100% - 2 * var(--sp-4));
-    overflow: auto;
-    scrollbar-width: thin;
-  }
-  .ghome-ficha .desk-profile {
-    margin: 0;
-    padding: var(--sp-3) var(--sp-4);
-    background: var(--grain-dark), var(--profile-paper);
-    color: var(--paper-ink);
-    box-shadow: 3px 4px 0 var(--shadow-soft);
-  }
-  .ghome-ficha .desk-profile > h3 {
-    margin: 0 0 var(--sp-2);
-    padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--sh-terra-3);
-    color: var(--paper-ink);
-    font: 700 var(--fs-2xl)/1.1 var(--font-hand);
-  }
-  .gate.ghome .ghome-ficha .ninja-id {
-    grid-template-columns: clamp(96px, 9cqw, calc(140 * var(--ui-unit))) minmax(0, 1fr);
-    justify-items: stretch;
-    text-align: left;
-    margin: 0;
-  }
-  .gate.ghome .ghome-ficha .ninja-id .avatar-btn { width: 100%; }
-  .gate.ghome .ghome-ficha .ninja-name { justify-content: flex-start; }
-  .gate.ghome .ghome-ficha .record-summary { font-size: var(--fs-md); }
-  .gate.ghome .ghome-ficha .record-summary strong { font-size: clamp(var(--fs-xl), 9cqi, var(--fs-4xl)); }
-  .gate.ghome .ghome-ficha .ninja-record summary { justify-content: flex-start; margin-top: var(--sp-1); }
-  .ghome-ficha .desk-profile dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr) auto);
-    gap: var(--sp-1) var(--sp-3);
-  }
 }
