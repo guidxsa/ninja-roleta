@@ -212,13 +212,6 @@
   text-align: center;
   color: var(--cover-ink, var(--cover-text));
 }
-.mode-cover-face::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: radial-gradient(ellipse 60% 48% at center, var(--cover-center-shade), transparent);
-  content: '';
-}
 .mode-cover-caption {
   font: 700 var(--fs-4xl) / 1.12 var(--font-hand);
   text-shadow: 0 2px 6px var(--cover-title-shadow);
@@ -249,7 +242,6 @@
   border-radius: var(--radius);
   background: var(--surface);
 }
-.mode-card--cover .mode-cover-face::before { content: none; }
 .mode-card--cover .mode-cover-face::after {
   position: absolute;
   z-index: -1;
