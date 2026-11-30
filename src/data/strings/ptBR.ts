@@ -606,6 +606,10 @@ export const ptBR = {
       historyEmpty: { story: 'Nenhuma História salva.', path: 'Nenhuma Campanha salva.' },
       savedStop: (stage: number, stop: number) => `Estágio ${stage} · Parada ${stop}`,
       profileTitle: 'Ficha do ninja',
+      // Aba do perfil no Portão (até 1023 px): abre a Ficha numa janela.
+      profileOpen: 'Abrir a Ficha do ninja',
+      // Pergaminhos de modo do Portão: carrossel no celular e no tablet, um por modo no PC.
+      gateCover: { label: 'Modos de jogo', pick: 'Escolher modo', cta: 'Jogar' },
       namePlaceholder: 'Registre seu nome',
       avatarTitle: 'Avatar',
       avatarTip: 'Toque para trocar. Dá para escolher entre os personagens que você já liberou: as origens que jogou no Arcade, os vilões que enfrentou e os personagens dos arcos da Jornada.',
