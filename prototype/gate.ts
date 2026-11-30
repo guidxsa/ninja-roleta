@@ -98,15 +98,12 @@ function gateScreen(): HTMLElement {
         <div class="gate-hero" aria-hidden="true">${sceneMedia('portao') ?? ''}${sceneFx()}</div>
         <header class="gate-head"><h1 class="logo">${S.ui.title.split(' ').map((word, i) => `<span class="l${i + 1}">${word}</span>`).join(' ')}</h1></header>
         ${profileTab()}
-        <div class="ghome-ficha jmodes">${profileCard()}</div>
       </div>
     </div>
   </div>`));
   root.querySelector('.gate-main')!.append(gateModes(mode => navigateGate({ mode })));
   root.querySelector('[data-profile-open]')!.addEventListener('click', openProfileDialog);
-  wireProfileCard(root.querySelector<HTMLElement>('.ghome-ficha')!);
-  // O nome trocado na Ficha do PC também vale para a aba (que aparece se a janela estreitar).
-  root.addEventListener('focusout', syncProfileTab);
+  syncProfileBadge();
   return root;
 }
 
@@ -124,7 +121,28 @@ function syncProfileTab(): void {
   document.querySelectorAll<HTMLElement>('[data-tab-name]').forEach(el => (el.textContent = ses.profile.playerName || S.ui.desk.namePlaceholder));
 }
 
-/** Janela da Ficha (aba do perfil): a Ficha inteira, com a troca do avatar e do nome e o Registro do ninja aberto. */
+/**
+ * Selo do perfil no pé da barra lateral (PC, docs/visual.md): avatar em medalhão, nome e "Ficha", em todas as telas.
+ * O toque abre a janela da Ficha por cima da tela atual, também no meio da partida.
+ */
+function profileBadge(): string {
+  const D = S.ui.desk;
+  return `<button type="button" class="side-profile" data-profile-badge aria-haspopup="dialog" aria-label="${D.profileOpen}">
+    <span class="side-profile-avatar" data-avatar-preview aria-hidden="true"></span>
+    <span class="side-profile-name" data-tab-name></span>
+    <small aria-hidden="true">${D.profileBadge}</small>
+  </button>`;
+}
+
+/** Atualiza o selo da lateral com o avatar e o nome atuais (o perfil pode ter mudado desde a última tela). */
+function syncProfileBadge(): void {
+  const badge = document.querySelector<HTMLElement>('[data-profile-badge]');
+  if (!badge) return;
+  badge.querySelector('[data-avatar-preview]')!.innerHTML = avatarArt(currentAvatar(ses.profile.avatar, avatarOptions()), 'md', true);
+  badge.querySelector('[data-tab-name]')!.textContent = ses.profile.playerName || S.ui.desk.namePlaceholder;
+}
+
+/** Janela da Ficha (aba do perfil no celular, selo da lateral no PC): a Ficha inteira, com a troca do avatar e do nome e o Registro do ninja aberto. */
 export function openProfileDialog(): void {
   const D = S.ui.desk;
   const overlay = h(`<div class="modal ghome-profile-modal" aria-label="${D.profileTitle}"><div class="modal-body ghome-profile jmodes">
@@ -138,7 +156,6 @@ export function openProfileDialog(): void {
     if (e.target !== overlay && !t.closest('[data-close]')) return;
     overlay.remove();
     syncProfileTab();
-    document.querySelectorAll<HTMLElement>('.ghome-ficha [data-display-name]').forEach(el => (el.textContent = ses.profile.playerName || D.namePlaceholder));
   });
   openDialog(overlay);
 }
@@ -189,9 +206,10 @@ export function installSideNav(): void {
     nav.setAttribute('aria-label', D.navLabel);
     const main = (['home', ...modes] as const).map(item).join('');
     nav.innerHTML = key === 'side-nav'
-      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}`
+      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}${profileBadge()}`
       : main + item('registry');
     nav.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('[data-profile-badge]')) return openProfileDialog();
       const id = (event.target as HTMLElement).closest<HTMLElement>('[data-nav]')?.dataset.nav as NavId | undefined;
       if (!id || id === activeNav) return;
       if (id === 'roleta' || id === 'story' || id === 'path' || id === 'home') navigateGate(id === 'home' ? { page: 'home' } : { mode: id });
@@ -199,6 +217,7 @@ export function installSideNav(): void {
       else openRegistry(id === 'registry' ? 'history' : id);
     });
   }
+  syncProfileBadge();
 }
 
 /** Retrato de cada vilão do Arcade (a chave de imagem dele, que pode ser genérica: thug, mist...). */
