@@ -22,7 +22,7 @@ A tela cabe na janela no desktop, e só a trilha, a carta e as colunas rolam por
 
 - **Topo do centro**: o **título do estágio** ("Estágio n/t", o nome em letreiro e, no mapa, "Escolha o próximo destino"), com o ciclo, o caminho e o botão **Abandonar** em cor de perigo, como o Desistir da luta.
 - **Notebook**: a build e o que vem, empilhados ao lado.
-- **Widescreen**: a **build** à esquerda (HUD e a loja aberta; o botão Loja some), a trilha ou a carta no centro e **o que vem** à direita. Na trilha, a próxima parada com os inimigos, as seguintes e o Seguir; no mapa, o chefe, os caminhos abertos e o card **Sua run**, com a dica de jogo. Os painéis laterais são minimizáveis ([Base](../visual.md#cartões-e-peças-comuns-das-runs)).
+- **Widescreen**: a **build** à esquerda (HUD e a loja, que começa minimizada na primeira visita; o botão Loja some), a trilha ou a carta no centro e **o que vem** à direita. Na trilha, a próxima parada com os inimigos, as seguintes e o Seguir; no mapa, o chefe, os caminhos abertos e o card **Sua run**, com a dica de jogo. Os painéis laterais são minimizáveis ([Base](../visual.md#cartões-e-peças-comuns-das-runs)).
 - **Celular**: título, HUD, o chefe (no mapa), a trilha ou a carta e a legenda, nessa ordem. Vida, chakra e ryō ficam à vista, com um botão para expandir a ficha.
 
 ## Carta do mapa

@@ -815,7 +815,7 @@ function trail(run: JRun): string {
       const state = i < run.stopIndex ? 'done' : i === run.stopIndex ? 'here' : 'next';
       const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
       return `<li class="jstop ${state} k-${s.kind}">${mark}
-        <span class="jstop-txt"><b>${stopName(s)}</b><small>${J.stopKinds[s.kind]}</small></span></li>`;
+        <span class="jstop-txt"><b>${stopName(s)}</b><small class="jstop-kind">${J.stopKinds[s.kind]}</small></span></li>`;
     })
     .join('')}</ol></div>`;
 }
@@ -909,8 +909,10 @@ function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r:
     const owned = (id: string) => run.relics.includes(id);
     const btn = (p: Purchase, key: string) => {
       const ok = canBuy(run, p, data);
-      const label = p.kind === 'relic' && owned(p.id) ? U.owned : p.kind === 'item' && !canBuy({ ...run, ryo: 1e9 }, p, data) ? U.full : `${U.buy} · ${U.ryo(p.price)}`;
-      return `<button class="btn small" data-buy="${key}" ${ok ? '' : 'disabled'}>${label}</button>`;
+      // O preço vai num chip ao lado; o botão diz só a ação (ou por que não dá: já tem, esgotado).
+      const blocked = p.kind === 'relic' && owned(p.id) ? U.owned : p.kind === 'item' && !canBuy({ ...run, ryo: 1e9 }, p, data) ? U.full : null;
+      const price = blocked ? '' : `<span class="chip jshop-price">${icon('coin')} ${U.ryo(p.price)}</span>`;
+      return `${price}<button class="btn small" data-buy="${key}" ${ok ? '' : 'disabled'} aria-label="${blocked ?? `${U.buy}, ${U.ryo(p.price)}`}">${blocked ?? U.buy}</button>`;
     };
     const picked = offer.relics.find((r) => r.id === shelfPick);
     const refresh = refreshPrice(run, data);
@@ -1385,7 +1387,13 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
  * Fundo das paradas e recompensas no PC (descanso, tesouro, relíquia de história, escolha do chefe): o local da parada
  * atrás do conteúdo, como na cena (styles/jornada-scene.css, `.jstaged`). No celular não aparece.
  */
-const stageBg = (run: JRun) => `<figure class="jstage-bg jscene scene-${stopScene(run, data)}" aria-hidden="true"></figure>`;
+/** Fundo das paradas: a arte do arco atual, como na trilha; sem ela, o cenário desenhado do local. */
+const stageBg = (run: JRun) => {
+  const art = arcMedia(stageId(run, data));
+  return art
+    ? `<figure class="jstage-bg jstage-arc art-frame" aria-hidden="true">${art}</figure>`
+    : `<figure class="jstage-bg jscene scene-${stopScene(run, data)}" aria-hidden="true"></figure>`;
+};
 
 /**
  * Relíquia de história (a bandana na Formatura, o colar da Tsunade): quem entrega aparece com a fala, e a relíquia nova
@@ -1436,9 +1444,12 @@ export function shopScreen(host: JornadaHost, run0: JRun): Promise<JRun> {
 
 export async function restStop(host: JornadaHost, run0: JRun): Promise<JRun> {
   let run = run0;
-  const root = show(h(`<div class="screen jrest jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2><div data-hud>${hud(host, run)}</div>
-    <button class="btn big" data-choice="heal"${tip(J.stopKinds.rest!, U.restHealTip(restHeal(run, data).hp, restHeal(run, data).chakra))}>${icon('rest')} ${U.restHeal(restHeal(run, data).hp, restHeal(run, data).chakra)}</button>
-    <span data-train>${restTrainButton(run)}</span></div>`));
+  // As escolhas vêm primeiro, como tiras de papel (as opções da cena); a equipe fica embaixo, para conferir.
+  const root = show(h(`<div class="screen jrest jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2>
+    <div class="jrest-choices">
+    <button class="btn big jrest-opt" data-choice="heal"${tip(J.stopKinds.rest!, U.restHealTip(restHeal(run, data).hp, restHeal(run, data).chakra))}>${icon('rest')} ${U.restHeal(restHeal(run, data).hp, restHeal(run, data).chakra)}</button>
+    <span data-train>${restTrainButton(run)}</span></div>
+    <div data-hud>${hud(host, run)}</div></div>`));
   // Talentos e loja continuam à mão: o HUD muda a run (e a árvore pode fechar, trocando o Treinar).
   wireHud(root, host, () => run, (r) => (run = r), () => {
     root.querySelector('[data-hud]')!.innerHTML = hud(host, run);
@@ -1452,9 +1463,9 @@ export async function restStop(host: JornadaHost, run0: JRun): Promise<JRun> {
 
 /** Treinar no descanso: +1 ponto de talento, ou o ryō dele com a árvore completa. */
 function restTrainButton(run: JRun): string {
-  if (!talentTreeComplete(run, data)) return `<button class="btn big" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
+  if (!talentTreeComplete(run, data)) return `<button class="btn big jrest-opt" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
   const ryo = data.j.talentTree.completeRyoPerPoint;
-  return `<button class="btn big" data-choice="train"${tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo))}>${icon('coin')} ${U.restTrainRyo(ryo)}</button>`;
+  return `<button class="btn big jrest-opt" data-choice="train"${tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo))}>${icon('coin')} ${U.restTrainRyo(ryo)}</button>`;
 }
 
 export async function treasureStop(host: JornadaHost, run: JRun): Promise<JRun> {
