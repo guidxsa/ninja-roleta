@@ -26,7 +26,9 @@ export interface ModeCardSpec {
 export function modeCard(c: ModeCardSpec): string {
   const lock = c.locked ? ` aria-disabled="true"${tip(c.locked.title, c.locked.reason)}` : '';
   if (c.cover) {
-    return `<button type="button" class="parchment mode-card mode-card--cover" data-choice="${c.id}"${lock}>
+    // Card de capa: etiqueta, números e ação à vista; a frase (ou o motivo do bloqueio) vai na dica e no leitor de tela.
+    const coverTip = c.locked ? lock : tip(c.name, c.desc);
+    return `<button type="button" class="parchment mode-card mode-card--cover" data-choice="${c.id}"${c.locked ? ' aria-disabled="true"' : ''}${coverTip}>
       <span class="mode-body">
         <span class="mode-cover-face">
           <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
@@ -34,7 +36,7 @@ export function modeCard(c: ModeCardSpec): string {
             ${c.cover.note && !c.locked ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
             <b class="mode-cover-caption">${c.name}</b>
             <span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>
-            <small class="mode-cover-desc">${c.locked ? c.locked.reason : c.desc}</small>
+            <small class="mode-cover-desc sr-only">${c.locked ? c.locked.reason : c.desc}</small>
             <span class="mode-cover-action">${c.locked ? `${icon('lock')} Bloqueado` : `${c.cta ?? ''} ${icon('chevron')}`}</span>
           </span>
         </span>

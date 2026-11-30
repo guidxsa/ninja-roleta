@@ -8,8 +8,8 @@ import { esc, h } from './dom';
 
 export type GateCoverMode = 'roleta' | 'story' | 'path';
 
-/** O painel da tela de cada modo: o lobby do Arcade, a História e a Campanha. */
-export const GATE_PANEL_ART: Record<GateCoverMode, string> = { roleta: 'arcade', story: 'jornada', path: 'caminho-ninja' };
+/** A arte do painel da tela de cada modo, com o enquadramento da capa (SCENE_ART): Arcade, História e Campanha. */
+export const GATE_PANEL_ART: Record<GateCoverMode, string> = { roleta: 'arcade', story: 'capa-historia', path: 'capa-campanha' };
 
 const MODES: readonly GateCoverMode[] = ['roleta', 'story', 'path'];
 

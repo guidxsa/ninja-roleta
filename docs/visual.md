@@ -139,9 +139,9 @@ Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte
 |---|---|---|---|
 | `portao` | `portao.webp` | Portão: o portão da vila e o Monte Hokage (os cinco rostos) ao pôr do sol | Cena SVG de Konoha |
 | `arcade` | `arcade.webp` | Painel do Arcade e capa do Arcade no Portão: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 49%) | Fundo do painel |
-| `jornada` | `jornada.webp` | Painel da História e capa da História no Portão: o Time 7 | Cena de Konoha |
-| `caminho-ninja` | `caminho-ninja.webp` | Painel da Campanha e capa da Campanha no Portão: ninja de costas e trilha bifurcada (foco 62% × 45%) | Fundo do painel |
-| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História | Painel de perspectiva |
+| `jornada`, `capa-historia` | `jornada.webp` | Painel da História e, com foco próprio no Naruto e na Sakura, capa da História no Portão: o Time 7 | Cena de Konoha |
+| `caminho-ninja`, `capa-campanha` | `caminho-ninja.webp` | Painel da Campanha (foco 62% × 45%) e, centrada no ninja, capa da Campanha no Portão: ninja de costas e trilha bifurcada | Fundo do painel |
+| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
 | `roleta` | (vazia) | Palco do sorteio da origem do Arcade no PC | Cenário desenhado de Konoha |

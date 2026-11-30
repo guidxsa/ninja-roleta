@@ -470,8 +470,10 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
   const { adventurer, expert } = S.difficulty;
   const expertLock = host.campaignExpertOpen() ? undefined : { title: expert.name, reason: G.expertLocked };
   const record = bestLine(host);
-  const stages = `<div class="parchment gate-quote jpath-stages-card"><h2>${J.start.pathStages}</h2>
-      <ol class="jpath-stages">${data.generic.stages.map((g, i) => `<li><span class="seal ghost">${ARC_NUMERALS[i] ?? i + 1}</span>${J.stages[g.id] ?? g.id}</li>`).join('')}</ol></div>`;
+  // A tira do painel fica só com o título; os três estágios vão na dica (e no leitor de tela).
+  const stageList = data.generic.stages.map((g, i) => `${ARC_NUMERALS[i] ?? i + 1} ${J.stages[g.id] ?? g.id}`);
+  const stages = `<div class="parchment gate-quote jpath-stages-card" tabindex="0"${tip(J.start.pathStages, stageList.join('<br>'))}><h2>${J.start.pathStages}</h2>
+      <span class="sr-only">${stageList.join(', ')}</span></div>`;
   const root = show(
     h(`<div class="screen gate jgate jhub jcamp">
       <div class="gate-main">

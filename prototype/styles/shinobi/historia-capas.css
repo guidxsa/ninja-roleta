@@ -32,7 +32,12 @@
 .story-art [data-arc='exam'] { --story-y: 49%; }
 .story-art [data-arc='sannin'] { --story-y: 31%; }
 .story-art [data-arc='retrieval'] { --story-y: 40%; }
-.story-art [data-cover-id='sasuke'] { --story-y: 69%; }
+/* Sasuke: a arte da noite é escura; no card, o enquadramento traz o Sasuke para a direita da etiqueta e a arte clareia
+   (só aqui; a janela da perspectiva usa a arte original). */
+.story-art [data-cover-id='sasuke'] .story-cover-face .art-frame img {
+  object-position: 12% 52%;
+  filter: brightness(1.7);
+}
 .jpersp.story-art .jpersp-art {
   min-height: clamp(148px, 20dvh, 190px);
 }

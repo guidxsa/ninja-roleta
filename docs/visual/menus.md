@@ -38,6 +38,7 @@ Todos os cards de modo usam a mesma **etiqueta de papel** no título (`prototype
 
 - Papel com grão, tinta escura, pincel (`--font-display`), inclinação de −2° e sombra dura. É o mesmo objeto da frase do painel do Arcade.
 - Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
+- **O card mostra pouco texto**: etiqueta, números (chip) e ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
 - No pé esquerdo do card. Nos cards com arte, acima dos pontos do carrossel e do ⓘ; nos cards sólidos, entre os retratos e a linha da descrição e da ação.
 - A arte dos cards fica limpa, sem sombra no centro; só os controles do pé têm fundo escuro.
 
@@ -71,10 +72,10 @@ Os cards com mais de uma face (o pergaminho do Portão no celular, o Naruto na H
 
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase fica numa tira de pergaminho no canto inferior, também no celular.
-- **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados:
+- **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
-- Os cards usam tinta violeta ou ameixa e linhas que lembram a roleta. O desempenho daquele caminho fica no topo e a ação no pé. O card travado mostra o cadeado e o requisito na dica.
+- Os cards usam tinta violeta ou ameixa e linhas que lembram a roleta. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação no pé. O card travado mostra o cadeado, e o requisito fica na dica.
 - As últimas runs e as conquistas ficam no Registro.
 
 ### História
@@ -98,8 +99,8 @@ A tela `.jstory`:
 ### Campanha
 
 A tela `.jcamp`:
-- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e os três estágios numa tira de pergaminho.
-- **Dois cards sólidos**, em verde e linhas de mapa:
+- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e uma tira de pergaminho só com o título ("Três estágios, um chefe sorteado em cada"). Os estágios ficam na dica da tira, que recebe foco pelo teclado.
+- **Dois cards sólidos**, em verde e linhas de mapa, com a frase na dica:
   - **Aventureiro**: os retratos das classes em leque (`.jclass-fan`); abre o cardápio de classes;
   - **Ninja Experiente**: silhuetas em papel claro, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
 - Cada partida salva aparece no segundo slide do card do seu caminho. O recorde do infinito fica abaixo dos cards.
@@ -152,5 +153,4 @@ O voltar do navegador (e do Android) faz o mesmo: cada janela, o Registro inclus
 
 ## Em aberto
 
-- Conteúdo dos cards: texto demais em alguns cards e artes que parecem cortadas (levantamento pedido pelo usuário, numa tarefa à parte).
 - O cenário `jornada.entry` do UI Lab guarda a entrada antiga, com História e Campanha num só lugar. Não está no jogo.
