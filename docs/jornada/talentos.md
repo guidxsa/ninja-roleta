@@ -51,11 +51,7 @@ Implementada na v0.44.0. Quando não sobra nada para aprender nem subir na árvo
 
 ## Na tela
 
-- Tela cheia com o **tema da classe**: cor, padrão de fundo e brasão (Naruto: laranja e espiral; Comum: folha, na cor do elemento sorteado; prodígio: verde e vermelho com faixas; Uchiha: vermelho e preto com tomoe; Hyuuga: lavanda com hexagrama). Tudo também no tema claro.
-- Cada talento é um selo em losango; os traços entre eles acendem na cor da classe quando aprendidos. Quem dá para aprender pulsa; o caminho fechado fica tracejado e riscado. Talentos com níveis mostram marcas de nível embaixo.
-- **Celular**: um ramo por vez, em abas (com a marca de quem tem algo para comprar). **PC**: todos os ramos lado a lado.
-- Tocar seleciona: o cartão de baixo mostra o efeito, o nível e o botão **Aprender** ou **Subir para o nível N**. Aprender tem um carimbo no selo e a tinta correndo pelo traço; o contador de pontos afunda, o nível novo pinga como tinta, o caminho recusado da bifurcação é riscado e, no talento final, o kanji do ramo acende atrás do selo ([visual.md](../visual.md#movimento)).
-- **Combinações**: aparecem no pé dos dois ramos que ligam, com selo redondo, linha tracejada e o nome do ramo parceiro; o cartão diz de quais ramos é e o que falta aprender.
+Como a árvore se vê (tema da classe, selos, ramos em abas, combinações e o movimento ao aprender) está no contrato visual da [árvore de talentos](../visual/componentes/arvore-talentos.md).
 
 ## Naruto
 

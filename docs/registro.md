@@ -2,6 +2,15 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Contratos visuais por superfície (sem versão, 30/11/2026)
+
+Tarefa [contratos-visuais](tarefas/contratos-visuais.md), com o contrato aprovado pelo usuário. Nenhuma tela nem regra de jogo mudou. O `docs/visual.md` virou a Base, com o glossário e o índice, e cada superfície ganhou um contrato em `docs/visual/`: Menus, Run do Arcade, Run da História, Run da Campanha, Combate e os componentes Roleta, Árvore de talentos, Moveset, Livro Bingo e Minigames. O texto foi reescrito com os termos atuais:
+- os modos são Arcade, História e Campanha; "Roleta" e "Jornada" ficam só como nome de código;
+- os caminhos são Aventureiro e Ninja Experiente;
+- saíram o histórico de versões e as telas que não existem mais.
+
+A parte visual de `docs/jornada/talentos.md` ("Na tela") foi para o contrato da árvore. Ela dizia que o PC mostra todos os ramos lado a lado; o código (`talentTree.ts`) usa abas em todas as faixas, e o contrato segue o código.
+
 ## Portão em carrossel (sem versão, 30/11/2026)
 
 Tarefa [portao-carrossel](tarefas/portao-carrossel.md), com contrato e respostas aprovados pelo usuário. Nenhuma regra nem número de jogo mudou. Na nuvem não havia Codex, então o Claude fez o visual, como exceção desta tarefa. O usuário pediu "pasta de reserva" para as artes antigas, e o Claude decidiu sozinho três pontos:
@@ -440,7 +449,7 @@ Conferido no navegador: tela do nome no celular (papel, selo, campo); Girar stic
 
 ### Etapa 3: progressão e fim (v0.75.0, 14/11/2026)
 
-O que entrou: cartão de técnica canônico (`techCard`) no moveset e na ficha; loja num container de papel nos dois tamanhos; fim de run da Jornada como relatório de missão, com caminho percorrido, equipe, relíquias e talentos finais, dentro da cena narrativa. Detalhe em [visual.md](visual.md#cartões).
+O que entrou: cartão de técnica canônico (`techCard`) no moveset e na ficha; loja num container de papel nos dois tamanhos; fim de run da Jornada como relatório de missão, com caminho percorrido, equipe, relíquias e talentos finais, dentro da cena narrativa. Detalhe em [visual.md](visual.md#cartões-e-peças-comuns-das-runs).
 
 Decidido sozinho: o botão de luta fica fora do cartão canônico (tem estado); as vagas do moveset seguem como selos; o cartão de relíquia já era um só, então só o container da loja mudou; o relatório do Caminho Ninja não tem o "caminho" (o mapa é sorteado, sem trilha fixa); a vitória e a derrota usam o mesmo relatório. A cor do tema na árvore, no moveset e na loja continua a da classe.
 
@@ -479,7 +488,7 @@ Adiado: confirmações nativas do modo Roleta; dica própria em cada ícone de e
 Pedido do usuário: revisar a etapa narrativa antes de seguir, sem funcionalidade nova, sem rosto substituto e sem incorporar as mudanças externas.
 
 Corrigido:
-- **Retrato substituto.** Na v0.72.0, quem não tinha ficha aparecia com o rosto de quem estava junto (o Kakashi no lugar do Tazuna e do Ebisu, o Naruto no da Hinata, o Sasuke no de Itachi e Kisame, o Mizuki numa cena em que o Naruto está sozinho), e o Haku da floresta aparecia de máscara. Agora o dado diz quem está de fato na cena, e quem não tem representação própria aparece só com o nome. O Iruka, que usa o ninja genérico, também. A regra e a tabela por personagem estão em [visual.md](visual.md#quem-aparece-na-cena).
+- **Retrato substituto.** Na v0.72.0, quem não tinha ficha aparecia com o rosto de quem estava junto (o Kakashi no lugar do Tazuna e do Ebisu, o Naruto no da Hinata, o Sasuke no de Itachi e Kisame, o Mizuki numa cena em que o Naruto está sozinho), e o Haku da floresta aparecia de máscara. Agora o dado diz quem está de fato na cena, e quem não tem representação própria aparece só com o nome. O Iruka, que usa o ninja genérico, também. A regra e a tabela por personagem estão em [visual.md](visual/run-historia.md#quem-aparece-na-cena).
 - **Nome por cima do título**: sem retrato, a tira com o nome ficava pendurada sobre o título do pergaminho; passou para dentro do quadro.
 - **Tema claro**: o pergaminho sumia sobre a página de papel (sombra mais marcada) e o cenário do quadro estava lavado (30% para 50%).
 - **PC sem ninguém em cena** (relíquia ganha): o quadro em pé era um vazio alto; virou uma vista baixa do local.

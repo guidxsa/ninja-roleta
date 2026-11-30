@@ -10,7 +10,7 @@ O design do jogo. Os números de balanceamento vivem em `src/data/` (`balance` e
 | Arquivo | Conteúdo |
 |---|---|
 | [decisoes.md](decisoes.md) | Decisões em aberto: o que espera o usuário |
-| [visual.md](visual.md) | Direção visual: identidade por modo, locais e regra da arte |
+| [visual.md](visual.md) | Direção visual: a Base (glossário, princípios, materiais, tipografia, movimento, arte e faixas de tela) e o índice dos contratos de superfície em [visual/](visual/) (Menus, runs de cada modo, Combate e componentes) |
 | [registro.md](registro.md) | Histórico das decisões e simulações por versão (consulta) |
 | [balanceamento/diagnostico.md](balanceamento/diagnostico.md) | Diagnóstico de balanceamento (Etapa 1, v0.77.0): problemas, evidências e recomendações por prioridade |
 | [balanceamento/diagnostico-2.md](balanceamento/diagnostico-2.md) | Diagnóstico 2 (v0.87.0): o mesmo levantamento depois do balanceamento aprovado, com o que melhorou e o que continua |

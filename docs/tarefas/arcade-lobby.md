@@ -21,7 +21,7 @@ Conferido no `staging` (`cb31db3`):
 - A dificuldade do Arcade se escolhe na tela de origem, depois das roletas (`prototype/roleta/screens/origin.ts`, bloco `#after`); trocar refaz `withDifficulty` e `newRoletaRun` sobre o jogador já sorteado. O Hardcore cai para o padrão quando ainda não foi liberado (`hardcoreUnlocked()`).
 - Dados já prontos: `difficultyStats()` (`prototype/gate.ts`, HTML com runs, vitórias, % e melhor ciclo por dificuldade), `bestRoletaCycle()` e `originRecords()` (`src/state/profile.ts`), `loadRuns()` (`runs_v1`, mais recente primeiro) e `profile.achievements` (id → data). As conquistas do Arcade são as de `src/data/achievements.ts`; o `recentAchievements` do host da Jornada só sabe filtrar as da Jornada.
 - Modelo de composição: as telas da História e da Campanha (PRs #94 e #98) usam a casca do Portão `.screen.gate.jgate.jhub` — `gate-main` com o painel de arte (`gate-banner`, letreiro "Modo …") e os cards, e a `gate-aside` com a dificuldade, a run salva e as conquistas recentes. O usuário aprovou essa composição ("me agradou muito", 27/11).
-- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual.md#roleta-no-pc), [docs/roleta/run.md](../roleta/run.md#caminhos-e-histórico), [docs/roleta/campanha.md](../roleta/campanha.md#caminhos), [fluxo.md](../processo/fluxo.md) e [delegacao.md](../processo/delegacao.md).
+- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual/run-arcade.md#composição), [docs/roleta/run.md](../roleta/run.md#caminhos-e-histórico), [docs/roleta/campanha.md](../roleta/campanha.md#caminhos), [fluxo.md](../processo/fluxo.md) e [delegacao.md](../processo/delegacao.md).
 
 ## Plano
 

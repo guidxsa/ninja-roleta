@@ -21,7 +21,7 @@ Conferido no `staging` (`a83a083`):
 - **Falha em produção do staging:** o único seletor de dificuldade da Jornada estava na `entryScreen`. Hoje a Jornada começa com a dificuldade que o jogador deixou no Arcade (`ses.settings.difficulty`), sem como trocar dentro dela.
 - **Continuar:** só pelo Registro (aba do modo no Histórico). Ao entrar na História com uma run salva, a tela mostra o arco atual mas só oferece "Começar", que pede para substituir a run.
 - Os arcos da História vêm de `src/data/jornada/stages.ts` (Ondas, que inclui a Academia e o teste dos guizos; Exame Chunin; Sannin; Resgate do Sasuke) e já têm arte no `SCENE_ART`. O `arcStrip` marca atual e concluído só pela run salva; o histórico `jornada_runs_v1` (#70) já guarda até onde cada run chegou.
-- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual.md#entrada-da-jornada), [docs/jornada/run.md](../jornada/run.md#tela-de-início), [docs/decisoes.md](../decisoes.md) e [delegacao.md](../processo/delegacao.md).
+- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual/menus.md#telas-de-modo), [docs/jornada/run.md](../jornada/run.md#tela-de-início), [docs/decisoes.md](../decisoes.md) e [delegacao.md](../processo/delegacao.md).
 
 ## Plano
 
@@ -34,7 +34,7 @@ Conferido no `staging` (`a83a083`):
 4. **Arcos da História:** o `arcStrip` usa o progresso do passo 1 além da run salva. Cada arco fica **concluído**, **atual** ou **ainda não alcançado** (desbotado, com cadeado). Só leitura: a História continua linear, sem escolher arco.
 5. **Campanha:** a mesma tela de hoje (pôster, estágios, classe, elemento), mais a dificuldade e a run salva. Sem arte nova.
 6. **UI Lab:** cenários da História e da Campanha sem run, com run do mesmo modo, com run do outro modo e com o Hardcore liberado; um perfil com runs da História até o Exame.
-7. **Docs:** [run.md](../jornada/run.md#tela-de-início) (a tela de início passa a ser a de cada modo), o fluxo de entrada no [README da Jornada](../jornada/README.md), [visual.md](../visual.md#entrada-da-jornada), o `SCREEN_INVENTORY` e o fragmento `changelog.d/historia-campanha.md`.
+7. **Docs:** [run.md](../jornada/run.md#tela-de-início) (a tela de início passa a ser a de cada modo), o fluxo de entrada no [README da Jornada](../jornada/README.md), [visual.md](../visual/menus.md#telas-de-modo), o `SCREEN_INVENTORY` e o fragmento `changelog.d/historia-campanha.md`.
 8. **CSS mínimo** para o que é novo (botões do card, arco ainda não alcançado), só com tokens. No PR, o **briefing visual** para o Codex: telas, cenários do UI Lab, o que acabar e os ids e `data-*` que não mudam.
 
 ## Fora do escopo
@@ -42,7 +42,7 @@ Conferido no `staging` (`a83a083`):
 - O acabamento visual das duas telas e as artes novas de card da Campanha (`campanha-*.webp`): vão ao Codex, num contrato próprio, depois do merge.
 - Escolher o arco da História, separar a dificuldade da Jornada da do Arcade, ou qualquer regra, chance ou número.
 - O Portão, o Registro e o Arcade (lobby é a Tarefa 4); as subtelas da run (mapa, loja, árvore, cenas, combate).
-- Apagar a `entryScreen`: o [visual.md](../visual.md#entrada-da-jornada) a mantém como cenário do UI Lab.
+- Apagar a `entryScreen`: o [visual.md](../visual/menus.md#telas-de-modo) a mantém como cenário do UI Lab.
 
 ## Decisões para o usuário
 
