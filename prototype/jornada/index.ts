@@ -1329,14 +1329,16 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     const txt = J.events[def.id]!;
     // Categoria da cronologia (docs/jornada/cronologia.md): presenciado, narrativo ou treino.
     const category = def.category ?? 'narrative';
+    const onRooftop = def.id === 'team7';
     // A cena: o local da parada no quadro, quem está nela e o texto no pergaminho (docs/visual.md#cena-narrativa).
     const root = show(
       h(
         sceneScreen({
-          cls: def.id === 'team7' ? 'jevent team-seven' : 'jevent',
-          chapter: def.id === 'team7' ? stageName(run) : undefined,
+          cls: onRooftop ? 'jevent team-seven' : 'jevent',
+          chapter: onRooftop ? stageName(run) : undefined,
           above: gainsStrip(),
           place: stopScene(run, data),
+          arcArt: onRooftop ? null : arcMedia(stageId(run, data)),
           face: def.face ?? null,
           ...(def.face === run.hero ? heroFace(host, run) : {}),
           title: txt.title,
@@ -1602,11 +1604,13 @@ export async function endScreen(host: JornadaHost, run: JRun, next: JRun | null,
       sceneScreen({
         cls: `jreport jc-peak ${good ? 'win' : 'lose'}`,
         place: run.mode === 'generic' ? stageScene(run, data) : stopScene(run, data),
+        arcArt: arcMedia(stageId(run, data)),
         ...heroFace(host, run),
         title,
         seal: { ...(won ? U.sceneSeals.victory! : infinite ? U.sceneSeals.infinite! : U.sceneSeals.defeat!), gold: good },
         body: `<p>${esc(text)}${record && (infinite || won) && run.mode === 'generic' ? ` <span class="chip jrecord">${icon('medal')} ${U.record}</span>` : ''}</p>${next ? `<p>${esc(U.continueAsk)}</p>` : ''}${missionReport(host, run, won)}`,
         footer: buttons,
+        stickyFooter: true,
       }),
     ),
   );
@@ -1628,9 +1632,12 @@ function missionReport(host: JornadaHost, run: JRun, won: boolean): string {
     const stages = storyStages(run, data);
     const flat = stages.flatMap((st) => st.stops);
     const at = won ? flat.length : stages.slice(0, run.stageIndex).reduce((n, st) => n + st.stops.length, 0) + run.stopIndex;
-    path = `<h3 class="jreport-head">${R.path}</h3><ol class="jreport-path" aria-label="${R.path}">${flat
+    path = `<h3 class="jreport-head">${R.path}</h3><ol class="jreport-path" role="list" aria-label="${R.path}">${flat
       // Cada selo com o ícone do tipo da parada (luta, elite, evento, chefe...): 40 ✓ iguais não contavam o caminho.
-      .map((st, i) => `<li class="k-${st.kind} ${i < at ? '' : i === at ? 'fell' : 'todo'}" title="${esc(stopName(st))}">${i === at ? icon('warning') : icon(STOP_ICONS[st.kind] ?? 'check')}</li>`)
+      .map((st, i) => {
+        const name = esc(stopName(st));
+        return `<li class="k-${st.kind} ${i < at ? '' : i === at ? 'fell' : 'todo'}"${tip(name, '')}>${i === at ? icon('warning') : icon(STOP_ICONS[st.kind] ?? 'check')}<span class="sr-only">${name}</span></li>`;
+      })
       .join('')}</ol>`;
   }
   const team = membersSeen(run, data);

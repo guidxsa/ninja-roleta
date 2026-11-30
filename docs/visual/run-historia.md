@@ -11,7 +11,7 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 | **Identidade** | O requadro de mangá em nanquim, o pergaminho com o selo do momento e a arte de cada arco |
 | **Herda da Base** | Materiais (a cena é papel sobre noite), tipografia, movimento (carimbo, pincelada, faixa "O que mudou"), faixas de tela |
 | **Pode quebrar** | Os picos usam o carimbo grande e o título em letreiro |
-| **Código** | `prototype/jornada/scene.ts`, `prototype/jornada/index.ts` (trilha e paradas), `prototype/art.ts` (`arcMedia`, `hasOwnPortrait`); estilos `jornada-scene.css`, `jornada.css`, `scenes.css` |
+| **Código** | `prototype/jornada/scene.ts`, `prototype/jornada/index.ts` (trilha e paradas), `prototype/art.ts` (`arcMedia`, `hasOwnPortrait`); estilos `jornada-scene.css`, `jornada.css`, `scenes.css`, `shinobi/jornada-cena.css` |
 | **Cenários** | `jornada.trail`, `jornada.event`, `jornada.rest`, `jornada.treasure`, `jornada.story-relic*`, `jornada.notice`, `jornada.end` |
 
 **Peças que são contrato com o código**: `.jstaged`, `.jstage-bg`, `.jc-peak`, `data-arc`, os `data-choice` das opções.
@@ -27,15 +27,17 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 
 Um componente só (`prototype/jornada/scene.ts`) para evento, vitória, lição, estágio concluído, ciclo e relíquia ganha:
 
-- **Quadro**: o local da parada como requadro de mangá (margem grossa de tinta, cenário em nanquim) e **quem está em cena** no canto, com o nome numa tira de papel. Cada evento diz quem está de fato na cena (`face` no dado).
+- **Quadro**: requadro de mangá com margem grossa de tinta e **quem está em cena** no canto, com o nome numa tira de papel. Cada evento indica seu personagem (`face` no dado). Evento e relatório de missão mostram a arte do arco atual, apagada e com vinheta. A pintura própria do local tem prioridade, como no telhado do Time 7. Na ausência de uma pintura própria e de arte do arco, entra o cenário em nanquim.
 - **Pergaminho**: o título em letra de mão, o texto e um **selo** no canto com o tipo do momento: 話 presenciado, 縁 narrativo, 修 treino ou lição, 勝 vitória, 巻 estágio, 宝 relíquia, 火 Vontade do Fogo, 道 ciclo, 謎 desconhecido.
-- **Opções** como tiras de papel, não botões de painel; a escolhida leva o carimbo.
+- **Opções** como tiras de papel, com filete vermelho nas escolhas dos eventos comuns. A escolhida leva o carimbo.
 - **Vitória e lição**: as linhas entram uma a uma; na lição, quem está em cena é quem a deu, e a primeira linha lê como fala.
 - **Picos** (vitória, estágio concluído, ciclo novo e fim da run): o selo vira **carimbo grande** (96 a 128px), batido no alto do pergaminho, e o título vai em letreiro (`.jc-peak`). Os outros momentos mantêm o selo pequeno no canto.
-- **Desktop**: **local ao fundo, evento à frente**. O quadro de mangá vira o palco inteiro (até 1560px, na altura da janela), com o desenho do local apagado e um véu do lado do texto. O pergaminho grande fica **centrado**, com título, texto e opções em tamanho de desktop, e é o foco. Uma vinheta escurece atrás dele e deixa o local mais à vista nas bordas. Quem está em cena fica pequeno no canto de baixo à esquerda (até 170px). Nos picos, o carimbo grande fica no canto de cima do pergaminho. Quando o conteúdo passa da altura (o relatório do fim da run), o palco cresce e a página rola.
+- **Desktop**: **local ao fundo, evento à frente**. O quadro de mangá vira o palco inteiro (até 1560px, na altura da janela). O pergaminho grande fica **centrado**, com título, texto e opções em tamanho de desktop. A vinheta escurece atrás do papel e deixa o local mais à vista nas bordas. Quem está em cena fica pequeno na margem esquerda (até 170px). Nos picos, o carimbo grande fica no canto de cima do pergaminho. Quando o conteúdo passa da altura, o palco cresce e a página rola.
+- **Celular e tablet em pé**: o quadro com a arte fica no alto, seguido pelo pergaminho e pelas ações.
 - **Paradas e recompensas no desktop**: descanso, tesouro, relíquia de história e escolha da relíquia do chefe usam o mesmo palco. Ao fundo vai a arte do arco atual, apagada e com a vinheta (`.jstage-bg.jstage-arc` em `.jstaged`); sem arte, vai o cenário desenhado do local. O conteúdo fica centrado na frente. No celular, o fundo não aparece.
 - **Descanso**: as duas escolhas (Descansar e Treinar) vêm primeiro, como tiras de papel com o filete vermelho, no estilo das opções da cena. A equipe fica embaixo, para conferir.
-- **Abertura do Time 7**: a faixa do capítulo, o Kakashi no telhado e as escolhas no pergaminho.
+- **Abertura do Time 7**: a faixa do capítulo, o Kakashi no telhado e as escolhas no pergaminho. A pintura é uma vista contínua da vila, com um só sol e o símbolo da Folha no prédio à esquerda.
+- **Fim da run**: usa a composição do [relatório de missão](../visual.md#cartões-e-peças-comuns-das-runs).
 
 ### Quem aparece na cena
 
