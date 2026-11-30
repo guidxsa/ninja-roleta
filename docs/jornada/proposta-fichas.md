@@ -1,10 +1,10 @@
-# Proposta: inimigos novos no Caminho Ninja e Hyuuga no cânone (aprovada e feita na v0.94.0)
+# Proposta: inimigos novos na Campanha e Hyuuga no cânone (aprovada e feita na v0.94.0)
 
 Itens 43 e 44 de [decisoes.md](../decisoes.md). Aprovada pelo usuário em 17/11/2026 e implementada na v0.94.0; o que mudou na implementação está no [registro](../registro.md#inimigos-novos-do-caminho-ninja-e-hyuuga-no-cânone-v0940-17112026) e as regras finais em [caminho-ninja.md](caminho-ninja.md#inimigos-novos-v0940). Este arquivo fica como registro da ficha. Os números são o ponto de partida, na escala das fichas de hoje ([inimigos.md](inimigos.md)); os finais saem da simulação, no rebalanceamento para a meta 90/65/40/15 que vem depois destas fichas.
 
-## Parte 1 · Inimigos novos no Caminho Ninja
+## Parte 1 · Inimigos novos na Campanha
 
-Hoje cada estágio tem 2 chefes, 2 ou 3 elites e 4 lutas, todos já vistos na História ou no Roleta ([caminho-ninja.md](caminho-ninja.md#pools-por-estágio)). A proposta dá a cada estágio **+1 chefe, +2 elites e +2 lutas**, com personagens do mangá que o jogo ainda não usa, e **Itachi e Kisame como elite rara** no estágio 3.
+Hoje cada estágio tem 2 chefes, 2 ou 3 elites e 4 lutas, todos já vistos na História ou no Arcade ([caminho-ninja.md](caminho-ninja.md#pools-por-estágio)). A proposta dá a cada estágio **+1 chefe, +2 elites e +2 lutas**, com personagens do mangá que o jogo ainda não usa, e **Itachi e Kisame como elite rara** no estágio 3.
 
 ### Pools depois da mudança
 
@@ -72,7 +72,7 @@ As fichas que precisam de regra nova são três (as outras são só dados): o **
 
 ## Parte 2 · Hyuuga no cânone
 
-**O problema:** o Hyuuga do Caminho Ninja entra nas lutas com 97–99% do chakra (diagnóstico 2, J6). A Palma Suave, a técnica dele, custa 0, e as outras quase nada, então relíquias e talentos de chakra não fazem nada para ele, e ele bate no Difícil acima de todos (87% com o bot novo).
+**O problema:** o Hyuuga da Campanha entra nas lutas com 97–99% do chakra (diagnóstico 2, J6). A Palma Suave, a técnica dele, custa 0, e as outras quase nada, então relíquias e talentos de chakra não fazem nada para ele, e ele bate no Difícil acima de todos (87% com o bot novo).
 
 **A direção, pelo mangá:** o Punho Suave é chakra. O Byakugan fica ativo gastando chakra, cada palma fecha um ponto do sistema de chakra do alvo, e a Rotação e as 64 Palmas são técnicas caras, que o Neji só usa quando precisa. O chakra vira o recurso do Hyuuga, e quem o enfrenta perde o dele.
 

@@ -16,7 +16,7 @@ Um marco é uma técnica que a campanha dá a um personagem, protagonista ou ali
 - Fica preso a um **estágio** (índice contando do 0: estágio 1 é o Exame) ou a uma **parada** (vale depois que ela passa).
 - Hoje, do Naruto: o **Kage Bunshin** no pergaminho proibido (ele começa a História sem a técnica), o **Mil Clones** depois do Mizuki (v0.70.0), o Kuchiyose e o Rasengan. Do Sasuke: o Sharingan e o Chidori.
 - Marco novo do protagonista entra no moveset se houver espaço; senão fica disponível na tela de moveset.
-- Os marcos valem só na História. O Caminho Ninja não tem cânone a seguir.
+- Os marcos valem só na História. A Campanha não tem cânone a seguir.
 - Um evento também pode ensinar uma técnica ao protagonista: efeito `learn` ([run.md](run.md#eventos)).
 
 ## Roteiro de luta

@@ -1,4 +1,4 @@
-# Caminho Ninja
+# Campanha
 
 > Implementadas na v0.36.0 ([README.md](README.md)). Dados em `src/data/jornada/generic.ts` e `events.ts`.
 
@@ -23,7 +23,7 @@ Fichas: [inimigos.md](inimigos.md).
 
 ### Inimigos novos (v0.94.0)
 
-Aprovados em 17/11/2026 ([proposta-fichas.md](proposta-fichas.md#parte-1--inimigos-novos-no-caminho-ninja)): cada estágio ganhou 1 chefe, 2 elites e 2 lutas.
+Aprovados em 17/11/2026 ([proposta-fichas.md](proposta-fichas.md#parte-1--inimigos-novos-na-campanha)): cada estágio ganhou 1 chefe, 2 elites e 2 lutas.
 
 | Estágio | Lutas novas | Elites novas | Chefe novo |
 |---|---|---|---|
@@ -39,7 +39,7 @@ Aprovados em 17/11/2026 ([proposta-fichas.md](proposta-fichas.md#parte-1--inimig
 
 ## Eventos
 
-Saem do **desconhecido** (50% das vezes). Um evento não repete na mesma run enquanto houver outro novo. Alguns lembram o Roleta.
+Saem do **desconhecido** (50% das vezes). Um evento não repete na mesma run enquanto houver outro novo. Alguns lembram o Arcade.
 
 | Evento | Escolhas |
 |---|---|

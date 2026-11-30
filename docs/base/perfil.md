@@ -10,10 +10,10 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 
 ## Nome do jogador
 
-- Perguntado **uma vez**, na primeira entrada no Roleta ou no Caminho Ninja. Dá para pular. Na História, o protagonista continua sendo o Naruto.
+- Perguntado **uma vez**, na primeira entrada no Arcade ou na Campanha. Dá para pular. Na História, o protagonista continua sendo o Naruto.
 - Fica no perfil (`playerName`), com até 16 caracteres, e dá para mudar no topo do Registro ninja. Sem o campo, ainda não foi perguntado; vazio, a pessoa preferiu não dizer. É só cosmético e, no futuro, pode vir do login (Fase 3 do roteiro).
-- **Roleta**: aparece no painel do jogador, com a origem embaixo, e no título da ficha.
-- **Caminho Ninja**: é o nome do protagonista. Comum e prodígio usam o nome; Uchiha e Hyuuga, "Nome Uchiha" e "Nome Hyuuga".
+- **Arcade**: aparece no painel do jogador, com a origem embaixo, e no título da ficha.
+- **Campanha**: é o nome do protagonista. Comum e prodígio usam o nome; Uchiha e Hyuuga, "Nome Uchiha" e "Nome Hyuuga".
 
 ## Avatar
 
@@ -31,26 +31,26 @@ O **Registro ninja** (o perfil; botão do livro no cabeçalho, a barra lateral d
 
 ## Ninja Experiente liberado
 
-- O Ninja Experiente de cada modo libera com uma vitória no Aventureiro **desse modo**: o Arcade pelo `runs_v1`, a Campanha pelas runs do Caminho Ninja do `jornada_runs_v1`. Um modo não libera o outro, e a História não tem Ninja Experiente ([decisões](../decisoes.md), item 53).
+- O Ninja Experiente de cada modo libera com uma vitória no Aventureiro **desse modo**: o Arcade pelo `runs_v1`, a Campanha pelas runs da Campanha do `jornada_runs_v1`. Um modo não libera o outro, e a História não tem Ninja Experiente ([decisões](../decisoes.md), item 53).
 - Fica no perfil (`expertUnlocked`, com `roleta` e `path`), porque o histórico guarda só as últimas runs. O lobby do Arcade e a tela da Campanha conferem o histórico ao abrir.
 
 ## Recorde do modo infinito
 
 O modo infinito é só do Ninja Experiente ([decisões](../decisoes.md), item 53). A run que passa do fim original continua sendo uma vitória e, no Registro, ganha a etiqueta **Infinito · ciclo N** (o ciclo alcançado), no Arcade e na Campanha.
 
-- **Roleta** (v0.46.0): o perfil guarda o ciclo alcançado e as lutas vencidas na melhor run (`roleta`); ciclo maior passa, no mesmo ciclo mais lutas. A tela final mostra "Recorde!" quando bate ([roleta/run.md](../roleta/run.md#modo-infinito)). O "Melhor ciclo" da Ficha do ninja vem desse recorde (e do histórico, para quem jogou antes dele).
+- **Arcade** (v0.46.0): o perfil guarda o ciclo alcançado e as lutas vencidas na melhor run (`roleta`); ciclo maior passa, no mesmo ciclo mais lutas. A tela final mostra "Recorde!" quando bate ([roleta/run.md](../roleta/run.md#modo-infinito)). O "Melhor ciclo" da Ficha do ninja vem desse recorde (e do histórico, para quem jogou antes dele).
 
-- O Caminho Ninja vencido pode seguir de ciclo ([run.md](../jornada/run.md#modo-infinito)). O perfil guarda até onde uma run chegou (`jornada.generic`): o ciclo e o estágio (contando do 1) e se venceu esse ciclo. Ciclo maior passa; no mesmo ciclo, vencer passa qualquer estágio; senão, o estágio maior.
+- A Campanha vencida pode seguir de ciclo ([run.md](../jornada/run.md#modo-infinito)). O perfil guarda até onde uma run chegou (`jornada.generic`): o ciclo e o estágio (contando do 1) e se venceu esse ciclo. Ciclo maior passa; no mesmo ciclo, vencer passa qualquer estágio; senão, o estágio maior.
 - Grava no fim da run (vitória ou queda) e quando uma run salva que já andou é apagada por uma nova. Sem o campo, nunca registrou.
-- Aparece no cartão do Caminho Ninja, na tela de início da Jornada, a partir de um ciclo vencido; a tela final mostra "Recorde!" quando bate.
+- Aparece no cartão da Campanha, na tela da Campanha, a partir de um ciclo vencido; a tela final mostra "Recorde!" quando bate.
 
 ## Regras gerais
 
-- As conquistas são checadas ao começar a campanha (depois do sorteio), depois de cada evento pré-vilão, depois de cada luta e no fim da run. Cada conquista nova aparece num aviso rápido.
+- As conquistas são checadas ao começar a run (depois do sorteio), depois de cada evento pré-vilão, depois de cada luta e no fim da run. Cada conquista nova aparece num aviso rápido.
 - Na primeira abertura do jogo com o perfil, os marcos que o histórico já prova (vitórias por origem, dificuldade, jinchuuriki, ter passado do Mizuki) são liberados sem aviso.
 - Conquistas escondidas aparecem como "???" até alguém conseguir.
 - **Ícones** (v0.63.0): cada conquista liberada mostra um ícone próprio no selo dourado (desenhos do jogo, `prototype/achievementIcons.ts`); as vitórias por origem usam o símbolo do clã. Bloqueada, mostra o cadeado.
-- **Clássicas** (v0.45.0): as que dependiam de mecânica que saiu do Roleta (Enganado pelo guru, Copiador, Juventude dos portões, Borboleta, Insetos famintos, Domador de bijuu, Princesa lesma) não saem mais. Quem já tem continua tendo; para os outros, não aparecem nem contam no total.
+- **Clássicas** (v0.45.0): as que dependiam de mecânica que saiu do Arcade (Enganado pelo guru, Copiador, Juventude dos portões, Borboleta, Insetos famintos, Domador de bijuu, Princesa lesma) não saem mais. Quem já tem continua tendo; para os outros, não aparecem nem contam no total.
 
 ## Categorias
 
@@ -63,7 +63,7 @@ O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Ma
 | Conquista | Condição |
 |---|---|
 | Genin | Vencer um vilão genin (até a v0.45.0: o Mizuki) |
-| Chunin | *Clássica desde a v0.46.0 (o exame saiu do Roleta)*: vencer as 3 lutas do exame |
+| Chunin | *Clássica desde a v0.46.0 (o exame saiu do Arcade)*: vencer as 3 lutas do exame |
 | Ninja da Folha | Vencer a run (o chefe do 1º ciclo) |
 | Sem descanso | No modo infinito do Arcade, vencer o ciclo 2 |
 | Roda da fortuna | No modo infinito do Arcade, vencer o ciclo 3 |
@@ -72,7 +72,7 @@ O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Ma
 | Sem medo do escuro | Vencer como Ninja Experiente |
 | Lenda | Como Ninja Experiente, vencer o ciclo 2 do modo infinito |
 | Monstro interno | Vencer como jinchuuriki |
-| Uma por origem (8) | Vencer com cada origem que sai no Roleta; Yamanaka, Nara e Aburame viraram clássicas (v0.52.0) |
+| Uma por origem (8) | Vencer com cada origem que sai no Arcade; Yamanaka, Nara e Aburame viraram clássicas (v0.52.0) |
 | Mestre dos clãs | Vencer com as 8 origens (mostra o progresso) |
 
 ### Sorte e azar
@@ -99,14 +99,14 @@ O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Ma
 | Intocável | Vencer o Gaara, o Kabuto ou o Orochimaru sem levar dano |
 | Pura força | Vencer como prodígio sem abrir os portões |
 | Ladrão de técnicas | Copiar 3 técnicas com o Sharingan na mesma run |
-| Reprovado, mas vivo (escondida) | *Clássica desde a v0.46.0*: perder as 3 lutas do exame e vencer a campanha |
+| Reprovado, mas vivo (escondida) | *Clássica desde a v0.46.0*: perder as 3 lutas do exame e vencer a run |
 
 ### Segredos (todos escondidos)
 
 | Conquista | Condição |
 |---|---|
 | Uzumaki Naruto | Sortear Uzumaki + jinchuuriki + vento |
-| Dattebayo! | Vencer a campanha com essa origem |
+| Dattebayo! | Vencer uma run com essa origem |
 | Que problemático | Perder no jokenpô sendo Nara (clássica desde a v0.52.0) |
 | Juventude explosiva | Abrir o 4º portão como prodígio |
 | Gai-sensei aprovaria | Vencer o Orochimaru como prodígio, abrindo um portão na luta |
@@ -123,7 +123,7 @@ O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Ma
 | Vingador | Uchiha com raio |
 | Espelhos de gelo | Vencer o Haku com o Elemento Gelo |
 | Areia que protege | Elemento Areia e jinchuuriki |
-| Deus dos Shinobi | Vencer a campanha como Senju com o Elemento Madeira |
+| Deus dos Shinobi | Vencer uma run como Senju com o Elemento Madeira |
 | Domador de bijuu | Desfazer o manto do Gaara com a Madeira |
 | Demônio da Névoa | Cair para o Zabuza 5 vezes (somando todas as runs) |
 
@@ -132,15 +132,15 @@ Dano sofrido conta golpes, disputas, queimadura, veneno e autoferimento. Os segr
 ## Histórico da Jornada
 
 - `localStorage`, chave própria (`jornada_runs_v1`), separada do histórico do Arcade (`runs_v1`): as runs da Jornada não entram nos recordes por origem, no melhor ciclo, no desempenho por dificuldade nem no texto de compartilhar. Mesmo limite: as últimas 100 runs.
-- Grava no fim da run, nos dois modos (História e Caminho Ninja), e quando uma run salva que já andou é trocada por uma nova (como abandonada). O Caminho Ninja regrava o mesmo registro a cada ciclo; uma run que venceu um ciclo continua vencida se cair depois, como no Arcade.
+- Grava no fim da run, nos dois modos (História e Campanha), e quando uma run salva que já andou é trocada por uma nova (como abandonada). A Campanha regrava o mesmo registro a cada ciclo; uma run que venceu um ciclo continua vencida se cair depois, como no Arcade.
 - Registro (`jornadaRunRecord`, `src/state/jornadaRuns.ts`): modo, protagonista e classe, perspectiva da História, elemento (e o segundo, do Uchiha), dificuldade, resultado, ciclo, estágio e parada alcançados, nível, relíquias, aliados caídos, lutas e vitórias, maior golpe e as datas.
-- As runs jogadas antes deste histórico não aparecem: não ficaram salvas. O recorde do Caminho Ninja continua valendo.
+- As runs jogadas antes deste histórico não aparecem: não ficaram salvas. O recorde da Campanha continua valendo.
 
 ## Livro Bingo
 
-Um cartão por inimigo, em três seções: **Arcade** (os vilões do Roleta, por categoria), **História** (os inimigos da Jornada, por arco) e **Campanha** (os do Caminho Ninja, por estágio). O mesmo personagem nos dois modos tem uma entrada em cada seção, com os números de cada um. Quem nunca foi enfrentado aparece como silhueta, com 謎. Para cada um: lutas, vitórias, quantas vezes derrotou o jogador (perder no exame, ou gastar uma Vontade do Fogo na Jornada, também conta), o maior golpe do jogador nele e o maior golpe dele no jogador.
+Um cartão por inimigo, em três seções: **Arcade** (os vilões do Arcade, por categoria), **História** (os inimigos da História, por arco) e **Campanha** (os da Campanha, por estágio). O mesmo personagem em mais de um modo tem uma entrada em cada seção, com os números de cada um. Quem nunca foi enfrentado aparece como silhueta, com 謎. Para cada um: lutas, vitórias, quantas vezes derrotou o jogador (perder no exame, ou gastar uma Vontade do Fogo na História ou na Campanha, também conta), o maior golpe do jogador nele e o maior golpe dele no jogador.
 
-- **Arcade**: `villains`, gravado no fim de cada luta do Roleta.
+- **Arcade**: `villains`, gravado no fim de cada luta do Arcade.
 - **Jornada** (`jornadaFoes`): gravado no fim de cada luta (`foeFights`, `src/core/jornada/foes.ts`). Vários inimigos do mesmo tipo na luta (os capangas do Gatō) contam como uma luta só; a lição do sino conta como vitória.
 - Tocar num inimigo já visto abre a **ficha**: retrato grande, nome, uma descrição curta, as técnicas (tipo, dano e custo na dica), os atributos, a passiva e os números do jogador contra ele. O fundo segue o arco (ou a categoria, no Arcade) e a moldura sobe de grau com o nível: comum, elite e chefe, com o carimbo de procurado ([visual.md](../visual/menus.md)).
 

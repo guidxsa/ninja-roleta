@@ -2,7 +2,7 @@
 
 > Implementado na v0.35.0 ([README.md](README.md)). Código em `src/core/jornada/battle.ts`, números em `src/data/jornada/balance.ts`.
 
-Um motor próprio, de equipe, separado do combate do Roleta. Compartilha com a base só as fórmulas: acerto e crítico ([fundamentos.md](../base/fundamentos.md)), dano (`base + ataque − resistência usada`, arredondado para baixo, mínimo 1) e a força do caminho. Fichas: [personagens.md](personagens.md) e [inimigos.md](inimigos.md).
+Um motor próprio, de equipe, separado do combate do Arcade. Compartilha com a base só as fórmulas: acerto e crítico ([fundamentos.md](../base/fundamentos.md)), dano (`base + ataque − resistência usada`, arredondado para baixo, mínimo 1) e a força do caminho. Fichas: [personagens.md](personagens.md) e [inimigos.md](inimigos.md).
 
 ## Equipes
 
@@ -11,7 +11,7 @@ Um motor próprio, de equipe, separado do combate do Roleta. Compartilha com a b
 
 ## Ordem
 
-- A cada rodada, todos os lutadores de pé entram numa ordem por speed × (1 ± 15%). A variação é pequena: a sorte pesa menos que no Roleta.
+- A cada rodada, todos os lutadores de pé entram numa ordem por speed × (1 ± 15%). A variação é pequena: a sorte pesa menos que no Arcade.
 - No começo de cada rodada, quem tem regeneração recupera HP. **Regen é valor fixo** (v0.49.0): recuperação, kits, Concentrar e técnicas de cura não crescem com o HP e o chakra máximos. Em fração seguem queimar, veneno, Portões, custos de técnica, reviver e escudos.
 
 ## Turno
@@ -44,7 +44,7 @@ Ativa do prodígio (v0.42.0; custo em chakra desde a v0.59.0, regra comum em [fu
 - **Manutenção** no fim de cada turno aberto (inclusive atordoado), em chakra e HP (custo misto, v0.79.0; [fundamentos.md](../base/fundamentos.md#portões)): chakra 1, 2, 3, 4, 6, 8... × o peso do portão atual (arredondado para cima), e 1% do HP máximo por nível do portão. Trocar de portão não zera a contagem.
 - **Sem limite de turnos**: sem chakra, ou sem HP para pagar e ficar com 1, fecham sozinhos.
 - Fechou (pelo jogador ou por falta de chakra): **espera 3 turnos** para abrir de novo. Caiu: os portões fecham, sem espera.
-- Liberação: o prodígio começa com a Abertura; o talento Portão da Vida libera até o 3º e a Lótus Oculta, até o 5º ([talentos.md](talentos.md#prodígio-caminho-ninja)).
+- Liberação: o prodígio começa com a Abertura; o talento Portão da Vida libera até o 3º e a Lótus Oculta, até o 5º ([talentos.md](talentos.md#prodígio-campanha)).
 - Chakra: o Prodígio tem 22 e o Lee 20 (eram 12 e 10), porque a Jornada não regenera chakra na luta.
 - IA: abre o portão mais alto que dá para abrir e manter por 2 turnos; deixa fechar sozinho.
 - Na tela: um botão Portões com o portão aberto e a próxima manutenção. Com um portão só para abrir, abre direto; com mais, um submenu com cada portão (nome, dano e custo de abertura) e Fechar. A dica traz bônus, custos e espera.
@@ -52,22 +52,22 @@ Ativa do prodígio (v0.42.0; custo em chakra desde a v0.59.0, regra comum em [fu
 ## Acerto e dano
 
 - Chance de acerto = precisão da técnica (padrão 85%) + bônus de acerto de quem ataca − esquiva do alvo, entre 5% e 100%. Crítico: 5% + bônus, até 50%, ×2 no dano.
-- Técnicas de vários golpes rolam cada golpe (o Roleta também, desde a v0.77.0).
+- Técnicas de vários golpes rolam cada golpe (o Arcade também, desde a v0.77.0).
 - **Bônus por técnica, não por golpe** (v0.93.0, `combat.flatPerTechnique`): o dano fixo do taijutsu (Kunai afiada, Treino básico, Bolsa de kunai...) entra só no **primeiro golpe que acerta**, e o chakra devolvido pelo taijutsu (Ritmo de luta) volta **uma vez por uso**. Acerto, crítico e o combo continuam por golpe. Assim, uma técnica de vários golpes não multiplica esses bônus ([proposta-arvore.md](proposta-arvore.md)). Só a Jornada.
 - Resistência usada: física contra taijutsu e ninjutsu, mental contra genjutsu; 50% dela (100% defendendo), menos a penetração da técnica (até 60%).
-- **Elementos** (v0.77.0): não mudam o dano no HP. Só pesam contra uma **barreira** elemental: vantagem ×1,5 e desvantagem ×0,75 no escudo, raio contra terra ×2 ([fundamentos.md](../base/fundamentos.md#barreiras-no-roleta-e-na-jornada)). Antes valia ×1,25 e ×0,8 contra o elemento do alvo.
+- **Elementos** (v0.77.0): não mudam o dano no HP. Só pesam contra uma **barreira** elemental: vantagem ×1,5 e desvantagem ×0,75 no escudo, raio contra terra ×2 ([fundamentos.md](../base/fundamentos.md#barreiras-no-arcade-e-na-jornada)). Antes valia ×1,25 e ×0,8 contra o elemento do alvo.
 - Multiplicadores de quem ataca: talentos, relíquias, HP baixo e fúria (passiva de alguns inimigos abaixo de uma fração do HP).
 
 ## Efeitos
 
-Os mesmos do Roleta (v0.77.0): Atordoar, Bloqueio de chakra (64 Palmas: 3 turnos), Queimar, Veneno (5% por 3; era 6% por 2) e **Medo** (novo na Jornada: −25% de dano e −15% de acerto por 2 turnos). Tabela, trava firme e imunidades em [fundamentos.md](../base/fundamentos.md#efeitos-roleta-e-jornada).
+Os mesmos do Arcade (v0.77.0): Atordoar, Bloqueio de chakra (64 Palmas: 3 turnos), Queimar, Veneno (5% por 3; era 6% por 2) e **Medo** (novo na Jornada: −25% de dano e −15% de acerto por 2 turnos). Tabela, trava firme e imunidades em [fundamentos.md](../base/fundamentos.md#efeitos-arcade-história-e-campanha).
 
 - **Controle dura no mínimo 2 turnos** (v0.69.0, `balance.effects.minControlTurns`): atordoar e bloqueio de chakra, de aliados e de inimigos. Para compensar, as chances de atordoar das técnicas com dano caíram cerca de 20% (as de controle puro, como o Sexy no Jutsu e a Possessão das Sombras, não mudaram).
 - **Trava** (`balance.effects.stunImmunityTurns`): quem sai de um atordoamento fica **firme** até o fim do próximo turno em que age, e nenhum atordoamento pega nesse intervalo. Ninguém fica preso em cadeia: depois de perder 2 turnos, o lutador age pelo menos uma vez. O bloqueio de chakra não tem trava (quem está bloqueado ainda age com taijutsu).
-- **Medo**: o Sino ilusório da Kin, a Flauta demoníaca da Tayuya e a Ilusão dos corvos davam atordoar e passaram a dar Medo (35%, 30% e 30%). Imunes (Uchiha e jinchuuriki, como no Roleta): Naruto, Sasuke, Kakashi, os Uchiha do Caminho Ninja, Gaara e o Shukaku (`combat.fearImmune`).
+- **Medo**: o Sino ilusório da Kin, a Flauta demoníaca da Tayuya e a Ilusão dos corvos davam atordoar e passaram a dar Medo (35%, 30% e 30%). Imunes (Uchiha e jinchuuriki, como no Arcade): Naruto, Sasuke, Kakashi, os Uchiha da Campanha, Gaara e o Shukaku (`combat.fearImmune`).
 
 - **Escudo** absorve dano antes do HP e não some sozinho.
-- **Barreira** (v0.77.0): escudo com elemento, por 3 turnos de quem recebe; o golpe passa por ela antes do escudo comum, e só nela o elemento pesa. Muralha de Terra, Parede d'Água, Muralha de Chamas e Escudo de Vento (o Comum aprende a do elemento no talento Poder elemental; o Jirobo tem a Muralha de Terra); o Escudo de areia e o Gamatatsu viraram barreiras. Regra em [fundamentos.md](../base/fundamentos.md#barreiras-no-roleta-e-na-jornada).
+- **Barreira** (v0.77.0): escudo com elemento, por 3 turnos de quem recebe; o golpe passa por ela antes do escudo comum, e só nela o elemento pesa. Muralha de Terra, Parede d'Água, Muralha de Chamas e Escudo de Vento (o Comum aprende a do elemento no talento Poder elemental; o Jirobo tem a Muralha de Terra); o Escudo de areia e o Gamatatsu viraram barreiras. Regra em [fundamentos.md](../base/fundamentos.md#barreiras-no-arcade-e-na-jornada).
 - **Clones** (tipos desde a v0.77.0; regra comum em [fundamentos.md](../base/fundamentos.md#clones)): cada golpe de alvo único pode acertar um clone no lugar do dono (uma rolagem por golpe: Bunshin 50%; Doton e Mokuton 65% e aguentam 2 golpes). Técnicas em área ignoram os clones, mesmo sobrando um inimigo só. No máximo 5 clones, todos do mesmo tipo. Na luta, quem tem ninjutsu elemental troca o Bunshin no Jutsu pelo clone da natureza (Mizu Bunshin no Jutsu, Doton Kage Bunshin, Raiton Kage Bunshin, Mokuton Bunshin, Suna Bunshin); Mizu e Mokuton batem junto (25% de um golpe por clone, até 70% somados), Raiton e Suna reagem ao se desfazer. Um contra-ataque por golpe: o do talento e a descarga do raio não somam (vale o maior).
 - **Kai**, **Palma mística** e o **Grito de guerra** tiram atordoar, bloqueio de chakra e Medo (não dão a trava).
 
@@ -123,5 +123,5 @@ Itens não gastam o turno, mas é um por turno. Limite de 5 na bolsa.
 - **Widescreen** (v0.57.4, v0.57.5): à esquerda, a ordem da rodada, a ficha dos inimigos (com contra o que cada um é fraco e forte e as técnicas com o dano) e o registro recolhível; à direita, a ficha da equipe e as ações. Cada linha tem a mesma dica do lutador. Não são alvo: a escolha de alvo é no campo. Layout em [visual.md](../visual.md#celular-e-desktop). O **Desistir da jornada**, no pé das ações do protagonista, acaba a run em derrota ([run.md](run.md#salvamento)).
 - Dicas: passar o mouse ou segurar o dedo numa técnica mostra a ficha dela (motivo de bloqueio, tipo, elemento, alvo, dano, precisão, efeitos, fortalecimento, custo, espera); num lutador, HP, chakra, elemento, comportamento, passiva, portão, fortalecimento, efeitos e técnicas.
 - No PC, a batalha usa duas colunas (arena à esquerda, menu e log à direita) e a trilha mostra o HUD ao lado do caminho.
-- **Ficha da equipe** (v0.43.0; botão Ficha do cabeçalho ou do HUD, também no meio da luta): o pergaminho da Ficha do Roleta, com uma aba por membro (o protagonista e os suportes da próxima luta). Cada aba traz classe, nível, elemento, HP e chakra (os de agora, na luta), atributos com régua, as técnicas com o dano e o custo da run (protagonista: moveset e ativas; suportes: o kit e o papel da IA) e os bônus de talentos e relíquias. A aba do protagonista mostra também a dificuldade, a recuperação por vitória, as relíquias e a bolsa.
+- **Ficha da equipe** (v0.43.0; botão Ficha do cabeçalho ou do HUD, também no meio da luta): o pergaminho da Ficha do Arcade, com uma aba por membro (o protagonista e os suportes da próxima luta). Cada aba traz classe, nível, elemento, HP e chakra (os de agora, na luta), atributos com régua, as técnicas com o dano e o custo da run (protagonista: moveset e ativas; suportes: o kit e o papel da IA) e os bônus de talentos e relíquias. A aba do protagonista mostra também a dificuldade, a recuperação por vitória, as relíquias e a bolsa.
 - Pronta para sprites: cada lutador é um bloco com poses em classes CSS; uma imagem própria em `public/img/jornada/<id>.webp` substitui o retrato.

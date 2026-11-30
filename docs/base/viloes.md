@@ -1,6 +1,6 @@
 # Vilões
 
-Fichas dos vilões da campanha: status, moveset, passiva, versão cruel, comportamento e XP. A fonte dos números é `data/villains.ts`; este arquivo descreve o design e precisa bater com ele.
+Fichas dos vilões do Arcade: status, moveset, passiva, versão cruel, comportamento e XP. A fonte dos números é `data/villains.ts`; este arquivo descreve o design e precisa bater com ele.
 
 ## Ficha padrão
 
@@ -72,7 +72,7 @@ Pesos de `reactions` (provisórios). Resistir é o padrão; as outras só entram
 | Kabuto | 2 | 1 | 3 | Médico calculista. |
 | Orochimaru | 2 | 2 | 2 (troca de pele) | Escorregadio. |
 
-Os genins do exame têm nomes próprios no jogo (não são do universo original). O Gaara foi aliviado de 160 de HP por ser o gargalo da campanha. O XP segue a curva planejada em [progressao.md](progressao.md#curva-da-campanha-clássica-reserva).
+Os genins do exame têm nomes próprios no jogo (não são do universo original). O Gaara foi aliviado de 160 de HP por ser o gargalo da run. O XP segue a curva planejada em [progressao.md](progressao.md#curva-do-ciclo-clássico-reserva).
 
 ## Moveset
 

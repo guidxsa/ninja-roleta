@@ -37,4 +37,4 @@ Por classe, reinicia a cada run; alguns ramos abrem pela história e outros por 
 
 ## Quanto se ganha numa run
 
-Na auditoria da v0.77.0 ([benchmark](../balanceamento/benchmark.md)), no antigo nível intermediário: a História termina perto do nível 9 com uns 34 pontos de talento; as classes do Caminho Ninja, perto do nível 7 a 8 com 15 a 18 pontos (as lutas de história dão 1 ponto cada, e o Caminho Ninja não tem). As árvores das classes ([talentos.md](talentos.md)) ainda são lineares; mais diversidade está em decisão com o usuário, uma classe por vez ([decisoes.md](../decisoes.md)). Não há bônus comprados entre runs.
+Na auditoria da v0.77.0 ([benchmark](../balanceamento/benchmark.md)), no antigo nível intermediário: a História termina perto do nível 9 com uns 34 pontos de talento; as classes da Campanha, perto do nível 7 a 8 com 15 a 18 pontos (as lutas de história dão 1 ponto cada, e a Campanha não tem). As árvores das classes ([talentos.md](talentos.md)) ainda são lineares; mais diversidade está em decisão com o usuário, uma classe por vez ([decisoes.md](../decisoes.md)). Não há bônus comprados entre runs.
