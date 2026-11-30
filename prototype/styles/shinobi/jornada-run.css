@@ -38,6 +38,10 @@
 .jrelic > .jshop-price + .btn { margin-inline-start: var(--sp-2); }
 
 @media (min-width: 900px) and (min-height: 560px) {
+  .jstaged > .jstage-bg.jstage-arc > .scene-media > :is(img, video) {
+    filter: brightness(.65) saturate(.85);
+  }
+
   /* Títulos e avisos têm papel próprio para leitura sobre a arte. */
   .screen.jstaged > :is(h2, .muted),
   .jstaged > :is([data-detail], [data-slot]) > .muted {

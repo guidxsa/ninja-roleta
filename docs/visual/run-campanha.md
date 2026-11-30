@@ -34,7 +34,7 @@ A tela cabe na janela no desktop, e só a trilha, a carta e as colunas rolam por
 
 ## Paradas
 
-Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da História](run-historia.md#cena-narrativa) no desktop, com a arte do estágio da Campanha.
+Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da História](run-historia.md#cena-narrativa) no desktop, com a arte do estágio da Campanha escurecida por igual.
 
 ## Em aberto
 
