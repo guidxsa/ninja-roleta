@@ -1,15 +1,18 @@
 // Componentes visuais de roleta. O resultado já vem sorteado pelo core; aqui só se anima até ele.
 import { enhanceWheel } from './lineageEmblems';
 import { land, spinStart, swish, tick } from './audio';
-import { announce, sleep } from './dom';
-import { fitLabel, sliceFont, type LabelFit } from './wheelLabel';
+import { announce, esc, sleep } from './dom';
+import { icon } from './art';
+import { tipContent } from './tooltip';
+import { fitLabel, sliceChord, sliceFont, type LabelFit } from './wheelLabel';
 
 export interface WheelSlice {
   label: string;
   weight: number;
   color: string;
-  /** SVG opcional mostrado na legenda (símbolo do clã, elemento). */
+  /** SVG da legenda e, no piloto, da própria fatia. */
   icon?: string;
+  detail?: string;
   originId?: string;
 }
 
@@ -179,6 +182,7 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
   const ranges = spans(slices);
   const paths: SVGElement[] = [];
   const labels: SliceLabel[] = [];
+  const symbols: { el: SVGSVGElement; index: number }[] = [];
   const id = ++wheelCount;
   const rim = wheelCircle(147, 'rim');
   if (!pilot) {
@@ -211,7 +215,11 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     shape.classList.add('slice');
     const ink = sliceInk(s.color);
     const muted = pilot ? shadeSlice(s.color) : s.color;
-    if (pilot) shape.style.setProperty('--slice-muted', muted);
+    if (pilot) {
+      shape.style.setProperty('--slice-muted', muted);
+      // O desenho recebe ponteiro. A legenda fornece os mesmos detalhes pelo teclado e leitor de tela.
+      shape.setAttribute('data-tip', sliceTip(s, percent.format(f1 - f0)));
+    }
     svg.appendChild(shape);
     if (!pilot) {
       const grain = shape.cloneNode() as SVGElement;
@@ -222,19 +230,40 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     paths.push(shape);
 
     const span = (f1 - f0) * 360;
+    const mid = ((f0 + f1) / 2) * 360;
+    const outer = pilot ? 96 : R - LABEL_PAD;
+    if (pilot) {
+      const radius = 112;
+      const size = Math.min(24, sliceChord(radius, span) * .72);
+      const [x, y] = point(mid, radius);
+      const symbol = document.createElementNS(SVG_NS, 'svg');
+      symbol.setAttribute('viewBox', '0 0 24 24');
+      symbol.setAttribute('class', 'rpilot-slice-icon');
+      for (const [attribute, value] of Object.entries({ x: x - size / 2, y: y - size / 2, width: size, height: size })) {
+        symbol.setAttribute(attribute, String(value));
+      }
+      const markup = document.createElement('template');
+      markup.innerHTML = s.icon ?? icon('dice');
+      symbol.innerHTML = markup.content.querySelector('svg')!.innerHTML;
+      symbol.style.setProperty('--slice-ink', ink);
+      symbol.style.setProperty('--slice-muted-ink', sliceInk(muted));
+      symbols.push({ el: symbol, index: i });
+      svg.appendChild(symbol);
+    }
     // Sem altura para nenhuma letra, só a legenda mostra.
-    const font = sliceFont(s.label, measureLabel, { radius: R, outer: R - LABEL_PAD, spanDeg: span, fontMax: FONT_MAX, fontMin: FONT_MIN });
+    const font = sliceFont(s.label, measureLabel, { radius: R, outer, spanDeg: span, fontMax: FONT_MAX, fontMin: FONT_MIN });
     if (font !== null) {
+      const twoLineWidth = pilot ? 55 : TWO_LINE_LEN;
+      const innerRadius = pilot ? outer - twoLineWidth : TWO_LINE_RADIUS;
       const fit = fitLabel(s.label, measureLabel, {
-        width: LABEL_LEN,
-        twoLineWidth: TWO_LINE_LEN,
-        twoLineHeight: 2 * TWO_LINE_RADIUS * Math.sin(((Math.min(span, 180) / 2) * Math.PI) / 180),
+        width: pilot ? outer - HUB - LABEL_PAD : LABEL_LEN,
+        twoLineWidth,
+        twoLineHeight: sliceChord(innerRadius, span),
         fontMax: font,
         fontMin: FONT_MIN,
       });
       if (fit.lines.join(' ') !== s.label) return;
-      const mid = ((f0 + f1) / 2) * 360;
-      const [x, y] = point(mid, R - LABEL_PAD);
+      const [x, y] = point(mid, outer);
       const text = document.createElementNS(SVG_NS, 'text');
       text.setAttribute('x', `${x}`);
       text.setAttribute('y', `${y}`);
@@ -279,7 +308,8 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
   const items = slices.map((s, i) => {
     const [f0, f1] = ranges[i]!;
     const li = document.createElement('li');
-    li.innerHTML = `<i class="${s.icon ? 'has-ico' : ''}" style="--c:${s.color}">${s.icon ?? ''}</i><span></span><b>${percent.format(f1 - f0)}</b>`;
+    const symbol = s.icon ?? (pilot ? icon('dice') : '');
+    li.innerHTML = `<i class="${symbol ? 'has-ico' : ''}" style="--c:${s.color}">${symbol}</i><span></span><b>${percent.format(f1 - f0)}</b>`;
     li.querySelector('span')!.textContent = s.label;
     if (f1 - f0 <= 0) li.classList.add('zero');
     legend.appendChild(li);
@@ -287,6 +317,22 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
   });
 
   enhanceWheel(el, svg, slices, ranges, items, paths);
+  if (pilot) {
+    svg.querySelectorAll('.origin-on-wheel, .range-name, .slice > title').forEach((node) => node.remove());
+    items.forEach((item, i) => {
+      const [f0, f1] = ranges[i]!;
+      const btn = item.querySelector('button');
+      if (btn) {
+        const swatch = document.createElement('i');
+        swatch.className = 'has-ico';
+        swatch.style.setProperty('--c', slices[i]!.color);
+        swatch.innerHTML = slices[i]!.icon ?? icon('dice');
+        btn.querySelector('.origin-seal')?.remove();
+        btn.prepend(swatch);
+      }
+      (btn ?? item).setAttribute('data-tip', sliceTip(slices[i]!, percent.format(f1 - f0)));
+    });
+  }
   el.append(wrap, legend);
   let rotation = 0;
 
@@ -318,6 +364,7 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
         orientLabel(label, target);
         label.text.classList.toggle('dim', label.index !== index);
       });
+      symbols.forEach(({ el: symbol, index: i }) => symbol.classList.toggle('dim', i !== index));
       delete el.dataset.spinning;
       paths.forEach((path, i) => path.classList.toggle('dim', i !== index));
       items.forEach((li, i) => li.classList.toggle('win', i === index));
@@ -332,6 +379,11 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
       if (label) announce(label);
     },
   };
+}
+
+function sliceTip(slice: WheelSlice, chance: string): string {
+  const content = `${chance}${slice.detail ? `<span class="tip-line">${esc(slice.detail)}</span>` : ''}`;
+  return tipContent(esc(slice.label), content);
 }
 
 /** Roleta em faixa horizontal: rápida, usada nas rolagens de combate (iniciativa, acerto). */

@@ -9,12 +9,23 @@ import { icon } from '../../art';
 import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
-import { pilotArena, pilotEventMark, pilotRunBar, getRun, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect } from '../common';
+import { type WheelSlice } from '../../wheel';
+import { pilotRunBar, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
 // ---------------------------------------------------------------------------
 // Tela: evento pré-vilão
+
+const EVENT_ICON = {
+  summon: 'toad', oldLady: 'scroll', ramen: 'steam', akatsuki: 'akatsuki',
+  training: 'taijutsu', jokenpo: 'scissors', foundItem: 'item', guru: 'shinobi', clanLesson: 'sealOutline',
+};
+const AKATSUKI_ICON = { hunted: 'warning', unnoticed: 'mist', insight: 'intent', meddled: 'swords' };
+const TRAINING_ICON: Record<string, string> = {
+  taijutsu: 'taijutsu', ninjutsu: 'ninjutsu', genjutsu: 'genjutsu', physical: 'barrier', mental: 'mind', speed: 'dodge',
+};
+const PREMIUM_ICON = { rasengan: 'ninjutsu', medical: 'medical', focus: 'focus', substitution: 'substitution', shadowClones: 'clones', glimmer: 'sparkle' };
 
 /** Evento pré-luta; no fim, Voltar ao mapa ou Lutar. */
 export async function eventScreen(): Promise<'back' | 'fight'> {
@@ -24,7 +35,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
       <div id="hud" class="rpilot-hud"></div>
       <h2>${S.roulettes.event}</h2>
-      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="cta"></div></div>
+      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>
     </div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
@@ -36,16 +47,19 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   };
   refreshHud();
 
-  const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng), (id) => S.events[id]!.name);
+  const winners: WheelSlice[] = [];
+  const remember = (slice: WheelSlice) => { winners.push(slice); };
+  const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng),
+    (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember);
+  await clearPilotWheel(slot);
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
-  slot.querySelector('.rpilot-stop:has([aria-current="step"]) .rpilot-event-mark')?.replaceWith(h(pilotEventMark(ev.name)));
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
-  detail.innerHTML = `<div class="result-card rpilot-card"><p>${ev.desc}</p></div>`;
+  detail.innerHTML = `<div class="result-card rpilot-card rpilot-outcome"><div class="rpilot-winners">${winners.map(pilotWinner).join('')}</div><p>${ev.desc}</p></div>`;
   const result = detail.querySelector<HTMLElement>('.result-card')!;
-  await sleep(ses.settings.instant ? 0 : 400);
+  if (!ses.settings.instant && !prefersStill()) await sleep(400);
 
   let step: Step;
   switch (roll.value) {
@@ -73,7 +87,8 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       }
       // A roleta escolhe o status em destaque (pesos = os próprios status).
       const out = rollTraining(c.player, ses.rng, data);
-      await bigWheel(slot, S.roulettes.training, rollSlices(out, (id) => S.trainingStats[id] ?? id), out.index);
+      remember(await bigWheel(slot, S.roulettes.training,
+        rollSlices(out, (id) => S.trainingStats[id] ?? id, undefined, (id) => TRAINING_ICON[id] ?? 'taijutsu'), out.index));
       step = applyTraining(c.player, out.value, data);
       break;
     }
@@ -81,40 +96,44 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       step = await jokenpoFlow(slot);
       break;
     case 'foundItem':
-      step = await itemFlow(slot);
+      step = await itemFlow(slot, remember);
       break;
     case 'summon':
-      step = await summonFlow(slot);
+      step = await summonFlow(slot, remember);
       break;
     case 'akatsuki': {
       const out = rollAkatsuki(c.player, ses.rng, data);
-      await bigWheel(slot, S.roulettes.akatsuki, rollSlices(out, (id) => S.akatsuki[id]!), out.index);
+      remember(await bigWheel(slot, S.roulettes.akatsuki,
+        rollSlices(out, (id) => S.akatsuki[id]!, undefined, (id) => AKATSUKI_ICON[id]), out.index));
       step = applyAkatsuki(c.player, out.value, data);
       break;
     }
     case 'guru': {
       const out = rollGuru(c.player, ses.rng, data);
-      await bigWheel(slot, S.roulettes.guru, rollSlices(out, (id) => S.guru[id]!), out.index);
+      remember(await bigWheel(slot, S.roulettes.guru,
+        rollSlices(out, (id) => S.guru[id]!, undefined, (id) => id === 'premium' ? 'medal' : 'warning'), out.index));
       if (out.value === 'charlatan') {
         step = applyGuru(c.player, out.value, null, data);
         break;
       }
       // Premium: o guru gira a roleta do perfil algumas vezes (sem repetir) e o jogador escolhe 1.
       const choices = rollPremiumChoices(c.player, ses.rng, data);
+      const offers: WheelSlice[] = [];
       for (let i = 0; i < choices.length; i++) {
         const r = choices[i]!;
-        await sleep(ses.settings.instant ? 0 : 300);
-        await bigWheel(slot, `${S.roulettes.premium} · ${S.ui.spinOf(i + 1, choices.length)}`, rollSlices(r, (id) => S.premiums[id] ?? id), r.index);
+        offers.push(await bigWheel(slot, `${S.roulettes.premium} · ${S.ui.spinOf(i + 1, choices.length)}`,
+          rollSlices(r, (id) => S.premiums[id] ?? id, undefined, (id) => PREMIUM_ICON[id]), r.index));
       }
       let premium = choices[0]!.value;
       if (choices.length > 1) {
-        await sleep(ses.settings.instant ? 0 : 300);
-        const box = h(`<div class="wheel-box"><h3>${S.ui.choosePremium}</h3><div class="act-grid">${choices
-          .map((r, i) => `<button class="btn" data-choice="${i}">${S.premiums[r.value] ?? r.value}</button>`)
+        await clearPilotWheel(slot);
+        const box = h(`<div class="wheel-box rpilot-card rpilot-choice"><h3>${S.ui.choosePremium}</h3><div class="act-grid">${offers
+          .map((slice, i) => `<button class="btn" data-choice="${i}">${pilotWinner(slice)}</button>`)
           .join('')}</div></div>`);
         slot.replaceChildren(box);
         premium = choices[Number(await choose(box))]!.value;
       }
+      remember(offers[choices.findIndex((choice) => choice.value === premium)]!);
       step = applyPremium(c.player, premium, data);
       break;
     }
@@ -126,7 +145,12 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   c.stats = addEffect(addPreEvent(c.stats, roll.value), step.effect);
   if ('result' in step) c.stats = addJokenpo(c.stats, (step as { result: 'win' | 'draw' | 'loss' }).result);
   checkAchievements('inProgress', null);
-  result.replaceChildren();
+  await clearPilotWheel(slot);
+  const duel = slot.querySelector('.duel');
+  const duelResult = duel?.nextElementSibling;
+  result.innerHTML = `<div class="rpilot-winners">${winners.map(pilotWinner).join('')}</div>`;
+  if (duel && duelResult) result.append(duel, duelResult);
+  slot.replaceChildren();
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
@@ -143,7 +167,7 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
     <div class="hands">${HANDS.map((hand) => `<button class="btn hand" data-choice="${hand}">${icon(hand)}<small>${S.hands[hand]}</small></button>`).join('')}</div>
     <div class="duel"></div></div>`);
   if (slot.closest('.arcade-pilot')) {
-    const stage = h(`<div class="rpilot-duel">${pilotArena(getRun())}</div>`);
+    const stage = h('<div class="rpilot-duel rpilot-card rpilot-choice"></div>');
     stage.append(box);
     slot.replaceChildren(stage);
   } else {
@@ -167,11 +191,14 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
 }
 
 /** Encontro com invocações: aprende a invocar (roleta do animal) ou a invocação atual sobe de nível. */
-export async function summonFlow(slot: HTMLElement): Promise<Step> {
+export async function summonFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice) => void): Promise<Step> {
   const c = ses.camp!;
   if (c.player.summon) return applySummonEncounter(c.player, c.player.summon.animal);
   const animal = rollSummonAnimal(ses.rng, data);
-  await bigWheel(slot, S.roulettes.summonAnimal, rollSlices(animal, (id) => S.summons[id]!.name), animal.index);
+  const winner = await bigWheel(slot, S.roulettes.summonAnimal,
+    rollSlices(animal, (id) => S.summons[id]!.name, undefined, (id) => SUMMON_ICONS[id])
+      .map((slice, i) => ({ ...slice, detail: S.summons[animal.slices[i]!.value]?.desc })), animal.index);
+  onWinner?.(winner);
   // Roleta enxuto: a invocação é uma relíquia (o contrato do animal).
   const step = applySummonEncounter(c.player, animal.value);
   const contract = contractFor(animal.value, rdata);

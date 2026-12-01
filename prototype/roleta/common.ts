@@ -126,10 +126,10 @@ export function effectMood(e: ProgressEffect): Mood {
 }
 
 /** Mostra o efeito de um passo no fim de `container`, com o som do resultado. */
-export function showEffect(container: HTMLElement, e: ProgressEffect) {
-  container.insertAdjacentHTML('beforeend', `<div class="effect pop">${effectText(e)}${effectCompare(e)}</div>`);
+export function showEffect(container: HTMLElement, e: ProgressEffect, text = effectText(e)) {
+  container.insertAdjacentHTML('beforeend', `<div class="effect pop">${text}${effectCompare(e)}</div>`);
   mood(effectMood(e));
-  revealAboveCta(container);
+  if (!container.closest('.arcade-pilot')) revealAboveCta(container);
 }
 
 /**
@@ -239,19 +239,24 @@ export function effectText(e: ProgressEffect): string {
       return E.guruPremium(name, e.techniqueId ? roman(e.level) : '');
     }
     case 'levelUp': {
-      const lines = [E.levelUp(e.level, e.hp, e.chakra)];
-      if (e.learned.length) lines.push(E.learnedAtLevel(e.learned.map(techName).join(', ')));
-      if (e.upgrades > 0) lines.push(E.levelUpgrade);
-      const stages = data.balance.dojutsu.sharingan.stages;
-      const evolved = stages.findIndex((st) => st.minLevel === e.level);
-      if (ses.camp?.player.dojutsu === 'sharingan' && evolved > 0) lines.push(E.sharinganEvolved(evolved + 1));
-      return lines.join(' ');
+      return [E.levelUp(e.level, e.hp, e.chakra), ...levelNotes(e).map((note) => note.text)].join(' ');
     }
     case 'summonLearned':
       return E.summonLearned(S.summons[e.animal]!.name);
     case 'summonLevel':
       return E.summonLevel(S.summons[e.animal]!.name, e.level);
   }
+}
+
+export function levelNotes(e: Extract<ProgressEffect, { kind: 'levelUp' }>): { icon: string; text: string }[] {
+  const notes: { icon: string; text: string }[] = [];
+  if (e.learned.length) notes.push({ icon: 'scroll', text: S.effects.learnedAtLevel(e.learned.map(techName).join(', ')) });
+  if (e.upgrades > 0) notes.push({ icon: 'advantage', text: S.effects.levelUpgrade });
+  const evolved = data.balance.dojutsu.sharingan.stages.findIndex((stage) => stage.minLevel === e.level);
+  if (ses.camp?.player.dojutsu === 'sharingan' && evolved > 0) {
+    notes.push({ icon: 'sharingan', text: S.effects.sharinganEvolved(evolved + 1) });
+  }
+  return notes;
 }
 
 // ---------------------------------------------------------------------------
@@ -542,10 +547,11 @@ export function playerPanel(p: PlayerState, mods: NextFightMods = NO_MODS): stri
 export const SUMMON_ICONS: Record<SummonAnimal, string> = { toad: 'toad', snake: 'snake', slug: 'slug' };
 
 /** Bolsa ninja agrupada por categoria (só agrupa o que já existe): equipamento, consumíveis, pergaminhos e moedas. */
-export function bagSlots(p: PlayerState): string {
+export function bagSlots(p: PlayerState, compact = false): string {
   const B = S.bag;
   const slot = (ico: string, name: string, desc: string, qty: string) =>
-    `<li class="slot slot-${ico}"${tip(name, desc)}><i>${icon(ico)}</i><b>${name}</b>${qty ? `<em>${qty}</em>` : ''}<small>${desc}</small></li>`;
+    compact ? `<span class="tip-line">${name}${qty ? ` · ${qty}` : ''}</span>`
+      : `<li class="slot slot-${ico}"${tip(name, desc)}><i>${icon(ico)}</i><b>${name}</b>${qty ? `<em>${qty}</em>` : ''}<small>${desc}</small></li>`;
   const gear: string[] = [];
   const consumables: string[] = [];
   const scrolls: string[] = [];
@@ -579,6 +585,7 @@ export function bagSlots(p: PlayerState): string {
     { kanji: '巻', name: C.scrolls, items: scrolls },
     { kanji: '金', name: C.coins, items: coins },
   ].filter((g) => g.items.length);
+  if (compact) return groups.flatMap((group) => group.items).join('') || S.ui.bagEmpty;
   if (!groups.length) return `<ul class="bag"><li class="slot empty"><span>${S.ui.bagEmpty}</span></li></ul>`;
   return groups
     .map((g) => `<div class="bag-group"><h4 class="bag-cat"><span class="kanji" aria-hidden="true">${g.kanji}</span>${g.name}<small>${g.items.length}</small></h4><ul class="bag">${g.items.join('')}</ul></div>`)
@@ -665,7 +672,7 @@ export function openSheet() {
   if (document.querySelector('.sheet-wrap')) return;
   if (ses.jornadaSheet) return ses.jornadaSheet();
   if (!ses.camp) return;
-  const overlay = h(`<div class="sheet-wrap" role="dialog" aria-label="${S.ui.sheet}">
+  const overlay = h(`<div class="sheet-wrap${document.querySelector('#screen > .arcade-pilot') ? ' rpilot-sheet' : ''}" role="dialog" aria-label="${S.ui.sheet}">
     <div class="scroll">
       <div class="rod"></div>
       ${sheetHtml(ses.camp)}
@@ -720,18 +727,11 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
     <div class="rpilot-tools">
       ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
       ${roletaRelicBar(p)}
-      <button class="btn rpilot-tool" data-sheet aria-label="${S.ui.bag}"${tip(S.ui.bag, '')}>${icon('bag')}</button>
+      <button class="btn rpilot-tool" data-sheet data-branch-action aria-label="${S.ui.bag}"${tip(S.ui.bag, bagSlots(p, true))}>${icon('bag')}</button>
       ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
   </section>`;
-}
-
-/** Dado entre duas estações, com o estado do evento no texto da dica. */
-export function pilotEventMark(name?: string): string {
-  const { eventRow, eventPending } = S.roleta.run;
-  const event = name ?? eventPending;
-  return `<span class="rpilot-event-mark${name ? ' done' : ''}"${tip(eventRow, esc(event))}>${icon('dice')}<span class="sr-only">${esc(`${eventRow}: ${event}`)}</span></span>`;
 }
 
 /** O mapa e a roda pré-luta compartilham o mesmo anel e a mesma arte de categoria. */
@@ -751,22 +751,41 @@ export function pilotArena(run?: RRun): string {
       const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
+      const event = done || current ? `<span class="tip-line">${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}</span>` : '';
       const emblem = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' }[cat];
       return `<li class="rpilot-stop">
-        ${pilotEventMark(entry?.event)}
-        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items)}>
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items + event)}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
-          <span class="sr-only">${esc(title)}. ${items}</span>
+          ${event ? `<span class="rpilot-event-mark${entry?.event ? ' done' : ''}" aria-hidden="true">${icon('dice')}</span>` : ''}
+          <span class="rpilot-station-label" aria-hidden="true">${RR.categories[cat]}</span>
+          <span class="sr-only">${esc(title)}</span>
         </span>
       </li>`;
     }).join('')}</ol>
   </div>`;
 }
 
+/** A próxima peça só entra depois que o disco e sua legenda saem juntos. */
+export async function clearPilotWheel(slot: HTMLElement): Promise<void> {
+  const box = slot.querySelector<HTMLElement>(':scope > .wheel-box:has(.wheel-block)');
+  if (!box || !slot.closest('.arcade-pilot')) return;
+  box.inert = true;
+  if (!ses.settings.instant && !prefersStill()) {
+    box.classList.add('rpilot-wheel-exit');
+    await Promise.allSettled(box.getAnimations().map((animation) => animation.finished));
+  }
+  box.remove();
+}
+
+export function pilotWinner(slice: WheelSlice): string {
+  return `<span class="rpilot-winner" style="--c:${slice.color}"><i>${slice.icon ?? icon('dice')}</i><b>${esc(slice.label)}</b></span>`;
+}
+
 /** Gira uma roleta grande dentro de `slot`: botão "Girar" (ou automático no modo instantâneo). */
-export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<void> {
+export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<WheelSlice> {
   const pilot = slot.closest('.arcade-pilot');
+  if (pilot) await clearPilotWheel(slot);
   const wheel = createWheel(slices, Boolean(pilot));
   if (pilot) {
     const arena = h(pilotArena(pilot.classList.contains('revent') ? getRun() : undefined));
@@ -774,7 +793,8 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
     arena.addEventListener('click', (event) => event.stopPropagation());
     wheel.el.querySelector('.wheel-wrap')!.prepend(arena);
   }
-  const box = h(`<div class="wheel-box"><h3>${title}</h3></div>`);
+  const titleMarkup = pilot?.classList.contains('revent') && title === S.roulettes.event ? '' : `<h3>${title}</h3>`;
+  const box = h(`<div class="wheel-box">${titleMarkup}</div>`);
   box.appendChild(wheel.el);
   slot.replaceChildren(box);
   if (!ses.settings.instant) {
@@ -794,6 +814,7 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
     stamp.textContent = slices[index]!.label;
     wheel.el.querySelector('.wheel-wrap')!.appendChild(stamp);
   }
+  return slices[index]!;
 }
 
 /**
@@ -805,13 +826,16 @@ export async function spinRoll<T extends string>(
   title: string,
   roll: () => Roll<T>,
   label: (id: T) => string,
+  iconName?: (id: T) => string,
+  onWinner?: (slice: WheelSlice) => void,
 ): Promise<Roll<T>> {
   const c = ses.camp!;
   let r = roll();
-  await bigWheel(slot, title, rollSlices(r, label), r.index);
+  let winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName), r.index);
   if (c.player.coins > 0) {
-    const material = slot.closest('.arcade-pilot') ? 'rpilot-card' : 'parchment';
-    const box = h(`<div class="result-card ${material}"><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
+    const pilot = slot.closest('.arcade-pilot');
+    await clearPilotWheel(slot);
+    const box = h(`<div class="result-card ${pilot ? 'rpilot-card rpilot-choice' : 'parchment'}"><p class="center">${pilot ? pilotWinner(winner) : `<b>${esc(label(r.value))}</b>`}</p><div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('coin')} ${S.ui.coinReroll(c.player.coins)}</button>
       <button class="btn primary" data-choice="keep">${S.ui.keepResult}</button></div></div>`);
     slot.appendChild(box);
@@ -820,20 +844,33 @@ export async function spinRoll<T extends string>(
     if (choice === 'reroll') {
       c.player = spendCoin(c.player);
       r = roll();
-      await bigWheel(slot, title, rollSlices(r, label), r.index);
+      winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName), r.index);
     }
   }
+  onWinner?.(winner);
   return r;
 }
 
+const ITEM_ICON: Record<string, string> = {
+  revive: 'willOfFire', ninjaTool: 'kunai', techniqueScroll: 'scroll', resistanceItem: 'barrier',
+  speedItem: 'dodge', xpScroll: 'navScroll', soldierPill: 'pill', medKit: 'kit', explosiveTag: 'tag',
+  smokeBomb: 'smoke', loadedCoin: 'coin', trainingWeights: 'weights',
+};
+
 /** Item da roleta de itens; os Pesos de treino perguntam se equipa. */
-export async function itemFlow(slot: HTMLElement): Promise<Step> {
+export async function itemFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice) => void): Promise<Step> {
   const c = ses.camp!;
-  const item = await spinRoll(slot, S.roulettes.item, () => rollItem(c.player, ses.rng, data), (id) => S.items[id]!);
+  const pilot = Boolean(slot.closest('.arcade-pilot'));
+  let winner: WheelSlice | undefined;
+  const item = await spinRoll(slot, S.roulettes.item, () => rollItem(c.player, ses.rng, data), (id) => S.items[id]!,
+    pilot ? (id) => ITEM_ICON[id] ?? 'item' : undefined, (slice) => {
+      winner = slice;
+      onWinner?.(slice);
+    });
   const step = applyItem(c.player, item.value, ses.rng, data);
   if (step.effect.kind !== 'trainingWeights') return step;
-  const material = slot.closest('.arcade-pilot') ? ' rpilot-card' : '';
-  const box = h(`<div class="result-card${material}"><p>${S.ui.weightsAsk}</p><div class="actions-row">
+  await clearPilotWheel(slot);
+  const box = h(`<div class="result-card${pilot ? ' rpilot-card rpilot-choice' : ''}">${pilot && winner ? pilotWinner(winner) : ''}<p>${S.ui.weightsAsk}</p><div class="actions-row">
     <button class="btn" data-choice="keep">${S.ui.weightsKeep}</button>
     <button class="btn primary" data-choice="equip">${S.ui.weightsEquip}</button></div></div>`);
   slot.appendChild(box);
@@ -842,11 +879,14 @@ export async function itemFlow(slot: HTMLElement): Promise<Step> {
   return choice === 'equip' ? { ...step, player: equipTrainingWeights(step.player, data) } : step;
 }
 
-export function rollSlices<T extends string>(roll: Roll<T>, label: (id: T) => string, color?: (id: T, i: number) => string) {
+export function rollSlices<T extends string>(
+  roll: Roll<T>, label: (id: T) => string, color?: (id: T, i: number) => string, iconName?: (id: T) => string,
+): WheelSlice[] {
   return roll.slices.map((s, i) => ({
     label: label(s.value),
     weight: s.weight,
     color: color ? color(s.value, i) : PALETTE[i % PALETTE.length]!,
+    icon: iconName ? icon(iconName(s.value)) : undefined,
   }));
 }
 

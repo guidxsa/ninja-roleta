@@ -28,6 +28,7 @@ const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
 // Ícones (24×24). `currentColor` herda a cor do componente.
 
 const ICONS: Record<string, string> = {
+  akatsuki: '<path d="M7 17a4 4 0 0 1-.7-8 5.8 5.8 0 0 1 11.1.2A4 4 0 0 1 17 17h-4.5c-2.4 0-2.8-3.4-.6-3.9 1.2-.3 2 .5 2 1.3M7 17h1.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   house: '<path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   fortuneWheel: '<path d="M12 2a10 10 0 1 0 .01 0M12 2v20M2 12h20M5 5l14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   navScroll: '<path d="M7 3h12a2 2 0 0 1 0 4h-2M17 5v13a3 3 0 0 1-3 3H5a2 2 0 0 1 0-4h9M7 17V5a2 2 0 0 1 2-2m1 5h4m-4 4h4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
