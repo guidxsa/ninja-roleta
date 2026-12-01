@@ -1,8 +1,4 @@
 /* Ajustes da leitura em tamanho real */
-.rwheel .wheel-wrap::after {
-  border-radius: 50%;
-  mask: radial-gradient(circle, #000 64%, transparent 70%);
-}
 .rrelic #results .jrcard::before {
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sh-papel-1) 14%, transparent) 55%, color-mix(in srgb, var(--sh-terra-8) 50%, transparent) 100%), var(--shinobi-paper);
 }
@@ -10,12 +6,6 @@
   mask: radial-gradient(ellipse farthest-side at center, #000 69%, transparent 100%);
   background-blend-mode: multiply;
 }
-.rwheel.rrelic:has(.rside .sticky-cta) > .rside {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-
 .gate .gate-banner .gate-head::before,
 .gate .gate-banner .gate-quote,
 .gate .desk-pin {
@@ -166,13 +156,7 @@
     height: 27px;
     width: 27px;
   }
-  .rrelic #results .jrcard {
-    padding: 10px;
-    min-height: 0;
-  }
-  .rrelic .jrcard[data-relic='kakashiBell'] .jrcard-ico {
-    height: clamp(93px, 15vh, 149px);
-  }
+
 }
 .branch-pattern {
   left: 0;

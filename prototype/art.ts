@@ -292,9 +292,9 @@ export const SCENE_ART: Record<string, SceneArt> = {
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
   // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
   'caminho-ninja': { focus: [62, 45] },
-  // Vistas noturnas da barraca do Arcade, com foco também para o recorte baixo no celular.
-  'roleta-genin': { focus: [50, 54] },
-  'roleta-chunin': { focus: [50, 47] },
+  // Vistas da barraca em página inteira: o recorte vertical mantém os troncos, o pavilhão e a cachoeira.
+  'roleta-genin': { focus: [54, 55] },
+  'roleta-chunin': { focus: [50, 50] },
   'roleta-jounin': { focus: [50, 52] },
   'roleta-boss': { file: 'roleta-chefe', focus: [50, 46] },
 };

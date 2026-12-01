@@ -1,16 +1,26 @@
 /* Run do Arcade (docs/visual/run-arcade.md). */
+body main#screen:has(> .arcade-stage) {
+  display: flex;
+  flex-direction: column;
+  max-width: var(--shell-max);
+  min-height: 0;
+  padding: 0;
+}
 
-/* A mesma moldura de madeira separa a vista da barraca dos painéis de papel. */
-:is(.rstage-box, .rmap-scene, .rend-stage) {
-  --post: clamp(var(--sp-2), 1.6vw, var(--sp-6));
-  --canopy: clamp(var(--sp-5), 10vw, var(--sp-6) * 2);
-  --counter: var(--sp-4);
+.arcade-stage {
+  --arcade-night: var(--sh-noite-1);
+  --post: clamp(var(--sp-2), 1.75vw, var(--sp-6));
+  --canopy: clamp(var(--sp-5), 7vw, calc(2.45 * var(--sp-6)));
+  --counter: clamp(var(--sp-3), 3vh, var(--sp-6));
+  --arcade-inset: max(calc(var(--post) + var(--sp-2)), (100% - var(--col-max)) / 2);
+  --arcade-wheel-diameter: min(47svh, 368px);
   position: relative;
   isolation: isolate;
-  padding: calc(var(--canopy) + var(--sp-2)) calc(var(--post) + var(--sp-2)) calc(var(--counter) + var(--sp-2));
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: calc(var(--canopy) + var(--sp-3)) var(--arcade-inset) calc(var(--counter) + var(--sp-3));
+  gap: var(--gap);
 }
-.rstage-box, .rmap-scene { display: grid; }
-.rstage-box { place-items: start center; }
 .rstage {
   display: block;
   position: absolute;
@@ -18,41 +28,65 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: var(--shinobi-stage);
+  background: var(--arcade-night);
 }
-.rstage:not(:has(.scene-media)) { background: url('img/cenas/noite.jpg') center 53% / cover no-repeat var(--shinobi-stage); }
+.rstage:not(:has(.scene-media)) { background: url('img/cenas/noite.jpg') center 53% / cover no-repeat var(--arcade-night); }
 .rstage .scene-media, .rstage :is(img, video) { display: block; width: 100%; height: 100%; }
 .rstage :is(img, video) { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
-.rstage::before, .rstage::after, .rstage .festival-lamp {
+.rstage::before, .rstage::after {
   content: '';
   position: absolute;
   inset: 0;
+  pointer-events: none;
 }
 .rstage::before {
+  box-shadow: inset 0 0 var(--sp-6) var(--arcade-night);
   background:
     url('img/shinobi/balcao.png') center bottom / 100% var(--counter) no-repeat,
     url('img/shinobi/pilar.png') left / var(--post) 100% no-repeat,
     url('img/shinobi/pilar.png') right / var(--post) 100% no-repeat;
 }
 .rstage::after {
+  bottom: auto;
   height: var(--canopy);
-  background: url('img/shinobi/cortina.png') center / 100% 100% no-repeat;
+  background: url('img/shinobi/cortina.png') center top / max(100%, 370px) 100% no-repeat;
+  mask-image: linear-gradient(var(--ink) 65%, transparent);
 }
-.rstage .festival-lamp { z-index: 1; }
-.rstage .festival-lamp::before,
-.rstage .festival-lamp::after {
+.arcade-stage > h2, .rrelic-head {
+  position: relative;
+  isolation: isolate;
+  align-self: center;
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: var(--sp-2) var(--sp-4);
+  color: var(--text);
+  font-size: clamp(var(--fs-2xl), 2.2vw, var(--fs-4xl));
+  text-shadow: none;
+}
+.arcade-stage > h2::before, .rrelic-head::before {
   content: '';
   position: absolute;
-  top: var(--sp-1);
-  width: calc(var(--canopy) * .48);
-  height: var(--canopy);
-  background: center / contain no-repeat;
-  clip-path: ellipse(49% 49% at 50% 50%);
+  inset: 0;
+  z-index: -1;
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  background: var(--grain), var(--arcade-night);
+  box-shadow: inset 0 0 0 1px var(--gold-deep);
 }
-.rstage .festival-lamp::before { left: var(--post); background-image: url('img/shinobi/lanterna-e.png'); }
-.rstage .festival-lamp::after { right: var(--post); background-image: url('img/shinobi/lanterna-d.png'); }
-.rstage-box > #slot { width: min(100%, 620px); min-width: 0; }
-.rorigin.rolled .rstage-box, .rchest-stage { min-height: clamp(128px, 25vw, 220px); }
+.arcade-stage > h2::after, .screen > .rrelic-head > h2::after { display: none; }
+.rrelic-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.rrelic-head > h2 { margin: 0; font-size: inherit; text-shadow: none; }
+.arcade-stage .chip { background: var(--surface-2); }
+.arcade-stage .parchment .chip { background: var(--paper-2); }
+.rstage-box { min-width: 0; }
+.rstage-box > #slot { width: 100%; min-width: 0; }
 .rstage-box .stage-stamp b {
   padding: var(--sp-1) var(--sp-3);
   background: var(--shinobi-paper);
@@ -60,6 +94,34 @@
   font: 700 var(--fs-3xl)/1.2 var(--font-hand);
   text-shadow: none;
 }
+.rstage-box .stage-stamp .seal {
+  box-shadow: var(--sp-1) var(--sp-2) 0 var(--paper-ink);
+}
+.rstage-box .wheel-box > p {
+  margin-block-start: 0;
+  color: var(--text);
+}
+.rside :is(#cta, #results, #detail):empty { display: none; }
+.rside .effect, .rstage-box > #slot > .effect {
+  background: var(--shinobi-paper);
+  color: var(--paper-ink);
+  border-color: var(--shinobi-edge);
+}
+.rside .effect .compare :is(.was, .now) { color: var(--paper-ink); background: none; border-color: var(--shinobi-edge); }
+.rreward #results > * + * { margin-block-start: var(--sp-2); }
+.arcade-stage .sticky-cta .btn.big { min-width: 0; text-wrap: balance; }
+.arcade-stage .rsheet-open { display: none; }
+.rorigin #origin-chips {
+  min-width: 0;
+  min-height: var(--sp-6);
+  margin: 0;
+  align-items: center;
+  flex-wrap: nowrap;
+  justify-content: safe center;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.rorigin #origin-chips > * { flex: none; }
 
 /* Ficha em papel pautado. As barras deixam os valores na tinta do papel. */
 .rsheet-panel.player-panel {
@@ -134,7 +196,6 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
 .player-panel .tc-txt b { font-size: var(--fs-md); }
 .player-panel .jrbar { flex-wrap: wrap; }
 .rmap-fold-title { display: none; }
-.rmap-me > p { color: var(--text); font-size: var(--fs-sm); }
 
 /* Trilha: "Evento" e "Confronto" saem da vista (o ícone diz o tipo) e ficam para o leitor de tela. */
 .rtrail .rtag {
@@ -151,8 +212,6 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
 .rtrail .rrow.fight b { font-size: var(--fs-md); }
 .rtrail .rrow.fight small:not(.rtag) { color: var(--text); font-size: var(--fs-sm); }
 .rtrail .rstep.todo { opacity: 1; }
-.rmap-scene { justify-items: center; place-content: center; grid-template-columns: minmax(0, 1fr); }
-.rmap-foe { align-items: center; min-width: 0; width: 100%; }
 .rmap-foe .villain-card { --fill: var(--surface); filter: none; }
 .rmap-foe .villain-card :is(.chip, .stat-pill) { color: var(--text); font-size: var(--fs-xs); }
 .rmap-foe .villain-card .name { overflow-wrap: anywhere; }
@@ -181,10 +240,6 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
   border: 0;
 }
 
-.rend-stage { width: 100%; min-width: 0; }
-.rend-crest { position: relative; display: grid; place-items: center; margin-inline: var(--sp-5); }
-.rend-crest > .ico { width: clamp(64px, 8vw, 104px); height: auto; color: var(--gold-2); }
-.rend-stage .end-stamp { right: calc(-1 * var(--sp-4)); bottom: calc(-1 * var(--sp-2)); }
 .rend-decision {
   margin: 0;
   padding: var(--sp-2) var(--sp-3);
@@ -222,117 +277,242 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
+/* As peças de leitura cobrem a arte com os próprios materiais. */
+.rmap-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  width: fit-content;
+  padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1);
+  color: var(--paper-ink);
+  background: var(--shinobi-paper);
+  font: 700 var(--fs-xl)/1.15 var(--font-hand);
+}
+.rmap-cap .seal { --s: var(--sp-5); }
+.rmap-foe { display: grid; justify-items: start; gap: var(--sp-2); }
+.rmap-foe .foes { width: 100%; }
+:is(.rmap, .rend) .rtrail {
+  padding-block: var(--sp-2);
+  padding-inline-end: var(--sp-2);
+  background: var(--grain), var(--arcade-night);
+  border: 1px solid var(--gold-deep);
+  box-shadow: var(--sp-1) var(--sp-1) 0 var(--paper-ink);
+}
+.rmap .rmap-me > p {
+  margin: 0;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--arcade-night);
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.rmap .rabandon {
+  width: fit-content;
+  margin: 0 0 0 auto;
+  background: var(--surface);
+}
+.rmap .rabandon:hover { background: var(--accent); }
+.rend .rend-l {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+}
+.rend .rend-l > h2 {
+  margin: 0;
+  color: var(--primary-deep);
+  font: 700 var(--fs-4xl)/1.1 var(--font-hand);
+  text-shadow: none;
+}
+.rend-l > p, .rend-l .muted { color: var(--paper-ink); }
+.rend-l > p { margin: 0; }
+.rend-l .jrecord { color: var(--paper-ink); background: var(--sh-ouro-3); }
+.rend-l .rend-stage { margin: 0; }
+.rend-l .rend-crest {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap);
+  margin: 0;
+}
+.rend-crest > .ico { width: clamp(64px, 8vw, 104px); height: auto; color: var(--wood); }
+.rend .rend-stage .end-stamp {
+  --s: clamp(var(--sp-6), 7vh, calc(2.15 * var(--sp-6)));
+  position: static;
+}
+.rend .rend-crest .portrait { width: clamp(56px, 11vh, 108px); height: auto; }
+.rchest-choices { display: grid; gap: var(--gap); }
+.rchest .jrboss-row { width: min(100%, calc(1040 * var(--ui-unit))); margin: 0 auto; }
+.rchest .jrboss-opt { overflow-wrap: anywhere; }
+.rchest .jrboss-opt::before { box-shadow: inset 0 0 0 1px var(--shinobi-edge); }
+
 @media (min-width: 900px) and (min-height: 560px) {
-  .rstage-box { rotate: none; }
-  .rstage-box > #slot { grid-row: 1; min-height: 0; }
-  .rmap-sheet { display: block; }
-  .rmap-foe { width: min(100%, 460px); }
-  .rmap-foe .villain-card .portrait { width: clamp(64px, 7vw, 112px); height: auto; }
-
-  /* O lugar da roda não muda entre o primeiro sorteio e os desdobramentos do evento. */
-  .rwheel.revent > .rstage-box { grid-column: 1; grid-row: 2 / span 2; }
-  .rwheel.revent .wheel-wrap { width: min(95%, 37vh, 372px); margin-block: var(--sp-3); }
-  .rwheel:not(.rorigin):has(.rside .sticky-cta) > .rstage-box::after { display: none; }
-  .rwheel.revent > .rside,
-  .rwheel.revent:has(.rside .sticky-cta) > .rside {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    align-self: center;
-    justify-self: stretch;
-    width: auto;
-    margin: 0;
-    padding: var(--sp-1);
-    background: none;
-    border: 0;
-    box-shadow: none;
-    animation: none;
-  }
-  .rwheel:not(.rorigin):has(#slot .stage-stamp) .rstage-box { place-content: center; grid-template-columns: minmax(0, 1fr); }
-  .rorigin.rolled .rstage-box { align-content: center; }
-  .rorigin.rolled > .rside { align-self: stretch; min-height: 0; overflow: hidden; }
-  .rorigin.rolled #ohud { min-height: 0; overflow: auto; }
-  .rorigin.rolled #after { flex: none; }
-
-  .rend {
+  body:has(main > .arcade-stage) { height: max(100dvh, var(--floor-h)); }
+  .arcade-stage {
+    --arcade-inset: max(calc(var(--post) + var(--gap)), (100% - 1420 * var(--ui-unit)) / 2);
+    --arcade-wheel-diameter: clamp(220px, 45dvh, calc(460 * var(--ui-unit)));
     display: grid;
-    width: 100%;
-    max-width: 1400px;
-    margin-inline: auto;
-    grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr);
-    grid-template-areas: 'summary trail' 'actions actions';
-    grid-template-rows: minmax(0, 1fr) auto;
+    flex: 1 1 0;
+    min-height: 0;
     gap: var(--gap) var(--gap-lg);
   }
-  .rend:has(.rend-decision) {
-    grid-template-areas: 'summary trail' 'decision decision' 'actions actions';
-    grid-template-rows: minmax(0, 1fr) auto auto;
+  .arcade-stage .sticky-cta {
+    position: static;
+    display: flex;
+    gap: var(--gap);
+    padding: 0;
+    background: none;
   }
-  .rend-main, .rend-r {
+  .rwheel {
+    --sorteio-cols: minmax(0, 1.05fr) minmax(0, .95fr);
+    grid-template: 'titulo titulo' auto 'peca resultado' minmax(0, 1fr) / var(--sorteio-cols);
+  }
+  .rwheel > :is(h2, #origin-chips, .rrelic-head) { grid-area: titulo; }
+  .rwheel > .rstage-box { grid-area: peca; min-height: 0; }
+  .rwheel > .rside {
+    grid-area: resultado;
+    display: grid;
+    align-content: start;
+    gap: var(--gap);
+    justify-self: center;
+    align-self: center;
+    width: min(100%, calc(540 * var(--ui-unit)));
+    max-height: 100%;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: var(--sp-1) var(--sp-2) var(--sp-2) var(--sp-1);
+  }
+  .rwheel:not(.rorigin):has(.wheel-wrap) > .rside {
+    /* O resultado se alinha ao disco. A legenda embaixo pode mudar de altura a cada sorteio. */
+    align-self: start;
+    align-content: safe center;
+    min-block-size: min(100%, calc(var(--arcade-wheel-diameter) + 3.25 * var(--sp-6)));
+  }
+  .rwheel .sticky-cta .big { flex: 1; }
+  .rwheel .rsheet-open { display: inline-flex; align-items: center; gap: var(--sp-1); }
+  .rwheel .rstage-box {
+    display: grid;
+    place-items: start center;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: var(--sp-1) var(--sp-2) var(--sp-2);
+  }
+  .rwheel #slot { width: min(100%, calc(620 * var(--ui-unit))); }
+  .rreward > .rstage-box, .revent:has(.hands) > .rstage-box { align-items: center; }
+  .rwheel .stage-stamp .seal { --s: clamp(108px, 22vh, calc(188 * var(--ui-unit))); }
+  .rwheel .btn.hand { min-height: clamp(104px, 17vh, 172px); }
+  .rwheel .btn.hand .ico { width: clamp(44px, 8vh, 80px); height: auto; }
+  .rwheel .wheel-box > button.spin { width: min(100%, 260px); }
+  .rorigin:not(.rolled) > .rstage-box { grid-column: 1 / -1; }
+  .rorigin:not(.rolled) > .rside { display: none; }
+  .rorigin #slot { width: 100%; }
+  .rorigin:not(.rolled) .wheel-box:has(.wheel-block) {
+    display: grid;
+    grid-template-columns: var(--sorteio-cols);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--gap-lg);
+    align-items: start;
+  }
+  .rorigin:not(.rolled) .wheel-box > h3 { grid-area: 1 / 1; }
+  .rorigin:not(.rolled) .wheel-block { display: contents; }
+  .rorigin:not(.rolled) .wheel-wrap { grid-area: 2 / 1 / span 2; margin-block-start: var(--sp-3); }
+  .rorigin:not(.rolled) .legend {
+    grid-area: 2 / 2;
+    place-self: center;
+    width: min(100%, calc(500 * var(--ui-unit)));
+  }
+  .rorigin:not(.rolled) .wheel-box > button.spin { grid-area: 3 / 2; }
+  .rorigin.rolled > .rside { align-self: start; margin-block: var(--sp-4); }
+  .rrelic #results .jrcard { min-height: min(31vh, calc(320 * var(--ui-unit))); }
+
+  .rmap {
+    grid-template:
+      'titulo titulo titulo' auto
+      'ficha trilha proximo' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, .95fr);
+  }
+  .rmap > h2 { grid-area: titulo; }
+  .rmap-me { grid-area: ficha; }
+  .rmap-trail { grid-area: trilha; }
+  .rmap-next { grid-area: proximo; }
+  :is(.rmap-me, .rmap-trail, .rmap-next, .rend-main, .rend-r) {
     min-height: 0;
     overflow: auto;
-    padding: 0 var(--sp-1) var(--sp-1) 0;
     scrollbar-width: thin;
     scrollbar-color: var(--line-strong) transparent;
+    padding: var(--sp-1) var(--sp-2) var(--sp-2) var(--sp-1);
   }
-  .rend-main { grid-area: summary; display: grid; align-content: start; gap: var(--gap); }
-  .rend-r { grid-area: trail; display: block; }
-  .rend-decision { grid-area: decision; justify-self: center; }
-  .rend > .sticky-cta {
-    grid-area: actions;
-    position: static;
-    background: none;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    gap: var(--gap);
+  .rmap-me, .rmap-next, .rend-main { display: grid; align-content: start; gap: var(--gap); }
+  .rmap-foe .foe-head { display: grid; justify-items: center; }
+  .rmap-foe .foe-id { width: 100%; }
+  .rmap-foe .villain-card .portrait {
+    width: min(70%, clamp(112px, 20vh, calc(184 * var(--ui-unit))));
+    height: auto;
   }
-  .rend > .sticky-cta .btn { flex: 0 1 280px; }
-  /* Relatório da run em papel, com o carimbo na barraca. */
-  .rend-l {
-    display: grid;
-    gap: var(--sp-2);
-    padding: var(--sp-3);
-    background: var(--grain-dark), var(--sh-papel-5);
-    color: var(--paper-ink);
-    box-shadow: 4px 6px 0 var(--shadow-soft);
-  }
-  .rend .rend-l > h2 { margin: 0; color: var(--primary); font: 400 clamp(var(--fs-4xl), 2.6vw, var(--fs-6xl)) / 1.1 var(--font-display); text-shadow: none; }
-  .rend-l > p, .rend-l .muted { color: var(--paper-ink); }
-  .rend-l > p { margin: 0; }
-  .rend-l .jrecord { color: var(--paper-ink); background: var(--sh-ouro-3); }
-  .rend-l .end-seal { margin: 0; --canopy: clamp(var(--sp-5), 4vw, calc(1.5 * var(--sp-6))); }
-  .rend-l .end-stamp { --s: clamp(46px, 4vw, 62px); }
 
-  .screen.rchest {
-    display: grid;
-    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
-    grid-template-areas: 'title title' 'view options' 'view actions';
-    gap: var(--gap-lg);
+  .rend {
+    grid-template:
+      'relatorio trilha' minmax(0, 1fr)
+      'decisao decisao' auto
+      'acoes acoes' auto
+      / minmax(0, 1fr) minmax(0, 1.05fr);
   }
-  .rchest > h2 { grid-area: title; }
-  .rchest-stage { grid-area: view; }
-  .rchest .jrboss-row { grid-area: options; margin: 0; }
-  .rchest .sticky-cta { grid-area: actions; }
+  .rend:not(:has(.rend-decision)) { row-gap: 0; }
+  .rend-main { grid-area: relatorio; }
+  .rend-r { grid-area: trilha; }
+  .rend-decision { grid-area: decisao; justify-self: center; }
+  .rend > .sticky-cta { grid-area: acoes; justify-content: center; margin-block-start: var(--gap); }
+  .rend > .sticky-cta .btn { flex: 0 1 280px; }
+  .screen.rchest {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .rchest .jrboss-row { gap: var(--gap-lg); }
+  .rchest .jrboss-opt { justify-content: center; min-height: clamp(170px, 26vh, calc(236 * var(--ui-unit))); }
+  .rchest .sticky-cta { justify-content: center; }
+  .rchest .sticky-cta .btn { flex: 0 1 380px; }
+}
+
+@media (min-width: 900px) and (min-height: 560px) and (max-height: 760px) {
+  .rwheel { --arcade-wheel-diameter: 37dvh; }
+  .rwheel .wheel-block:not(.lineage-wheel) .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rwheel .legend { padding-block: var(--sp-1); }
 }
 
 @media (max-width: 899px), (max-height: 559px) {
-  .rwheel .wheel-wrap { width: min(100%, 37vh, 350px); margin: var(--sp-3) auto; }
-  .rmap-trail { display: flex; flex-direction: column; gap: var(--gap); }
-  .rmap-scene { order: -1; gap: var(--sp-2); padding: 0; }
-  .rmap-scene .rmap-art { position: relative; z-index: 0; width: 100%; height: clamp(128px, 25vw, 220px); }
-  .rmap-foe { display: flex; flex-direction: column; gap: var(--sp-2); align-items: start; }
-  .rmap-cap { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); background: var(--paper); color: var(--paper-ink); font: 700 var(--fs-md)/1 var(--font-hand); }
-  .rmap-cap .seal { --s: 24px; }
-  .rmap .rmap-sheet { display: block; }
-  .rmap .rsheet-attrs { display: none; }
-  .rmap .rmap-me > p { display: none; }
-  .rend-stage { margin-block: 0 var(--sp-2); }
-  .rend-main > .player-panel { order: 1; }
-  .rend-decision { order: 2; }
-  .rend > .sticky-cta { order: 3; }
+  .rwheel { overflow-x: clip; }
+  .rside, .rside > #cta, .rmap-next, .rend-main { display: contents; }
+  .arcade-stage .sticky-cta { background: linear-gradient(transparent, var(--arcade-night) var(--sp-3)); }
+  .rwheel .sticky-cta { display: flex; gap: var(--sp-2); }
+  .rwheel .sticky-cta .btn.big { flex: 1; }
+  .rrelic .rsheet-open { display: inline-flex; align-items: center; gap: var(--sp-1); }
+  .rrelic #results .jrcard { padding: var(--sp-3) var(--sp-4); }
+  .rrelic .jrcard[data-relic='kakashiBell'] .jrcard-ico { height: clamp(90px, 15vh, 150px); }
+  .rorigin #slot.done { display: none; }
+  .rorigin.rolled #origin-chips { margin-block: var(--sp-5) var(--sp-2); }
+  .rorigin.rolled .rstage-box { display: none; }
+  .rmap .rmap-scene { order: 1; }
+  .rmap .rmap-trail { order: 2; }
+  .rmap .rmap-me { order: 3; }
+  .rmap .sticky-cta { order: 4; }
+  .rmap .rmap-quit { order: 5; }
+  .rmap .rsheet-attrs, .rmap .rmap-me > p { display: none; }
+  .rend-r { order: 1; }
+  .rend-main > .rsheet-panel { order: 2; }
+  .rend-decision { order: 3; }
+  .rend > .sticky-cta { order: 4; }
 }
 
 @media (max-width: 599px) {
+  .rstage .scene-media {
+    height: min(84svh, 640px);
+    mask-image: linear-gradient(var(--ink) 45%, transparent);
+  }
+  .revent > h2 {
+    /* O nome revelado pode ocupar duas linhas. As duas já têm espaço antes de girar. */
+    display: grid;
+    place-items: center;
+    min-height: calc(2.3 * var(--fs-2xl) + 2 * var(--sp-2));
+  }
   .rchest .jrboss-row { grid-template-columns: minmax(0, 1fr); }
   .rchest .jrboss-opt {
     display: grid;

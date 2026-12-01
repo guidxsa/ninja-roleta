@@ -21,9 +21,10 @@ export interface Wheel {
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const SIZE = 300;
-const R = 140;
+const R = 130;
 const C = SIZE / 2;
 const HUB = 20;
+let wheelCount = 0;
 /** Rótulo: da borda (R − LABEL_PAD) até perto do centro (HUB + LABEL_PAD). */
 const LABEL_PAD = 8;
 const LABEL_LEN = R - HUB - LABEL_PAD * 2;
@@ -75,6 +76,15 @@ function writeLabel(text: SVGTextElement, x: number, { lines, font }: LabelFit):
 function point(angleDeg: number, radius: number): [number, number] {
   const a = (angleDeg * Math.PI) / 180;
   return [C + radius * Math.sin(a), C - radius * Math.cos(a)];
+}
+
+function wheelCircle(radius: number, name: string, x = C, y = C): SVGCircleElement {
+  const circle = document.createElementNS(SVG_NS, 'circle');
+  circle.setAttribute('cx', String(x));
+  circle.setAttribute('cy', String(y));
+  circle.setAttribute('r', String(radius));
+  circle.setAttribute('class', name);
+  return circle;
 }
 
 function arcPath(a0: number, a1: number): string {
@@ -162,12 +172,18 @@ export function createWheel(slices: WheelSlice[]): Wheel {
   const ranges = spans(slices);
   const paths: SVGElement[] = [];
   const labels: SliceLabel[] = [];
-  const rim = document.createElementNS(SVG_NS, 'circle');
-  rim.setAttribute('cx', `${C}`);
-  rim.setAttribute('cy', `${C}`);
-  rim.setAttribute('r', `${R + 6}`);
-  rim.setAttribute('class', 'rim');
-  svg.appendChild(rim);
+  const id = ++wheelCount;
+  const rim = wheelCircle(147, 'rim');
+  rim.style.fill = `url(#wheel-wood-${id})`;
+  svg.innerHTML = `<defs>
+    <pattern id="wheel-wood-${id}" width="56" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
+      <image href="img/shinobi/pilar.png" width="56" height="300" preserveAspectRatio="none"/>
+    </pattern>
+    <pattern id="wheel-paper-${id}" width="116" height="212" patternUnits="userSpaceOnUse">
+      <image href="img/shinobi/papel-continuo.png" width="116" height="212"/>
+    </pattern>
+  </defs>`;
+  svg.append(rim, wheelCircle(144, 'rim-inlay'), wheelCircle(138, 'rim-toolmark'), wheelCircle(R + 1, 'rim-lining'));
 
   slices.forEach((s, i) => {
     const [f0, f1] = ranges[i]!;
@@ -177,17 +193,18 @@ export function createWheel(slices: WheelSlice[]): Wheel {
     }
     let shape: SVGElement;
     if (f1 - f0 >= 0.9999) {
-      shape = document.createElementNS(SVG_NS, 'circle');
-      shape.setAttribute('cx', `${C}`);
-      shape.setAttribute('cy', `${C}`);
-      shape.setAttribute('r', `${R}`);
+      shape = wheelCircle(R, 'slice');
     } else {
       shape = document.createElementNS(SVG_NS, 'path');
       shape.setAttribute('d', arcPath(f0 * 360, f1 * 360));
     }
     shape.setAttribute('fill', s.color);
     shape.classList.add('slice');
-    svg.appendChild(shape);
+    const ink = sliceInk(s.color);
+    const grain = shape.cloneNode() as SVGElement;
+    grain.setAttribute('class', `slice-grain ${ink === '#fff' ? 'shade' : 'light'}`);
+    grain.setAttribute('fill', `url(#wheel-paper-${id})`);
+    svg.append(shape, grain);
     paths.push(shape);
 
     const span = (f1 - f0) * 360;
@@ -208,7 +225,7 @@ export function createWheel(slices: WheelSlice[]): Wheel {
       text.setAttribute('x', `${x}`);
       text.setAttribute('y', `${y}`);
       text.setAttribute('class', 'slice-label');
-      text.style.setProperty('--slice-ink', sliceInk(s.color));
+      text.style.setProperty('--slice-ink', ink);
       const label = { text, index: i, mid, x, y };
       labels.push(label);
       orientLabel(label, 0);
@@ -217,27 +234,18 @@ export function createWheel(slices: WheelSlice[]): Wheel {
     }
   });
 
-  // Hub com a espiral da folha.
-  const hub = document.createElementNS(SVG_NS, 'circle');
-  hub.setAttribute('cx', `${C}`);
-  hub.setAttribute('cy', `${C}`);
-  hub.setAttribute('r', `${HUB}`);
-  hub.setAttribute('class', 'hub');
-  svg.appendChild(hub);
+  // Eixo de latão, com a espiral gravada e dois rebites.
+  svg.append(wheelCircle(HUB + 1, 'hub-seat', C, C + 2), wheelCircle(HUB, 'hub'), wheelCircle(15, 'hub-inlay'));
   const leaf = document.createElementNS(SVG_NS, 'path');
   leaf.setAttribute('d', `M${C} ${C + 1}a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0`);
   leaf.setAttribute('class', 'hub-leaf');
   svg.appendChild(leaf);
+  svg.append(wheelCircle(1.4, 'hub-rivet', C - 11, C), wheelCircle(1.4, 'hub-rivet', C + 11, C));
   // Marcas na borda, a cada fatia.
   ranges.forEach(([f0, f1]) => {
     if (f1 - f0 <= 0 || f1 - f0 >= 0.9999) return;
-    const [x, y] = point(f0 * 360, R + 3);
-    const dot = document.createElementNS(SVG_NS, 'circle');
-    dot.setAttribute('cx', `${x}`);
-    dot.setAttribute('cy', `${y}`);
-    dot.setAttribute('r', '2.6');
-    dot.setAttribute('class', 'peg');
-    svg.appendChild(dot);
+    const [x, y] = point(f0 * 360, R + 11);
+    svg.append(wheelCircle(3.6, 'peg', x, y), wheelCircle(1.2, 'peg-head', x - .6, y - .6));
   });
 
   const pointer = document.createElement('div');
