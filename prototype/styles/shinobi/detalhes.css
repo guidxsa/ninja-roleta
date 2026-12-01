@@ -1,46 +1,5 @@
 /* Ajustes da leitura em tamanho real */
-:root {
-  --shinobi-booth-wash: linear-gradient(#13203699, #18232be8);
-  --shinobi-booth-view: url('img/cenas/noite.jpg');
-}
-:is(.rorigin, .rrelic) {
-  background-image:
-    url('img/shinobi/pilar.png'), url('img/shinobi/pilar.png'), url('img/shinobi/balcao.png'), var(--shinobi-booth-wash),
-    var(--shinobi-booth-view);
-}
-:is(.rorigin, .rrelic)::before {
-  background: url('img/shinobi/cortina.png') center top/100% 65% no-repeat;
-}
-:is(.rorigin, .rrelic)::after {
-  content: '';
-  position: absolute;
-  top: 1.7%;
-  right: var(--post);
-  height: clamp(52px, 12vh, 135px);
-  width: clamp(27px, 5.8vh, 72px);
-  z-index: -1;
-  background: url('img/shinobi/lanterna-d.png') center/100% 100% no-repeat;
-  clip-path: polygon(
-    40% 0,
-    56% 0,
-    58% 7%,
-    74% 11%,
-    91% 17%,
-    98% 31%,
-    99% 77%,
-    90% 89%,
-    69% 94%,
-    62% 100%,
-    38% 100%,
-    32% 94%,
-    13% 88%,
-    2% 74%,
-    0 29%,
-    10% 18%,
-    32% 10%
-  );
-}
-:is(.rorigin, .rrelic) .wheel-wrap::after {
+.rwheel .wheel-wrap::after {
   border-radius: 50%;
   mask: radial-gradient(circle, #000 64%, transparent 70%);
 }
@@ -56,13 +15,7 @@
   box-shadow: none;
   background: transparent;
 }
-.lineage-wheel .range-name {
-  font:
-    700 10px Georgia,
-    serif;
-  fill: var(--sh-tinta-5);
-  pointer-events: none;
-}
+
 .gate .gate-banner .gate-head::before,
 .gate .gate-banner .gate-quote,
 .gate .desk-pin {
@@ -280,38 +233,6 @@
     font: 700 10px/1 var(--font-hud);
     pointer-events: none;
   }
-}
-:is(.rorigin, .rrelic)::before {
-  background-size: 141% 75%;
-}
-:is(.rorigin, .rrelic) .festival-lamp {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  left: var(--post);
-  top: 2%;
-  height: clamp(51px, 11vh, 128px);
-  width: clamp(26px, 5.6vh, 70px);
-  background: url('img/shinobi/lanterna-e.png') center/100% 100% no-repeat;
-  clip-path: polygon(
-    40% 0,
-    56% 0,
-    58% 7%,
-    75% 11%,
-    91% 19%,
-    98% 32%,
-    99% 77%,
-    90% 89%,
-    69% 94%,
-    62% 100%,
-    38% 100%,
-    32% 94%,
-    13% 88%,
-    2% 74%,
-    0 29%,
-    10% 18%,
-    32% 10%
-  );
 }
 .gate .mode-txt small {
   background: linear-gradient(100deg, color-mix(in srgb, var(--sh-papel-3) 70%, transparent) 45%, transparent);

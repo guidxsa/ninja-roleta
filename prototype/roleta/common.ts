@@ -26,7 +26,6 @@ import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, scen
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
 import { esc, h, openDialog, choose } from '../dom';
-import { foldAttrs, foldButton } from '../jornada/fold';
 import { relicName, relicSlot } from '../jornada/relics';
 import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
@@ -394,13 +393,13 @@ export function techLook(type: string, element: Element | null): { cls: string; 
 }
 
 /** Técnicas do kit enxuto na ficha: dano no nível atual, golpes, precisão e custo (efeitos na dica). */
-export function techniqueRows(p: PlayerState): string {
+export function techniqueRows(p: PlayerState, compact = false): string {
   return playerTechniques(p, rdata)
     .map((t) => {
       const look = techLook(t.type, t.element ?? null);
       const dmg = techBase(p, t, rdata);
       const info = S.roleta.ui.techLine(dmg, t.hits ?? 1, Math.round((t.accuracy ?? data.balance.hit.defaultAccuracy) * 100));
-      return `<li class="tech-card ${look.cls}"${look.style}${rTechTip(p, t)}><span class="tc-ico">${techIcon(t)}</span><span class="tc-txt"><b>${esc(techName(t.id))}</b><small>${S.actions[t.type]} · ${info} · ${S.ui.cost(t.chakra)}</small></span></li>`;
+      return `<li class="tech-card ${look.cls}"${look.style}${rTechTip(p, t)}><span class="tc-ico">${techIcon(t)}</span><span class="tc-txt"><b>${esc(techName(t.id))}</b>${compact ? '' : `<small>${S.actions[t.type]} · ${info} · ${S.ui.cost(t.chakra)}</small>`}</span></li>`;
     })
     .join('');
 }
@@ -490,27 +489,48 @@ export function discoverRoletaRelics(ids: readonly string[]) {
   saveProfile(ses.storage, ses.profile);
 }
 
+/** Nível do último marco alcançado pela passiva do kit. */
+function passiveLevel(p: PlayerState): number {
+  const b = data.balance;
+  const a = b.awakening;
+  const auto = rdata.r.auto;
+  const levels: Record<string, readonly number[]> = {
+    determination: [a.common.comeback.level, a.common.effort.level],
+    heavyBody: [a.akimichi.heavyBody.level, a.akimichi.expansion.level],
+    duo: [a.inuzuka.duo.level, a.inuzuka.beast.level],
+    youth: auto.gates.levels,
+    trainedEyes: b.dojutsu.sharingan.stages.map((stage) => stage.minLevel),
+    preciseFist: [auto.rotation.level, a.hyuuga.byakugan.level],
+    vitality: [a.uzumaki.vitality.level],
+    vitalForce: [a.senju.vitalForce.level, a.senju.extraUse.level],
+  };
+  return Math.max(1, ...(levels[kitOf(p, rdata).passive] ?? []).filter((level) => level <= p.level));
+}
+
+/** A mesma ficha resumida em papel na origem, no mapa e no relatório. */
 export function playerPanel(p: PlayerState, mods: NextFightMods = NO_MODS): string {
-  const passives = passiveItems(p, 'p').join('');
+  const traits = passiveTraitEntries(p);
+  const techniques = techniqueRows(p, true);
+  const origin = originLabel(p.origin);
+  const name = ses.profile.playerName || origin;
   return `
-  <section class="card player-panel">
+  <section class="card player-panel rsheet-panel">
     <div class="panel-head">
       ${avatar(p)}
       <div class="panel-id">
-        ${ses.profile.playerName ? `<b class="name player-name">${esc(ses.profile.playerName)}</b>` : ''}
-        <b class="name${ses.profile.playerName ? ' name-sub' : ''}"${lineageTip(p)}>${originLabel(p.origin)}</b>
+        <h3 class="sheet-name"${lineageTip(p)}>${esc(name)}</h3>
+        ${name !== origin ? `<span class="name-sub">${origin}</span>` : ''}
         <div class="chips-left"><span class="chip lvl-chip">${S.ui.levelLabel(p.level)}</span>${elementChips(p.elements, p.kekkeiGenkai, silentNature(p))}${jinChip(p)}${ses.camp ? diffChip(ses.camp.difficulty) : ''}</div>
       </div>
       <button class="btn small sheet-btn" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button>
     </div>
-    ${xpBar(p)}
-    ${bar('hp', p.hp, p.maxHp)}
-    ${bar('ck', p.chakra, p.maxChakra)}
-    <div class="stats">
-      ${statBox('taijutsu', p.offense.taijutsu)}${statBox('ninjutsu', p.offense.ninjutsu)}${statBox('genjutsu', p.offense.genjutsu)}
-      ${statBox('physical', p.resistance.physical)}${statBox('mental', p.resistance.mental)}${statBox('speed', p.speed)}
-    </div>
-    ${passives ? `<div class="passive-row">${passives}</div>` : ''}
+    <div class="rsheet-meters">${bar('hp', p.hp, p.maxHp)}${bar('ck', p.chakra, p.maxChakra)}${xpBar(p)}</div>
+    <div class="rsheet-attrs"><h4 class="sheet-title">${S.ui.attributes}</h4>${sheetAttributes(p, true)}</div>
+    <h4 class="sheet-title">${S.ui.passives}</h4>
+    <ul class="sheet-passives rsheet-traits">${traits.map((trait, i) =>
+      `<li${tip(trait.name, trait.desc)}><span class="pi-ico">${trait.ico}</span><b>${trait.name}</b>${i === 0 ? `<small>${S.ui.levelLabel(passiveLevel(p))}</small>` : ''}</li>`,
+    ).join('')}</ul>
+    ${techniques ? `<h4 class="sheet-title">${S.ui.techniques}</h4><ul class="techs">${techniques}</ul>` : ''}
     ${roletaRelicBar(p)}
     ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods"><small>${S.ui.nextFight}</small> ${modChips(mods)}</div>` : ''}
   </section>`;
@@ -574,10 +594,20 @@ export function attrRow(key: keyof typeof S.stats, value: number, top: number): 
   return `<li${tip(S.stats[key], S.tips.stats[key])}><span>${S.stats[key]}</span><b>${value}</b><i style="width:${pct}%"></i></li>`;
 }
 
-/** Pedaços da ficha (janela e painéis do mapa no PC): cabeçalho com atributos, relíquias e bolsa, técnicas, passivas. */
+function sheetAttributes(p: PlayerState, compact = false): string {
+  const crit = critChance(p.critBonus, data.balance.crit);
+  const top = Math.max(p.offense.taijutsu, p.offense.ninjutsu, p.offense.genjutsu, p.speed, p.resistance.physical, p.resistance.mental);
+  return `
+    <ul class="attr-list">
+      ${attrRow('taijutsu', p.offense.taijutsu, top)}${attrRow('ninjutsu', p.offense.ninjutsu, top)}${attrRow('genjutsu', p.offense.genjutsu, top)}
+      ${attrRow('speed', p.speed, top)}${attrRow('physical', p.resistance.physical, top)}${attrRow('mental', p.resistance.mental, top)}
+    </ul>
+    <div class="attrs">${statBox('crit', S.ui.critTier(crit))}${compact ? '' : statBox('hp', p.maxHp) + statBox('chakra', p.maxChakra)}</div>`;
+}
+
+/** Pedaços da ficha completa na janela do Registro. */
 export function sheetParts(c: Campaign) {
   const p = ses.battlePlayer?.() ?? c.player;
-  const crit = critChance(p.critBonus, data.balance.crit);
   const F = S.ui.sheetFields;
   const passives = [
     ...passiveItems(p, 'li'),
@@ -587,8 +617,6 @@ export function sheetParts(c: Campaign) {
   ].join('');
   const elements = p.elements;
   const nextFight = c.mods.villainStartsFirst || c.mods.playerStartsFirst;
-  const combat = [p.offense.taijutsu, p.offense.ninjutsu, p.offense.genjutsu, p.speed, p.resistance.physical, p.resistance.mental];
-  const top = Math.max(...combat);
   const clan = p.origin.lineageId ? S.lineages[p.origin.lineageId] ?? p.origin.lineageId : S.origin.common;
   const head = `
       <header class="sheet-head">
@@ -606,12 +634,7 @@ export function sheetParts(c: Campaign) {
       ${xpBar(p)}
       ${bar('hp', p.hp, p.maxHp)}
       ${bar('ck', p.chakra, p.maxChakra)}`;
-  const attrs = `
-      <ul class="attr-list">
-        ${attrRow('taijutsu', p.offense.taijutsu, top)}${attrRow('ninjutsu', p.offense.ninjutsu, top)}${attrRow('genjutsu', p.offense.genjutsu, top)}
-        ${attrRow('speed', p.speed, top)}${attrRow('physical', p.resistance.physical, top)}${attrRow('mental', p.resistance.mental, top)}
-      </ul>
-      <div class="attrs">${statBox('crit', S.ui.critTier(crit))}${statBox('hp', p.maxHp)}${statBox('chakra', p.maxChakra)}</div>`;
+  const attrs = sheetAttributes(p);
   const relics = (p.relics ?? []).length ? `<h3 class="sheet-title">${S.roleta.run.relicsTitle}</h3>${roletaRelicBar(p)}` : '';
   const bag = `<h3 class="sheet-title">${S.ui.bag}</h3>${bagSlots(p)}`;
   const techs = `<ul class="techs">${techniqueRows(p)}</ul>`;
@@ -635,19 +658,6 @@ export function sheetHtml(c: Campaign): string {
       <p class="tip-hint">${icon('info')} ${S.tips.hint}</p>
       ${extra}
     </div>`;
-}
-
-/** A ficha aberta no mapa do PC: painéis minimizáveis como os da Jornada (a escolha fica salva no navegador). */
-export function sheetPanels(c: Campaign): string {
-  const { head, attrs, relics, bag, techs, extra } = sheetParts(c);
-  const panel = (key: string, title: string, body: string) =>
-    `<section class="card rsheet-panel"${foldAttrs(key)}>${foldButton(key)}<h3>${title}</h3><div class="rsheet-body">${body}</div></section>`;
-  return [
-    panel('r-sheet', S.ui.sheet, `${head}${attrs}`),
-    panel('r-bag', `${S.roleta.run.relicsTitle} · ${S.ui.bag}`, `${relics}${bag}`),
-    panel('r-tech', S.ui.techniques, techs),
-    extra ? panel('r-pass', S.ui.passives, extra) : '',
-  ].join('');
 }
 
 /** Abre a ficha como uma janela à parte, sobre qualquer tela (inclusive no meio da luta). */
@@ -800,15 +810,16 @@ export function categoryTip(cat: string): string {
   return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward)} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
 }
 
-/** Arte de uma vaga do Roleta num contêiner `cls`; sem imagem, o cenário desenhado `scene`. */
+/** Cenário desenhado da arena, separado das paisagens da barraca. */
 export function roletaArt(key: string, scene: string, cls: string, inner = ''): string {
-  const art = sceneMedia(key);
+  const art = cls === 'rarena-art' ? null : sceneMedia(key);
   return `<div class="${cls}${art ? '' : ` jscene scene-${scene}`}" aria-hidden="true">${art ?? ''}${inner}</div>`;
 }
 
-/** Palco das roletas: a arte (da entrada ou da categoria) atrás do `#slot`. */
-export function rstage(key = `roleta-${roletaCategory()}`, scene = CATEGORY_SCENE[roletaCategory()] ?? 'konoha'): string {
-  return roletaArt(key, scene, 'rstage');
+/** Barraca de festival com vista noturna. O CSS fornece a vila para a origem e para vagas sem mídia. */
+export function rstage(category = roletaCategory(), extraClass = ''): string {
+  const art = sceneMedia(category === 'origin' ? 'roleta' : `roleta-${category}`);
+  return `<div class="rstage ${extraClass}" aria-hidden="true">${art ?? ''}<i class="festival-lamp"></i></div>`;
 }
 
 /** Aviso curto sobre a tela, que some sozinho. */

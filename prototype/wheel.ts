@@ -27,11 +27,25 @@ const HUB = 20;
 /** Rótulo: da borda (R − LABEL_PAD) até perto do centro (HUB + LABEL_PAD). */
 const LABEL_PAD = 8;
 const LABEL_LEN = R - HUB - LABEL_PAD * 2;
-const FONT_MAX = 13;
-const FONT_MIN = 8;
+// A roda é desenhada em 300 unidades. A CSS esconde esses rótulos se o desenho ocupar menos de 300px.
+const FONT_MAX = 15;
+const FONT_MIN = 12;
 /** Com duas linhas, o rótulo para antes do centro, onde a fatia ainda tem altura para as duas. */
 const TWO_LINE_LEN = 84;
 const TWO_LINE_RADIUS = R - LABEL_PAD - TWO_LINE_LEN;
+const percent = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 1 });
+
+/** Preto e branco se cruzam em luminância 0,179, garantindo pelo menos 4,5:1 em toda fatia opaca. */
+function sliceInk(color: string): string {
+  const hex = /^#([\da-f]{6})$/i.exec(color)?.[1];
+  if (!hex) return '#fff';
+  const channels = [0, 2, 4].map((i) => {
+    const value = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * channels[0]! + 0.7152 * channels[1]! + 0.0722 * channels[2]!;
+  return luminance > 0.179 ? '#000' : '#fff';
+}
 
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Largura real do texto na fonte do rótulo (.slice-label), sem precisar da roleta na página. */
@@ -116,6 +130,7 @@ function tickOnPegs(svg: SVGElement, ranges: [number, number][]): () => void {
 
 interface SliceLabel {
   text: SVGTextElement;
+  index: number;
   /** Meio da fatia, em graus no desenho (0 = topo, sentido horário). */
   mid: number;
   x: number;
@@ -179,25 +194,25 @@ export function createWheel(slices: WheelSlice[]): Wheel {
     // Sem altura para nenhuma letra, só a legenda mostra.
     const font = sliceFont(s.label, measureLabel, { radius: R, outer: R - LABEL_PAD, spanDeg: span, fontMax: FONT_MAX, fontMin: FONT_MIN });
     if (font !== null) {
+      const fit = fitLabel(s.label, measureLabel, {
+        width: LABEL_LEN,
+        twoLineWidth: TWO_LINE_LEN,
+        twoLineHeight: 2 * TWO_LINE_RADIUS * Math.sin(((Math.min(span, 180) / 2) * Math.PI) / 180),
+        fontMax: font,
+        fontMin: FONT_MIN,
+      });
+      if (fit.lines.join(' ') !== s.label) return;
       const mid = ((f0 + f1) / 2) * 360;
       const [x, y] = point(mid, R - LABEL_PAD);
       const text = document.createElementNS(SVG_NS, 'text');
       text.setAttribute('x', `${x}`);
       text.setAttribute('y', `${y}`);
       text.setAttribute('class', 'slice-label');
-      labels.push({ text, mid, x, y });
-      orientLabel(labels[labels.length - 1]!, 0);
-      writeLabel(
-        text,
-        x,
-        fitLabel(s.label, measureLabel, {
-          width: LABEL_LEN,
-          twoLineWidth: TWO_LINE_LEN,
-          twoLineHeight: 2 * TWO_LINE_RADIUS * Math.sin(((Math.min(span, 180) / 2) * Math.PI) / 180),
-          fontMax: font,
-          fontMin: FONT_MIN,
-        }),
-      );
+      text.style.setProperty('--slice-ink', sliceInk(s.color));
+      const label = { text, index: i, mid, x, y };
+      labels.push(label);
+      orientLabel(label, 0);
+      writeLabel(text, x, fit);
       svg.appendChild(text);
     }
   });
@@ -234,7 +249,7 @@ export function createWheel(slices: WheelSlice[]): Wheel {
   const items = slices.map((s, i) => {
     const [f0, f1] = ranges[i]!;
     const li = document.createElement('li');
-    li.innerHTML = `<i class="${s.icon ? 'has-ico' : ''}" style="--c:${s.color}">${s.icon ?? ''}</i><span></span>`;
+    li.innerHTML = `<i class="${s.icon ? 'has-ico' : ''}" style="--c:${s.color}">${s.icon ?? ''}</i><span></span><b>${percent.format(f1 - f0)}</b>`;
     li.querySelector('span')!.textContent = s.label;
     if (f1 - f0 <= 0) li.classList.add('zero');
     legend.appendChild(li);
@@ -269,7 +284,11 @@ export function createWheel(slices: WheelSlice[]): Wheel {
       }
       land(ms === 0);
       // Parada: cada rótulo lê de pé onde a fatia ficou.
-      labels.forEach((l) => orientLabel(l, target));
+      labels.forEach((label) => {
+        orientLabel(label, target);
+        // A cor calculada vale para a fatia opaca. As outras mantêm o nome na legenda.
+        label.text.classList.toggle('dim', label.index !== index);
+      });
       delete el.dataset.spinning;
       paths.forEach((path, i) => path.classList.toggle('dim', i !== index));
       items.forEach((li, i) => li.classList.toggle('win', i === index));

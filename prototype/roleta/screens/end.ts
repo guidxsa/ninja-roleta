@@ -8,7 +8,7 @@ import { icon, clanSymbol } from '../../art';
 import { victory, defeat } from '../../audio';
 import { show, h, choose } from '../../dom';
 import { tip } from '../../tooltip';
-import { progressDots, getRun, foePortrait, stageTrail, playerPanel, VERSION, toast, originLabel } from '../common';
+import { progressDots, getRun, foePortrait, stageTrail, playerPanel, rstage, VERSION, toast, originLabel } from '../common';
 import { ses, type Campaign } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -40,19 +40,19 @@ export async function endScreen(won: boolean, stoppedAt: string | null, record =
   const stamp = won ? '勝' : report ? '報' : '敗';
   const root = show(
     h(`<div class="screen end rend ${good ? 'win' : 'lose'}">
+      <div class="rend-main">
       <div class="rend-l">
-      <div class="end-seal">${face}<span class="seal stamp end-stamp${good ? ' gold' : ''}" aria-hidden="true">${stamp}</span></div>
+      <div class="end-seal rend-stage">${rstage()}<div class="rend-crest">${face}<span class="seal stamp end-stamp${good ? ' gold' : ''}" aria-hidden="true">${stamp}</span></div></div>
       <h2>${title}</h2>
       ${stoppedAt ? `<p class="center">${S.ui.defeatBy(stoppedAt)}</p>` : ''}
       <p class="center">${RR.reached(c.run.cycle + 1, c.run.wins)}${record ? ` <span class="chip jrecord">${icon('medal')} ${RR.record}</span>` : ''}</p>
       ${c.player.revivesUsed > 0 ? `<p class="center muted">${S.ui.revivesUsed(c.player.revivesUsed)}</p>` : ''}
-      ${canGo ? `<p class="center">${RR.continueAsk}</p>` : ''}
       ${won && !canGo ? `<p class="center muted small">${icon('lock')} ${RR.infiniteExpertOnly}</p>` : ''}
       </div>
-      <div class="rend-r">
-      ${stageTrail(c.run)}
       ${playerPanel(c.player)}
       </div>
+      <div class="rend-r">${stageTrail(c.run)}</div>
+      ${canGo ? `<p class="rend-decision center">${RR.continueAsk}</p>` : ''}
       <div class="sticky-cta actions-row">
         <button class="btn big" data-share>${icon('share')} ${S.share.button}</button>
         ${cont}

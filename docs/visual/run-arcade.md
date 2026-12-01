@@ -18,22 +18,24 @@ Herda a [Base](../visual.md). Vale do sorteio da origem ao fim da run do Arcade.
 
 ## Composição
 
-No desktop, o Arcade tem composição própria e cabe na janela (`prototype/styles/roleta-desk.css`). No celular, as telas seguem a pilha: a roda, a legenda e as ações. No mapa do celular, os atributos e a passiva saem da vista (ficam na Ficha), para a próxima luta aparecer mais cedo.
+O palco comum é a barraca do festival. A cortina, as lanternas, os pilares e o balcão emolduram a vila à noite na origem e a [paisagem noturna da categoria](../visual.md#vagas-de-ilustração) nas outras telas. No desktop, o palco ocupa sua própria célula ao lado dos resultados e das escolhas. No celular, a moldura baixa fica no alto e o conteúdo segue em pilha.
 
-- **Sorteio da origem**: a roda no centro, sobre a arte `roleta`. Com os resultados, a roda sai e entram as opções centradas: a Ficha à esquerda; à direita, o caminho escolhido no lobby numa faixa de grafite, o **Re-rolar** e o **Começar**. O botão Ficha da barra só aparece depois das roletas, para não entregar a classe. Na barraca de linhagem, os emblemas aparecem na roda e na legenda, junto do nome e da chance, e tocar no emblema da legenda destaca a fatia.
-- **Outras telas de roleta** (evento, recompensa, nível, melhoria, aviso: `.rwheel`): a roda sozinha no centro, sobre a arte da categoria, sem a Ficha. Durante as roletas, o nome do evento fica como etiqueta no alto do palco. O letreiro da tela de evento diz "Evento pré-luta" enquanto a roda gira e passa a dizer o nome do evento quando ele sai. No evento, quando o resultado sai, a roda vai para a esquerda e o resultado e as mudanças ficam num cartão de papel à direita, sem escurecer o palco, com **Ficha** (abre a janela) e a ação. Nas outras telas de roleta, o resultado continua num popup sobre o palco. Nas telas com carimbo grande e sem roda (aviso, nível, melhoria), o carimbo fica no palco à esquerda e o card à direita, sem escurecer. O jokenpô do evento usa mãos grandes no palco. Na vitória, a relíquia sorteada ganha um cartão junto da roda, com acesso à Ficha e à próxima parada.
+- **Sorteio da origem**. No desktop, após o resultado, a última roda fica à esquerda e a Ficha resumida com **Re-rolar** e **Começar** à direita. No celular, a vista da vila antecede a Ficha. O botão Ficha da barra aparece após as roletas. Na barraca de linhagem, os emblemas aparecem na roda e na legenda. Tocar no emblema da legenda destaca a fatia.
+- **Evento pré-luta**. O letreiro passa a mostrar o nome que saiu. Junto da roda, uma folha traz a descrição breve e depois o resultado e as mudanças, seguidos pelas ações. A roda conserva sua posição entre sorteios. O jokenpô usa mãos grandes no palco.
+- **Recompensa, melhoria, nível e aviso**. O palco mostra a roda, a escolha ou o carimbo. Na revelação da relíquia, a recompensa aparece num cartão de papel ao lado da roda, com acesso à Ficha e à próxima parada.
 - **Mapa do ciclo** (`.rmap`), em duas colunas no desktop:
-  - à esquerda, a **Ficha resumida**: só o painel de ficha e atributos, no papel da janela da Ficha. Relíquias e bolsa, técnicas e passivas ficam no botão Ficha da barra;
+  - à esquerda, a **Ficha resumida** em papel, minimizável no widescreen;
   - à direita, o título, a trilha e a cena da categoria com o **vilão em destaque**, maior e no centro da cena;
   - o botão principal é "Seguir: evento pré-luta" até o evento acontecer, e depois "Lutar". Embaixo, **Abandonar run** em cor de perigo.
 - **Trilha** (celular e desktop): cada etapa tem duas linhas, o evento pré-luta (ícone do dado; depois de acontecer, o nome) e o confronto (marco, rosto, categoria e vilão, com o nome em destaque). Os rótulos "Evento" e "Confronto" saem da vista, porque o ícone já diz o tipo, e ficam para o leitor de tela. A etapa vencida expande e mostra o que deu (XP, status, nível, itens, relíquia do baú).
-- **Fim da run**: à esquerda, um pergaminho com o símbolo do clã (ou o vilão que venceu), o carimbo 勝, 敗 ou 報, o título em letreiro vermelho e os números, e embaixo a Ficha resumida; à direita, a trilha com o que cada etapa deu. Quando o Ninja Experiente pode seguir para o infinito, uma faixa de grafite apresenta a decisão logo acima das ações; no celular, ela vem depois da trilha e da Ficha.
+- **Baú do chefe**. O Vale do Fim aparece na barraca. Cada opção de papel mostra o ícone, o nome, a raridade e o efeito da relíquia. A dica mantém os detalhes e o botão confirma a escolha.
+- **Fim da run**. À esquerda, a barraca enquadra o símbolo do clã ou o vilão que venceu, com o carimbo 勝, 敗 ou 報. O título, os números da run e a Ficha resumida vêm abaixo. À direita, a trilha mostra o que cada etapa deu. Quando o Ninja Experiente pode seguir para o infinito, a decisão aparece em grafite acima das ações. No celular, a faixa vem depois da trilha e da Ficha.
+
+## Ficha resumida
+
+A origem, o mapa e o fim usam a mesma ficha em papel. Ela traz o retrato, o nome, a afinidade, o caminho e o nível do ninja, HP, chakra, XP, atributos, a passiva com o nível do último marco alcançado e o nome e ícone de cada técnica-chave. Os detalhes das passivas e técnicas abrem na dica. No celular, o mapa recolhe os atributos para dar prioridade ao próximo confronto. O botão **Ficha** abre o Registro completo.
 
 ## Textos
 
 - A descrição do evento conta a cena em uma frase, sem instrução ("gire a roleta", "toque para escolher"): o que fazer está no botão e o detalhe na dica.
 - O resultado diz o que mudou, curto e sem exclamação. A exclamação fica para os picos: subir de nível, o Sharingan evoluir.
-
-## Em aberto
-
-- As vagas de arte do Arcade (`roleta`, `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-chefe`) estão vazias e usam o cenário desenhado ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

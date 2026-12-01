@@ -1,8 +1,140 @@
-/*
- * Run do Arcade (docs/visual/run-arcade.md; tarefa arcade-run). Só apresentação: o HTML e a lógica não mudam.
- * Trilha sem rótulos repetidos, vilão em destaque no mapa, Ficha resumida, resultado do evento ao lado da roda e o fim
- * da run como relatório em papel.
- */
+/* Run do Arcade (docs/visual/run-arcade.md). */
+
+/* A mesma moldura de madeira separa a vista da barraca dos painéis de papel. */
+:is(.rstage-box, .rmap-scene, .rend-stage) {
+  --post: clamp(var(--sp-2), 1.6vw, var(--sp-6));
+  --canopy: clamp(var(--sp-5), 10vw, var(--sp-6) * 2);
+  --counter: var(--sp-4);
+  position: relative;
+  isolation: isolate;
+  padding: calc(var(--canopy) + var(--sp-2)) calc(var(--post) + var(--sp-2)) calc(var(--counter) + var(--sp-2));
+}
+.rstage-box, .rmap-scene { display: grid; }
+.rstage-box { place-items: start center; }
+.rstage {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--shinobi-stage);
+}
+.rstage:not(:has(.scene-media)) { background: url('img/cenas/noite.jpg') center 53% / cover no-repeat var(--shinobi-stage); }
+.rstage .scene-media, .rstage :is(img, video) { display: block; width: 100%; height: 100%; }
+.rstage :is(img, video) { object-fit: cover; object-position: var(--fx, 50%) var(--fy, 50%); }
+.rstage::before, .rstage::after, .rstage .festival-lamp {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rstage::before {
+  background:
+    url('img/shinobi/balcao.png') center bottom / 100% var(--counter) no-repeat,
+    url('img/shinobi/pilar.png') left / var(--post) 100% no-repeat,
+    url('img/shinobi/pilar.png') right / var(--post) 100% no-repeat;
+}
+.rstage::after {
+  height: var(--canopy);
+  background: url('img/shinobi/cortina.png') center / 100% 100% no-repeat;
+}
+.rstage .festival-lamp { z-index: 1; }
+.rstage .festival-lamp::before,
+.rstage .festival-lamp::after {
+  content: '';
+  position: absolute;
+  top: var(--sp-1);
+  width: calc(var(--canopy) * .48);
+  height: var(--canopy);
+  background: center / contain no-repeat;
+  clip-path: ellipse(49% 49% at 50% 50%);
+}
+.rstage .festival-lamp::before { left: var(--post); background-image: url('img/shinobi/lanterna-e.png'); }
+.rstage .festival-lamp::after { right: var(--post); background-image: url('img/shinobi/lanterna-d.png'); }
+.rstage-box > #slot { width: min(100%, 620px); min-width: 0; }
+.rorigin.rolled .rstage-box, .rchest-stage { min-height: clamp(128px, 25vw, 220px); }
+.rstage-box .stage-stamp b {
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--shinobi-paper);
+  color: var(--paper-ink);
+  font: 700 var(--fs-3xl)/1.2 var(--font-hand);
+  text-shadow: none;
+}
+
+/* Ficha em papel pautado. As barras deixam os valores na tinta do papel. */
+.rsheet-panel.player-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+}
+.player-panel .panel-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-2);
+  margin-block-end: var(--sp-2);
+}
+.player-panel .sheet-name {
+  margin: 0;
+  color: var(--paper-ink);
+  font: 700 var(--fs-3xl)/1.12 var(--font-hand);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.player-panel .sheet-btn { justify-self: end; }
+.player-panel .panel-head .chip { color: var(--paper-ink); }
+.player-panel .sheet-title { margin: var(--sp-1) 0 0; color: var(--sh-laca-6); font-size: var(--fs-sm); }
+body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--paper-ink); }
+.rsheet-meters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.rsheet-meters .bar {
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto var(--sp-1);
+  gap: var(--sp-1);
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  background: none;
+}
+.rsheet-meters .bar::after {
+  inset: auto 0 0;
+  height: var(--sp-1);
+  z-index: -1;
+  background: color-mix(in srgb, var(--paper-muted) 24%, var(--paper));
+}
+.rsheet-meters .bar .bar-trail { display: none; }
+.rsheet-meters .bar .fill { grid-area: 2 / 1; }
+.rsheet-meters .bar span {
+  grid-area: 1 / 1;
+  position: static;
+  padding: 0;
+  color: var(--paper-ink);
+  font-size: var(--fs-xs);
+  text-shadow: none;
+}
+.player-panel .rsheet-attrs { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+.player-panel .attrs { display: block; margin: 0; padding-block: var(--sp-1); }
+.player-panel .attrs > div { display: flex; align-items: baseline; gap: var(--sp-2); border: 0; background: none; padding: 0; }
+.player-panel .attr-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--sp-2); }
+.player-panel .attr-list li { padding-block: var(--sp-1); }
+.player-panel .attr-list span { letter-spacing: .04em; }
+.player-panel :is(.attr-list, .attrs) b { font-size: var(--fs-md); }
+.player-panel .rsheet-traits { gap: var(--sp-1); }
+.player-panel .rsheet-traits li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: var(--sp-1);
+  border-block-end: 1px solid var(--line);
+}
+.player-panel .rsheet-traits small { color: var(--paper-muted); font: 700 var(--fs-xs)/1.2 var(--font-hud); }
+.player-panel .techs { gap: 0; }
+.player-panel .tech-card { border-width: 0 0 1px; border-color: var(--line); padding: var(--sp-1) 0; background: none; }
+.player-panel .tc-ico { width: var(--sp-5); height: var(--sp-5); color: var(--paper-ink); background: color-mix(in srgb, var(--c) 24%, var(--paper)); }
+.player-panel .tc-txt b { font-size: var(--fs-md); }
+.player-panel .jrbar { flex-wrap: wrap; }
+.rmap-fold-title { display: none; }
+.rmap-me > p { color: var(--text); font-size: var(--fs-sm); }
 
 /* Trilha: "Evento" e "Confronto" saem da vista (o ícone diz o tipo) e ficam para o leitor de tela. */
 .rtrail .rtag {
@@ -15,53 +147,217 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-.rtrail .rrow.ev span { color: var(--muted); font-size: var(--fs-sm); }
+.rtrail .rrow.ev span { color: var(--text); font-size: var(--fs-sm); }
 .rtrail .rrow.fight b { font-size: var(--fs-md); }
+.rtrail .rrow.fight small:not(.rtag) { color: var(--text); font-size: var(--fs-sm); }
+.rtrail .rstep.todo { opacity: 1; }
+.rmap-scene { justify-items: center; place-content: center; grid-template-columns: minmax(0, 1fr); }
+.rmap-foe { align-items: center; min-width: 0; width: 100%; }
+.rmap-foe .villain-card { --fill: var(--surface); filter: none; }
+.rmap-foe .villain-card :is(.chip, .stat-pill) { color: var(--text); font-size: var(--fs-xs); }
+.rmap-foe .villain-card .name { overflow-wrap: anywhere; }
+
+.revent #detail .result-card {
+  margin: 0;
+  padding: var(--sp-4) var(--sp-5);
+  border: 0;
+  background: none;
+  color: var(--paper-ink);
+}
+.revent #detail :is(p, .effect) {
+  margin: 0;
+  font: 600 var(--fs-lg)/1.45 var(--font-body);
+}
+.revent #detail .effect {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--paper-ink);
+  text-align: start;
+}
+.revent #detail .compare :is(.was, .now) {
+  color: var(--paper-ink);
+  background: none;
+  border: 0;
+}
+
+.rend-stage { width: 100%; min-width: 0; }
+.rend-crest { position: relative; display: grid; place-items: center; margin-inline: var(--sp-5); }
+.rend-crest > .ico { width: clamp(64px, 8vw, 104px); height: auto; color: var(--gold-2); }
+.rend-stage .end-stamp { right: calc(-1 * var(--sp-4)); bottom: calc(-1 * var(--sp-2)); }
+.rend-decision {
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-block-start: 1px solid var(--gold-deep);
+  background: var(--surface-2);
+  color: var(--text);
+  font: 500 var(--fs-md)/1.4 var(--font-body);
+  text-wrap: pretty;
+}
+
+.rchest .jrboss-row { gap: var(--sp-3); }
+.rchest .jrboss-opt {
+  margin: 0;
+  gap: var(--sp-2);
+  padding: var(--sp-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--paper-ink);
+  animation-duration: var(--dur-3);
+  animation-delay: 0s;
+}
+.rchest .jrboss-opt.on { transform: none; box-shadow: none; }
+.rchest .jrboss-opt.on::before { box-shadow: inset 0 0 0 4px var(--seal); }
+.rchest .jrboss-opt b { font: 700 var(--fs-xl)/1.1 var(--font-hand); }
+.rchest .jrboss-opt small { color: var(--paper-muted); font: 700 var(--fs-sm)/1.1 var(--font-hud); }
+.rchest-effect { font: 500 var(--fs-md)/1.4 var(--font-body); }
+.rchest .jrslot.huge { width: 54px; height: 54px; }
+.rchest .jrslot.huge .ico { width: 34px; height: 34px; }
+.rchest .btn.primary:disabled {
+  opacity: 1;
+  filter: none;
+  background: var(--surface-2);
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
 
 @media (min-width: 900px) and (min-height: 560px) {
-  /* Mapa: o vilão no centro da cena, maior; a Ficha mostra só o primeiro painel (o resto fica no botão Ficha). */
-  .rmap-scene { justify-content: center; }
-  .rmap-foe { width: min(100%, 560px); align-items: center; }
-  .rmap-foe .villain-card { font-size: 1.15em; }
-  .rmap-foe .villain-card .portrait { width: clamp(96px, 8vw, 140px); height: auto; }
-  .rmap-sheet > :not(:first-child) { display: none; }
+  .rstage-box { rotate: none; }
+  .rstage-box > #slot { grid-row: 1; min-height: 0; }
+  .rmap-sheet { display: block; }
+  .rmap-foe { width: min(100%, 460px); }
+  .rmap-foe .villain-card .portrait { width: clamp(64px, 7vw, 112px); height: auto; }
 
-  /* Evento: com o resultado pronto, a roda à esquerda e o resultado num cartão de papel à direita, sem escurecer. */
-  .rwheel.revent:has(.rside .sticky-cta) > .rstage-box { grid-column: 1; grid-row: 2 / span 2; }
-  .rwheel.revent:has(.rside .sticky-cta) > .rstage-box::after { display: none; }
+  /* O lugar da roda não muda entre o primeiro sorteio e os desdobramentos do evento. */
+  .rwheel.revent > .rstage-box { grid-column: 1; grid-row: 2 / span 2; }
+  .rwheel.revent .wheel-wrap { width: min(95%, 37vh, 372px); margin-block: var(--sp-3); }
+  .rwheel:not(.rorigin):has(.rside .sticky-cta) > .rstage-box::after { display: none; }
+  .rwheel.revent > .rside,
   .rwheel.revent:has(.rside .sticky-cta) > .rside {
     grid-column: 2;
     grid-row: 2 / span 2;
     align-self: center;
     justify-self: stretch;
     width: auto;
-    margin-inline-end: var(--sp-5);
-    background: var(--grain-dark), var(--sh-papel-5);
-    color: var(--paper-ink);
+    margin: 0;
+    padding: var(--sp-1);
+    background: none;
     border: 0;
-    border-top: 3px solid var(--primary);
-    box-shadow: 4px 6px 0 var(--shadow-soft);
+    box-shadow: none;
+    animation: none;
   }
-  .rwheel.revent .rside :is(.result-card, .effect) { background: none; border-color: var(--sh-terra-3); color: var(--paper-ink); }
-  .rwheel.revent .rside h3 { color: var(--paper-ink); }
+  .rwheel:not(.rorigin):has(#slot .stage-stamp) .rstage-box { place-content: center; grid-template-columns: minmax(0, 1fr); }
+  .rorigin.rolled .rstage-box { align-content: center; }
+  .rorigin.rolled > .rside { align-self: stretch; min-height: 0; overflow: hidden; }
+  .rorigin.rolled #ohud { min-height: 0; overflow: auto; }
+  .rorigin.rolled #after { flex: none; }
 
-  /* Fim: o resultado vira um pergaminho, com o carimbo grande e o título em letreiro. */
+  .rend {
+    display: grid;
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    grid-template-columns: minmax(300px, .9fr) minmax(0, 1.1fr);
+    grid-template-areas: 'summary trail' 'actions actions';
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--gap) var(--gap-lg);
+  }
+  .rend:has(.rend-decision) {
+    grid-template-areas: 'summary trail' 'decision decision' 'actions actions';
+    grid-template-rows: minmax(0, 1fr) auto auto;
+  }
+  .rend-main, .rend-r {
+    min-height: 0;
+    overflow: auto;
+    padding: 0 var(--sp-1) var(--sp-1) 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .rend-main { grid-area: summary; display: grid; align-content: start; gap: var(--gap); }
+  .rend-r { grid-area: trail; display: block; }
+  .rend-decision { grid-area: decision; justify-self: center; }
+  .rend > .sticky-cta {
+    grid-area: actions;
+    position: static;
+    background: none;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    gap: var(--gap);
+  }
+  .rend > .sticky-cta .btn { flex: 0 1 280px; }
+  /* Relatório da run em papel, com o carimbo na barraca. */
   .rend-l {
+    display: grid;
+    gap: var(--sp-2);
+    padding: var(--sp-3);
     background: var(--grain-dark), var(--sh-papel-5);
     color: var(--paper-ink);
-    border: 0;
     box-shadow: 4px 6px 0 var(--shadow-soft);
   }
-  .rend.win .rend-l { border: 0; }
-  .rend .rend-l > h2 { color: var(--primary); font: 400 clamp(var(--fs-5xl), 3vw, calc(44 * var(--ui-unit))) / 1 var(--font-display); text-shadow: none; }
+  .rend .rend-l > h2 { margin: 0; color: var(--primary); font: 400 clamp(var(--fs-4xl), 2.6vw, var(--fs-6xl)) / 1.1 var(--font-display); text-shadow: none; }
   .rend-l > p, .rend-l .muted { color: var(--paper-ink); }
-  .rend-l .end-seal { margin-bottom: var(--sp-4); }
-  .rend-l .end-seal > .ico { width: clamp(96px, 8vw, 128px); height: auto; aspect-ratio: 1; }
-  .rend-l .end-stamp { --s: clamp(56px, 4.6vw, 72px); right: calc(-.6 * var(--s)); bottom: calc(-.25 * var(--s)); }
+  .rend-l > p { margin: 0; }
+  .rend-l .jrecord { color: var(--paper-ink); background: var(--sh-ouro-3); }
+  .rend-l .end-seal { margin: 0; --canopy: clamp(var(--sp-5), 4vw, calc(1.5 * var(--sp-6))); }
+  .rend-l .end-stamp { --s: clamp(46px, 4vw, 62px); }
+
+  .screen.rchest {
+    display: grid;
+    grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+    grid-template-areas: 'title title' 'view options' 'view actions';
+    gap: var(--gap-lg);
+  }
+  .rchest > h2 { grid-area: title; }
+  .rchest-stage { grid-area: view; }
+  .rchest .jrboss-row { grid-area: options; margin: 0; }
+  .rchest .sticky-cta { grid-area: actions; }
 }
 
-/* Celular: no mapa, atributos e passiva saem da vista (estão na Ficha); a próxima luta aparece mais cedo. */
 @media (max-width: 899px), (max-height: 559px) {
-  .rmap .rmap-me .player-panel :is(.stats, .passive-row) { display: none; }
+  .rwheel .wheel-wrap { width: min(100%, 37vh, 350px); margin: var(--sp-3) auto; }
+  .rmap-trail { display: flex; flex-direction: column; gap: var(--gap); }
+  .rmap-scene { order: -1; gap: var(--sp-2); padding: 0; }
+  .rmap-scene .rmap-art { position: relative; z-index: 0; width: 100%; height: clamp(128px, 25vw, 220px); }
+  .rmap-foe { display: flex; flex-direction: column; gap: var(--sp-2); align-items: start; }
+  .rmap-cap { display: inline-flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-2); background: var(--paper); color: var(--paper-ink); font: 700 var(--fs-md)/1 var(--font-hand); }
+  .rmap-cap .seal { --s: 24px; }
+  .rmap .rmap-sheet { display: block; }
+  .rmap .rsheet-attrs { display: none; }
   .rmap .rmap-me > p { display: none; }
+  .rend-stage { margin-block: 0 var(--sp-2); }
+  .rend-main > .player-panel { order: 1; }
+  .rend-decision { order: 2; }
+  .rend > .sticky-cta { order: 3; }
+}
+
+@media (max-width: 599px) {
+  .rchest .jrboss-row { grid-template-columns: minmax(0, 1fr); }
+  .rchest .jrboss-opt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sp-3);
+    row-gap: var(--sp-1);
+    text-align: start;
+  }
+  .rchest .jrslot.huge { grid-row: 1 / span 3; }
+  .rchest .jrboss-opt b { text-align: start; }
+}
+
+@media (min-width: 1280px) and (min-height: 560px) {
+  .rmap-sheet .panel-head { padding-inline-end: var(--sp-6); }
+  .rmap-sheet[data-folded] {
+    background: var(--grain-dark), var(--paper);
+    color: var(--paper-ink);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  .rmap-sheet[data-folded] .rmap-fold-title {
+    display: block;
+    margin: 0;
+    min-height: var(--sp-5);
+    text-align: start;
+    font: 700 var(--fs-lg)/1.4 var(--font-hud);
+  }
+  .rmap-sheet .jfold::after { border-color: var(--paper-ink); }
 }

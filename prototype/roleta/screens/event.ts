@@ -39,7 +39,8 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   if (slog) slog.event = ev.name;
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
-  detail.innerHTML = `<div class="result-card"><h3>${ev.name}</h3><p>${ev.desc}</p></div>`;
+  detail.innerHTML = `<div class="result-card parchment"><p>${ev.desc}</p></div>`;
+  const result = detail.querySelector<HTMLElement>('.result-card')!;
   await sleep(ses.settings.instant ? 0 : 400);
 
   let step: Step;
@@ -121,9 +122,8 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   c.stats = addEffect(addPreEvent(c.stats, roll.value), step.effect);
   if ('result' in step) c.stats = addJokenpo(c.stats, (step as { result: 'win' | 'draw' | 'loss' }).result);
   checkAchievements('inProgress', null);
-  // A instrução ("Gire a roleta de itens.") já foi cumprida: o resultado toma o lugar dela.
-  detail.querySelector('.result-card > p')?.remove();
-  showEffect(detail, step.effect);
+  result.replaceChildren();
+  showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
   cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;

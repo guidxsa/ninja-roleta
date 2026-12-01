@@ -144,8 +144,10 @@ Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte
 | `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
-| `roleta` | (vazia) | Palco do sorteio da origem do Arcade no PC | Cenário desenhado de Konoha |
-| `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-boss` | `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-chefe` (vazias) | Arcade no PC: mapa do ciclo, palco das roletas e fundo da luta, pela categoria | Cenário desenhado: Konoha, arena, floresta, Vale do Fim |
+| `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |
+| `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-boss` | `roleta-genin.webp`, `roleta-chunin.webp`, `roleta-jounin.webp`, `roleta-chefe.webp` | Barraca do Arcade por categoria | Vila à noite |
+
+As vistas da barraca mostram o campo de treino em Konoha, a arena do Exame, a floresta e o Vale do Fim. A arena da luta usa seus próprios cenários desenhados.
 
 `sasuke2` (Itachi e Sasuke) está reservada para a perspectiva do Sasuke na História ([historia-sasuke.md](jornada/historia-sasuke.md)). As artes antigas dos pergaminhos do Portão estão em [`public/reserva/portao-pergaminhos/`](../public/reserva/portao-pergaminhos/LEIAME.md), fora do build.
 

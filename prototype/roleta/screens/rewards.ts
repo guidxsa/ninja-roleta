@@ -9,7 +9,8 @@ import { icon, clanSymbol } from '../../art';
 import { mood } from '../../audio';
 import { show, h, esc, choose, sleep } from '../../dom';
 import { relicIcon } from '../../jornada/relicIcons';
-import { relicName, relicCard, relicTier } from '../../jornada/relics';
+import { relicName, relicCard, relicDesc, relicTier } from '../../jornada/relics';
+import { tip } from '../../tooltip';
 import { data, rstage, playerPanel, techName, roman, applyStep, showEffect, bigWheel, PALETTE, discoverRoletaRelics, stepLog } from '../common';
 import { ses } from '../session';
 
@@ -50,9 +51,9 @@ export async function upgradeScreen(): Promise<void> {
     slot.innerHTML = `<div class="wheel-box"><p class="center">${S.ui.upgradeChoose(c.player.pendingUpgrades)}</p>
       <div class="act-grid">${options.map((id) => `<button class="btn" data-choice="${id}">${label(id)}</button>`).join('')}</div></div>`;
     step = chooseUpgrade(c.player, await choose<string>(slot), data);
-    slot.innerHTML = '';
   }
   applyStep(step);
+  slot.innerHTML = stageStamp('昇', '');
   showEffect(root.querySelector<HTMLElement>('#results')!, step.effect);
   hud.innerHTML = playerPanel(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
@@ -116,8 +117,8 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
   const root = show(
-    h(`<div class="screen rwheel rrelic"><i class="festival-lamp" aria-hidden="true"></i><h2>${RR.relicRewardTitle}</h2><p class="center"><span class="chip">${RR.categories[cat]}</span></p>
-      <div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
+    h(`<div class="screen rwheel rrelic"><h2>${RR.relicRewardTitle}</h2><p class="center"><span class="chip">${RR.categories[cat]}</span></p>
+      <div class="rstage-box">${rstage(cat)}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
   const results = root.querySelector<HTMLElement>('#results')!;
@@ -160,20 +161,28 @@ export async function chestScreen(options: string[]): Promise<string> {
   const RR = S.roleta.run;
   discoverRoletaRelics(options);
   let pick: string | undefined;
-  const root = show(h(`<div class="screen jrboss"><h2>${RR.chestTitle}</h2>
-    <div class="jrboss-row">${options
-      .map((id) => `<button type="button" class="jrboss-opt tier-${relicTier(id)}" data-opt="${id}" aria-label="${relicName(id)}">
-        <span class="jrslot huge tier-${relicTier(id)}">${relicIcon(id)}</span><b>${relicName(id)}</b></button>`)
-      .join('')}</div>
-    <div data-detail></div>
+  const root = show(h(`<div class="screen jrboss rchest"><h2>${RR.chestTitle}</h2>
+    <div class="rstage-box rchest-stage">${rstage('boss')}</div>
+    <div class="jrboss-row">${options.map((id) => {
+      const name = relicName(id);
+      const tier = relicTier(id);
+      const rarity = S.jornada.relics.tiers[tier];
+      const effect = relicDesc(id, 'roleta');
+      return `<button type="button" class="jrboss-opt parchment tier-${tier}" data-opt="${id}" aria-pressed="false"${tip(name, `${rarity}<br>${effect}`)}>
+        <span class="jrslot huge tier-${tier}" aria-hidden="true">${relicIcon(id)}</span><b>${name}</b><small>${rarity}</small><span class="rchest-effect">${effect}</span></button>`;
+    }).join('')}</div>
+    <div data-detail class="sr-only" aria-live="polite"></div>
     <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div>`));
   const take = root.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
   root.querySelector('.jrboss-row')!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
     if (!b) return;
     pick = b.dataset.opt!;
-    root.querySelectorAll('[data-opt]').forEach((x) => x.classList.toggle('on', x === b));
-    root.querySelector('[data-detail]')!.innerHTML = relicCard(pick, '', 'pop', 'roleta');
+    root.querySelectorAll('[data-opt]').forEach((x) => {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
+    root.querySelector('[data-detail]')!.textContent = relicName(pick);
     take.disabled = false;
     take.textContent = RR.chestTake(relicName(pick));
   });
