@@ -134,7 +134,7 @@ export function showEffect(container: HTMLElement, e: ProgressEffect) {
 
 /**
  * Celular: depois do giro, rola até o resultado ficar acima da faixa presa no pé (Voltar ao mapa | Lutar). Sem isso o
- * que se ganhou ficava escondido atrás do botão, e o "Lutar" convidava a pular. No PC o resultado já abre num popup.
+ * que se ganhou ficava escondido atrás do botão, e o "Lutar" convidava a pular. No desktop o resultado fica ao lado.
  */
 function revealAboveCta(el: HTMLElement): void {
   if (matchMedia('(min-width: 900px) and (min-height: 560px)').matches) return;
@@ -748,7 +748,7 @@ export async function spinRoll<T extends string>(
   let r = roll();
   await bigWheel(slot, title, rollSlices(r, label), r.index);
   if (c.player.coins > 0) {
-    const box = h(`<div><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
+    const box = h(`<div class="result-card parchment"><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('coin')} ${S.ui.coinReroll(c.player.coins)}</button>
       <button class="btn primary" data-choice="keep">${S.ui.keepResult}</button></div></div>`);
     slot.appendChild(box);
@@ -816,10 +816,10 @@ export function roletaArt(key: string, scene: string, cls: string, inner = ''): 
   return `<div class="${cls}${art ? '' : ` jscene scene-${scene}`}" aria-hidden="true">${art ?? ''}${inner}</div>`;
 }
 
-/** Barraca de festival com vista noturna. O CSS fornece a vila para a origem e para vagas sem mídia. */
+/** Fundo da tela e moldura da barraca. Sem mídia da categoria, a vista volta à vila da origem. */
 export function rstage(category = roletaCategory(), extraClass = ''): string {
   const art = sceneMedia(category === 'origin' ? 'roleta' : `roleta-${category}`);
-  return `<div class="rstage ${extraClass}" aria-hidden="true">${art ?? ''}<i class="festival-lamp"></i></div>`;
+  return `<div class="rstage${extraClass ? ` ${extraClass}` : ''}" aria-hidden="true">${art ?? sceneMedia('roleta') ?? ''}</div>`;
 }
 
 /** Aviso curto sobre a tela, que some sozinho. */

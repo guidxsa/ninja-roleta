@@ -32,7 +32,8 @@ export async function levelUps(): Promise<void> {
 export async function upgradeScreen(): Promise<void> {
   const c = ses.camp!;
   const root = show(
-    h(`<div class="screen rwheel"><h2>${S.ui.upgradeTitle}</h2><div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
+    h(`<div class="screen arcade-stage rwheel rreward">${rstage()}<h2>${S.ui.upgradeTitle}</h2>
+      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
@@ -40,7 +41,7 @@ export async function upgradeScreen(): Promise<void> {
   const options = upgradeOptions(c.player, data);
   let step: Step;
   if (options.length === 0) {
-    slot.innerHTML = `<p class="center muted">${S.ui.upgradeNone}</p>`;
+    slot.innerHTML = `<p class="center effect">${S.ui.upgradeNone}</p>`;
     step = forfeitUpgrade(c.player, data);
   } else {
     const label = (id: string) => {
@@ -66,8 +67,8 @@ export async function levelUpScreen(): Promise<void> {
   const c = ses.camp!;
   const root = show(
     // O palco, antes vazio, recebe o carimbo do nível novo: é o momento da subida, não uma linha de texto.
-    h(`<div class="screen rwheel"><h2>${S.ui.levelUpTitle}</h2>
-      <div class="rstage-box">${rstage()}<div id="slot">${stageStamp('昇', S.ui.levelLabel(c.player.level + 1))}</div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
+    h(`<div class="screen arcade-stage rwheel rreward">${rstage()}<h2>${S.ui.levelUpTitle}</h2>
+      <div class="rstage-box"><div id="slot">${stageStamp('昇', S.ui.levelLabel(c.player.level + 1))}</div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
   );
   const hud = root.querySelector<HTMLElement>('#hud')!;
   hud.innerHTML = playerPanel(c.player, c.mods);
@@ -99,7 +100,7 @@ function stageStamp(kanji: string, label: string): string {
 export async function noticeScreen(title: string, text: string, kanji = '道'): Promise<void> {
   const c = ses.camp!;
   const root = show(
-    h(`<div class="screen rwheel"><h2>${title}</h2><div class="rstage-box">${rstage()}<div id="slot">${stageStamp(kanji, '')}</div></div>
+    h(`<div class="screen arcade-stage rwheel rreward">${rstage()}<h2>${title}</h2><div class="rstage-box"><div id="slot">${stageStamp(kanji, '')}</div></div>
       <div class="rside"><div class="effect pop">${text}</div><div id="hud">${playerPanel(c.player, c.mods)}</div>
       <div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div></div></div>`),
   );
@@ -117,8 +118,9 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
   const root = show(
-    h(`<div class="screen rwheel rrelic"><h2>${RR.relicRewardTitle}</h2><p class="center"><span class="chip">${RR.categories[cat]}</span></p>
-      <div class="rstage-box">${rstage(cat)}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
+    h(`<div class="screen arcade-stage rwheel rrelic">${rstage(cat)}
+      <header class="rrelic-head"><h2>${RR.relicRewardTitle}</h2><span class="chip">${RR.categories[cat]}</span></header>
+      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
   const results = root.querySelector<HTMLElement>('#results')!;
@@ -161,8 +163,8 @@ export async function chestScreen(options: string[]): Promise<string> {
   const RR = S.roleta.run;
   discoverRoletaRelics(options);
   let pick: string | undefined;
-  const root = show(h(`<div class="screen jrboss rchest"><h2>${RR.chestTitle}</h2>
-    <div class="rstage-box rchest-stage">${rstage('boss')}</div>
+  const root = show(h(`<div class="screen arcade-stage jrboss rchest">${rstage('boss')}<h2>${RR.chestTitle}</h2>
+    <div class="rchest-choices">
     <div class="jrboss-row">${options.map((id) => {
       const name = relicName(id);
       const tier = relicTier(id);
@@ -172,7 +174,7 @@ export async function chestScreen(options: string[]): Promise<string> {
         <span class="jrslot huge tier-${tier}" aria-hidden="true">${relicIcon(id)}</span><b>${name}</b><small>${rarity}</small><span class="rchest-effect">${effect}</span></button>`;
     }).join('')}</div>
     <div data-detail class="sr-only" aria-live="polite"></div>
-    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div>`));
+    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div></div>`));
   const take = root.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
   root.querySelector('.jrboss-row')!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');

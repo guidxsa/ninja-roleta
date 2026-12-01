@@ -1,0 +1,1 @@
+**A barraca do Arcade ganhou uma vista de ponta a ponta.** A paisagem da categoria envolve o mapa, os eventos e as recompensas. As roletas agora giram num aro de madeira com pinos de latão, e o campo de treino Genin mostra os três troncos de Konoha.

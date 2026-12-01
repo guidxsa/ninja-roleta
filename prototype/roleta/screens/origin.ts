@@ -113,8 +113,8 @@ export async function originScreen(): Promise<void> {
     document.body.classList.remove('has-sheet');
 
     const root = show(
-      h(`<div class="screen rwheel rorigin"><h2>${S.ui.title}</h2><div class="chips-line" id="origin-chips"></div>
-        <div class="rstage-box">${rstage('origin')}<div id="slot"></div></div>
+      h(`<div class="screen arcade-stage rwheel rorigin">${rstage('origin')}<h2>${S.ui.title}</h2><div class="chips-line" id="origin-chips"></div>
+        <div class="rstage-box"><div id="slot"></div></div>
         <div class="rside"><div id="ohud"></div><div id="after"></div></div></div>`),
     );
     const chips = root.querySelector<HTMLElement>('#origin-chips')!;

@@ -39,10 +39,10 @@ export async function endScreen(won: boolean, stoppedAt: string | null, record =
   const face = good || abandoned ? clanSymbol(c.player.origin.lineageId) : foePortrait(c.run.villainId ?? rdata.categories.genin[0]!, 'lg');
   const stamp = won ? '勝' : report ? '報' : '敗';
   const root = show(
-    h(`<div class="screen end rend ${good ? 'win' : 'lose'}">
+    h(`<div class="screen arcade-stage end rend ${good ? 'win' : 'lose'}">${rstage(won ? 'boss' : undefined)}
       <div class="rend-main">
-      <div class="rend-l">
-      <div class="end-seal rend-stage">${rstage()}<div class="rend-crest">${face}<span class="seal stamp end-stamp${good ? ' gold' : ''}" aria-hidden="true">${stamp}</span></div></div>
+      <div class="rend-l parchment">
+      <div class="end-seal rend-stage"><div class="rend-crest">${face}<span class="seal stamp end-stamp${good ? ' gold' : ''}" aria-hidden="true">${stamp}</span></div></div>
       <h2>${title}</h2>
       ${stoppedAt ? `<p class="center">${S.ui.defeatBy(stoppedAt)}</p>` : ''}
       <p class="center">${RR.reached(c.run.cycle + 1, c.run.wins)}${record ? ` <span class="chip jrecord">${icon('medal')} ${RR.record}</span>` : ''}</p>

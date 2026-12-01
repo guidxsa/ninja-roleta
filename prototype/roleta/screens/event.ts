@@ -19,9 +19,9 @@ import { levelUps } from './rewards';
 export async function eventScreen(): Promise<'back' | 'fight'> {
   const c = ses.camp!;
   const root = show(
-    h(`<div class="screen rwheel revent">
+    h(`<div class="screen arcade-stage rwheel revent">${rstage()}
       <h2>${S.roulettes.event}</h2>
-      <div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="hud"></div><div id="cta"></div></div>
+      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="hud"></div><div id="cta"></div></div>
     </div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
