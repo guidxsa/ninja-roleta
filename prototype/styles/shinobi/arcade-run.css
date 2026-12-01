@@ -365,7 +365,7 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
     --sorteio-cols: minmax(0, 1.05fr) minmax(0, .95fr);
     grid-template: 'titulo titulo' auto 'peca resultado' minmax(0, 1fr) / var(--sorteio-cols);
   }
-  .rwheel > :is(h2, #origin-chips, .rrelic-head) { grid-area: titulo; }
+  .rwheel:not(.arcade-pilot) > :is(h2, #origin-chips, .rrelic-head) { grid-area: titulo; }
   .rwheel > .rstage-box { grid-area: peca; min-height: 0; }
   .rwheel > .rside {
     grid-area: resultado;
@@ -380,7 +380,7 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
     scrollbar-width: thin;
     padding: var(--sp-1) var(--sp-2) var(--sp-2) var(--sp-1);
   }
-  .rwheel:not(.rorigin):has(.wheel-wrap) > .rside {
+  .rwheel:not(.rorigin, .arcade-pilot):has(.wheel-wrap) > .rside {
     /* O resultado se alinha ao disco. A legenda embaixo pode mudar de altura a cada sorteio. */
     align-self: start;
     align-content: safe center;
@@ -402,25 +402,25 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
   .rwheel .btn.hand .ico { width: clamp(44px, 8vh, 80px); height: auto; }
   .rwheel .wheel-box > button.spin { width: min(100%, 260px); }
   .rorigin:not(.rolled) > .rstage-box { grid-column: 1 / -1; }
-  .rorigin:not(.rolled) > .rside { display: none; }
+  .rorigin:not(.rolled, .arcade-pilot) > .rside { display: none; }
   .rorigin #slot { width: 100%; }
-  .rorigin:not(.rolled) .wheel-box:has(.wheel-block) {
+  .rorigin:not(.rolled, .arcade-pilot) .wheel-box:has(.wheel-block) {
     display: grid;
     grid-template-columns: var(--sorteio-cols);
     grid-template-rows: auto minmax(0, 1fr) auto;
     column-gap: var(--gap-lg);
     align-items: start;
   }
-  .rorigin:not(.rolled) .wheel-box > h3 { grid-area: 1 / 1; }
-  .rorigin:not(.rolled) .wheel-block { display: contents; }
-  .rorigin:not(.rolled) .wheel-wrap { grid-area: 2 / 1 / span 2; margin-block-start: var(--sp-3); }
-  .rorigin:not(.rolled) .legend {
+  .rorigin:not(.rolled, .arcade-pilot) .wheel-box > h3 { grid-area: 1 / 1; }
+  .rorigin:not(.rolled, .arcade-pilot) .wheel-block { display: contents; }
+  .rorigin:not(.rolled, .arcade-pilot) .wheel-wrap { grid-area: 2 / 1 / span 2; margin-block-start: var(--sp-3); }
+  .rorigin:not(.rolled, .arcade-pilot) .legend {
     grid-area: 2 / 2;
     place-self: center;
     width: min(100%, calc(500 * var(--ui-unit)));
   }
-  .rorigin:not(.rolled) .wheel-box > button.spin { grid-area: 3 / 2; }
-  .rorigin.rolled > .rside { align-self: start; margin-block: var(--sp-4); }
+  .rorigin:not(.rolled, .arcade-pilot) .wheel-box > button.spin { grid-area: 3 / 2; }
+  .rorigin.rolled:not(.arcade-pilot) > .rside { align-self: start; margin-block: var(--sp-4); }
   .rrelic #results .jrcard { min-height: min(31vh, calc(320 * var(--ui-unit))); }
 
   .rmap {
@@ -474,7 +474,7 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
 
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 760px) {
   .rwheel { --arcade-wheel-diameter: 37dvh; }
-  .rwheel .wheel-block:not(.lineage-wheel) .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rwheel:not(.arcade-pilot) .wheel-block:not(.lineage-wheel) .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rwheel .legend { padding-block: var(--sp-1); }
 }
 
@@ -487,14 +487,9 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
   .rrelic .rsheet-open { display: inline-flex; align-items: center; gap: var(--sp-1); }
   .rrelic #results .jrcard { padding: var(--sp-3) var(--sp-4); }
   .rrelic .jrcard[data-relic='kakashiBell'] .jrcard-ico { height: clamp(90px, 15vh, 150px); }
-  .rorigin #slot.done { display: none; }
-  .rorigin.rolled #origin-chips { margin-block: var(--sp-5) var(--sp-2); }
-  .rorigin.rolled .rstage-box { display: none; }
-  .rmap .rmap-scene { order: 1; }
-  .rmap .rmap-trail { order: 2; }
-  .rmap .rmap-me { order: 3; }
-  .rmap .sticky-cta { order: 4; }
-  .rmap .rmap-quit { order: 5; }
+  .rorigin:not(.arcade-pilot) #slot.done { display: none; }
+  .rorigin.rolled:not(.arcade-pilot) #origin-chips { margin-block: var(--sp-5) var(--sp-2); }
+  .rorigin.rolled:not(.arcade-pilot) .rstage-box { display: none; }
   .rmap .rsheet-attrs, .rmap .rmap-me > p { display: none; }
   .rend-r { order: 1; }
   .rend-main > .rsheet-panel { order: 2; }

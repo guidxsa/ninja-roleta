@@ -15,7 +15,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, rstage, bigWheel, syncSheetBtn, playerPanel, track, checkAchievements, NO_MODS } from '../common';
+import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, syncSheetBtn, diffChip, pilotRunBar, track, checkAchievements, NO_MODS } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -113,26 +113,28 @@ export async function originScreen(): Promise<void> {
     document.body.classList.remove('has-sheet');
 
     const root = show(
-      h(`<div class="screen arcade-stage rwheel rorigin">${rstage('origin')}<h2>${S.ui.title}</h2><div class="chips-line" id="origin-chips"></div>
+      h(`<div class="screen arcade-stage arcade-pilot rwheel rorigin">
+        <div class="rpilot-motif" aria-hidden="true"><span class="kanji">忍</span>${icon('sealOutline')}</div>
+        <div id="ohud" class="rpilot-hud" hidden></div>
+        <h2>${S.ui.title}</h2><div class="rpilot-path">${diffChip(ses.path)}</div>
         <div class="rstage-box"><div id="slot"></div></div>
-        <div class="rside"><div id="ohud"></div><div id="after"></div></div></div>`),
+        <div class="rside"><div class="chips-line result-card rpilot-card" id="origin-chips"></div><div id="after"></div></div></div>`),
     );
     const chips = root.querySelector<HTMLElement>('#origin-chips')!;
     const slot = root.querySelector<HTMLElement>('#slot')!;
     for (const step of roll.steps) {
       await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
       chips.insertAdjacentHTML('beforeend', `<span class="chip origin-chip pop">${stepResultText(step)}</span>`);
-      chips.scrollLeft = chips.scrollWidth;
       await sleep(ses.settings.instant ? 0 : 500);
     }
     syncSheetBtn();
     root.classList.add('rolled');
-    // A ficha vai para a coluna da direita; no PC a última roleta fica no palco (no celular o CSS a esconde).
     const ohud = root.querySelector<HTMLElement>('#ohud')!;
-    ohud.innerHTML = playerPanel(player);
+    ohud.innerHTML = pilotRunBar(player);
+    ohud.hidden = false;
     slot.classList.add('done');
     const after = root.querySelector<HTMLElement>('#after')!;
-    after.innerHTML = `<div class="actions-row">
+    after.innerHTML = `<div class="actions-row sticky-cta">
       <button class="btn" data-choice="reroll">${icon('dice')} ${S.ui.reroll}</button>
       <button class="btn primary" data-choice="start">${S.ui.startCampaign}</button></div>`;
     const choice = await choose<'reroll' | 'start'>(after);

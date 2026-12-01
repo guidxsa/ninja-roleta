@@ -7,8 +7,9 @@ import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { icon } from '../../art';
 import { show, h, sleep, choose } from '../../dom';
+import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
-import { rstage, playerPanel, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect } from '../common';
+import { pilotArena, pilotEventMark, pilotRunBar, getRun, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -19,16 +20,18 @@ import { levelUps } from './rewards';
 export async function eventScreen(): Promise<'back' | 'fight'> {
   const c = ses.camp!;
   const root = show(
-    h(`<div class="screen arcade-stage rwheel revent">${rstage()}
+    h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
+      <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
+      <div id="hud" class="rpilot-hud"></div>
       <h2>${S.roulettes.event}</h2>
-      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="hud"></div><div id="cta"></div></div>
+      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="cta"></div></div>
     </div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;
   const detail = root.querySelector<HTMLElement>('#detail')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
   const refreshHud = (pulse = false) => {
-    hud.innerHTML = playerPanel(c.player, c.mods);
+    hud.innerHTML = pilotRunBar(c.player, c.mods);
     if (pulse) hud.firstElementChild?.classList.add('pulse');
   };
   refreshHud();
@@ -37,9 +40,10 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
+  slot.querySelector('.rpilot-stop:has([aria-current="step"]) .rpilot-event-mark')?.replaceWith(h(pilotEventMark(ev.name)));
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
-  detail.innerHTML = `<div class="result-card parchment"><p>${ev.desc}</p></div>`;
+  detail.innerHTML = `<div class="result-card rpilot-card"><p>${ev.desc}</p></div>`;
   const result = detail.querySelector<HTMLElement>('.result-card')!;
   await sleep(ses.settings.instant ? 0 : 400);
 
@@ -126,7 +130,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;
   const next = await choose<'back' | 'go'>(cta);
   await levelUps();
   return next === 'go' ? 'fight' : 'back';
@@ -134,18 +138,24 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
 
 export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
   const c = ses.camp!;
-  // O nome do evento já está no painel ao lado: o palco diz só o que fazer.
+  // O letreiro já traz o nome do evento: o palco diz só o que fazer.
   const box = h(`<div class="wheel-box"><h3>${S.ui.chooseHand}</h3>
     <div class="hands">${HANDS.map((hand) => `<button class="btn hand" data-choice="${hand}">${icon(hand)}<small>${S.hands[hand]}</small></button>`).join('')}</div>
     <div class="duel"></div></div>`);
-  slot.replaceChildren(box);
+  if (slot.closest('.arcade-pilot')) {
+    const stage = h(`<div class="rpilot-duel">${pilotArena(getRun())}</div>`);
+    stage.append(box);
+    slot.replaceChildren(stage);
+  } else {
+    slot.replaceChildren(box);
+  }
   const choice = await choose<Hand>(box);
   box.querySelectorAll('button').forEach((b) => (b.disabled = true));
   box.querySelector(`[data-choice="${choice}"]`)!.classList.add('picked');
   const result = playJokenpo(c.player, choice, ses.rng, data);
   const duel = box.querySelector<HTMLElement>('.duel')!;
   // Suspense: o companheiro "embaralha" as mãos antes de revelar.
-  const shuffles = ses.settings.instant ? 0 : 9;
+  const shuffles = ses.settings.instant || prefersStill() ? 0 : 9;
   for (let i = 0; i < shuffles; i++) {
     duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(choice)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(HANDS[i % 3]!)}</b></div>`;
     await sleep(90 + i * 15);
