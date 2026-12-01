@@ -16,15 +16,15 @@ Herda a [Base](../../visual.md). Vale para a roda e a legenda em todas as telas 
 
 ## Regras
 
-- **Chances à vista**: cada fatia tem o tamanho da chance, e a legenda mostra o nome e a chance. Na barraca de linhagem, os emblemas aparecem na roda e na legenda; tocar no emblema da legenda destaca a fatia.
+- **Chances à vista.** Cada fatia tem o tamanho da chance. No piloto, cada fatia visível leva um ícone e a legenda repete o ícone, a cor, o nome e a chance na mesma ordem. Na origem, o botão da linhagem na legenda destaca a fatia correspondente.
 - **Aro e ponteiro.** Filetes e pinos de latão marcam o giro. Um eixo gravado gira com as fatias, e um kunai aponta para o resultado. No piloto, o aro é de chumbo e as fatias usam tinta opaca. Na barraca, o aro tem veio de madeira e as fatias têm grão de papel.
-- **Roda centralizada no piloto.** Arena e disco têm o mesmo eixo na origem e no evento. O resultado ocupa uma placa abaixo. A legenda entra ao lado no desktop e abaixo no celular. Ao trocar de sorteio, a legenda pode mudar de tamanho sem deslocar o eixo horizontal da roda.
-- **Nomes legíveis.** Os rótulos na roda têm pelo menos 12 px e contraste AA. Depois do giro no piloto, o aro e o contorno da vencedora ganham dourado, as demais fatias escurecem e a tinta dos seus rótulos se ajusta. A legenda mantém todos os nomes e chances, inclusive quando o texto completo não cabe na fatia, quando a roda mede menos de 300 px ou quando a linhagem mostra emblemas. Na revelação da relíquia, o cartão de recompensa toma o lugar da legenda.
-- **Tamanho pela altura e largura.** O diâmetro acompanha o espaço disponível. No celular, a roda espera por **Girar**, preso ao pé da tela. A legenda permanece disponível depois do giro.
-- **Movimento**: o giro usa as durações por token; no modo instantâneo e com menos movimento, a roda para direto no resultado.
+- **Roda centralizada no piloto.** Arena e disco têm o mesmo eixo na origem e no evento. A legenda entra ao lado no desktop e abaixo no celular, sem deslocar o disco. Disco e legenda saem juntos antes de outro sorteio, escolha ou resultado ocupar o centro. O resultado repete a cor, o ícone e o nome da fatia vencedora.
+- **Nomes legíveis.** Os rótulos na roda têm pelo menos 12 px e contraste AA. Na parada do giro, o aro e o contorno da vencedora ganham dourado, as demais fatias escurecem e a tinta dos rótulos se ajusta. A legenda mantém todos os nomes e chances enquanto a roda estiver na tela, inclusive quando o nome completo não cabe na fatia. Na revelação da relíquia, o cartão de recompensa toma o lugar da legenda.
+- **Tamanho pela altura e largura.** O diâmetro acompanha o espaço disponível. No celular, a roda espera por **Girar**, preso ao pé da tela.
+- **Movimento.** A saída usa a duração curta do sistema. No modo instantâneo e com menos movimento, a troca é direta.
 
 ## Fundo por tipo
 
-- **Evento pré-luta.** Dado em traço e laca no fundo de chumbo. A paisagem da categoria fica dentro do portal, atrás do disco.
+- **Evento pré-luta.** Dado discreto na borda do fundo de chumbo. A paisagem da categoria fica dentro do portal, atrás do disco.
 - **Origem.** Kanji e selo em traço dourado sobre chumbo. A roda tem um aro ornamental, sem estações de combate ou paisagem.
 - **Recompensa e nível.** O dourado do baú e a laca do carimbo têm tokens reservados para a próxima etapa da identidade.

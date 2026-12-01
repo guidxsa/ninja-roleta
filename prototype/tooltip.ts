@@ -11,12 +11,16 @@ const escAttr = (s: string) =>
 
 /** Atributo de dica para colar num elemento: título e corpo (HTML confiável, vindo dos textos do jogo). */
 export function tip(title: string, body: string): string {
-  const html = `${title ? `<b class="tip-title">${title}</b>` : ''}${body}`;
-  return ` data-tip="${escAttr(html)}"`;
+  return ` data-tip="${escAttr(tipContent(title, body))}"`;
+}
+
+export function tipContent(title: string, body: string): string {
+  return `${title ? `<b class="tip-title">${title}</b>` : ''}${body}`;
 }
 
 const INTERACTIVE = 'button, a, input, label, [data-choice]';
 const isInteractive = (el: Element) => Boolean(el.closest(INTERACTIVE));
+const isBranch = (el: Element) => Boolean(el.closest('.arcade-pilot, .rpilot-sheet'));
 /** Botão bloqueado (`aria-disabled`): o toque não aciona nada, então mostra a dica, que diz o motivo do bloqueio. */
 const isBlocked = (el: Element) => el.closest(INTERACTIVE)?.getAttribute('aria-disabled') === 'true';
 
@@ -36,38 +40,117 @@ export function installTooltips(): void {
   box.className = 'tip';
   box.id = 'tip-box';
   box.setAttribute('role', 'tooltip');
+  const content = document.createElement('div');
+  content.className = 'tip-content';
+  const branch = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  branch.classList.add('tip-branch-line');
+  branch.setAttribute('aria-hidden', 'true');
+  const line = document.createElementNS(branch.namespaceURI, 'path');
+  branch.appendChild(line);
   box.hidden = true;
   document.body.appendChild(box);
 
-  let anchor: HTMLElement | null = null;
+  let anchor: Element | null = null;
+  let anchorPoint: { x: number; y: number } | null = null;
   let hoverTimer = 0;
+  let closeTimer = 0;
   let pressTimer = 0;
   let pressStart: { x: number; y: number } | null = null;
   /** O toque longo abriu a dica: o clique que vem em seguida não pode acionar o botão. */
   let swallowClick = false;
   let lastPointer = 'mouse';
 
-  const release = (el: HTMLElement | null) => {
+  const release = (el: Element | null) => {
     el?.classList.remove('tip-on');
-    el?.removeAttribute('aria-describedby');
+    const ids = el?.getAttribute('aria-describedby')?.split(/\s+/).filter((id) => id !== box.id) ?? [];
+    if (ids.length) el?.setAttribute('aria-describedby', ids.join(' '));
+    else el?.removeAttribute('aria-describedby');
   };
   const hide = () => {
     release(anchor);
     anchor = null;
+    anchorPoint = null;
     box.hidden = true;
   };
 
-  const show = (el: HTMLElement) => {
-    const html = el.dataset.tip;
+  const show = (el: Element, point?: { x: number; y: number }) => {
+    const html = el.getAttribute('data-tip');
     if (!html) return;
+    clearTimeout(closeTimer);
     release(anchor);
     anchor = el;
+    const branchMode = isBranch(el);
+    const rect = el.getBoundingClientRect();
+    anchorPoint = el instanceof SVGElement && point ? { x: point.x - rect.left, y: point.y - rect.top } : null;
     el.classList.add('tip-on');
-    // O leitor de tela lê a dica junto com o elemento.
-    el.setAttribute('aria-describedby', box.id);
-    box.innerHTML = html;
+    box.classList.toggle('tip-branch', branchMode);
+    if (branchMode) {
+      content.innerHTML = html;
+      box.replaceChildren(branch, content);
+    } else {
+      box.innerHTML = html;
+    }
     box.hidden = false;
+    const descriptions = el.getAttribute('aria-describedby');
+    el.setAttribute('aria-describedby', descriptions ? `${descriptions} ${box.id}` : box.id);
     place();
+  };
+
+  const placeBranch = (r: DOMRect) => {
+    const margin = 8;
+    const gap = 16;
+    const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+    const pilot = anchor?.closest('.arcade-pilot, .rpilot-sheet');
+    const bounds = pilot?.getBoundingClientRect();
+    const x = anchorPoint ? r.left + anchorPoint.x : (r.left + r.right) / 2;
+    const y = anchorPoint ? r.top + anchorPoint.y : (r.top + r.bottom) / 2;
+    const start = anchorPoint ? x : r.left;
+    const end = anchorPoint ? x : r.right;
+    const minX = Math.max(0, bounds?.left ?? 0) + margin;
+    const maxX = Math.min(innerWidth, bounds?.right ?? innerWidth) - margin;
+    const leftRoom = start - minX - gap;
+    const rightRoom = maxX - end - gap;
+    // No mapa, as estações usam primeiro a lateral livre do anel.
+    const station = anchor?.closest('.rmap .rpilot-station');
+    const orbit = station?.closest('.rpilot-arena')?.getBoundingClientRect();
+    const outerRight = orbit ? x > orbit.left + orbit.width / 2 : rightRoom >= leftRoom;
+    const right = (outerRight ? rightRoom : leftRoom) >= 220 ? outerRight : rightRoom >= leftRoom;
+    const desiredWidth = Math.min(288, maxX - minX);
+    const room = right ? rightRoom : leftRoom;
+    const side = innerWidth >= 600 && room >= 220;
+    const width = side ? Math.min(desiredWidth, room) : desiredWidth;
+    box.style.width = `${width}px`;
+    box.style.maxWidth = '';
+    content.style.maxHeight = '';
+
+    const ctaTop = [...(pilot?.querySelectorAll('.sticky-cta, button.spin:not(.spent), .sheet-close') ?? [])]
+      .map((el) => el.getBoundingClientRect())
+      .filter((rect) => rect.height > 0 && rect.top >= r.bottom && rect.top < innerHeight)
+      .reduce((top, rect) => Math.min(top, rect.top - margin), innerHeight - margin);
+    const below = anchorPoint ? y : r.bottom;
+    const above = anchorPoint ? y : r.top;
+    const belowRoom = ctaTop - below - gap;
+    const aboveRoom = above - gap - margin;
+    const drop = belowRoom >= Math.min(content.offsetHeight, 96) || belowRoom >= aboveRoom;
+    content.style.maxHeight = `${Math.max(0, side ? ctaTop - margin : drop ? belowRoom : aboveRoom)}px`;
+    const height = box.offsetHeight;
+    const left = side ? (right ? end + gap : start - gap - width) : clamp(x - width / 2, minX, maxX - width);
+    const top = side ? clamp(y - height / 2, margin, ctaTop - height) : drop ? below + gap : above - gap - height;
+    box.style.left = `${left}px`;
+    box.style.top = `${top}px`;
+
+    // Coordenadas relativas ao card. O trecho inclinado encaixa o galho no filete.
+    if (side) {
+      const edge = right ? 0 : width;
+      const from = (right ? end : start) - left;
+      const join = clamp(y - top, 8, height - 8);
+      line.setAttribute('d', `M ${from} ${y - top} H ${(from + edge) / 2} L ${edge} ${join}`);
+    } else {
+      const edge = drop ? 0 : height;
+      const from = (drop ? below : above) - top;
+      const join = clamp(x - left, 8, width - 8);
+      line.setAttribute('d', `M ${x - left} ${from} V ${(from + edge) / 2} L ${join} ${edge}`);
+    }
   };
 
   /** Acima do elemento quando cabe; senão, abaixo. Sempre dentro da tela. */
@@ -75,7 +158,9 @@ export function installTooltips(): void {
     if (!anchor) return;
     if (!anchor.isConnected) return hide();
     const r = anchor.getBoundingClientRect();
+    if (box.classList.contains('tip-branch')) return placeBranch(r);
     const margin = 8;
+    box.style.width = '';
     box.style.maxWidth = `${Math.min(320, window.innerWidth - margin * 2)}px`;
     const w = box.offsetWidth;
     const hgt = box.offsetHeight;
@@ -90,7 +175,7 @@ export function installTooltips(): void {
     box.style.setProperty('--arrow', `${r.left + r.width / 2 - left}px`);
   };
 
-  const target = (e: Event) => (e.target as HTMLElement | null)?.closest?.<HTMLElement>('[data-tip]') ?? null;
+  const target = (e: Event) => (e.target as Element | null)?.closest?.('[data-tip]') ?? null;
 
   // Mouse: passar por cima.
   document.addEventListener('pointerover', (e) => {
@@ -98,8 +183,11 @@ export function installTooltips(): void {
     const el = target(e);
     clearTimeout(hoverTimer);
     if (!el) return;
-    if (el === anchor) return;
-    hoverTimer = window.setTimeout(() => show(el), HOVER_DELAY_MS);
+    if (el === anchor) {
+      clearTimeout(closeTimer);
+      return;
+    }
+    hoverTimer = window.setTimeout(() => show(el, { x: e.clientX, y: e.clientY }), HOVER_DELAY_MS);
   });
   document.addEventListener('pointerout', (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -107,7 +195,12 @@ export function installTooltips(): void {
     const to = (e.relatedTarget as HTMLElement | null)?.closest?.('[data-tip]');
     if (el && to !== el) {
       clearTimeout(hoverTimer);
-      if (anchor === el) hide();
+      if (anchor === el) {
+        if (isBranch(el)) {
+          if (!el.matches(':focus-visible')) closeTimer = window.setTimeout(hide, HOVER_DELAY_MS);
+        }
+        else hide();
+      }
     }
   });
 
@@ -117,10 +210,10 @@ export function installTooltips(): void {
     if (e.pointerType === 'mouse') return;
     const el = target(e);
     clearTimeout(pressTimer);
-    if (!el) return;
+    if (!el || (isBranch(el) && !isInteractive(el))) return;
     pressStart = { x: e.clientX, y: e.clientY };
     pressTimer = window.setTimeout(() => {
-      show(el);
+      show(el, { x: e.clientX, y: e.clientY });
       swallowClick = true;
       navigator.vibrate?.(12);
     }, LONG_PRESS_MS);
@@ -151,6 +244,22 @@ export function installTooltips(): void {
         return;
       }
       const el = target(e);
+      if (el && isBranch(el)) {
+        const pointer = e as MouseEvent;
+        const touchAction = pointer.detail > 0 && lastPointer !== 'mouse' && lastPointer !== 'keyboard' && el.matches('[data-branch-action]');
+        const toggle = !isInteractive(el) || isBlocked(el) || el.matches('button[data-origin]') || touchAction;
+        if (toggle) {
+          const open = anchor === el;
+          if (open && lastPointer !== 'mouse') hide();
+          else if (!open) show(el, { x: pointer.clientX, y: pointer.clientY });
+          // O toque seguinte na ação confirma a escolha. Itens informativos nunca acionam o atalho da roda.
+          if (!isInteractive(el) || (touchAction && !open)) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          return;
+        }
+      }
       if (el && (!isInteractive(el) || isBlocked(el))) {
         // No toque, alterna; no mouse a passagem já abriu, então o clique só garante que fique aberta.
         if (anchor === el && lastPointer !== 'mouse') hide();
@@ -167,6 +276,10 @@ export function installTooltips(): void {
     const el = target(e);
     if (el && el.matches(':focus-visible')) show(el);
   });
+  box.addEventListener('pointerenter', () => clearTimeout(closeTimer));
+  box.addEventListener('pointerleave', (e) => {
+    if (anchor && !(e.relatedTarget instanceof Node && anchor.contains(e.relatedTarget)) && !anchor.matches(':focus-visible')) hide();
+  });
   document.addEventListener('focusout', (e) => {
     if (anchor && target(e) === anchor && lastPointer === 'keyboard') hide();
   });
@@ -176,7 +289,12 @@ export function installTooltips(): void {
 
   window.addEventListener('scroll', () => anchor && place(), { passive: true, capture: true });
   window.addEventListener('resize', hide);
-  document.addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    clearTimeout(hoverTimer);
+    clearTimeout(closeTimer);
+    hide();
+  });
   // A tela trocou e o elemento sumiu: fecha. Dicas novas na tela ficam focáveis.
   makeTipsFocusable(document);
   new MutationObserver((records) => {

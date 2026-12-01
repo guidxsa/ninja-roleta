@@ -11,11 +11,11 @@ import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { startRun } from '../../../src/state/runHistory';
 import { icon, clanSymbol } from '../../art';
-import { show, h, sleep, choose } from '../../dom';
+import { show, h, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, syncSheetBtn, diffChip, pilotRunBar, track, checkAchievements, NO_MODS } from '../common';
+import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, clearPilotWheel, syncSheetBtn, diffChip, pilotRunBar, track, checkAchievements, NO_MODS } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -48,18 +48,25 @@ export function originStepSlices(step: OriginStep): WheelSlice[] {
           label: L[s.value]!,
           weight: s.weight,
           color: s.value === 'yes' ? '#c4501f' : TIER_COLORS.common,
-          icon: s.value === 'yes' ? clanSymbol('jinchuuriki') : undefined,
+          icon: s.value === 'yes' ? clanSymbol('jinchuuriki') : icon('shinobi'),
         };
       case 'element': {
         const el = s.value as Element;
         return { label: S.elements[el], weight: s.weight, color: ELEMENT_COLORS[el], icon: icon(ELEMENT_ICON[el]) };
       }
       case 'kekkeiGenkai':
-        return { label: S.kekkeiGenkai[s.value]?.name ?? s.value, weight: s.weight, color: s.value === 'none' ? TIER_COLORS.common : TIER_COLORS.legendary };
+        return {
+          label: S.kekkeiGenkai[s.value]?.name ?? s.value, weight: s.weight,
+          color: s.value === 'none' ? TIER_COLORS.common : TIER_COLORS.legendary,
+          icon: icon(s.value === 'none' ? 'neutral' : 'sparkle'), detail: S.kekkeiGenkai[s.value]?.desc,
+        };
       case 'elementCount': {
         const n = Number(s.value);
         // Roleta de proficiência do Comum: sem proficiência vira o Prodígio; com, uma natureza (v0.59.0).
-        return { label: n === 0 ? S.sliceLabels.prodigy! : S.sliceLabels.proficient!, weight: s.weight, color: COUNT_COLORS[n] ?? TIER_COLORS.common };
+        return {
+          label: n === 0 ? S.sliceLabels.prodigy! : S.sliceLabels.proficient!, weight: s.weight,
+          color: COUNT_COLORS[n] ?? TIER_COLORS.common, icon: icon(n === 0 ? 'taijutsu' : 'ninjutsu'),
+        };
       }
       case 'lineage': {
         // Cada origem tem cor e emblema próprios; o tom da raridade cobre origens sem paleta.
@@ -75,16 +82,16 @@ export function stepResultText(step: OriginStep): string {
   switch (step.kind) {
     case 'lineage': {
       const tier = lineageOf(v, data).tier;
-      return `${crest(v) || clanSymbol(v)}${S.lineages[v] ?? v}${tier === 'common' ? '' : ` · ${S.lineageTiers[tier]}`}`;
+      return `${S.lineages[v] ?? v}${tier === 'common' ? '' : ` · ${S.lineageTiers[tier]}`}`;
     }
     case 'element':
-      return `${icon(ELEMENT_ICON[v as Element])}${S.elements[v as Element]}`;
+      return S.elements[v as Element];
     case 'elementCount':
-      return Number(v) === 0 ? `${clanSymbol('taijutsuProdigy')}${S.origin.noElementProdigy}` : S.origin.proficient;
+      return Number(v) === 0 ? S.origin.noElementProdigy : S.origin.proficient;
     case 'kekkeiGenkai':
-      return v === 'none' ? `${S.roulettes.kekkeiGenkai} ${S.kekkeiGenkai.none!.name}` : `${icon('sparkle')}${S.kekkeiGenkai[v]?.name ?? v}`;
+      return v === 'none' ? `${S.roulettes.kekkeiGenkai} ${S.kekkeiGenkai.none!.name}` : S.kekkeiGenkai[v]?.name ?? v;
     case 'jinchuuriki':
-      return v === 'yes' ? `${clanSymbol('jinchuuriki')}${S.origin.jinchuuriki}` : `${S.origin.jinchuuriki}: ${S.sliceLabels.no}`;
+      return v === 'yes' ? S.origin.jinchuuriki : `${S.origin.jinchuuriki}: ${S.sliceLabels.no}`;
   }
 }
 
@@ -118,15 +125,17 @@ export async function originScreen(): Promise<void> {
         <div id="ohud" class="rpilot-hud" hidden></div>
         <h2>${S.ui.title}</h2><div class="rpilot-path">${diffChip(ses.path)}</div>
         <div class="rstage-box"><div id="slot"></div></div>
-        <div class="rside"><div class="chips-line result-card rpilot-card" id="origin-chips"></div><div id="after"></div></div></div>`),
+        <div class="rside"><div class="chips-line result-card rpilot-card rpilot-outcome" id="origin-chips" aria-live="polite"></div><div id="after"></div></div></div>`),
     );
     const chips = root.querySelector<HTMLElement>('#origin-chips')!;
     const slot = root.querySelector<HTMLElement>('#slot')!;
+    const results: string[] = [];
     for (const step of roll.steps) {
-      await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
-      chips.insertAdjacentHTML('beforeend', `<span class="chip origin-chip pop">${stepResultText(step)}</span>`);
-      await sleep(ses.settings.instant ? 0 : 500);
+      const winner = await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
+      results.push(`<span class="chip origin-chip rpilot-winner" style="--c:${winner.color}"><i>${winner.icon ?? ''}</i><b>${stepResultText(step)}</b></span>`);
     }
+    await clearPilotWheel(slot);
+    chips.innerHTML = results.join('');
     syncSheetBtn();
     root.classList.add('rolled');
     const ohud = root.querySelector<HTMLElement>('#ohud')!;
