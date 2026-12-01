@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { pilotRunBar, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { pilotRunBar, pilotArena, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -30,10 +30,13 @@ const PREMIUM_ICON = { rasengan: 'ninjutsu', medical: 'medical', focus: 'focus',
 /** Evento pré-luta; no fim, Voltar ao mapa ou Lutar. */
 export async function eventScreen(): Promise<'back' | 'fight'> {
   const c = ses.camp!;
+  const run = getRun();
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
       <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
       <div id="hud" class="rpilot-hud"></div>
+      <div class="rpilot-cycle">${pilotArena(run)}</div>
+      ${pilotFoe(run)}
       <h2>${S.roulettes.event}</h2>
       <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>
     </div>`),
@@ -51,15 +54,15 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   const remember = (slice: WheelSlice) => { winners.push(slice); };
   const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng),
     (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember);
-  await clearPilotWheel(slot);
   const ev = S.events[roll.value]!;
   const slog = stepLog();
-  if (slog) slog.event = ev.name;
+  if (slog) {
+    slog.event = ev.name;
+    root.querySelector('.rpilot-cycle')!.innerHTML = pilotArena(run);
+  }
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
-  detail.innerHTML = `<div class="result-card rpilot-card rpilot-outcome"><div class="rpilot-winners">${winners.map(pilotWinner).join('')}</div><p>${ev.desc}</p></div>`;
-  const result = detail.querySelector<HTMLElement>('.result-card')!;
-  if (!ses.settings.instant && !prefersStill()) await sleep(400);
+  await revealPilotWinner(slot, winners[0]!, ev.desc);
 
   let step: Step;
   switch (roll.value) {
@@ -78,7 +81,9 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
           <button class="btn" data-choice="highlight">${S.ui.trainingHighlight}</button>
           ${focus.map((el) => `<button class="btn" data-choice="${el}">${icon(ELEMENT_ICON[el])} ${S.ui.trainingFocus(S.elements[el])}</button>`).join('')}
         </div></div>`);
+        await clearPilotWheel(slot);
         slot.replaceChildren(box);
+        void animatePilotStage(box, true);
         pick = await choose<string>(box);
       }
       if (pick !== 'highlight') {
@@ -93,6 +98,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       break;
     }
     case 'jokenpo':
+      await clearPilotWheel(slot);
       step = await jokenpoFlow(slot);
       break;
     case 'foundItem':
@@ -131,6 +137,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
           .map((slice, i) => `<button class="btn" data-choice="${i}">${pilotWinner(slice)}</button>`)
           .join('')}</div></div>`);
         slot.replaceChildren(box);
+        void animatePilotStage(box, true);
         premium = choices[Number(await choose(box))]!.value;
       }
       remember(offers[choices.findIndex((choice) => choice.value === premium)]!);
@@ -148,13 +155,17 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   await clearPilotWheel(slot);
   const duel = slot.querySelector('.duel');
   const duelResult = duel?.nextElementSibling;
-  result.innerHTML = `<div class="rpilot-winners">${winners.map(pilotWinner).join('')}</div>`;
+  const result = h(`<div class="result-card rpilot-card rpilot-outcome"><div class="rpilot-winners">${winners.map(pilotWinner).join('')}</div></div>`);
+  if (step.effect.kind === 'villainFirst') result.dataset.side = 'foe';
+  else if (step.effect.kind !== 'none' && step.effect.kind !== 'akatsukiUnnoticed') result.dataset.side = 'ninja';
+  detail.replaceChildren(result);
   if (duel && duelResult) result.append(duel, duelResult);
   slot.replaceChildren();
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
   cta.innerHTML = `<div class="sticky-cta"><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;
+  void animatePilotStage(detail.parentElement!, true);
   const next = await choose<'back' | 'go'>(cta);
   await levelUps();
   return next === 'go' ? 'fight' : 'back';
@@ -170,6 +181,7 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
     const stage = h('<div class="rpilot-duel rpilot-card rpilot-choice"></div>');
     stage.append(box);
     slot.replaceChildren(stage);
+    void animatePilotStage(stage, true);
   } else {
     slot.replaceChildren(box);
   }
@@ -179,7 +191,8 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
   const result = playJokenpo(c.player, choice, ses.rng, data);
   const duel = box.querySelector<HTMLElement>('.duel')!;
   // Suspense: o companheiro "embaralha" as mãos antes de revelar.
-  const shuffles = ses.settings.instant || prefersStill() ? 0 : 9;
+  const still = prefersStill();
+  const shuffles = ses.settings.instant || still ? 0 : 9;
   for (let i = 0; i < shuffles; i++) {
     duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(choice)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(HANDS[i % 3]!)}</b></div>`;
     await sleep(90 + i * 15);
@@ -187,6 +200,7 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
   duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(choice)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(result.roll.value)}</b></div>`;
   const text = { win: S.ui.jokenpoWin, draw: S.ui.jokenpoDraw, loss: S.ui.jokenpoLoss }[result.result];
   duel.insertAdjacentHTML('afterend', `<p class="center result-${result.result}"><b>${text}</b></p>`);
+  if (still) await animatePilotStage(duel, true);
   return result;
 }
 

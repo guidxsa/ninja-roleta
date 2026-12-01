@@ -31,7 +31,7 @@ const isBlocked = (el: Element) => el.closest(INTERACTIVE)?.getAttribute('aria-d
 function makeTipsFocusable(root: Element | Document): void {
   const own = root instanceof HTMLElement && root.matches('[data-tip]:not([tabindex])') ? [root] : [];
   for (const el of [...own, ...root.querySelectorAll<HTMLElement>('[data-tip]:not([tabindex])')]) {
-    if (!isInteractive(el)) el.tabIndex = 0;
+    if (!isInteractive(el) && !el.closest('.wheel')) el.tabIndex = 0;
   }
 }
 
@@ -75,7 +75,7 @@ export function installTooltips(): void {
 
   const show = (el: Element, point?: { x: number; y: number }) => {
     const html = el.getAttribute('data-tip');
-    if (!html) return;
+    if (!html || el.closest('[inert], .wheel-block[data-spinning]')) return;
     clearTimeout(closeTimer);
     release(anchor);
     anchor = el;
@@ -116,39 +116,72 @@ export function installTooltips(): void {
     const outerRight = orbit ? x > orbit.left + orbit.width / 2 : rightRoom >= leftRoom;
     const right = (outerRight ? rightRoom : leftRoom) >= 220 ? outerRight : rightRoom >= leftRoom;
     const desiredWidth = Math.min(288, maxX - minX);
-    const room = right ? rightRoom : leftRoom;
-    const side = innerWidth >= 600 && room >= 220;
-    const width = side ? Math.min(desiredWidth, room) : desiredWidth;
-    box.style.width = `${width}px`;
+    box.style.width = `${desiredWidth}px`;
     box.style.maxWidth = '';
     content.style.maxHeight = '';
 
-    const ctaTop = [...(pilot?.querySelectorAll('.sticky-cta, button.spin:not(.spent), .sheet-close') ?? [])]
-      .map((el) => el.getBoundingClientRect())
-      .filter((rect) => rect.height > 0 && rect.top >= r.bottom && rect.top < innerHeight)
-      .reduce((top, rect) => Math.min(top, rect.top - margin), innerHeight - margin);
+    const blockers = [...(pilot?.querySelectorAll('.wheel-wrap, .sticky-cta, button.spin:not(.spent), .sheet-close') ?? [])]
+      .map((el) => {
+        const rect = el.getBoundingClientRect();
+        const pointer = el.querySelector('.wheel-pointer')?.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, top: Math.min(rect.top, pointer?.top ?? rect.top), bottom: rect.bottom, height: rect.height };
+      })
+      .filter((rect) => rect.height > 0);
     const below = anchorPoint ? y : r.bottom;
     const above = anchorPoint ? y : r.top;
-    const belowRoom = ctaTop - below - gap;
-    const aboveRoom = above - gap - margin;
-    const drop = belowRoom >= Math.min(content.offsetHeight, 96) || belowRoom >= aboveRoom;
-    content.style.maxHeight = `${Math.max(0, side ? ctaTop - margin : drop ? belowRoom : aboveRoom)}px`;
+    const desiredHeight = content.offsetHeight;
+    const position = (direction: 'left' | 'right' | 'up' | 'down') => {
+      const lateral = direction === 'left' || direction === 'right';
+      const available = direction === 'right' ? rightRoom : leftRoom;
+      if (lateral && (innerWidth < 600 || available < 180)) return [];
+      const w = lateral ? Math.min(available, desiredWidth) : desiredWidth;
+      const l = lateral ? (direction === 'right' ? end + gap : start - gap - w) : clamp(x - w / 2, minX, maxX - w);
+      let ranges = [{ top: margin, bottom: innerHeight - margin }];
+      for (const blocker of blockers) {
+        if (blocker.right <= l || blocker.left >= l + w) continue;
+        ranges = ranges.flatMap(({ top, bottom }) => [
+          { top, bottom: Math.min(bottom, blocker.top - margin) },
+          { top: Math.max(top, blocker.bottom + margin), bottom },
+        ].filter((range) => range.bottom > range.top));
+      }
+      return ranges.map(({ top, bottom }) => ({
+        direction, w, l, lateral,
+        top: direction === 'down' ? Math.max(top, below + gap) : top,
+        bottom: direction === 'up' ? Math.min(bottom, above - gap) : bottom,
+      })).filter((range) => range.bottom - range.top >= 32);
+    };
+    const candidates = [
+      ...position(right ? 'right' : 'left'), ...position(right ? 'left' : 'right'),
+      ...position('down'), ...position('up'),
+    ];
+    const distance = (candidate: (typeof candidates)[number]) =>
+      candidate.direction === 'up' ? above - gap - candidate.bottom :
+        candidate.direction === 'down' ? candidate.top - below - gap :
+          Math.max(candidate.top - y, y - candidate.bottom, 0);
+    const score = (candidate: (typeof candidates)[number]) =>
+      3 * Math.min(desiredHeight, candidate.bottom - candidate.top) - distance(candidate);
+    const best = candidates.sort((a, b) => score(b) - score(a))[0];
+    if (!best) return hide();
+    box.style.width = `${best.w}px`;
+    content.style.maxHeight = `${best.bottom - best.top}px`;
     const height = box.offsetHeight;
-    const left = side ? (right ? end + gap : start - gap - width) : clamp(x - width / 2, minX, maxX - width);
-    const top = side ? clamp(y - height / 2, margin, ctaTop - height) : drop ? below + gap : above - gap - height;
+    const left = best.l;
+    const drop = best.direction === 'down';
+    const top = best.lateral ? clamp(y - height / 2, best.top, best.bottom - height) : drop ? best.top : best.bottom - height;
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;
 
     // Coordenadas relativas ao card. O trecho inclinado encaixa o galho no filete.
-    if (side) {
-      const edge = right ? 0 : width;
-      const from = (right ? end : start) - left;
+    if (best.lateral) {
+      const toRight = best.direction === 'right';
+      const edge = toRight ? 0 : best.w;
+      const from = (toRight ? end : start) - left;
       const join = clamp(y - top, 8, height - 8);
       line.setAttribute('d', `M ${from} ${y - top} H ${(from + edge) / 2} L ${edge} ${join}`);
     } else {
       const edge = drop ? 0 : height;
       const from = (drop ? below : above) - top;
-      const join = clamp(x - left, 8, width - 8);
+      const join = clamp(x - left, 8, best.w - 8);
       line.setAttribute('d', `M ${x - left} ${from} V ${(from + edge) / 2} L ${join} ${edge}`);
     }
   };

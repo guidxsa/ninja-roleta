@@ -6,7 +6,7 @@ Herda a [Base](../../visual.md). Vale para a roda e a legenda em todas as telas 
 
 | | |
 |---|---|
-| **Finalidade** | Tornar o sorteio visível e justo: o jogador vê as chances, vê a roda girar e entende o que saiu |
+| **Finalidade** | O jogador lê as chances pelo tamanho das fatias, vê a roda girar e entende o que saiu |
 | **Modo (Impeccable)** | *Experience* |
 | **Identidade** | No piloto, roda de chumbo e latão no centro da arena. As demais paradas usam a roda de madeira na barraca do festival |
 | **Herda da Base** | Tokens, foco, alvos de toque, movimento (durações por token, modo instantâneo, menos movimento) |
@@ -16,12 +16,10 @@ Herda a [Base](../../visual.md). Vale para a roda e a legenda em todas as telas 
 
 ## Regras
 
-- **Chances à vista.** Cada fatia tem o tamanho da chance. No piloto, cada fatia visível leva um ícone e a legenda repete o ícone, a cor, o nome e a chance na mesma ordem. Na origem, o botão da linhagem na legenda destaca a fatia correspondente.
-- **Aro e ponteiro.** Filetes e pinos de latão marcam o giro. Um eixo gravado gira com as fatias, e um kunai aponta para o resultado. No piloto, o aro é de chumbo e as fatias usam tinta opaca. Na barraca, o aro tem veio de madeira e as fatias têm grão de papel.
-- **Roda centralizada no piloto.** Arena e disco têm o mesmo eixo na origem e no evento. A legenda entra ao lado no desktop e abaixo no celular, sem deslocar o disco. Disco e legenda saem juntos antes de outro sorteio, escolha ou resultado ocupar o centro. O resultado repete a cor, o ícone e o nome da fatia vencedora.
-- **Nomes legíveis.** Os rótulos na roda têm pelo menos 12 px e contraste AA. Na parada do giro, o aro e o contorno da vencedora ganham dourado, as demais fatias escurecem e a tinta dos rótulos se ajusta. A legenda mantém todos os nomes e chances enquanto a roda estiver na tela, inclusive quando o nome completo não cabe na fatia. Na revelação da relíquia, o cartão de recompensa toma o lugar da legenda.
-- **Tamanho pela altura e largura.** O diâmetro acompanha o espaço disponível. No celular, a roda espera por **Girar**, preso ao pé da tela.
-- **Movimento.** A saída usa a duração curta do sistema. No modo instantâneo e com menos movimento, a troca é direta.
+- **Ícones e chances.** O tamanho da fatia representa a chance. Cada fatia visível tem um ícone centrado e mantido em pé durante o giro e na parada. A legenda repete a cor, o ícone e o nome na ordem das fatias. A roda, a legenda e as dicas omitem os números de chance. Na origem, o botão da linhagem na legenda destaca a fatia correspondente.
+- **Aro e ponteiro.** Filetes e pinos de latão marcam o giro. Um eixo gravado gira com as fatias, e um kunai aponta para o resultado. No piloto, o aro é de chumbo e as fatias usam tinta opaca. Na barraca, o aro tem veio de madeira e as fatias têm grão de papel. O ponteiro tem espaço livre das estações do ciclo.
+- **Um sorteio por vez.** A roda acompanha a largura e a altura disponíveis. A legenda fica abaixo no piloto, com o botão **Girar** em sua própria faixa. Quando o giro para, o contorno da fatia vencedora ganha dourado, a legenda destaca o item e as outras fatias escurecem levemente. A roda e a legenda saem antes da revelação e da entrada de outra roda, escolha ou resultado.
+- **Movimento.** Com movimento reduzido, o giro é mais curto, com menos voltas, e as trocas se limitam a um esmaecer. Só o modo Instantâneo apresenta os resultados diretamente.
 
 ## Fundo por tipo
 

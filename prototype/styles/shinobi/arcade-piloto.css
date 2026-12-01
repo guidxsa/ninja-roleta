@@ -7,6 +7,7 @@ body:has(.arcade-pilot) {
   --pilot-gutter: clamp(var(--sp-3), 2vw, var(--sp-6));
   --pilot-target: max(44px, var(--tap));
   --pilot-grip: 20px;
+  --pilot-pill: calc(999 * var(--ui-unit));
 }
 body:has(main > .arcade-pilot) { height: auto; background: var(--pilot-ground); }
 body main#screen:has(> .arcade-pilot) { max-width: var(--shell-max); padding: 0; }
@@ -14,7 +15,7 @@ body:has(.arcade-pilot) :is(.dots, #sheet-btn) { display: none; }
 body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: var(--pilot-ground); }
 .arcade-stage.arcade-pilot {
   --pilot-size: min(calc(100vw - 2 * var(--pilot-gutter)), 560px);
-  --pilot-disc: calc(.72 * var(--pilot-size));
+  --pilot-disc: calc(.59 * var(--pilot-size));
   --pilot-mark: var(--accent-text);
   /* Acentos reservados para o baú e o carimbo de nível durante o rollout. */
   --pilot-reward-mark: var(--gold-2);
@@ -106,29 +107,36 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   font: 700 var(--fs-xl)/1.1 var(--font-hud);
 }
 .rpilot-id > span { color: var(--gold-2); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
-.rpilot-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.rpilot-meters .bar {
-  display: grid;
-  grid-template-rows: auto var(--sp-1);
+.rpilot-meters { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.rpilot-meter {
+  --meter-ink: var(--hp);
+  display: flex;
+  align-items: center;
   gap: var(--sp-1);
-  height: auto;
-  background: none;
-  border: 0;
-  clip-path: none;
-  isolation: isolate;
-}
-.rpilot-meters .bar::after { inset: auto 0 0; z-index: -1; height: var(--sp-1); background: var(--pilot-raised); }
-.rpilot-meters .bar .bar-trail { display: none; }
-.rpilot-meters .bar .fill { grid-area: 2 / 1; }
-.rpilot-meters .bar span {
-  grid-area: 1 / 1;
-  position: static;
-  padding: 0;
+  min-height: var(--pilot-target);
   color: var(--text);
-  font-size: var(--fs-sm);
-  line-height: 1.15;
-  text-shadow: none;
+  font: 600 var(--fs-sm)/1.15 var(--font-hud);
 }
+.rpilot-meter-ck { --meter-ink: var(--ck-2); }
+.rpilot-meter i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--sp-6);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--meter-ink) var(--meter-fill), var(--pilot-raised) 0);
+  color: var(--meter-ink);
+}
+.rpilot-meter i .ico {
+  width: calc(var(--sp-6) - 4px);
+  height: auto;
+  padding: var(--sp-1);
+  border-radius: 50%;
+  background: var(--pilot-ground);
+}
+.rpilot-meter span { font-variant-numeric: tabular-nums; }
+.rpilot-meter b { display: block; }
 .arcade-pilot .rpilot-bar .rsheet-open { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .rpilot-tool {
   display: grid;
@@ -177,12 +185,12 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .rpilot-origin-arena::before { inset: 2%; border-style: dashed; }
 .rpilot-origin-arena::after { inset: 5%; }
 .rpilot-orbit { list-style: none; margin: 0; padding: 0; }
-.rpilot-stop:nth-child(1) { --x: 50%; --y: 8%; }
-.rpilot-stop:nth-child(2) { --x: 86.4%; --y: 29%; }
-.rpilot-stop:nth-child(3) { --x: 86.4%; --y: 71%; }
-.rpilot-stop:nth-child(4) { --x: 50%; --y: 92%; }
-.rpilot-stop:nth-child(5) { --x: 13.6%; --y: 71%; }
-.rpilot-stop:nth-child(6) { --x: 13.6%; --y: 29%; }
+.rpilot-stop:nth-child(1) { --x: 71.5%; --y: 12.8%; }
+.rpilot-stop:nth-child(2) { --x: 93%; --y: 50%; }
+.rpilot-stop:nth-child(3) { --x: 71.5%; --y: 87.2%; }
+.rpilot-stop:nth-child(4) { --x: 28.5%; --y: 87.2%; }
+.rpilot-stop:nth-child(5) { --x: 7%; --y: 50%; }
+.rpilot-stop:nth-child(6) { --x: 28.5%; --y: 12.8%; }
 .rpilot-station {
   position: absolute;
   z-index: 1;
@@ -256,7 +264,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-.rpilot-stop:first-child .rpilot-station-label { top: auto; bottom: calc(100% - var(--sp-1)); }
+.rpilot-stop:is(:first-child, :last-child) .rpilot-station-label { top: auto; bottom: calc(100% - var(--sp-1)); }
 .rpilot-station.done .rpilot-station-label { color: var(--gold-2); }
 .rpilot-station.current .rpilot-station-label { color: var(--accent-text); }
 
@@ -317,25 +325,16 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .arcade-pilot .wheel :is(.rim-lining, .hub, .hub-seat) { fill: var(--pilot-ground); }
 .arcade-pilot .wheel .slice.dim { opacity: 1; fill: var(--slice-muted); }
 .arcade-pilot .wheel-block.settled .slice:not(.dim), .arcade-pilot .wheel-block.settled .rim-inlay { stroke: var(--pilot-reward-mark); stroke-width: 2.5; }
-.arcade-pilot .wheel :is(.slice-label, .rpilot-slice-icon) { pointer-events: none; }
-.arcade-pilot .wheel .rpilot-slice-icon { color: var(--slice-ink); }
-.arcade-pilot .wheel .rpilot-slice-icon.dim { color: var(--slice-muted-ink); }
 .arcade-pilot .slice[data-tip] { cursor: help; }
 .arcade-pilot .slice[data-tip].tip-on { outline: none; stroke: var(--gold-2); stroke-width: 2.5; }
 .arcade-pilot .lineage-wheel.is-reading .slice.read { stroke: var(--gold-2); stroke-width: 3; }
-@container wheel (width >= 300px) {
-  .arcade-pilot .wheel-block .slice-label { display: revert; }
-  .arcade-pilot .wheel-block .slice-label.dim { fill: var(--slice-muted-ink); }
-}
-
 .arcade-pilot .wheel-box .legend {
   grid-area: auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   margin: 0;
   padding: var(--sp-1) var(--sp-2);
   border: 0;
-  border-inline-start: 1px solid var(--pilot-edge);
   background: none;
   color: var(--text);
   box-shadow: none;
@@ -359,7 +358,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .arcade-pilot .legend li.win :is(b, strong) { color: var(--gold-2); }
 .arcade-pilot .lineage-wheel .legend li { padding: 0; }
 .arcade-pilot .lineage-wheel .legend button {
-  grid-template-columns: var(--sp-5) minmax(0, 1fr) auto;
+  grid-template-columns: var(--sp-5) minmax(0, 1fr);
   gap: var(--sp-1);
   color: var(--text);
   font-size: var(--fs-sm);
@@ -371,8 +370,6 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .arcade-pilot .lineage-wheel .legend button[aria-pressed='true'] .origin-seal { color: var(--gold-2); }
 .arcade-pilot .wheel-box > button.spin { grid-area: auto; width: min(100%, 260px); margin-block: var(--sp-2) 0; }
 .arcade-pilot .wheel-box > button.spin.spent { visibility: hidden; }
-.rpilot-wheel-exit { animation: rpilotWheelOut var(--dur-2) var(--ease) both; }
-@keyframes rpilotWheelOut { to { opacity: 0; transform: scale(.985); } }
 
 /* Placas: resultado de canto cortado, adversário com ombreiras, técnica com aba e relíquia em losango. */
 .arcade-pilot .rpilot-card, .arcade-pilot .rmap-foe .villain-card,
@@ -440,6 +437,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   overflow-wrap: anywhere;
 }
 .arcade-pilot.revent #detail :is(.result-card, .effect) { color: var(--text); }
+.arcade-pilot.revent #detail .effect { animation: none; }
 .arcade-pilot.revent #detail .compare .was { color: var(--muted); }
 .arcade-pilot.revent #detail .compare .now { color: var(--gold-2); }
 .arcade-pilot.rorigin #origin-chips {
@@ -662,20 +660,92 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   fill: none;
 }
 
-@media (max-width: 899px), (max-height: 559px) {
-  .arcade-pilot .wheel-box > button.spin:not(.spent) {
-    position: fixed;
-    z-index: 3;
-    inset: auto var(--pilot-gutter) calc(var(--sp-2) + var(--pilot-nav-offset, 0px) + env(safe-area-inset-bottom, 0px));
-    width: min(420px, calc(100% - 2 * var(--pilot-gutter)));
-    margin: 0 auto;
+/* O resultado e cada próxima roda ocupam o mesmo eixo. */
+.rpilot-cycle, .rpilot-loadout, .rpilot-origin-face, .rpilot-clan { display: none; }
+.arcade-pilot:not(.rmap) > .rpilot-foe { display: none; }
+.arcade-pilot .wheel-box > button.spin { display: grid; place-items: center; margin-inline: auto; }
+.rwheel .rpilot-reveal {
+  display: grid;
+  width: min(100%, 420px);
+  min-height: clamp(160px, 34dvh, 290px);
+  margin-inline: auto;
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+  color: var(--text);
+}
+.rwheel.arcade-pilot .rpilot-reveal {
+  border: 0;
+  box-shadow: none;
+  background: radial-gradient(circle closest-side, var(--pilot-panel), transparent);
+}
+.rwheel.arcade-pilot .rpilot-reveal::before { content: none; }
+.rpilot-reveal p { max-width: 34ch; margin: 0; }
+.rpilot-reveal .rpilot-winner {
+  flex-direction: column;
+  background: none;
+  gap: var(--sp-3);
+  font-size: var(--fs-2xl);
+}
+.rpilot-reveal .rpilot-winner i, .rpilot-clan-seal {
+  width: clamp(64px, 12dvh, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--gold-2);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--sp-1) var(--pilot-ground);
+}
+.rpilot-reveal .rpilot-winner svg, .rpilot-clan-seal svg { width: 46%; height: 46%; }
+.arcade-pilot .rmap-intro { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; }
+.rmap-intro p { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--muted); }
+.rmap-intro p .ico { color: var(--gold-2); }
+.arcade-pilot .sticky-cta { position: static; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.arcade-pilot .rside:has(#after:empty):has(#origin-chips:empty) { display: none; }
+.arcade-pilot :is(.legend, .rpilot-station, .rpilot-kit, .rpilot-meter, .rpilot-clan) [data-tip] { cursor: help; }
+
+@media (max-width: 1023px) {
+  body:has(main > .arcade-pilot) { height: auto; }
+  .arcade-pilot .rpilot-hud { position: relative; top: auto; }
+  .arcade-pilot .rpilot-origin-unfold { display: none; }
+  .rpilot-bar { gap: var(--sp-1) var(--sp-2); }
+  .rpilot-avatar .portrait, .rmap-preview .portrait, .rpilot-station-face .portrait { border-radius: 50%; }
+  .rpilot-tools { grid-area: 2 / 2 / 3 / -1; }
+  .rpilot-tools:not(:empty), .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+  .rpilot-tools .jrslot { width: var(--pilot-target); height: var(--pilot-target); }
+  .arcade-pilot :is(.btn, .rpilot-station-n, .rpilot-event-mark, .rpilot-winner, .rmap-cap, .rpilot-notice-line),
+  .arcade-pilot .legend :is(li, button, i.has-ico),
+  .arcade-pilot :is(.rpilot-winner i, .rpilot-tool, .rpilot-station, .rpilot-stamp)::before,
+  .arcade-pilot :is(.rpilot-tool, .rpilot-station, .rpilot-stamp)::after {
+    border-radius: var(--pilot-pill);
   }
-  .arcade-pilot:has(button.spin:not(.spent)) { padding-block-end: calc(var(--pilot-target) + var(--sp-5)); }
-  .arcade-pilot .rside { position: static; }
-  .arcade-pilot .sticky-cta { position: static; display: flex; gap: var(--sp-2); }
+  .arcade-pilot .btn.primary { clip-path: none; }
+  .rpilot-tools > .rpilot-tool:not(button) { border-radius: 50%; }
+  .rpilot-avatar .avatar-lg .clan-seal { inset: auto 0 -2px auto; width: var(--sp-4); height: var(--sp-4); border-radius: 50%; transform: none; }
+  .rpilot-avatar .avatar-lg .clan-seal .ico { width: var(--sp-3); height: var(--sp-3); transform: none; }
+  .rwheel.arcade-pilot .rpilot-reveal { min-height: min(var(--pilot-size), 390px); }
+  .arcade-pilot.revent > .rside:has(#cta:not(:empty)), .arcade-pilot.rorigin.rolled > .rside {
+    min-height: min(var(--pilot-size), 390px);
+    align-content: center;
+  }
+  .arcade-pilot .btn :where(.ico) { flex-shrink: 0; }
+  .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::before,
+  .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::after { clip-path: none; border-radius: var(--pilot-pill); }
+  .arcade-pilot .rpilot-station-label { border-radius: var(--pilot-pill); }
+  .arcade-pilot .legend li { background: var(--pilot-panel); border: 1px solid var(--pilot-edge); padding: 0; }
+  .arcade-pilot .legend li:not(:has(button)), .arcade-pilot .legend button { min-height: var(--pilot-target); padding: var(--sp-1) var(--sp-2); }
+  .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
+  .arcade-pilot :is(.legend i.has-ico, .rpilot-winner i) { border: 1px solid var(--c); border-radius: 50%; }
+  .arcade-pilot .legend i.has-ico { width: var(--sp-6); height: var(--sp-6); }
+  .arcade-pilot .lineage-wheel .legend button { grid-template-columns: var(--sp-6) minmax(0, 1fr); }
+  .arcade-pilot .rpilot-outcome {
+    --card-shape: inset(0 round var(--sp-6));
+    text-align: center;
+  }
+  .arcade-pilot .rpilot-winners { justify-content: center; }
+  .arcade-pilot .rpilot-outcome .rpilot-winner i { width: var(--sp-6); height: var(--sp-6); }
+  .arcade-pilot .rpilot-winner i { border-color: var(--c); }
   .arcade-pilot .actions-row .btn { flex: 1 1 0; }
-  .arcade-pilot .wheel-box .legend { border-inline-start: 0; border-block-start: 1px solid var(--pilot-edge); }
-  .rpilot-notice-stage:has(.rpilot-arena) .rpilot-stamp { width: clamp(54px, 20vw, 100px); font-size: clamp(var(--fs-6xl), 14vw, 70px); }
   .arcade-pilot .rmap-scene {
     grid-template: 'arena' auto 'foe' auto / minmax(0, 1fr);
     row-gap: var(--sp-3);
@@ -692,125 +762,224 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   }
   .rmap-preview .portrait { width: clamp(76px, 23vw, 142px); height: auto; }
   .rmap-preview b {
-    padding: var(--sp-1) var(--sp-3);
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--pilot-pill);
     background: var(--pilot-ground);
-    border-block-end: 1px solid var(--gold-2);
+    border: 1px solid var(--pilot-edge);
     color: var(--text);
     font: 700 var(--fs-xl)/1.15 var(--font-hud);
   }
   .arcade-pilot .rmap-foe { grid-area: foe; }
-  .rmap-foe .foe-head > .portrait, .rmap-foe .foe-id > .name { display: none; }
+  .rmap-foe :is(.foe-head > .portrait, .foe-id > .name) { display: none; }
+  .rpilot-notice-stage:has(.rpilot-arena) .rpilot-stamp { width: clamp(54px, 20vw, 100px); font-size: clamp(var(--fs-6xl), 14vw, 70px); }
+  .rpilot-notice-line { border: 1px solid var(--pilot-edge); }
 }
-@media (max-width: 599px) {
-  .rpilot-bar { gap: var(--sp-1) var(--sp-2); }
-  .rpilot-tools, .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
-  .rpilot-tools { grid-area: 2 / 2 / 3 / -1; }
-  .rpilot-tools .jrslot { width: var(--pilot-target); height: var(--pilot-target); }
-}
-@media (max-width: 1023px) {
-  /* A origem compartilha a navegação inferior das entradas de modo. */
-  .rorigin.arcade-pilot { --pilot-nav-offset: 56px; }
-}
-@media (min-width: 600px) {
-  .rpilot-bar { grid-template-columns: auto minmax(0, .75fr) minmax(132px, 1.15fr) minmax(0, 1fr) auto; }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .rpilot-bar { grid-template-columns: auto minmax(0, .75fr) minmax(140px, 1.15fr) minmax(0, 1fr) auto; }
   .rpilot-id { display: grid; gap: var(--sp-1); }
-  .rpilot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-  .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; }
-  .rpilot-tools .jrslot { width: var(--pilot-target); height: var(--pilot-target); }
+  .rpilot-bar .rpilot-tools { grid-area: auto; }
+  .arcade-pilot .wheel-box .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (min-width: 900px) and (min-height: 560px) {
+
+@media (min-width: 1024px) {
   body:has(main > .arcade-pilot) { height: max(100dvh, var(--floor-h)); }
   .arcade-stage.arcade-pilot {
-    --pilot-size: clamp(330px, min(calc(100dvh - 274 * var(--ui-unit)), 49vw), calc(760 * var(--ui-unit)));
-    flex-shrink: 1;
-    padding-block-end: var(--sp-2);
+    --duel-portrait: clamp(112px, min(28dvh, 16vw), 256px);
+    --pilot-disc: clamp(156px, min(38dvh, 24vw), calc(400 * var(--ui-unit)));
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    align-content: stretch;
+    grid-template:
+      'cycle cycle cycle' auto
+      'ninja title foe' auto
+      'ninja center foe' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: var(--sp-2) clamp(var(--sp-2), 1.4vw, var(--sp-5));
+    padding-block: var(--sp-1) var(--sp-3);
+    background: var(--grain), radial-gradient(ellipse at 50% 40%, var(--pilot-panel), var(--pilot-ground) 74%);
   }
-  .arcade-stage.arcade-pilot.rmap {
-    --pilot-size: clamp(330px, min(calc(100dvh - 295 * var(--ui-unit)), 49vw), calc(760 * var(--ui-unit)));
-    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  .arcade-stage.arcade-pilot.rorigin {
+    --pilot-disc: clamp(156px, min(35dvh, 25vw), calc(400 * var(--ui-unit)));
+    grid-template:
+      'ninja title foe' auto
+      'ninja path foe' auto
+      'ninja center foe' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
   }
-  .arcade-pilot.rwheel:not(.rpilot-notice) {
-    grid-template-rows: auto auto 1fr auto;
-    grid-template-areas: 'hud' 'title' 'stage' 'bottom';
+  .arcade-stage.arcade-pilot.rpilot-notice {
+    grid-template:
+      'cycle cycle cycle' auto
+      'ninja center foe' minmax(0, 1fr)
+      'ninja actions foe' auto
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
   }
-  .arcade-pilot.rwheel:not(.rpilot-notice) > .rpilot-hud { grid-area: hud; }
-  .arcade-pilot.rwheel:not(.rpilot-notice) > h2 { grid-area: title; }
-  .arcade-pilot.rwheel:not(.rpilot-notice) > .rstage-box { grid-area: stage; align-self: center; }
-  .arcade-pilot.rwheel:not(.rpilot-notice) > .rside { grid-area: bottom; }
-  .arcade-pilot.rwheel:not(.rpilot-notice):not(:has(#slot > *)) > .rside {
-    grid-area: stage;
-    align-self: center;
-  }
-  .arcade-pilot.rwheel.rorigin { grid-template-rows: auto auto auto 1fr auto; grid-template-areas: 'hud' 'title' 'path' 'stage' 'bottom'; }
-  .arcade-pilot.rorigin .rpilot-path { grid-area: path; }
-  .arcade-pilot .wheel-box .wheel-block {
-    container-type: inline-size;
+  .arcade-pilot > h2 { grid-area: title; margin: var(--sp-1) 0 0; font-size: clamp(var(--fs-2xl), 3.2vw, var(--fs-5xl)); }
+  .arcade-pilot .rpilot-path { grid-area: path; }
+  .arcade-pilot > :is(.rstage-box, .rside, .rmap-next, .rpilot-notice-stage) { grid-area: center; align-self: center; }
+  .arcade-pilot.rorigin:not(.rolled) > .rstage-box { grid-column: 2; }
+  .arcade-pilot > .rside { gap: var(--sp-3); }
+  .arcade-pilot > :is(.rstage-box, .rside, .rpilot-notice-stage) { max-height: 100%; }
+  .arcade-pilot .rpilot-notice-actions { grid-area: actions; }
+  .arcade-pilot .rmap-scene, .arcade-pilot .rpilot-cycle,
+  .rpilot-notice-stage:has(.rpilot-arena), .arcade-pilot :is(.rpilot-cycle, .rmap-scene, .rpilot-notice-stage) > .rpilot-arena { display: contents; }
+  .arcade-pilot :is(.rpilot-cycle, .rmap-scene, .rpilot-notice-stage) > .rpilot-arena::before,
+  .arcade-pilot :is(.rpilot-cycle, .rmap-scene, .rpilot-notice-stage) > .rpilot-arena::after { content: none; }
+  .arcade-pilot :is(.rmap-preview, .rpilot-portal, .wheel-wrap .rpilot-arena) { display: none; }
+  .rpilot-orbit {
+    grid-area: cycle;
     width: 100%;
-    grid-template-columns: minmax(0, 1fr) var(--pilot-disc) minmax(0, 1fr);
-    column-gap: var(--gap);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    justify-items: center;
+    position: relative;
+    isolation: isolate;
+    padding: var(--sp-1) 0;
   }
-  .arcade-pilot .wheel-box .wheel-wrap { grid-column: 2; grid-row: 1; }
-  .arcade-pilot .wheel-box .legend {
-    --legend-offset: clamp(0px, (100cqi - var(--pilot-disc)) / 2 - 172px - var(--gap), (var(--pilot-size) - var(--pilot-disc)) / 2);
-    grid-column: 3;
-    grid-row: 1;
-    grid-template-columns: minmax(0, 1fr);
-    justify-self: start;
-    width: min(calc(100% - var(--legend-offset)), calc(292 * var(--ui-unit)));
-    margin-inline-start: var(--legend-offset);
+  .rpilot-orbit::before {
+    content: '';
+    z-index: -1;
+    position: absolute;
+    inset: 49% 0 auto;
+    border-top: 1px solid var(--pilot-edge);
   }
-  .arcade-pilot .lineage-wheel .legend button { grid-template-columns: var(--sp-5) minmax(0, 1fr) auto; }
-  .arcade-pilot .lineage-wheel .legend button svg { width: var(--sp-4); height: var(--sp-4); }
+  .rpilot-stop { width: 100%; display: grid; justify-items: center; }
+  .rpilot-station {
+    --station-size: var(--sp-6);
+    display: grid;
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: auto;
+    min-width: var(--pilot-target);
+    height: auto;
+    min-height: var(--pilot-target);
+    padding-inline: var(--sp-2);
+    grid-template-columns: var(--station-size) auto;
+    gap: var(--sp-1);
+  }
+  .rpilot-station.boss { --station-size: calc(var(--sp-6) + var(--sp-2)); }
+  .rpilot-station::before, .rpilot-station::after { width: 100%; height: 100%; }
+  .rpilot-station::after { width: calc(100% - 2px); height: calc(100% - 2px); }
+  .rpilot-station-label, .rpilot-stop:is(:first-child, :last-child) .rpilot-station-label {
+    position: static; padding: 0; background: none;
+  }
+  .rpilot-station-n { inset: auto auto 0 0; }
+  .rpilot-event-mark { inset: 0 auto auto 0; }
+  .arcade-pilot .wheel-box .wheel-wrap { width: min(100%, var(--pilot-disc)); margin-block: var(--sp-2) var(--sp-1); }
+  .arcade-pilot .wheel-box .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); padding: var(--sp-1) 0; }
+  .arcade-pilot .legend li { border: 1px solid var(--pilot-edge); background: var(--pilot-ground); }
+  .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
+  .arcade-pilot .lineage-wheel .legend button { min-height: calc(var(--sp-6) + var(--sp-2)); }
+  .arcade-pilot .wheel-box > button.spin { margin-block: var(--sp-1) 0; }
+  .arcade-pilot .rmap-next { align-content: center; gap: var(--sp-3); }
+  .arcade-pilot .rmap-cap { border: 0; background: none; font-size: var(--fs-4xl); letter-spacing: .045em; }
+  .arcade-pilot .rmap-intro { margin-block-end: var(--sp-3); }
+  .rmap-cap .ico { width: var(--sp-5); height: var(--sp-5); }
+  .arcade-pilot.rmap .rmap-quit { margin-block-start: var(--sp-2); }
+  .rpilot-notice-core, .rpilot-notice-stage:has(.rpilot-arena) .rpilot-notice-core { grid-area: center; align-self: center; width: 100%; }
+  .rpilot-notice-core h2 { font-size: clamp(var(--fs-3xl), 3vw, var(--fs-5xl)); }
+  .arcade-pilot .rpilot-stamp { width: clamp(64px, 12dvh, 112px); }
+  .arcade-pilot .rpilot-hud { grid-area: ninja; position: static; margin: 0; z-index: auto; background: none; border: 0; }
+  .arcade-pilot .rpilot-hud:not([hidden]) { display: grid; }
+  .arcade-pilot .rpilot-bar, .arcade-pilot .rmap-foe .villain-card, .rpilot-board {
+    --board-ink: var(--gold-2);
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: var(--sp-3) clamp(var(--sp-2), 1.2vw, var(--sp-4));
+    align-content: start;
+    justify-items: start;
+    text-align: start;
+    gap: var(--sp-2);
+    background: none;
+    border: 0;
+  }
+  .arcade-pilot .rmap-foe .villain-card { --board-ink: var(--accent-text); --card-shape: var(--pilot-cut-plate); }
+  .arcade-pilot .rpilot-bar::before, .rpilot-board::before,
+  .arcade-pilot .rmap-foe .villain-card::before,
+  .arcade-pilot .rpilot-bar::after, .rpilot-board::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: '';
+    clip-path: var(--pilot-cut-plate);
+    background: var(--board-ink);
+    pointer-events: none;
+  }
+  .arcade-pilot .rpilot-bar::after, .rpilot-board::after, .arcade-pilot .rmap-foe .villain-card::after {
+    inset: 1px;
+    background: var(--grain), linear-gradient(168deg, var(--pilot-raised), var(--pilot-ground) 78%);
+  }
+  .arcade-pilot .rpilot-bar { grid-template-columns: minmax(0, 1fr); }
+  .rpilot-avatar { width: 100%; min-width: 0; display: grid; justify-items: center; }
+  .rpilot-avatar .avatar { width: min(100%, var(--duel-portrait)); }
+  .rpilot-bar .rpilot-avatar .portrait { width: 100%; }
+  .rpilot-foe-pending { display: grid; align-content: center; justify-items: center; color: var(--accent-text); }
+  .rpilot-foe-pending .ico { width: min(100%, var(--duel-portrait)); height: auto; opacity: .65; }
+  .rpilot-foe-pending b { color: var(--text); font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .rpilot-bar .avatar .portrait, .arcade-pilot .rmap-foe .villain-card .portrait {
+    display: block;
+    width: min(100%, var(--duel-portrait));
+    height: auto;
+    max-width: 100%;
+    border: 1px solid var(--board-ink);
+    border-radius: var(--radius);
+  }
+  .rpilot-id, .rpilot-loadout, .rpilot-kit, .rpilot-traits { display: grid; gap: var(--sp-1); width: 100%; min-width: 0; }
+  .rpilot-id .sheet-name, .arcade-pilot .rmap-foe .villain-card .name { font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .rpilot-meter { min-height: var(--sp-6); }
+  .rpilot-meter span { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+  .rpilot-traits > span, .rpilot-clan-trait { display: flex; align-items: center; gap: var(--sp-2); color: var(--gold-2); }
+  .rpilot-traits .ico, .rpilot-clan-trait .ico { flex: none; }
+  .rpilot-kit { margin: 0; padding: 0; list-style: none; }
+  .rpilot-kit .tech-card { min-width: 0; min-height: var(--sp-6); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); }
+  .rpilot-kit .tc-txt { min-width: 0; overflow-wrap: anywhere; }
+  .rpilot-bar .rpilot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+  .rpilot-tools > .rpilot-tool:not(button) { display: none; }
+  .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+  .rpilot-bar :is(.rpilot-tool, .rsheet-open) { min-height: calc(var(--sp-6) + var(--sp-2)); }
+  .arcade-pilot .rpilot-foe, .arcade-pilot:not(.rmap) > .rpilot-foe {
+    display: grid;
+    grid-area: foe;
+    width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    align-self: stretch;
+  }
+  .arcade-pilot .rmap-foe .foe-head { display: grid; width: 100%; gap: var(--sp-2); justify-items: center; }
+  .arcade-pilot .rmap-foe .foe-id { display: grid; gap: var(--sp-2); width: 100%; }
+  .arcade-pilot .rmap-foe :is(.stat-pills, .kit, .passive-row, .chips-left) { flex-wrap: wrap; }
+  .arcade-pilot .rmap-foe .stat-pill { padding-inline: var(--sp-1); }
+  .arcade-pilot .rmap-foe .kit { display: grid; gap: var(--sp-1); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-pilot .rmap-foe .foes, .arcade-pilot .rpilot-hud { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--pilot-edge) transparent; }
+  .rpilot-origin-face:not([hidden]), .rpilot-clan { display: grid; align-content: center; justify-items: center; text-align: center; }
+  .rpilot-origin-face { grid-area: ninja; color: var(--pilot-edge); }
+  .rpilot-origin-face .ico { width: min(100%, var(--duel-portrait)); height: auto; }
+  .rpilot-clan { grid-area: foe; }
+  .rpilot-clan-seal { display: grid; place-items: center; color: var(--gold-2); background: var(--pilot-ground); }
+  .rpilot-clan > b { font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .arcade-pilot .rpilot-origin-unfold :is(.rpilot-meters, .rpilot-loadout, .rpilot-tools, .rsheet-open) { display: none; }
+  .rpilot-origin-unfold .rpilot-bar { align-content: center; }
+  .arcade-pilot .rpilot-outcome .effect, .rpilot-notice-core .effect { position: relative; }
+  .arcade-pilot :is(.rpilot-outcome[data-side] .effect, .rpilot-notice-core .effect, .rpilot-cycle-notice .rpilot-notice-line)::before {
+    content: '';
+    position: absolute;
+    right: 100%;
+    top: 50%;
+    width: var(--sp-3);
+    border-top: 1px solid var(--gold-2);
+  }
+  .rpilot-cycle-notice .rpilot-notice-line { position: relative; }
+  .arcade-pilot :is(.rpilot-outcome[data-side="foe"] .effect, .rpilot-cycle-notice .rpilot-notice-line)::before { right: auto; left: 100%; border-color: var(--accent-text); }
   .arcade-pilot .rpilot-duel .btn.hand { min-width: 0; min-height: var(--pilot-target); padding-inline: var(--sp-1); }
   .arcade-pilot .rpilot-duel .btn.hand .ico { width: var(--sp-5); }
-  .arcade-pilot .rmap-scene { grid-template: 'arena' auto / minmax(0, 1fr); align-items: center; }
-  .arcade-pilot .rmap-scene > * { grid-area: arena; }
-  .arcade-pilot .rmap-foe {
-    width: calc(.61 * var(--pilot-size));
-    max-height: calc(.64 * var(--pilot-size));
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .arcade-pilot .rmap-foe .foes { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--pilot-edge) transparent; }
-  .arcade-pilot .rmap-foe .foe-head { gap: var(--sp-2); }
-  .arcade-pilot .rmap-foe .villain-card .portrait { width: clamp(54px, calc(.17 * var(--pilot-size)), calc(96 * var(--ui-unit))); }
 }
-@media (min-width: 900px) and (min-height: 560px) and (max-height: 760px) {
-  .arcade-stage.arcade-pilot { --pilot-size: clamp(310px, min(calc(100dvh - 274 * var(--ui-unit)), 47vw), 510px); }
-  .arcade-pilot .rmap-foe .villain-card { padding: var(--sp-2); }
-  .arcade-pilot .rmap-foe .villain-card .portrait { width: clamp(54px, calc(.15 * var(--pilot-size)), 68px); }
-  .arcade-pilot .rmap-foe .foe-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--sp-1) var(--sp-2);
-  }
-  .arcade-pilot .rmap-foe .foe-id { display: contents; }
-  .arcade-pilot .rmap-foe .foe-head .portrait { grid-row: span 2; }
-  .arcade-pilot .rmap-foe .stat-pills { grid-column: 1 / -1; }
-  .arcade-pilot .rmap-foe .stat-pill { padding-inline: var(--sp-1); }
-  .arcade-pilot .rmap-foe .stat-pill .ico { display: none; }
-  .arcade-pilot .rmap-foe .villain-card :is(.kit, .passive-row):not(:empty) { margin-block-start: var(--sp-1); }
-  .arcade-pilot .rmap-foe .kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .arcade-pilot .rmap-foe .kit-chip { min-height: var(--sp-5); padding-inline: var(--sp-1); }
-}
-.arcade-pilot.revent:has(#cta > *), .arcade-pilot.revent:has(.rpilot-choice) {
-  grid-template-rows: auto minmax(min-content, 1fr) auto 1fr;
-  grid-template-areas: 'hud' 'title' 'stage' 'bottom';
-}
-.arcade-pilot.rwheel.rorigin.rolled {
-  grid-template-rows: auto minmax(min-content, 1fr) auto auto 1fr;
-  grid-template-areas: 'hud' 'title' 'path' 'stage' 'bottom';
-}
-.arcade-pilot:is(.revent:has(#cta > *, .rpilot-choice), .rorigin.rolled) > .rpilot-hud { grid-area: hud; }
-.arcade-pilot:is(.revent:has(#cta > *, .rpilot-choice), .rorigin.rolled) > h2 { grid-area: title; align-self: end; }
-.arcade-pilot.rorigin.rolled > .rpilot-path { grid-area: path; }
-.arcade-pilot:is(.revent:has(#cta > *), .rorigin.rolled) > .rside,
-.arcade-pilot.revent:has(.rpilot-choice) > .rstage-box { grid-area: stage; align-self: start; }
-.arcade-pilot.revent:has(#cta > *) > .rside .sticky-cta,
-.arcade-pilot.rorigin.rolled > .rside .sticky-cta { position: static; display: flex; gap: var(--sp-2); }
 @media (pointer: coarse) {
-  .arcade-pilot :is(.rmap-foe .kit-chip, .rmap-cap, .rpilot-bar .bar) { min-height: var(--pilot-target); }
-  .arcade-pilot .legend :is(li[data-tip], button), .rpilot-notice-line[data-tip] { min-height: var(--pilot-target); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .arcade-pilot .rpilot-wheel-exit { animation: none; }
+  .arcade-pilot :is(.rmap-foe .kit-chip, .rmap-cap, .rpilot-meter, .rpilot-notice-line[data-tip]) { min-height: var(--pilot-target); }
+  .arcade-pilot .legend :is(li[data-tip], button) { min-height: var(--pilot-target); }
 }

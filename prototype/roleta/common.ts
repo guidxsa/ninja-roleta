@@ -9,7 +9,7 @@ import { type ProgressEffect, type NextFightMods, type Step, type Roll, spendCoi
 import { createRng } from '../../src/core/rng';
 import { type RBattle, techBase, kitOf, kitActives } from '../../src/core/roleta/battle';
 import { playerTechniques } from '../../src/core/roleta/player';
-import { type RRun, currentCategory } from '../../src/core/roleta/run';
+import { type RRun, currentCategory, villainFor } from '../../src/core/roleta/run';
 import { summarizeRoletaFight } from '../../src/core/roleta/stats';
 import { addFight } from '../../src/core/runStats';
 import { type LineageTier, type Element, type Origin, type SummonAnimal, type ConsumableId } from '../../src/core/types';
@@ -25,13 +25,13 @@ import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state
 import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
-import { esc, h, openDialog, choose } from '../dom';
+import { esc, h, openDialog, choose, sleep } from '../dom';
 import { relicName, relicSlot } from '../jornada/relics';
 import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
 import { tip } from '../tooltip';
 import { type WheelSlice, createWheel } from '../wheel';
-import { RACTIVE_ICONS } from './screens/battle';
+import { RACTIVE_ICONS, villainCard } from './screens/battle';
 import { elementChips, silentNature } from './screens/origin';
 import { ses, type StepLog, type Campaign } from './session';
 
@@ -57,16 +57,12 @@ export function nextRunSeed(): number | null {
   return seed;
 }
 
-/**
- * Ritmo das animações. Com menos movimento pedido pelo aparelho, as roletas param direto no resultado: o CSS já zera a
- * transição, e esperar o giro deixaria a tela parada 3 s.
- */
+/** As faixas de combate mantêm seu ritmo. As rodas grandes só pulam no Instantâneo. */
 export const pace = {
-  wheel: () => (ses.settings.instant || prefersStill() ? 0 : 3000),
+  wheel: () => (ses.settings.instant ? 0 : prefersStill() ? 720 : 3000),
   strip: () => (ses.settings.instant || prefersStill() ? 0 : 600),
   beat: () => (ses.settings.instant ? 140 : 480),
 };
-
 
 // ---------------------------------------------------------------------------
 // Textos e cores
@@ -721,9 +717,13 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
   const name = esc(ses.profile.playerName || originLabel(p.origin));
   const traits = passiveTraitEntries(p);
   return `<section class="rpilot-bar" aria-label="${S.ui.sheet}">
-    ${avatar(p)}
+    <div class="rpilot-avatar">${avatar(p, 'lg')}</div>
     <div class="rpilot-id"><b class="sheet-name">${name}</b><span>${S.ui.levelLabel(p.level)}</span></div>
-    <div class="rpilot-meters">${bar('hp', p.hp, p.maxHp)}${bar('ck', p.chakra, p.maxChakra)}</div>
+    <div class="rpilot-meters">${pilotMeter('hp', p.hp, p.maxHp)}${pilotMeter('ck', p.chakra, p.maxChakra)}</div>
+    <div class="rpilot-loadout">
+      <div class="rpilot-traits">${traits.map((trait) => `<span${tip(trait.name, trait.desc)}>${trait.ico}<b>${esc(trait.name)}</b></span>`).join('')}</div>
+      <ul class="rpilot-kit">${techniqueRows(p, true)}</ul>
+    </div>
     <div class="rpilot-tools">
       ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
       ${roletaRelicBar(p)}
@@ -732,6 +732,25 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
   </section>`;
+}
+
+function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
+  const key = kind === 'hp' ? 'hp' : 'chakra';
+  return `<div class="rpilot-meter rpilot-meter-${kind}" data-bar="${kind}" style="--meter-fill:${barPct(value, max)}%"${tip(S.stats[key], S.tips.stats[key])}>
+    <i aria-hidden="true">${icon(kind === 'hp' ? 'heart' : 'water')}</i><span><b>${S.stats[key]}</b> ${value}/${max}</span></div>`;
+}
+
+/** Ficha do adversário, compartilhada pelo mapa, pelo evento e pelos avisos. */
+export function pilotFoe(run: RRun): string {
+  const id = run.villainId;
+  if (!id) {
+    const category = currentCategory(run, rdata);
+    return `<div class="rmap-foe rpilot-foe"><div class="rpilot-board rpilot-foe-pending">
+      ${icon('ninjaSilhouette')}<b>${S.roleta.run.catUnknown}</b>
+      <span>${S.roleta.run.categories[category] ?? ''}</span>
+    </div></div>`;
+  }
+  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, villainFor(run, villainsById, rdata))}</div></div>`;
 }
 
 /** O mapa e a roda pré-luta compartilham o mesmo anel e a mesma arte de categoria. */
@@ -766,30 +785,54 @@ export function pilotArena(run?: RRun): string {
   </div>`;
 }
 
-/** A próxima peça só entra depois que o disco e sua legenda saem juntos. */
+/** As trocas usam um esmaecer sem deslocamento com menos movimento. */
+export async function animatePilotStage(element: HTMLElement, entering: boolean): Promise<void> {
+  if (ses.settings.instant || !element.isConnected) return;
+  const still = prefersStill();
+  const frame = (opacity: number, transform: string): Keyframe => still ? { opacity } : { opacity, transform };
+  const visible = frame(1, 'none');
+  const faded = frame(0, 'translateY(4px)');
+  const duration = parseFloat(getComputedStyle(element).getPropertyValue(still ? '--dur-1' : '--dur-2'));
+  await element.animate(entering ? [faded, visible] : [visible, faded], {
+    duration, easing: 'ease-out', fill: entering ? 'none' : 'forwards',
+  }).finished.catch(() => {});
+}
+
+const wheelWinners = new WeakMap<HTMLElement, WheelSlice>();
+
+/** A próxima peça só entra depois que a atual saiu por completo. */
 export async function clearPilotWheel(slot: HTMLElement): Promise<void> {
-  const box = slot.querySelector<HTMLElement>(':scope > .wheel-box:has(.wheel-block)');
-  if (!box || !slot.closest('.arcade-pilot')) return;
+  const box = slot.querySelector<HTMLElement>(':scope > .wheel-box:has(.wheel-block), :scope > .rpilot-reveal');
+  if (!box) return;
   box.inert = true;
-  if (!ses.settings.instant && !prefersStill()) {
-    box.classList.add('rpilot-wheel-exit');
-    await Promise.allSettled(box.getAnimations().map((animation) => animation.finished));
-  }
+  await animatePilotStage(box, false);
   box.remove();
+  wheelWinners.delete(slot);
 }
 
 export function pilotWinner(slice: WheelSlice): string {
   return `<span class="rpilot-winner" style="--c:${slice.color}"><i>${slice.icon ?? icon('dice')}</i><b>${esc(slice.label)}</b></span>`;
 }
 
-/** Gira uma roleta grande dentro de `slot`: botão "Girar" (ou automático no modo instantâneo). */
+export async function revealPilotWinner(slot: HTMLElement, winner: WheelSlice, description = ''): Promise<void> {
+  await clearPilotWheel(slot);
+  if (ses.settings.instant) return;
+  const result = h(`<div class="result-card rpilot-reveal" role="status">${pilotWinner(winner)}${description ? `<p>${description}</p>` : ''}</div>`);
+  slot.replaceChildren(result);
+  await animatePilotStage(result, true);
+  await sleep(pace.beat());
+}
+
+/** Gira uma roleta grande dentro de slot, com botão Girar ou direto no Instantâneo. */
 export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<WheelSlice> {
   const pilot = slot.closest('.arcade-pilot');
-  if (pilot) await clearPilotWheel(slot);
+  const previous = wheelWinners.get(slot);
+  if (previous && !ses.settings.instant) await revealPilotWinner(slot, previous);
+  await clearPilotWheel(slot);
   const wheel = createWheel(slices, Boolean(pilot));
   if (pilot) {
     const arena = h(pilotArena(pilot.classList.contains('revent') ? getRun() : undefined));
-    // As estações abrem dicas. O clique nelas não cai no atalho de girar a roda.
+    // As estações abrem dicas sem acionar o atalho de girar.
     arena.addEventListener('click', (event) => event.stopPropagation());
     wheel.el.querySelector('.wheel-wrap')!.prepend(arena);
   }
@@ -800,21 +843,17 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
   if (!ses.settings.instant) {
     const btn = h(`<button class="btn primary spin" data-choice="spin">${S.ui.spin}</button>`) as HTMLButtonElement;
     box.insertBefore(btn, wheel.el.nextSibling);
-    await choose(box);
-    // Some sem tirar o espaço: com a caixa encolhendo, a roda (centrada no palco) mudava de lugar ao girar.
+    const start = choose(box);
+    await animatePilotStage(box, true);
+    await start;
     btn.disabled = true;
     btn.classList.add('spent');
   }
-  await wheel.spinTo(index, pace.wheel());
-  // Carimbo do resultado por cima da roda; não muda o tempo do giro e não bloqueia o toque.
-  if (!pilot && !ses.settings.instant) {
-    const stamp = document.createElement('span');
-    stamp.className = 'wheel-stamp';
-    stamp.setAttribute('aria-hidden', 'true');
-    stamp.textContent = slices[index]!.label;
-    wheel.el.querySelector('.wheel-wrap')!.appendChild(stamp);
-  }
-  return slices[index]!;
+  await wheel.spinTo(index, pace.wheel(), prefersStill());
+  const winner = slices[index]!;
+  wheelWinners.set(slot, winner);
+  if (!ses.settings.instant) await sleep(pace.beat());
+  return winner;
 }
 
 /**
@@ -838,7 +877,8 @@ export async function spinRoll<T extends string>(
     const box = h(`<div class="result-card ${pilot ? 'rpilot-card rpilot-choice' : 'parchment'}"><p class="center">${pilot ? pilotWinner(winner) : `<b>${esc(label(r.value))}</b>`}</p><div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('coin')} ${S.ui.coinReroll(c.player.coins)}</button>
       <button class="btn primary" data-choice="keep">${S.ui.keepResult}</button></div></div>`);
-    slot.appendChild(box);
+    slot.replaceChildren(box);
+    if (pilot) void animatePilotStage(box, true);
     const choice = await choose<'reroll' | 'keep'>(box);
     box.remove();
     if (choice === 'reroll') {
@@ -873,7 +913,8 @@ export async function itemFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice)
   const box = h(`<div class="result-card${pilot ? ' rpilot-card rpilot-choice' : ''}">${pilot && winner ? pilotWinner(winner) : ''}<p>${S.ui.weightsAsk}</p><div class="actions-row">
     <button class="btn" data-choice="keep">${S.ui.weightsKeep}</button>
     <button class="btn primary" data-choice="equip">${S.ui.weightsEquip}</button></div></div>`);
-  slot.appendChild(box);
+  slot.replaceChildren(box);
+  if (pilot) void animatePilotStage(box, true);
   const choice = await choose<'keep' | 'equip'>(box);
   box.remove();
   return choice === 'equip' ? { ...step, player: equipTrainingWeights(step.player, data) } : step;
