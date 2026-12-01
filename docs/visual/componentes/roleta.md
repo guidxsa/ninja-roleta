@@ -17,11 +17,12 @@ Herda a [Base](../../visual.md). Vale para a roda e a legenda em todas as telas 
 ## Regras
 
 - **Chances à vista**: cada fatia tem o tamanho da chance, e a legenda mostra o nome e a chance. Na barraca de linhagem, os emblemas aparecem na roda e na legenda; tocar no emblema da legenda destaca a fatia.
-- **Roda parada no lugar**: roletas seguidas nascem na mesma posição. No desktop, a roda fica presa no alto do palco; no evento, o espaço da etiqueta fica reservado desde a primeira roleta, com a roda um pouco menor para a legenda caber.
+- **Roda parada no lugar**. Roletas seguidas nascem na mesma posição. No desktop, a roda fica no alto do palco e o evento reserva uma coluna para a descrição e o resultado.
+- **Nomes legíveis**. Os rótulos na roda têm pelo menos 12 px e contraste AA com a fatia. Quando um nome completo não cabe, quando a roda mede menos de 300 px ou quando a fatia escurece após o resultado, o nome e a chance ficam na legenda. Na revelação da relíquia, o cartão de recompensa toma o lugar da legenda.
 - **Tamanho pela altura**: a roda acompanha a altura da janela (`clamp` com `min(vw, vh)`). Na faixa compacta, a legenda vai em três colunas.
 - **Celular**: o botão **Girar** fica preso ao pé da tela, mesmo com a legenda empurrando a roda para baixo. O Girar usado some sem tirar o espaço. Os resultados da origem ficam numa linha só, que rola de lado.
 - **Movimento**: o giro usa as durações por token; no modo instantâneo e com menos movimento, a roda para direto no resultado.
 
 ## Em aberto
 
-- A vaga `roleta` (palco do sorteio da origem no desktop) está vazia e usa o cenário desenhado.
+- A vaga `roleta` da origem usa a vista noturna da vila do festival enquanto não há uma arte própria para ela.

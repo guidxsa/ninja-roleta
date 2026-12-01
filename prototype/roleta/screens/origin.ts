@@ -15,7 +15,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { diffChip, elChip, data, TIER_COLORS, progressDots, nextRunSeed, rstage, bigWheel, syncSheetBtn, playerPanel, track, checkAchievements, NO_MODS } from '../common';
+import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, rstage, bigWheel, syncSheetBtn, playerPanel, track, checkAchievements, NO_MODS } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -113,8 +113,8 @@ export async function originScreen(): Promise<void> {
     document.body.classList.remove('has-sheet');
 
     const root = show(
-      h(`<div class="screen rwheel rorigin"><i class="festival-lamp" aria-hidden="true"></i><h2>${S.ui.title}</h2><div class="chips-line" id="origin-chips"></div>
-        <div class="rstage-box">${rstage('roleta', 'konoha')}<div id="slot"></div></div>
+      h(`<div class="screen rwheel rorigin"><h2>${S.ui.title}</h2><div class="chips-line" id="origin-chips"></div>
+        <div class="rstage-box">${rstage('origin')}<div id="slot"></div></div>
         <div class="rside"><div id="ohud"></div><div id="after"></div></div></div>`),
     );
     const chips = root.querySelector<HTMLElement>('#origin-chips')!;
@@ -132,9 +132,7 @@ export async function originScreen(): Promise<void> {
     ohud.innerHTML = playerPanel(player);
     slot.classList.add('done');
     const after = root.querySelector<HTMLElement>('#after')!;
-    // A dificuldade vem do lobby (lobby.ts): aqui só aparece, ao lado do Re-rolar e do Começar.
-    after.innerHTML = `<p class="center small rorigin-diff">${S.roleta.lobby.chosenDifficulty}: ${diffChip(ses.camp.difficulty)}</p>
-    <div class="actions-row">
+    after.innerHTML = `<div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('dice')} ${S.ui.reroll}</button>
       <button class="btn primary" data-choice="start">${S.ui.startCampaign}</button></div>`;
     const choice = await choose<'reroll' | 'start'>(after);

@@ -11,7 +11,6 @@
   --shinobi-ground: var(--shinobi-sumi);
   --shinobi-flare: #d6ae68;
   --shinobi-veil: rgba(10, 19, 32, 0.2);
-  --shinobi-booth: linear-gradient(#1118279c, #181c22e8), url('img/cenas/noite.jpg') center 53% / cover;
   --shinobi-stage: var(--bg-2);
   --shinobi-scene-light: 0.9;
   --shinobi-line: #6f6250;

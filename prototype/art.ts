@@ -292,8 +292,11 @@ export const SCENE_ART: Record<string, SceneArt> = {
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
   // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
   'caminho-ninja': { focus: [62, 45] },
-  // Roleta no PC (todas opcionais; sem imagem, vale o cenário desenhado): palco do sorteio e uma por categoria de vilão.
-  'roleta-boss': { file: 'roleta-chefe' },
+  // Vistas noturnas da barraca do Arcade, com foco também para o recorte baixo no celular.
+  'roleta-genin': { focus: [50, 54] },
+  'roleta-chunin': { focus: [50, 47] },
+  'roleta-jounin': { focus: [50, 52] },
+  'roleta-boss': { file: 'roleta-chefe', focus: [50, 46] },
 };
 const sceneFile = (key: string): string => SCENE_ART[key]?.file ?? key;
 const sceneFocus = (key: string): readonly [number, number] => SCENE_ART[key]?.focus ?? DEFAULT_FOCUS;

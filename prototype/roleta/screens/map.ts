@@ -6,8 +6,9 @@ import { roletaVillainsById as villainsById } from '../../../src/data/roleta/vil
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { icon } from '../../art';
 import { show, h, choose } from '../../dom';
+import { foldAttrs, foldButton } from '../../jornada/fold';
 import { tip } from '../../tooltip';
-import { getRun, progressDots, stageTrail, roletaArt, CATEGORY_SCENE, categoryTip, sheetPanels, playerPanel, data, villainName } from '../common';
+import { getRun, progressDots, stageTrail, rstage, categoryTip, playerPanel, data, villainName } from '../common';
 import { ses } from '../session';
 import { villainCard } from './battle';
 
@@ -30,13 +31,16 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
     h(`<div class="screen rmap">
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
       <div class="rmap-trail">${stageTrail(run)}
-        <div class="rmap-scene">${roletaArt(`roleta-${cat}`, CATEGORY_SCENE[cat] ?? 'konoha', 'rmap-art')}
+        <div class="rmap-scene">${rstage(cat, 'rmap-art')}
           <div class="rmap-foe"><span class="rmap-cap"${categoryTip(cat)}><span class="seal">${cat === 'boss' ? '将' : '戦'}</span>${RR.categories[cat]}</span><div class="foes">${villainCard(id, villainFor(run, villainsById, rdata))}</div></div>
         </div>
       </div>
       <div class="rmap-me">
-      <div class="rmap-sheet">${sheetPanels(c)}</div>
-      ${playerPanel(c.player, c.mods)}
+      <div class="rmap-sheet"${foldAttrs('r-sheet')}>
+        <h3 class="rmap-fold-title">${S.ui.sheet}</h3>
+        ${foldButton('r-sheet')}
+        ${playerPanel(c.player, c.mods)}
+      </div>
       <p class="muted small center">${S.ui.carryHint}</p>
       ${c.player.trainingWeights === 'equipped' ? `<button class="btn" data-choice="weights">${icon('weights')} ${S.ui.weightsRemove}</button>` : ''}
       ${c.player.trainingWeights === 'stored' ? `<button class="btn" data-choice="weights">${icon('weights')} ${S.ui.weightsEquip}</button>` : ''}
