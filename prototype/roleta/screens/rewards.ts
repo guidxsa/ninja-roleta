@@ -13,7 +13,7 @@ import { relicIcon } from '../../jornada/relicIcons';
 import { relicName, relicCard, relicDesc, relicTier } from '../../jornada/relics';
 import { tip } from '../../tooltip';
 import { playerTechTip, techIconName } from '../../tips';
-import { data, rstage, playerPanel, techName, roman, applyStep, showEffect, effectText, levelNotes, bigWheel, PALETTE, discoverRoletaRelics, stepLog, getRun, pilotArena, pilotRunBar } from '../common';
+import { data, rstage, playerPanel, techName, roman, applyStep, showEffect, effectText, levelNotes, bigWheel, PALETTE, discoverRoletaRelics, stepLog, getRun, pilotArena, pilotRunBar, pilotFoe, clearPilotWheel, animatePilotStage } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -100,9 +100,12 @@ function noticeLine(ico: string, text: string, attributes = ''): string {
 
 function pilotNotice(title: string, kanji: string, label = '', arena = ''): HTMLElement {
   const c = ses.camp!;
+  const run = getRun();
   return show(h(`<div class="screen arcade-stage arcade-pilot rwheel rreward rpilot-notice">
     <div id="hud" class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
-    <div class="rpilot-notice-stage">
+    ${arena ? '' : `<div class="rpilot-cycle">${pilotArena(run)}</div>`}
+    ${pilotFoe(run)}
+    <div class="rpilot-notice-stage${arena ? ' rpilot-cycle-notice' : ''}">
       ${arena}
       <div class="rpilot-notice-core">
         <div class="stage-stamp"><span class="rpilot-stamp kanji" aria-hidden="true">${kanji}</span></div>
@@ -149,8 +152,14 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   hud.innerHTML = playerPanel(c.player, c.mods);
   const roll = rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng);
   const tiers = S.jornada.relics.tiers;
+  const tierIcons = { common: 'scroll', uncommon: 'medal', rare: 'sparkle' };
   if (roll.tierStep) {
-    await bigWheel(slot, S.roulettes.relicTier, roll.tierStep.slices.map((s) => ({ label: tiers[s.value] ?? s.value, weight: s.weight, color: RELIC_TIER_COLORS[s.value] ?? PALETTE[0]! })), roll.tierStep.index);
+    await bigWheel(slot, S.roulettes.relicTier, roll.tierStep.slices.map((s) => ({
+      label: tiers[s.value] ?? s.value,
+      weight: s.weight,
+      color: RELIC_TIER_COLORS[s.value] ?? PALETTE[0]!,
+      icon: icon(tierIcons[s.value]),
+    })), roll.tierStep.index);
   }
   if (roll.relicStep) {
     await bigWheel(
@@ -160,6 +169,7 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
       roll.relicStep.index,
     );
   }
+  await clearPilotWheel(slot);
   if (roll.relic) {
     c.player = gainRoletaRelic(c.player, roll.relic, rdata);
     discoverRoletaRelics([roll.relic]);
@@ -173,6 +183,7 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   }
   hud.innerHTML = playerPanel(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
+  void animatePilotStage(results, true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
   cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div>`;
   await choose(cta);

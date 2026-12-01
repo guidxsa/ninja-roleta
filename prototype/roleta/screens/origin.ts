@@ -11,11 +11,11 @@ import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { startRun } from '../../../src/state/runHistory';
 import { icon, clanSymbol } from '../../art';
-import { show, h, choose } from '../../dom';
+import { show, h, esc, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, clearPilotWheel, syncSheetBtn, diffChip, pilotRunBar, track, checkAchievements, NO_MODS } from '../common';
+import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, clearPilotWheel, syncSheetBtn, diffChip, pilotRunBar, animatePilotStage, passiveTraitEntries, originLabel, track, checkAchievements, NO_MODS } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -123,6 +123,8 @@ export async function originScreen(): Promise<void> {
       h(`<div class="screen arcade-stage arcade-pilot rwheel rorigin">
         <div class="rpilot-motif" aria-hidden="true"><span class="kanji">忍</span>${icon('sealOutline')}</div>
         <div id="ohud" class="rpilot-hud" hidden></div>
+        <div class="rpilot-origin-face rpilot-board">${icon('ninjaSilhouette')}</div>
+        <div class="rpilot-clan rpilot-board"></div>
         <h2>${S.ui.title}</h2><div class="rpilot-path">${diffChip(ses.path)}</div>
         <div class="rstage-box"><div id="slot"></div></div>
         <div class="rside"><div class="chips-line result-card rpilot-card rpilot-outcome" id="origin-chips" aria-live="polite"></div><div id="after"></div></div></div>`),
@@ -130,17 +132,28 @@ export async function originScreen(): Promise<void> {
     const chips = root.querySelector<HTMLElement>('#origin-chips')!;
     const slot = root.querySelector<HTMLElement>('#slot')!;
     const results: string[] = [];
+    const hud = root.querySelector<HTMLElement>('#ohud')!;
+    const clan = root.querySelector<HTMLElement>('.rpilot-clan')!;
+    const face = root.querySelector<HTMLElement>('.rpilot-origin-face')!;
+    hud.innerHTML = pilotRunBar(player);
+    hud.classList.add('rpilot-origin-unfold');
     for (const step of roll.steps) {
       const winner = await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
+      if (step.kind === 'lineage') {
+        face.hidden = true;
+        hud.hidden = false;
+        clan.innerHTML = `<span class="rpilot-clan-seal">${winner.icon ?? clanSymbol(player.origin.lineageId)}</span>
+          <b>${esc(originLabel(player.origin))}</b>
+          ${passiveTraitEntries(player).map((trait) => `<span class="rpilot-clan-trait"${tip(trait.name, trait.desc)}>${trait.ico}${esc(trait.name)}</span>`).join('')}`;
+      }
       results.push(`<span class="chip origin-chip rpilot-winner" style="--c:${winner.color}"><i>${winner.icon ?? ''}</i><b>${stepResultText(step)}</b></span>`);
     }
     await clearPilotWheel(slot);
     chips.innerHTML = results.join('');
     syncSheetBtn();
     root.classList.add('rolled');
-    const ohud = root.querySelector<HTMLElement>('#ohud')!;
-    ohud.innerHTML = pilotRunBar(player);
-    ohud.hidden = false;
+    hud.classList.remove('rpilot-origin-unfold');
+    void animatePilotStage(chips, true);
     slot.classList.add('done');
     const after = root.querySelector<HTMLElement>('#after')!;
     after.innerHTML = `<div class="actions-row sticky-cta">
