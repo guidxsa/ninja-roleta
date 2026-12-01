@@ -16,11 +16,11 @@ import { levelUps } from './rewards';
 // Tela: evento pré-vilão
 
 /** Evento pré-luta; no fim, Voltar ao mapa ou Lutar. */
-export async function eventScreen(name: string): Promise<'back' | 'fight'> {
+export async function eventScreen(): Promise<'back' | 'fight'> {
   const c = ses.camp!;
   const root = show(
     h(`<div class="screen rwheel revent">
-      <h2>${S.ui.towards(name)}</h2>
+      <h2>${S.roulettes.event}</h2>
       <div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="hud"></div><div id="cta"></div></div>
     </div>`),
   );
@@ -37,6 +37,8 @@ export async function eventScreen(name: string): Promise<'back' | 'fight'> {
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
+  // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
+  root.querySelector('h2')!.textContent = ev.name;
   detail.innerHTML = `<div class="result-card"><h3>${ev.name}</h3><p>${ev.desc}</p></div>`;
   await sleep(ses.settings.instant ? 0 : 400);
 

@@ -30,7 +30,7 @@ const firstEvent = (rng: Rng): string => rollWeighted(data.preFightEvents, rng).
 /** Tela de evento a caminho do vilão do passo, com a run da fixture. */
 const event = (f: RoletaFixture = {}) => () => {
   roletaCamp(f);
-  return eventScreen(villainName(ses.camp!.run.villainId!));
+  return eventScreen();
 };
 
 /** Luta do passo atual da run (com o vilão já escalado pelo ciclo), como a run monta. */

@@ -164,7 +164,6 @@ export const roletaPtBR = {
     fightLabel: (cycle: number, cat: string, name: string) => `${cycle > 1 ? `Ciclo ${cycle} · ` : ''}${cat} · ${name}`,
     go: (name: string) => `Lutar: ${name}`,
     chestTitle: 'Baú do chefe',
-    chestPick: 'Toque numa relíquia para escolher.',
     chestTake: (name: string) => `Pegar: ${name}`,
     /** Botão antes da escolha: só a ação; a instrução fica no texto acima (botão não leva instrução). */
     chestTakeIdle: 'Pegar',

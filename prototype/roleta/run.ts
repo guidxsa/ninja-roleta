@@ -58,7 +58,7 @@ export async function runCampaign(): Promise<void> {
       go = await mapScreen(eventDone);
       if (go !== 'event') break;
       eventDone = true;
-      if ((await eventScreen(villainName(id))) === 'fight') {
+      if ((await eventScreen()) === 'fight') {
         go = 'fight';
         break;
       }
