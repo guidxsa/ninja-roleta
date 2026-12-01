@@ -107,6 +107,12 @@
   --sh-sumi-3: #201e1a;
   --sh-sumi-4: #151119;
   --sh-sumi-5: #100d09;
+  /* Chumbo do piloto Arcade, da chapa iluminada ao fundo da arena. */
+  --sh-sumi-6: #282a2e;
+  --sh-sumi-7: #202226;
+  --sh-sumi-8: #191b1f;
+  --sh-sumi-9: #121417;
+  --sh-ouro-7: #8d7345;
 }
 body {
   background: var(--shinobi-ground);

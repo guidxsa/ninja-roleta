@@ -1,6 +1,6 @@
 # Contrato visual: Run do Arcade
 
-Herda a [Base](../visual.md). Vale do sorteio da origem ao fim da run do Arcade. A luta tem contrato próprio ([Combate](combate.md)), e a roda também ([Roleta](componentes/roleta.md)).
+O Arcade é o piloto da identidade em chumbo, dourado e vermelho. Origem, mapa do ciclo e evento pré-luta usam placas escuras. A tabela de materiais da [Base](../visual.md) será revista depois do piloto. A luta e a roda têm contratos próprios ([Combate](combate.md) e [Roleta](componentes/roleta.md)).
 
 ## Resumo
 
@@ -8,29 +8,37 @@ Herda a [Base](../visual.md). Vale do sorteio da origem ao fim da run do Arcade.
 |---|---|
 | **Finalidade** | Uma sessão curta e ritmada: sortear, ver o próximo confronto, lutar, ganhar. Cada sorteio é um pequeno espetáculo |
 | **Modo (Impeccable)** | *Experience* nas roletas; *Operate* no mapa do ciclo |
-| **Identidade** | A barraca aberta do festival emoldura a vista noturna da categoria (genin, chunin, jounin, chefe). A roda é de madeira pintada e latão |
-| **Herda da Base** | Materiais (o resultado do evento e o fim da run são papel; o HUD é laca), tipografia, tokens, faixas de tela |
-| **Pode quebrar** | A roda e a barraca usam cor fixa de objeto do mundo |
-| **Código** | `prototype/roleta/` (`session.ts`, `screens/`), `prototype/wheel.ts`, `prototype/wheelLabel.ts`; estilos `wheel.css`, `campaign.css`, `shinobi/sorteios.css`, `shinobi/arcade-run.css` |
+| **Identidade** | Uma arena de chumbo com marcas de laca, seis estações de combate e a roda no centro. O dourado marca avanço e resultado |
+| **Herda da Base** | Tipografia, tokens, foco, alvos de toque, menos movimento e faixas de tela |
+| **Pode quebrar** | No piloto, a placa chancela também os resultados. A arte de cena aparece só no portal redondo |
+| **Código** | `prototype/roleta/` (`session.ts`, `common.ts`, `screens/`), `prototype/wheel.ts`; estilos `shinobi/arcade-piloto.css` e `shinobi/arcade-run.css` |
 | **Cenários** | `roleta.origin`, `roleta.map`, `roleta.event.*`, `roleta.chest`, `roleta.relic`, `roleta.levelup`, `roleta.upgrade`, `roleta.notice`, `roleta.end`, `meta.sheet.roleta` |
 
 **Peças que são contrato com o código**: `.rwheel`, `.rmap`, `.rb-desk`, `data-choice` das ações, o botão Girar e as classes que o `wheel.ts` consulta.
 
+## Barra da run
+
+A faixa fica presa no alto do mapa e do evento. Depois dos sorteios da origem, ela apresenta o ninja sorteado. No desktop reúne retrato, nome, nível, vida, chakra, passivas, relíquias, bolsa e **Ficha**. Os ícones têm dicas. No celular ficam retrato, vida, chakra e **Ficha**, que abre os detalhes e a bolsa em uma janela escura.
+
 ## Composição
 
-O palco comum é a barraca aberta do festival. A [paisagem noturna](../visual.md#vagas-de-ilustração) ocupa a tela inteira entre a navegação e o rodapé. A cortina com lanternas emoldura o alto, os pilares correm pelas laterais e o balcão fecha a base. No celular, a arte se dissolve por igual num tom de noite, atrás da pilha de conteúdo. Letreiros, resultados e dados têm suporte de papel ou laca para preservar o contraste sobre qualquer cena.
+### Arena da roda
 
-- **Sorteio da origem**. No desktop, a roda fica à esquerda e a legenda com **Girar** fica à direita. Ao terminar, a Ficha resumida com **Re-rolar** e **Começar** ocupa a direita. No celular, a vista da vila antecede a Ficha. O botão Ficha da barra aparece após as roletas. Na barraca de linhagem, os emblemas aparecem na roda e na legenda. Tocar no emblema da legenda destaca a fatia.
-- **Evento pré-luta**. O letreiro passa a mostrar o nome que saiu. No desktop, a roda fica no alto da coluna esquerda e a folha com descrição, resultado e ações fica à direita. A roda conserva sua posição entre sorteios. O jokenpô usa mãos grandes no lugar da roda.
-- **Recompensa, melhoria, nível e aviso**. A roda, a escolha ou o carimbo ocupa a esquerda. O resultado e as ações entram à direita. A relíquia aparece num cartão de papel, com acesso à Ficha e à próxima parada.
-- **Mapa do ciclo** (`.rmap`), em três colunas no desktop. A **Ficha resumida** fica à esquerda e pode ser recolhida no widescreen. A trilha ocupa o meio. O retrato grande do vilão, sua placa e as ações ocupam a direita. O botão principal é "Seguir: evento pré-luta" até o evento acontecer, e depois "Lutar". Embaixo, **Abandonar run** em cor de perigo.
-- **Trilha** (celular e desktop): cada etapa tem duas linhas, o evento pré-luta (ícone do dado; depois de acontecer, o nome) e o confronto (marco, rosto, categoria e vilão, com o nome em destaque). Os rótulos "Evento" e "Confronto" saem da vista, porque o ícone já diz o tipo, e ficam para o leitor de tela. A etapa vencida expande e mostra o que deu (XP, status, nível, itens, relíquia do baú).
-- **Baú do chefe**. Três cartões de papel ocupam o centro da vista para o Vale do Fim, com **Pegar** embaixo. Cada cartão mostra o ícone, o nome, a raridade e o efeito da relíquia. No celular, os cartões empilham.
-- **Fim da run**. A paisagem é a da categoria em que a run parou. À esquerda, o relatório em papel reúne o símbolo do clã ou o vilão que venceu, o carimbo 勝, 敗 ou 報 e os números da run. A Ficha resumida vem abaixo. À direita, a trilha mostra o que cada etapa deu. Quando o Ninja Experiente pode seguir para o infinito, a decisão aparece acima das ações. No celular, a trilha vem entre o relatório e a Ficha.
+- **Origem.** A roda ocupa o centro sobre chumbo com o kanji 忍 e selos em traço. O caminho aparece junto do letreiro. Os resultados entram em fichas abaixo da roda. As ações **Re-rolar** e **Começar** aparecem ao final, com a última legenda ainda visível. Na linhagem, o emblema da legenda destaca a fatia correspondente.
+- **Evento pré-luta.** O letreiro revela o nome do evento. Atrás da roda há um portal redondo com a paisagem da categoria, cercado pelas seis estações. Um dado em traço marca o fundo de chumbo. A descrição e depois o efeito aparecem em uma placa chanfrada sob a arena, junto das ações. No jokenpô, os controles de mão acompanham o mesmo anel.
+- **Composição.** No desktop, o disco ocupa a coluna central, com a legenda à direita e o resultado abaixo. No celular, arena, legenda e resultado empilham. Enquanto a roda espera pelo jogador, **Girar** fica preso ao pé.
 
-## Ficha resumida
+### Mapa do ciclo
 
-A origem, o mapa e o fim usam a mesma ficha em papel. Ela traz o retrato, o nome, a afinidade, o caminho e o nível do ninja, HP, chakra, XP, atributos, a passiva com o nível do último marco alcançado e o nome e ícone de cada técnica-chave. Os detalhes das passivas e técnicas abrem na dica. No celular, o mapa recolhe os atributos para dar prioridade ao próximo confronto. O botão **Ficha** abre o Registro completo.
+As seis lutas seguem em sentido horário. A estação vencida tem filete dourado, rosto do vilão e marca de conclusão. A atual usa laca vermelha. As seguintes têm ícone de categoria sobre chumbo. O chefe é maior. Entre as lutas, o dado mostra o evento daquela etapa na dica. A estação vencida apresenta as recompensas na dica e para o leitor de tela. A trilha textual continua no DOM por compatibilidade.
+
+No desktop, a placa do próximo vilão fica no centro do portal. Ela reúne retrato, nome, elemento, vida, chakra, atributos e técnicas. A placa tem ombreiras chanfradas e cada técnica usa uma aba. Em janelas baixas, a placa rola por dentro quando o kit ocupa mais espaço. No celular, o anel cabe na largura e a placa vem logo abaixo. A ação principal é **Seguir: evento pré-luta** antes do evento e **Lutar** depois dele. **Abandonar run** aparece em vermelho abaixo das ações. Quando o ninja tem pesos de treino, a opção de equipar ou tirar também fica nessa faixa.
+
+## Demais paradas do Arcade
+
+- **Recompensa, melhoria, nível e aviso.** A barraca de festival emoldura a paisagem da categoria. A roda, a escolha ou o carimbo ocupa a esquerda no desktop. O resultado e as ações aparecem à direita. A relíquia usa cartão de papel.
+- **Baú do chefe.** Três cartões de papel ocupam o centro da vista do Vale do Fim, com **Pegar** embaixo. Cada cartão mostra ícone, nome, raridade e efeito da relíquia. No celular, os cartões empilham.
+- **Fim da run.** A paisagem é da categoria em que a run parou. À esquerda, o relatório em papel reúne o símbolo do clã ou o vilão que venceu, o carimbo 勝, 敗 ou 報 e os números da run. A Ficha resumida vem abaixo. À direita, a trilha mostra o que cada etapa deu. No celular, a trilha entra entre o relatório e a Ficha. A decisão de seguir para o infinito aparece acima das ações quando disponível.
 
 ## Textos
 

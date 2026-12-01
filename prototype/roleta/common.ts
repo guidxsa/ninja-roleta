@@ -709,9 +709,71 @@ export function progressDots(current: number) {
   el.innerHTML = rdata.cycle.map((_, i) => `<i class="${i < current ? 'done' : i === current ? 'current' : ''}"></i>`).join('');
 }
 
+/** Barra do piloto. Os detalhes continuam na Ficha, inclusive quando a barra compacta mostra só os medidores. */
+export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): string {
+  const name = esc(ses.profile.playerName || originLabel(p.origin));
+  const traits = passiveTraitEntries(p);
+  return `<section class="rpilot-bar" aria-label="${S.ui.sheet}">
+    ${avatar(p)}
+    <div class="rpilot-id"><b class="sheet-name">${name}</b><span>${S.ui.levelLabel(p.level)}</span></div>
+    <div class="rpilot-meters">${bar('hp', p.hp, p.maxHp)}${bar('ck', p.chakra, p.maxChakra)}</div>
+    <div class="rpilot-tools">
+      ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
+      ${roletaRelicBar(p)}
+      <button class="btn rpilot-tool" data-sheet aria-label="${S.ui.bag}"${tip(S.ui.bag, '')}>${icon('bag')}</button>
+      ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
+    </div>
+    <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
+  </section>`;
+}
+
+/** Dado entre duas estações, com o estado do evento no texto da dica. */
+export function pilotEventMark(name?: string): string {
+  const { eventRow, eventPending } = S.roleta.run;
+  const event = name ?? eventPending;
+  return `<span class="rpilot-event-mark${name ? ' done' : ''}"${tip(eventRow, esc(event))}>${icon('dice')}<span class="sr-only">${esc(`${eventRow}: ${event}`)}</span></span>`;
+}
+
+/** O mapa e a roda pré-luta compartilham o mesmo anel e a mesma arte de categoria. */
+export function pilotArena(run?: RRun): string {
+  if (!run) return `<div class="rpilot-arena rpilot-origin-arena" aria-hidden="true"></div>`;
+  const RR = S.roleta.run;
+  const category = currentCategory(run, rdata);
+  const log = ses.camp?.log ?? {};
+  return `<div class="rpilot-arena">
+    <div class="rpilot-portal" aria-hidden="true">${roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art')}</div>
+    <ol class="rpilot-orbit" aria-label="${RR.cycle(run.cycle + 1)}">${rdata.cycle.map((cat, i) => {
+      const done = i < run.step;
+      const current = i === run.step;
+      const entry = log[stepKey(run.cycle, i)];
+      const villain = done ? run.used[i] : current ? run.villainId : null;
+      const title = `${i + 1}. ${RR.categories[cat]}${villain ? ` · ${villainName(villain)}` : ''}`;
+      const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+      // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
+      const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
+      const emblem = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' }[cat];
+      return `<li class="rpilot-stop">
+        ${pilotEventMark(entry?.event)}
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items)}>
+          <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
+          <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
+          <span class="sr-only">${esc(title)}. ${items}</span>
+        </span>
+      </li>`;
+    }).join('')}</ol>
+  </div>`;
+}
+
 /** Gira uma roleta grande dentro de `slot`: botão "Girar" (ou automático no modo instantâneo). */
 export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<void> {
-  const wheel = createWheel(slices);
+  const pilot = slot.closest('.arcade-pilot');
+  const wheel = createWheel(slices, Boolean(pilot));
+  if (pilot) {
+    const arena = h(pilotArena(pilot.classList.contains('revent') ? getRun() : undefined));
+    // As estações abrem dicas. O clique nelas não cai no atalho de girar a roda.
+    arena.addEventListener('click', (event) => event.stopPropagation());
+    wheel.el.querySelector('.wheel-wrap')!.prepend(arena);
+  }
   const box = h(`<div class="wheel-box"><h3>${title}</h3></div>`);
   box.appendChild(wheel.el);
   slot.replaceChildren(box);
@@ -725,7 +787,7 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
   }
   await wheel.spinTo(index, pace.wheel());
   // Carimbo do resultado por cima da roda; não muda o tempo do giro e não bloqueia o toque.
-  if (!ses.settings.instant) {
+  if (!pilot && !ses.settings.instant) {
     const stamp = document.createElement('span');
     stamp.className = 'wheel-stamp';
     stamp.setAttribute('aria-hidden', 'true');
@@ -748,7 +810,8 @@ export async function spinRoll<T extends string>(
   let r = roll();
   await bigWheel(slot, title, rollSlices(r, label), r.index);
   if (c.player.coins > 0) {
-    const box = h(`<div class="result-card parchment"><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
+    const material = slot.closest('.arcade-pilot') ? 'rpilot-card' : 'parchment';
+    const box = h(`<div class="result-card ${material}"><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('coin')} ${S.ui.coinReroll(c.player.coins)}</button>
       <button class="btn primary" data-choice="keep">${S.ui.keepResult}</button></div></div>`);
     slot.appendChild(box);
@@ -769,7 +832,8 @@ export async function itemFlow(slot: HTMLElement): Promise<Step> {
   const item = await spinRoll(slot, S.roulettes.item, () => rollItem(c.player, ses.rng, data), (id) => S.items[id]!);
   const step = applyItem(c.player, item.value, ses.rng, data);
   if (step.effect.kind !== 'trainingWeights') return step;
-  const box = h(`<div class="result-card"><p>${S.ui.weightsAsk}</p><div class="actions-row">
+  const material = slot.closest('.arcade-pilot') ? ' rpilot-card' : '';
+  const box = h(`<div class="result-card${material}"><p>${S.ui.weightsAsk}</p><div class="actions-row">
     <button class="btn" data-choice="keep">${S.ui.weightsKeep}</button>
     <button class="btn primary" data-choice="equip">${S.ui.weightsEquip}</button></div></div>`);
   slot.appendChild(box);

@@ -48,6 +48,13 @@ function sliceInk(color: string): string {
   return luminance > 0.179 ? '#000' : '#fff';
 }
 
+/** Escurece a tinta da fatia, mantendo a opacidade do desenho para calcular o contraste real do texto. */
+function shadeSlice(color: string): string {
+  if (!/^#[\da-f]{6}$/i.test(color)) return color;
+  const channels = [1, 3, 5].map((offset) => Math.round(parseInt(color.slice(offset, offset + 2), 16) * 0.82));
+  return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
 let measureCtx: CanvasRenderingContext2D | null = null;
 /** Largura real do texto na fonte do rótulo (.slice-label), sem precisar da roleta na página. */
 function measureLabel(text: string, font: number): number {
@@ -159,7 +166,7 @@ function orientLabel(l: SliceLabel, rotation: number): void {
   l.text.setAttribute('text-anchor', right ? 'end' : 'start');
 }
 
-export function createWheel(slices: WheelSlice[]): Wheel {
+export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
   const el = document.createElement('div');
   el.className = 'wheel-block';
   const wrap = document.createElement('div');
@@ -174,15 +181,17 @@ export function createWheel(slices: WheelSlice[]): Wheel {
   const labels: SliceLabel[] = [];
   const id = ++wheelCount;
   const rim = wheelCircle(147, 'rim');
-  rim.style.fill = `url(#wheel-wood-${id})`;
-  svg.innerHTML = `<defs>
-    <pattern id="wheel-wood-${id}" width="56" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
-      <image href="img/shinobi/pilar.png" width="56" height="300" preserveAspectRatio="none"/>
-    </pattern>
-    <pattern id="wheel-paper-${id}" width="116" height="212" patternUnits="userSpaceOnUse">
-      <image href="img/shinobi/papel-continuo.png" width="116" height="212"/>
-    </pattern>
-  </defs>`;
+  if (!pilot) {
+    rim.style.fill = `url(#wheel-wood-${id})`;
+    svg.innerHTML = `<defs>
+      <pattern id="wheel-wood-${id}" width="56" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
+        <image href="img/shinobi/pilar.png" width="56" height="300" preserveAspectRatio="none"/>
+      </pattern>
+      <pattern id="wheel-paper-${id}" width="116" height="212" patternUnits="userSpaceOnUse">
+        <image href="img/shinobi/papel-continuo.png" width="116" height="212"/>
+      </pattern>
+    </defs>`;
+  }
   svg.append(rim, wheelCircle(144, 'rim-inlay'), wheelCircle(138, 'rim-toolmark'), wheelCircle(R + 1, 'rim-lining'));
 
   slices.forEach((s, i) => {
@@ -201,10 +210,15 @@ export function createWheel(slices: WheelSlice[]): Wheel {
     shape.setAttribute('fill', s.color);
     shape.classList.add('slice');
     const ink = sliceInk(s.color);
-    const grain = shape.cloneNode() as SVGElement;
-    grain.setAttribute('class', `slice-grain ${ink === '#fff' ? 'shade' : 'light'}`);
-    grain.setAttribute('fill', `url(#wheel-paper-${id})`);
-    svg.append(shape, grain);
+    const muted = pilot ? shadeSlice(s.color) : s.color;
+    if (pilot) shape.style.setProperty('--slice-muted', muted);
+    svg.appendChild(shape);
+    if (!pilot) {
+      const grain = shape.cloneNode() as SVGElement;
+      grain.setAttribute('class', `slice-grain ${ink === '#fff' ? 'shade' : 'light'}`);
+      grain.setAttribute('fill', `url(#wheel-paper-${id})`);
+      svg.appendChild(grain);
+    }
     paths.push(shape);
 
     const span = (f1 - f0) * 360;
@@ -226,6 +240,7 @@ export function createWheel(slices: WheelSlice[]): Wheel {
       text.setAttribute('y', `${y}`);
       text.setAttribute('class', 'slice-label');
       text.style.setProperty('--slice-ink', ink);
+      if (pilot) text.style.setProperty('--slice-muted-ink', sliceInk(muted));
       const label = { text, index: i, mid, x, y };
       labels.push(label);
       orientLabel(label, 0);
@@ -250,7 +265,14 @@ export function createWheel(slices: WheelSlice[]): Wheel {
 
   const pointer = document.createElement('div');
   pointer.className = 'wheel-pointer';
-  wrap.append(svg, pointer);
+  if (pilot) {
+    const disc = document.createElement('div');
+    disc.className = 'rpilot-disc-clip';
+    disc.appendChild(svg);
+    wrap.append(disc, pointer);
+  } else {
+    wrap.append(svg, pointer);
+  }
 
   const legend = document.createElement('ul');
   legend.className = 'legend';
@@ -294,12 +316,18 @@ export function createWheel(slices: WheelSlice[]): Wheel {
       // Parada: cada rótulo lê de pé onde a fatia ficou.
       labels.forEach((label) => {
         orientLabel(label, target);
-        // A cor calculada vale para a fatia opaca. As outras mantêm o nome na legenda.
         label.text.classList.toggle('dim', label.index !== index);
       });
       delete el.dataset.spinning;
       paths.forEach((path, i) => path.classList.toggle('dim', i !== index));
       items.forEach((li, i) => li.classList.toggle('win', i === index));
+      if (pilot) {
+        el.classList.add('settled');
+        items.forEach((li, i) => {
+          if (i === index) li.setAttribute('aria-current', 'true');
+          else li.removeAttribute('aria-current');
+        });
+      }
       const label = slices[index]?.label;
       if (label) announce(label);
     },
