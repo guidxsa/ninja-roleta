@@ -22,29 +22,43 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 ## Composição
 
+### Regras das telas do piloto
+
+- **Roleta sozinha.** Nas telas de roleta (origem, evento e sub-rodas), só a roda e a legenda ocupam o centro. O anel das seis lutas fica no mapa e no aviso de ciclo novo.
+- **Nada avança sozinho.** Depois de cada giro, o que saiu fica no centro com **Continuar**. A próxima roda, escolha ou tela só entra com o toque. Só o modo Instantâneo pula.
+- **Sem cartão fantasma.** Uma ficha só aparece quando tem conteúdo. Na origem, a do ninja entra quando o clã sai. Sem vilão sorteado, não há ficha à direita. Nos avisos e na relíquia, a ficha do vilão não entra.
+- **Roda e legenda se apontam.** Mouse, toque ou foco numa fatia acende a linha da legenda, e o contrário. Não há linha entre as duas.
+- **Barra de ferramentas.** A alça de Konoha aberta por toque ou clique vira uma folha sobre um fundo escurecido, com Fechar ([Menus](menus.md)).
+
+### O anel do mapa
+
+As seis lutas seguem em sentido horário, com a categoria de cada uma. A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
+
+O círculo conta a etapa. Enquanto o próximo passo é o evento pré-luta, a arte do estágio o preenche por inteiro. Na hora do confronto, o retrato do vilão o preenche, enquadrado no rosto. Os retratos atuais têm 256 px, e no círculo grande ficam suaves.
+
 ### Celular e tablet (abaixo de 1024 px)
 
-- **Origem e evento.** A roda e o portal temático compartilham o centro. A origem usa o selo e o kanji 忍. No evento, a paisagem da categoria fica dentro do anel de seis estações. As estações deixam livres o topo do ponteiro e a base da arena. A legenda vem em fichas arredondadas, e **Girar** tem espaço próprio abaixo delas.
-- **Mapa.** As seis estações seguem em sentido horário. Cada uma traz a categoria da luta. A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha. As seguintes mostram o ícone da categoria, com destaque de tamanho para o chefe. O vilão fica no centro do portal. Os atributos e as técnicas vêm abaixo, junto da categoria e da recompensa.
-- **Resultados e avisos.** O resultado ocupa o lugar da roda e repete o ícone e a cor da fatia em um medalhão. Os avisos usam carimbos circulares. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com as estações reiniciadas em volta do aviso.
+- **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
+- **Mapa.** O anel com o círculo da etapa e o nome do vilão ou da categoria no pé do círculo. A ficha do vilão vem abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
+- **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso.
 
 ### Desktop (a partir de 1024 px)
 
-- **Duelo.** O ninja ocupa o painel da esquerda, com filete dourado, retrato, vida, chakra, passiva e técnicas. O adversário ocupa o painel da direita, com filete vermelho, retrato, elemento, atributos e técnicas. Se o próximo vilão ainda não foi sorteado, a moldura conserva a categoria e uma silhueta. A faixa superior organiza as seis estações em linha, com a vencida em dourado, a atual em vermelho e o chefe maior.
-- **Centro.** Na origem e no evento, a roda fica entre os dois painéis com a legenda abaixo. O mapa usa o centro para a categoria, a recompensa, **Seguir: evento pré-luta** ou **Lutar** e **Abandonar run**. Os pesos de treino também ficam nessa faixa quando disponíveis. Os avisos e resultados ocupam o centro. Um traço indica o lado afetado quando há mudança de estado.
-- **Origem.** A silhueta à esquerda dá lugar ao retrato quando a linhagem sai. O painel à direita revela o símbolo e a passiva do clã. Ao fim dos giros, as fatias vencedoras aparecem juntas no centro. **Re-rolar** e **Começar** vêm abaixo.
+- **Duelo.** O ninja ocupa o painel da esquerda: retrato, nome, nível, vida e chakra, XP, atributos, passiva, técnicas, relíquias, a bolsa e a Ficha. O adversário ocupa o painel da direita: retrato, elemento, atributos e técnicas. Não há faixa de etapas no alto.
+- **Centro.** Na origem e no evento, a roda fica entre os dois painéis com a legenda abaixo. No mapa, o anel ocupa o centro, com a categoria, a recompensa, **Seguir: evento pré-luta** ou **Lutar** e **Abandonar run** embaixo.
+- **Avisos e relíquia.** Só a ficha do ninja e o aviso, centrado na largura que sobra, com **Continuar** logo abaixo.
 
 ### Trocas de estado
 
-A roda, a legenda e o botão saem juntos. Antes de uma sub-roda, o centro mostra o ícone grande e o nome do que saiu. A sub-roda entra depois, no mesmo eixo. Escolhas do evento, resultado final e aviso ocupam esse espaço nos seus estados. O tempo e a versão com menos movimento seguem o [contrato da roleta](componentes/roleta.md).
+A roda, a legenda e o botão saem juntos. Antes de uma sub-roda, o centro mostra o ícone grande e o nome do que saiu, com **Continuar**. O tempo e a versão com menos movimento seguem o [contrato da roleta](componentes/roleta.md).
 
-### Detalhes em ramificação
+### Detalhes
 
-Nas telas do piloto e na Ficha aberta por elas, os detalhes saem do item por um traço dourado até um cartão de chumbo. O cartão abre por mouse, toque ou foco visível. No mapa, as estações priorizam a lateral livre do anel. No celular, o cartão abre abaixo do item quando há espaço e pode usar a faixa acima se faltar altura. O conteúdo da dica cabe nas faixas livres da roda, do ponteiro e das ações. A legenda dá acesso à dica de cada fatia pelo teclado. Esc, toque fora ou um segundo toque no item fecham o detalhe. A descrição se liga ao item por `aria-describedby`.
+Os detalhes da barra de run e das estações do mapa abrem num cartão de chumbo ao lado do item, sem linha. Abrem por mouse, toque ou foco visível, e fecham com Esc, toque fora ou um segundo toque. A descrição se liga ao item por `aria-describedby`.
 
 ## Demais paradas do Arcade
 
-- **Relíquia.** A barraca de festival emoldura a paisagem da categoria. No desktop, a roda ocupa o palco à esquerda durante o sorteio. O resultado e as ações ocupam o centro quando o sorteio termina. A relíquia usa cartão de papel.
+- **Relíquia.** O sorteio (raridade e relíquia) acontece escondido, pela mesma regra. A relíquia aparece num medalhão de chumbo e ouro, com a raridade no aro, o nome e o efeito, e **Continuar** abaixo. Não há roda nem fundo de cena.
 - **Baú do chefe.** Três cartões de papel ocupam o centro da vista do Vale do Fim, com **Pegar** embaixo. Cada cartão mostra ícone, nome, raridade e efeito da relíquia. No celular, os cartões empilham.
 - **Fim da run.** A paisagem é da categoria em que a run parou. À esquerda, o relatório em papel reúne o símbolo do clã ou o vilão que venceu, o carimbo 勝, 敗 ou 報 e os números da run. A Ficha resumida vem abaixo. À direita, a trilha mostra o que cada etapa deu. No celular, a trilha entra entre o relatório e a Ficha. A decisão de seguir para o infinito aparece acima das ações quando disponível.
 

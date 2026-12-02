@@ -34,6 +34,11 @@
 .wheel .slice.dim + .slice-grain,
 .lineage-wheel.is-reading .slice:not(.read) + .slice-grain { opacity: 0; }
 .wheel .rpilot-slice-icon { color: var(--slice-ink); }
+/* Ícone com cor própria (o redemoinho do jinchuuriki) usa a tinta de contraste da fatia, com um contorno escuro fino. */
+.wheel .rpilot-slice-icon [stroke]:not([stroke='none']) { stroke: currentColor; }
+.wheel .rpilot-slice-icon [fill]:not([fill='none']) { fill: currentColor; }
+.wheel .rpilot-slice-icon { filter: drop-shadow(0 0 .6px var(--sh-sumi-9)) drop-shadow(0 0 .6px var(--sh-sumi-9)); }
+.wheel .rpilot-slice-icon.lit { color: var(--gold-2); }
 .wheel .rpilot-slice-icon.dim { color: var(--slice-muted-ink); }
 .wheel-block.settled .wheel .slice.dim { opacity: 1; fill: var(--slice-muted); }
 .wheel-block.settled .wheel :is(.slice:not(.dim), .rim-inlay) { stroke: var(--gold-2); stroke-width: 2.5; }

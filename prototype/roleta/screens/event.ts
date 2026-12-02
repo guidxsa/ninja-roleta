@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { pilotRunBar, pilotArena, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { pilotRunBar, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -35,7 +35,6 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
     h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
       <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
       <div id="hud" class="rpilot-hud"></div>
-      <div class="rpilot-cycle">${pilotArena(run)}</div>
       ${pilotFoe(run)}
       <h2>${S.roulettes.event}</h2>
       <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>
@@ -56,10 +55,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
     (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember);
   const ev = S.events[roll.value]!;
   const slog = stepLog();
-  if (slog) {
-    slog.event = ev.name;
-    root.querySelector('.rpilot-cycle')!.innerHTML = pilotArena(run);
-  }
+  if (slog) slog.event = ev.name;
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
   await revealPilotWinner(slot, winners[0]!, ev.desc);

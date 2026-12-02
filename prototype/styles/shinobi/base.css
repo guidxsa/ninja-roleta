@@ -269,3 +269,18 @@ body header.top {
 @media (prefers-reduced-motion: reduce) {
   #top-tools { transition: none; transform: none; }
 }
+
+/* Barra de ferramentas aberta por toque ou clique: folha sobre um fundo escurecido, com Fechar (docs/visual/menus.md). */
+.top-close { display: none; }
+body.tools-sheet .top-close { display: inline-flex; align-items: center; gap: var(--sp-1); margin-inline-start: auto; }
+body.tools-sheet::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 64%, transparent);
+  /* A mesma camada serve de fundo à janela do Registro, que a deixa invisível por padrão. */
+  opacity: 1;
+}
+body.tools-sheet header.top { z-index: 41; }
+body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var(--sp-1) 0 var(--bg); }
