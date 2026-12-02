@@ -5,6 +5,7 @@ fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "src/data/jorna
 pronto: ["npm run check verde", "fotos do UI Lab (gate.home, gate.home:full, gate.profile, gate.avatar, gate.name, roleta.lobby, roleta.lobby:full, jornada.story.pick, jornada.story.dialog, jornada.path.setup, jornada.path.menu, jornada.path.random, meta.registry.history:open, meta.registry.bingo:arcade-lobby) em 360, 390, 768, 1024, 1280 e 1440 px, com menos movimento, sem rolagem horizontal nem erro no console", "nenhuma etiqueta, tira, aba ou capa de papel claro nessas telas; a ficha de cartaz do Livro Bingo continua papel (objeto)", "o título de cada card leva o carimbo vermelho na forma do modo do card", "texto com contraste AA sobre a arte e sobre o chumbo", "nenhum data-* nem classe que é contrato com o código mudou (lista em docs/visual/menus.md)", "as janelas das runs (relíquias, moveset, talentos, Ficha do Arcade) não mudam"]
 agente: claude
 superficie: ["menus", "componentes/livro-bingo"]
+aprovado: 2026-12-02
 ---
 
 # Menus sem papel: título com carimbo, subtítulo do letreiro e janela com aba
@@ -37,17 +38,23 @@ Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claud
    - à esquerda do nome, o carimbo vermelho na forma do modo: anel no Arcade, requadro na História, losango na Campanha. Dentro do carimbo vai o kanji do modo, do recorte da fonte: 運 no Arcade, 話 na História, 道 na Campanha;
    - o carimbo é decorativo (`aria-hidden`). A forma vem de `--forma-*` em `::before`.
 2. **Aba do perfil no celular:** a mesma placa, com o avatar no lugar do carimbo.
-3. **Frase do painel:** a tira sai, e a frase vira um subtítulo logo abaixo do letreiro, em `--font-hud` marfim com sombra dura, em até duas linhas. Isso vale para a frase do Arcade, a citação da História (com o autor numa linha menor) e os estágios da Campanha (a dica dos estágios continua no subtítulo, focável).
+3. **Frase do painel:** a tira sai, e a frase vira um subtítulo logo abaixo do letreiro, em `--font-hud` marfim com sombra dura, em até duas linhas. Isso vale para a frase do Arcade, a citação da História (com o autor numa linha menor) e os estágios da Campanha (a dica dos estágios fica num ⓘ ao lado, item 7).
 4. **Janela** (perfil, avatar, nome, Registro, perspectiva da História, escolha da classe, classe aleatória):
    - o título sai numa aba no alto, como a de um navegador (`--recorte-aba`, `--chumbo-placa`), um pouco mais larga que o título;
    - na aba ficam o selo vermelho da seção, o título em `--font-hud` dourado e, à direita, o X (alvo de 44 px no toque);
    - não há faixa de cabeçalho dentro da janela: um filete dourado separa a aba do corpo, que é `--chumbo-painel`;
-   - no celular, a aba é mais baixa, para não roubar altura;
    - o campo do nome usa o fundo da arena com filete, e o foco é dourado;
    - a ficha da classe selecionada e a faixa da recompensa da classe aleatória viram placas de chumbo; as silhuetas do Ninja Experiente ficam em traço claro sobre chumbo;
    - a regra vale só para as janelas dos menus (seletores próprios); as janelas das runs não mudam aqui.
 5. **Registro:** a capa de pergaminho vira a aba e o selo 歴. A seção do Livro Bingo segue a janela, e a ficha de cartaz continua papel, porque é objeto.
 6. **Docs:** `docs/visual/menus.md` (título, frase, janela, aba do perfil, tela do nome, sem a marca "a converter"), a nota do `componentes/livro-bingo.md` e, se entrar kanji novo no recorte, o `prototype/fonts/LEIAME.md`. Fragmento `changelog.d/menus-chumbo.md`.
+
+7. **Ajustes da avaliação do Impeccable** (feita a pedido do usuário antes da aprovação, sem mudar o desenho escolhido):
+   - **Contraste do subtítulo sobre a arte:** o subtítulo leva um contorno de tinta em volta das letras (`paint-order` com traço sumi), além da sombra dura. Assim ele passa no AA mesmo sobre a arte clara da História, sem faixa escura no meio da ilustração.
+   - **Título que cabe no card:** o pincel maior e o carimbo seguem a largura do card (container query), numa linha só e com o mesmo tamanho em toda a faixa. "Ninja Experiente" é o caso mais longo.
+   - **Carimbo pequeno legível:** o carimbo tem pelo menos 28 px, com o kanji em 14 px ou mais. O requadro de mangá usa a diagonal bem marcada, para se distinguir do quadrado.
+   - **Aba da janela no toque:** a aba tem pelo menos 44 px de altura no toque, porque o X mora nela. O item "no celular, a aba é mais baixa" sai. Títulos longos quebram com reticências, e o nome inteiro fica no `aria-label` da janela.
+   - **Estágios da Campanha:** a dica dos estágios sai do subtítulo e vai para um ⓘ ao lado dele (texto não vira botão).
 
 ## Fora do escopo
 - As runs (trilha, cena, loja, mapa), o combate e as janelas das runs: relíquias, moveset, talentos e a Ficha do Arcade.
