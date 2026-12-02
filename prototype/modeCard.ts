@@ -1,6 +1,6 @@
 // Card de modo (Início e entrada da Jornada): pergaminho com a arte numa moldura (.art-frame, styles/art.css) e o
 // texto ao lado ou embaixo, conforme a largura do próprio card. `data-choice` e as classes são contrato com o TS.
-import { icon } from './art';
+import { icon, modeStamp, type ModeForm } from './art';
 import { tip } from './tooltip';
 
 export function modeCoverBackground(mode: 'arcade' | 'campaign', expert = false): string {
@@ -21,6 +21,8 @@ export interface ModeCardSpec {
   cover?: { portraits: string; note?: string };
   /** Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora) e o cadeado entra no botão. */
   locked?: { title: string; reason: string };
+  /** Forma do modo do card: o carimbo do título (só nos cards de capa). */
+  form?: ModeForm;
 }
 
 export function modeCard(c: ModeCardSpec): string {
@@ -34,7 +36,7 @@ export function modeCard(c: ModeCardSpec): string {
           <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
           <span class="mode-txt">
             ${c.cover.note && !c.locked ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
-            <b class="mode-cover-caption">${c.name}</b>
+            <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
             <span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>
             <small class="mode-cover-desc sr-only">${c.locked ? c.locked.reason : c.desc}</small>
             <span class="mode-cover-action">${c.locked ? `${icon('lock')} Bloqueado` : `${c.cta ?? ''} ${icon('chevron')}`}</span>

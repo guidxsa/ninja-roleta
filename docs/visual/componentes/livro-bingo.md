@@ -2,7 +2,7 @@
 
 Herda a [Base](../../visual.md). Vale para a seção Livro Bingo do Registro ([Menus](../menus.md#registro)) e para a ficha de cartaz de cada inimigo.
 
-> A ficha de cartaz é um dos objetos de papel da [Base](../../visual.md#materiais) e fica em papel. A moldura da seção segue os Menus.
+> A ficha de cartaz é um dos objetos de papel da [Base](../../visual.md#materiais) e fica em papel. A moldura da seção segue a [janela dos Menus](../menus.md#janelas), em chumbo.
 
 ## Resumo
 

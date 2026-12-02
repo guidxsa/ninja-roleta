@@ -65,3 +65,5 @@ Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claud
 - **Selo de cada janela:** 忍 no perfil e no nome, 歴 no Registro, o selo de cada perspectiva (que já existe) na História e 道 na escolha da classe e na classe aleatória.
 
 ## Achados
+- **Letra de mão fora do papel:** o nome no selo do perfil da barra lateral ("Registre seu nome") e o nome dos arcos na janela da perspectiva ainda usam `--font-hand` sobre chumbo. A Base nova deixa a manuscrita só para os objetos de papel. Não mudei, porque nenhuma das duas peças estava no estudo. Fica para decidir junto com o selo do perfil.
+- **Avaliação do Impeccable:** feita sem a skill instalada (o texto da versão fixada foi lido à mão, sem rodar o binário nem o detector), em contexto único. Os ajustes que ela pediu estão no item 7 do Plano.

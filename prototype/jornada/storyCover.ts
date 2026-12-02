@@ -1,4 +1,4 @@
-import { icon } from '../art';
+import { icon, modeStamp } from '../art';
 import { mountCarousel } from '../carousel.cjs';
 import { esc, h } from '../dom';
 import { ptBR } from '../../src/data/strings/ptBR';
@@ -98,7 +98,7 @@ export function createStoryCover(name: string, faces: readonly StoryCoverFace[],
                   aria-labelledby="${titleId}"${hasDetail ? ` aria-describedby="${titleId}-detail"` : ''}>
                 <span class="art-frame" aria-hidden="true"${face.stage ? ` data-arc="${esc(face.stage)}"` : ''}>${face.art}</span>
                 ${hasDetail ? `<span class="${classical ? 'story-cover-status' : 'story-cover-stage'}" id="${titleId}-detail">${esc(face.description)}</span>` : ''}
-                <span class="mode-cover-caption" id="${titleId}">${esc(labels[face.id])}</span>
+                <span class="mode-cover-caption" id="${titleId}">${modeStamp('historia')}<span class="mode-cover-name">${esc(labels[face.id])}</span></span>
                 ${showDetails && classical && face.dialog ? `<span class="story-cover-details-icon" aria-hidden="true">${icon('info')}</span>` : ''}
               </button>
             </div>`;
