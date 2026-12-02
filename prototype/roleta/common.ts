@@ -25,7 +25,7 @@ import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state
 import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
-import { esc, h, openDialog, choose, sleep } from '../dom';
+import { esc, h, openDialog, choose, sleep, inSession } from '../dom';
 import { relicName, relicSlot, relicDesc } from '../jornada/relics';
 import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
@@ -835,9 +835,9 @@ export async function animatePilotStage(element: HTMLElement, entering: boolean)
   const visible = frame(1, 'none');
   const faded = frame(0, 'translateY(4px)');
   const duration = parseFloat(getComputedStyle(element).getPropertyValue(still ? '--dur-1' : '--dur-2'));
-  await element.animate(entering ? [faded, visible] : [visible, faded], {
+  await inSession(element.animate(entering ? [faded, visible] : [visible, faded], {
     duration, easing: 'ease-out', fill: entering ? 'none' : 'forwards',
-  }).finished.catch(() => {});
+  }).finished.catch(() => {}));
 }
 
 const wheelWinners = new WeakMap<HTMLElement, WheelSlice>();
@@ -892,7 +892,8 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
     btn.disabled = true;
     btn.classList.add('spent');
   }
-  await wheel.spinTo(index, pace.wheel(), prefersStill());
+  // A espera do giro respeita a sessão: quem voltou ao Portão no meio deixa este fluxo parado (não mexe na run nova).
+  await inSession(wheel.spinTo(index, pace.wheel(), prefersStill()));
   const winner = slices[index]!;
   wheelWinners.set(slot, winner);
   if (!ses.settings.instant) await sleep(pace.beat());

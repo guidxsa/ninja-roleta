@@ -3,7 +3,7 @@ import type { Difficulty } from '../core/difficulty';
 import { jornadaData } from '../data/jornada';
 import { RELIC_RENAMES } from '../data/jornada/relics';
 import { jTechniquesById } from '../data/jornada/techniques';
-import type { KeyValueStorage } from './runHistory';
+import { knownDifficulty, type KeyValueStorage } from './runHistory';
 
 // Run da Jornada salva no aparelho a cada parada (docs/jornada/run.md#salvamento). É a exceção ao
 // "F5 reseta": uma Jornada dura mais que uma sessão. Uma luta em andamento não é salva: volta para o
@@ -257,7 +257,9 @@ export function loadJornada(storage: KeyValueStorage, mode: JRun['mode'], diffic
     // Antes do modo infinito (v0.44.0) não havia ciclo nem o retrato das conquistas da árvore.
     const cycle = typeof run.cycle === 'number' ? run.cycle : 0;
     const unlocks = Array.isArray(run.unlocks) ? run.unlocks : [];
-    const loaded: JRun = { ...legacy, ...run, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
+    // Antes dos dois caminhos, a run guardava uma das quatro dificuldades antigas: vira Aventureiro.
+    const runDifficulty = knownDifficulty(run.difficulty) ?? 'adventurer';
+    const loaded: JRun = { ...legacy, ...run, difficulty: runDifficulty, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
     if (loaded.mode !== mode || (mode === 'generic' && loaded.difficulty !== difficulty)) return null;
     return withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined)))))));
   } catch {
