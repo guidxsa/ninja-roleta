@@ -145,6 +145,7 @@ Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
 | `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |
+| (pasta `bau`) | `public/img/bau/fechado.webp`, `abrindo`, `aberto` (1024 × 1024, transparência) | Baú que se abre na relíquia da vitória do Arcade | A relíquia aparece direto |
 | (pasta `perigo`) | `public/img/perigo/genin.webp`, `chunin`, `jounin`, `chefe` (1024 × 1024) | Símbolo de perigo do confronto no círculo do mapa do Arcade | Arte do estágio |
 | `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-boss` | `roleta-genin.webp`, `roleta-chunin.webp`, `roleta-jounin.webp`, `roleta-chefe.webp` (2880 × 1920) | Fundo de página do Arcade por categoria | Vila à noite |
 

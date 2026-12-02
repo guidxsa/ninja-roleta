@@ -21,6 +21,11 @@ function customImage(folder: string, name: string): string | null {
   return null;
 }
 
+/** Quadro da arte do baú da relíquia (`public/img/bau/`): `fechado`, `abrindo` ou `aberto`. */
+export function chestArt(stage: 'fechado' | 'abrindo' | 'aberto'): string | null {
+  return customImage('bau', stage);
+}
+
 /** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
 export function dangerArt(category: string): string | null {
   const src = customImage('perigo', category === 'boss' ? 'chefe' : category);

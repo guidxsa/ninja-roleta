@@ -1,0 +1,1 @@
+**Arcade: a relíquia sai de um baú.** Depois da vitória, um baú com selo de papel aparece no centro; um toque rasga o selo, a tampa abre com uma luz na cor da raridade e a relíquia sobe de dentro dele.
