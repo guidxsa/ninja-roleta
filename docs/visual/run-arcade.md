@@ -34,7 +34,7 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 As seis lutas seguem em sentido horário, com a categoria de cada uma. A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
 
-O círculo conta a etapa. Enquanto o próximo passo é o evento pré-luta, a arte do estágio o preenche por inteiro. Na hora do confronto, o retrato do vilão o preenche, enquadrado no rosto. Os retratos atuais têm 256 px, e no círculo grande ficam suaves.
+O círculo conta a etapa. Enquanto o próximo passo é o evento pré-luta, a arte do estágio o preenche por inteiro. Na hora do confronto, o símbolo de perigo da categoria o preenche (`public/img/perigo/`): um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
 ### Celular e tablet (abaixo de 1024 px)
 
@@ -44,7 +44,7 @@ O círculo conta a etapa. Enquanto o próximo passo é o evento pré-luta, a art
 
 ### Desktop (a partir de 1024 px)
 
-- **Duelo.** O ninja ocupa o painel da esquerda: retrato, nome, nível, vida e chakra, XP, atributos, passiva, técnicas, relíquias, a bolsa e a Ficha. O adversário ocupa o painel da direita: retrato, elemento, atributos e técnicas. Não há faixa de etapas no alto.
+- **Duelo.** O ninja ocupa o painel da esquerda com a ficha inteira: retrato, nome, nível e XP, vida e chakra, atributos, passivas com a descrição, técnicas com tipo, dano, acerto e custo, relíquias com o efeito e a bolsa, rolando por dentro se faltar altura. O adversário ocupa o painel da direita: retrato, elemento, vida e chakra, resistências, passiva e técnicas, mais a passiva escrita por inteiro e o que a vitória dá. Não há botões de abrir a Ficha ou a Bolsa no PC, nem faixa de etapas no alto.
 - **Centro.** Na origem e no evento, a roda fica entre os dois painéis com a legenda abaixo. No mapa, o anel ocupa o centro, com a categoria, a recompensa, **Seguir: evento pré-luta** ou **Lutar** e **Abandonar run** embaixo.
 - **Avisos e relíquia.** Só a ficha do ninja e o aviso, centrado na largura que sobra, com **Continuar** logo abaixo.
 

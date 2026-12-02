@@ -145,6 +145,7 @@ Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
 | `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |
+| (pasta `perigo`) | `public/img/perigo/genin.webp`, `chunin`, `jounin`, `chefe` (1024 × 1024) | Símbolo de perigo do confronto no círculo do mapa do Arcade | Arte do estágio |
 | `roleta-genin`, `roleta-chunin`, `roleta-jounin`, `roleta-boss` | `roleta-genin.webp`, `roleta-chunin.webp`, `roleta-jounin.webp`, `roleta-chefe.webp` (2880 × 1920) | Fundo de página do Arcade por categoria | Vila à noite |
 
 As vistas da barraca mostram o campo de treino em Konoha com três troncos e a torre, a arena do Exame, a floresta e o Vale do Fim. A encosta das vistas Genin e Chunin é coberta por vegetação. A arena da luta usa seus próprios cenários desenhados.

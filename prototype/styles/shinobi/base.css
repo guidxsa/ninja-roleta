@@ -284,3 +284,30 @@ body.tools-sheet::before {
 }
 body.tools-sheet header.top { z-index: 41; }
 body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var(--sp-1) 0 var(--bg); }
+
+/* Ajustes do jogo: no PC, no pé da barra lateral (a aba de cima some); no celular, um selo redondo no canto. */
+.side-tools { display: none; }
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
+  body header.top .top-grip, body header.top #top-tools { display: none; }
+  body header.top { --grip-h: 0px; height: 0; min-height: 0; overflow: visible; }
+  html body:has(.arcade-pilot) { --pilot-grip: 0px; }
+  .side-nav .side-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-block-start: auto; padding-block: var(--sp-2); border-block-start: 1px solid var(--shinobi-line); }
+  .side-nav .side-tools .btn { min-width: var(--tap); min-height: var(--tap); padding: var(--sp-1); }
+  .side-nav .side-tools .tool-group { display: contents; }
+}
+@media (max-width: 1023px) and (max-width: 899px), (max-width: 1023px) and (max-height: 559px) {
+  body header.top { --grip-h: 52px; }
+  html body:has(.arcade-pilot) { --pilot-grip: 52px; }
+  body .top-grip {
+    left: auto;
+    right: max(var(--sp-3), env(safe-area-inset-right, 0px));
+    top: var(--sp-1);
+    translate: none;
+    width: var(--tap-touch, 44px);
+    height: var(--tap-touch, 44px);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  body .top-grip .ico { width: 22px; height: 22px; }
+}

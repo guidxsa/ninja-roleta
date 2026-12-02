@@ -52,7 +52,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   const winners: WheelSlice[] = [];
   const remember = (slice: WheelSlice) => { winners.push(slice); };
   const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng),
-    (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember);
+    (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember, (id) => S.events[id]?.desc);
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
@@ -89,7 +89,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       // A roleta escolhe o status em destaque (pesos = os próprios status).
       const out = rollTraining(c.player, ses.rng, data);
       remember(await bigWheel(slot, S.roulettes.training,
-        rollSlices(out, (id) => S.trainingStats[id] ?? id, undefined, (id) => TRAINING_ICON[id] ?? 'taijutsu'), out.index));
+        rollSlices(out, (id) => S.trainingStats[id] ?? id, undefined, (id) => TRAINING_ICON[id] ?? 'taijutsu', (id) => (S.tips.stats as Record<string, string>)[id]), out.index));
       step = applyTraining(c.player, out.value, data);
       break;
     }
@@ -106,14 +106,14 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
     case 'akatsuki': {
       const out = rollAkatsuki(c.player, ses.rng, data);
       remember(await bigWheel(slot, S.roulettes.akatsuki,
-        rollSlices(out, (id) => S.akatsuki[id]!, undefined, (id) => AKATSUKI_ICON[id]), out.index));
+        rollSlices(out, (id) => S.akatsuki[id]!, undefined, (id) => AKATSUKI_ICON[id], (id) => (id === 'insight' ? S.effects.akatsukiInsight : id === 'unnoticed' ? S.effects.akatsukiUnnoticed : undefined)), out.index));
       step = applyAkatsuki(c.player, out.value, data);
       break;
     }
     case 'guru': {
       const out = rollGuru(c.player, ses.rng, data);
       remember(await bigWheel(slot, S.roulettes.guru,
-        rollSlices(out, (id) => S.guru[id]!, undefined, (id) => id === 'premium' ? 'medal' : 'warning'), out.index));
+        rollSlices(out, (id) => S.guru[id]!, undefined, (id) => id === 'premium' ? 'medal' : 'warning', (id) => (id === 'charlatan' ? S.effects.guruCharlatan : undefined)), out.index));
       if (out.value === 'charlatan') {
         step = applyGuru(c.player, out.value, null, data);
         break;
@@ -206,7 +206,7 @@ export async function summonFlow(slot: HTMLElement, onWinner?: (slice: WheelSlic
   if (c.player.summon) return applySummonEncounter(c.player, c.player.summon.animal);
   const animal = rollSummonAnimal(ses.rng, data);
   const winner = await bigWheel(slot, S.roulettes.summonAnimal,
-    rollSlices(animal, (id) => S.summons[id]!.name, undefined, (id) => SUMMON_ICONS[id])
+    rollSlices(animal, (id) => S.summons[id]!.name, undefined, (id) => SUMMON_ICONS[id], (id) => S.summons[id]?.desc)
       .map((slice, i) => ({ ...slice, detail: S.summons[animal.slices[i]!.value]?.desc })), animal.index);
   onWinner?.(winner);
   // Roleta enxuto: a invocação é uma relíquia (o contrato do animal).
