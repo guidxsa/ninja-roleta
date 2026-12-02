@@ -2,6 +2,8 @@
 
 Herda a [Base](../../visual.md). Vale para os desafios dentro das cenas da História e da Campanha (memória, selos, jokenpô e os de tempo: kunai, água, clone e sino). As regras estão em [proposta-minijogos.md](../../jornada/proposta-minijogos.md).
 
+> **A converter neste lote.** A [Base](../../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o tabuleiro vive dentro do pergaminho da cena e muda junto com ela, na tarefa da História; os objetos do tabuleiro (madeira, selos, cartas, o livro) ficam. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |

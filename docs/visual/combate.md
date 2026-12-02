@@ -2,6 +2,8 @@
 
 Herda a [Base](../visual.md). Vale para a luta do Arcade e para o combate de equipe da História e da Campanha. As regras da tela de luta da História e da Campanha estão em [combate.md](../jornada/combate.md#interface); este contrato cuida de como ela se vê.
 
+> **Fora deste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. O combate continua como está descrito aqui, com as confirmações, a tira do cabeçalho e o corte de quadro em papel, até a reformulação da luta.
+
 ## Resumo
 
 | | |

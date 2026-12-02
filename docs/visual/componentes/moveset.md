@@ -2,6 +2,8 @@
 
 Herda a [Base](../../visual.md). Vale para a tela do moveset, o cartão de técnica (no moveset e na ficha) e o botão de técnica na luta. As regras das técnicas estão em [tecnicas.md](../../base/tecnicas.md).
 
+> **A converter neste lote.** A [Base](../../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: o fundo da ficha onde o cartão aparece. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |
@@ -9,7 +11,7 @@ Herda a [Base](../../visual.md). Vale para a tela do moveset, o cartão de técn
 | **Finalidade** | Montar o conjunto de técnicas e ler cada uma num relance: o que faz e quanto custa |
 | **Modo (Impeccable)** | *Operate* |
 | **Identidade** | Vagas do moveset como selos; o cartão de técnica com o ícone na cor do elemento ou do tipo |
-| **Herda da Base** | Materiais (na ficha, o cartão vai sobre papel), tipografia (números em `--font-hud`), "botões simples, detalhes na dica" |
+| **Herda da Base** | Materiais (na ficha, o cartão ainda vai sobre papel; vira chumbo neste lote), tipografia (números em `--font-hud`), "botões simples, detalhes na dica" |
 | **Pode quebrar** | A cor de cada elemento e tipo no ícone |
 | **Código** | `prototype/jornada/moveset.ts`, `prototype/jornada/cards.ts` (`techCard`), `prototype/jornada/sheet.ts`; estilos `jornada-moves.css`, `jornada-cards.css`, `sheet.css` |
 | **Cenários** | `jornada.moveset`, `meta.sheet.jornada`, `meta.sheet.roleta` |

@@ -2,6 +2,8 @@
 
 Herda a [Base](../visual.md). Vale para o que fica fora da partida: o Portão, as telas de modo, o Registro, as janelas de perfil e avatar, a navegação e o voltar.
 
+> **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: a etiqueta do título dos cards, as tiras dos painéis, a aba do perfil, a capa do Registro e a tela do nome. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |
@@ -26,7 +28,7 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 - **Card**: placa no chumbo da barra (`--sh-sumi-2`), com filete dourado fino e o canto de baixo à direita cortado em diagonal, fechado por um traço dourado. A arte acompanha o corte. Sem rolos de madeira.
 - **Hover e foco**: o filete fica vermelho, e a ação do card ("Girar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
 - **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
-- O pergaminho continua nas cenas, nas runs e nas janelas de história: papel é história e recompensa ([Base](../visual.md#materiais)).
+- A moldura já é chumbo. O que resta de papel (a etiqueta do título, as tiras do painel, a aba do perfil, a capa do Registro e o registro ninja da tela do nome) muda na tarefa dos Menus deste lote ([Base](../visual.md#materiais)).
 
 - **Celular** (até 1023px no Portão e nas telas de modo): painel, cards em pilha e, nas telas de modo, o **Voltar** depois dos cards. A partir de 600px, os cards ficam lado a lado. A navegação fica na barra inferior.
 - **Desktop** (a partir de 1024px): o painel vai da barra lateral até a borda direita, sem coluna à direita, e os cards ficam lado a lado embaixo, na mesma altura em todas as telas. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.

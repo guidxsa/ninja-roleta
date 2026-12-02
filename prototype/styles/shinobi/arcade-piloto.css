@@ -1,9 +1,10 @@
-/* Origem, evento, mapa e avisos do Arcade em chumbo, ouro e laca. */
+/* Origem, evento, mapa e avisos do Arcade em chumbo, ouro e laca. Os tons e recortes vêm dos tokens comuns
+   do chumbo em shinobi/base.css; os --pilot-* só dão o nome local. */
 body:has(.arcade-pilot) {
-  --pilot-ground: var(--sh-sumi-9);
-  --pilot-panel: var(--sh-sumi-7);
-  --pilot-raised: var(--sh-sumi-6);
-  --pilot-edge: var(--sh-ouro-7);
+  --pilot-ground: var(--chumbo-fundo);
+  --pilot-panel: var(--chumbo-painel);
+  --pilot-raised: var(--chumbo-placa);
+  --pilot-edge: var(--filete);
   --pilot-gutter: clamp(var(--sp-3), 2vw, var(--sp-6));
   --pilot-target: max(44px, var(--tap));
   --pilot-grip: 20px;
@@ -20,9 +21,9 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   /* Acentos reservados para o baú e o carimbo de nível durante o rollout. */
   --pilot-reward-mark: var(--gold-2);
   --pilot-level-mark: var(--accent-text);
-  --pilot-cut: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  --pilot-cut-plate: polygon(var(--sp-4) 0, calc(100% - var(--sp-4)) 0, 100% var(--sp-4), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--sp-4));
-  --pilot-cut-tab: polygon(0 0, calc(100% - var(--sp-5)) 0, 100% var(--sp-3), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  --pilot-cut: var(--recorte-chanfro);
+  --pilot-cut-plate: var(--recorte-placa);
+  --pilot-cut-tab: var(--recorte-aba);
   display: grid;
   flex: 1 0 auto;
   grid-template: none;
