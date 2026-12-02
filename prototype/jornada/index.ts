@@ -325,12 +325,12 @@ function recentSection(host: JornadaHost): string {
  * Painel de arte das telas de modo, na casca do Portão (docs/visual.md, "Entrada da Jornada"): a arte ao fundo, o
  * letreiro "Modo <nome>" e, embaixo, um pergaminho (a frase, na História; os estágios, na Campanha).
  */
-function hubBanner(name: string, art: string, scroll: string): string {
+/** Painel da tela de modo: o letreiro e, logo abaixo, o subtítulo (a frase do modo), sem placa sobre a arte. */
+function hubBanner(name: string, art: string, subtitle: string): string {
   const hero = sceneMedia(art);
   return `<div class="gate-banner">
-      <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1></header>
+      <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1>${subtitle}</header>
       <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
-      ${scroll}
     </div>`;
 }
 
@@ -383,7 +383,7 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null, layo
   const root = show(
     h(`<div class="screen gate jgate jhub jstory${legacy ? '' : ' story-art'}">
       <div class="gate-main">
-        ${hubBanner(J.modes.story.name, 'jornada', `<blockquote class="parchment gate-quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>`)}
+        ${hubBanner(J.modes.story.name, 'jornada', `<blockquote class="gate-subtitle gate-subtitle--quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>`)}
         <nav class="gate-modes" aria-label="${C.pick}">${legacy ? PERSPECTIVES.map((p) => {
           const open = Boolean(data.campaigns[p.id]);
           return modeCard({ id: p.id, art: sceneMedia(p.art) ?? '', artVars: sceneVars(p.art), seal: p.seal, name: C[p.id].name, desc: C[p.id].desc, cta: open ? J.start.storyCta : J.start.soonCta });
@@ -423,7 +423,7 @@ function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null,
   const mine = open && saved?.mode === 'canon' && (saved.campaign ?? 'naruto') === p.id;
   const art = sceneMedia(p.art);
   const el = h(`<div class="modal jpersp-modal" aria-label="${C[p.id].name}"><div class="modal-body jmodal jpersp jc-${p.time}${open ? '' : ' is-locked'}" data-campaign="${p.id}">
-    <div class="modal-head"><h2><span class="seal jc-seal" aria-hidden="true">${p.seal}</span> ${C[p.id].name}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><h2><span class="seal jc-seal modal-seal" aria-hidden="true">${p.seal}</span> ${C[p.id].name}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     <span class="jpersp-art art-frame" aria-hidden="true">${art ?? ''}${art && open ? sceneFx(p.time) : ''}</span>
     <p class="jpersp-desc">${C[p.id].desc}</p>
     ${open ? arcStrip(saved, records) : `<p class="jc-soon">${icon('lock')} ${C.soon}</p>`}
@@ -470,18 +470,19 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
   const { adventurer, expert } = S.difficulty;
   const expertLock = host.campaignExpertOpen() ? undefined : { title: expert.name, reason: G.expertLocked };
   const record = bestLine(host);
-  // A tira do painel fica só com o título; os três estágios vão na dica (e no leitor de tela).
+  // O subtítulo do painel fica só com a frase; os três estágios vão na dica do ⓘ (e no leitor de tela).
   const stageList = data.generic.stages.map((g, i) => `${ARC_NUMERALS[i] ?? i + 1} ${J.stages[g.id] ?? g.id}`);
-  const stages = `<div class="parchment gate-quote jpath-stages-card" tabindex="0"${tip(J.start.pathStages, stageList.join('<br>'))}><h2>${J.start.pathStages}</h2>
-      <span class="sr-only">${stageList.join(', ')}</span></div>`;
+  const stages = `<p class="gate-subtitle jpath-stages-card">${J.start.pathStages}
+      <button type="button" class="gate-subtitle-info" aria-label="${J.start.pathStages}"${tip(J.start.pathStages, stageList.join('<br>'))}>${icon('info')}</button>
+      <span class="sr-only">${stageList.join(', ')}</span></p>`;
   const root = show(
     h(`<div class="screen gate jgate jhub jcamp">
       <div class="gate-main">
         ${hubBanner(J.modes.path.name, 'caminho-ninja', stages)}
         <nav class="gate-modes" aria-label="${J.modes.path.name}">
-          ${modeCard({ id: 'pick', art: modeCoverBackground('campaign'), name: adventurer.name,
+          ${modeCard({ id: 'pick', form: 'campanha', art: modeCoverBackground('campaign'), name: adventurer.name,
             desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: { portraits: classFan() } })}
-          ${modeCard({ id: 'random', art: modeCoverBackground('campaign', true), name: expert.name,
+          ${modeCard({ id: 'random', form: 'campanha', art: modeCoverBackground('campaign', true), name: expert.name,
             desc: G.randomCard.desc, cta: G.randomCard.cta, cover: { portraits: mysteryFan(), note: G.randomBonusBadge }, locked: expertLock })}
         </nav>
       </div>
@@ -599,7 +600,7 @@ async function classMenuDialog(host: JornadaHost, mine: boolean): Promise<{ clas
   let classId = 'common';
   let element: ElementChoice = 'fire';
   const el = h(`<div class="modal jclass-modal" aria-label="${J.start.pathPick}"><div class="modal-body jmodal jclass-menu">
-    <div class="modal-head"><h2>${J.start.pathPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">道</span><h2>${J.start.pathPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     <div class="jclass-menu-body">
       <div class="jclasses" role="group" aria-label="${G.classTitle}">${['common', 'uchiha', 'hyuuga']
         .map((id) => {
@@ -653,7 +654,7 @@ async function classMenuDialog(host: JornadaHost, mine: boolean): Promise<{ clas
 async function randomClassDialog(host: JornadaHost, mine: boolean): Promise<boolean> {
   const pool = openGenericClasses(data, host.unlocked());
   const el = h(`<div class="modal jrandom-modal" aria-label="${G.randomTitle}"><div class="modal-body jmodal jrandom-class">
-    <div class="modal-head"><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">道</span><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     <p>${G.randomDesc}</p>
     <div class="jrandom-pool"><h3>${G.randomPool}</h3><ul>${pool.map((c) => `<li>${classFace(c.hero, 'sm')}<b>${G.classes[c.id]?.name ?? c.id}</b></li>`).join('')}</ul></div>
     <p class="jrandom-reward">${icon('chest')} ${G.randomReward}</p>

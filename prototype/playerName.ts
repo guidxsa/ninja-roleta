@@ -7,8 +7,8 @@ import { choose, h, show } from './dom';
 export async function askPlayerName(): Promise<string> {
   const N = S.ui.playerName;
   const root = show(
-    h(`<div class="screen jname"><section class="parchment jc-paper jname-paper"><span class="seal jc-seal" aria-hidden="true">忍</span>
-      <h2 class="jc-title">${N.title}</h2><form data-form>
+    h(`<div class="screen jname"><section class="parchment jc-paper jname-paper">
+      <div class="modal-head jname-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">忍</span><h2 class="jc-title">${N.title}</h2></div></div><form data-form>
         <label class="field"><span>${N.label}</span>
           <input type="text" data-input maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname" enterkeyhint="done" placeholder="${N.placeholder}"></label>
       </form><p class="jname-hint">${N.hint}</p></section>

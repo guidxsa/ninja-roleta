@@ -2,18 +2,16 @@
 
 Herda a [Base](../visual.md). Vale para o que fica fora da partida: o Portão, as telas de modo, o Registro, as janelas de perfil e avatar, a navegação e o voltar.
 
-> **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: a etiqueta do título dos cards, as tiras dos painéis, a aba do perfil, a capa do Registro e a tela do nome. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
-
 ## Resumo
 
 | | |
 |---|---|
 | **Finalidade** | Levar o jogador ao modo certo em um toque e mostrar quem ele é, sem competir com a arte |
 | **Modo (Impeccable)** | Portão e telas de modo: *Experience* (a arte-chave é o palco). Registro e janelas: *Operate* (leitura e escolha rápidas) |
-| **Identidade** | Painel noturno com letreiro em pincel; cards como placa no chumbo da barra, com filete dourado fino, canto cortado e a arte inteira; título em etiqueta de papel; moldura de laca (barra lateral com a fita vermelha no item ativo, selo do perfil) |
+| **Identidade** | Painel noturno com letreiro em pincel; cards como placa no chumbo da barra, com filete dourado fino, canto cortado e a arte inteira; título numa placa de chumbo com o carimbo do modo; moldura de laca (barra lateral com a fita vermelha no item ativo, selo do perfil) |
 | **Herda da Base** | Materiais, tipografia, tokens, foco, alvos de toque, faixas de tela, "cada peça no seu espaço" |
 | **Pode quebrar** | Nada. É a superfície que define o padrão de navegação das outras |
-| **Código** | `prototype/gate.ts`, `prototype/gateCover.ts`, `prototype/modeCard.ts`, `prototype/registry.ts`, `prototype/back.ts`, `prototype/roleta/screens/lobby.ts`, `prototype/jornada/index.ts` (telas de modo), `prototype/jornada/storyCover.ts`; estilos em `prototype/styles/shinobi/` (`portao-home.css`, `cards-etiqueta.css`, `perfil-selo.css`, `jornada-modos.css`, `historia-capas.css`), `roleta-lobby.css` e `carousel.css` |
+| **Código** | `prototype/gate.ts`, `prototype/gateCover.ts`, `prototype/modeCard.ts`, `prototype/registry.ts`, `prototype/back.ts`, `prototype/roleta/screens/lobby.ts`, `prototype/jornada/index.ts` (telas de modo), `prototype/jornada/storyCover.ts`, `prototype/playerName.ts`; estilos em `prototype/styles/shinobi/` (`portao-home.css`, `cards-etiqueta.css`, `menus-chumbo.css`, `perfil-selo.css`, `jornada-modos.css`, `historia-capas.css`), `roleta-lobby.css` e `carousel.css` |
 | **Cenários** | `gate.home*`, `gate.profile*`, `gate.avatar*`, `gate.name`, `roleta.lobby*`, `jornada.story.pick*`, `jornada.story.dialog*`, `jornada.path.setup*`, `jornada.path.menu*`, `jornada.path.random`, `meta.registry.*` |
 
 **Peças que são contrato com o código** (o visual não muda): `data-choice` dos cards, `data-gate-mode` das capas do Portão, `data-nav` da navegação, `data-profile-open` e `data-profile-badge` (aba e selo do perfil), `data-avatar`, `data-avatar-preview`, `data-name-edit`, `data-display-name`, `data-tab-name`, `data-close`, `data-esc-close`, e as classes `.game-carousel*` (lidas pelo `carousel.cjs`).
@@ -24,46 +22,61 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 
 ### Moldura
 
-`prototype/styles/shinobi/menus-moldura.css`. Decisão do usuário, depois de comparar no UI Lab três direções (tinta contemporânea, laca ousada, moldura premium) e um meio-termo entre elas. A moldura é moderna, e o mundo de papel e tinta fica nas etiquetas e no selo:
+`prototype/styles/shinobi/menus-moldura.css`. Decisão do usuário, depois de comparar no UI Lab três direções (tinta contemporânea, laca ousada, moldura premium) e um meio-termo entre elas. A moldura é moderna, e o mundo shinobi fica nos carimbos, nos selos e nos letreiros:
 - **Card**: placa no chumbo da barra (`--sh-sumi-2`), com filete dourado fino e o canto de baixo à direita cortado em diagonal, fechado por um traço dourado. A arte acompanha o corte. Sem rolos de madeira.
 - **Hover e foco**: o filete fica vermelho, e a ação do card ("Girar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
 - **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
-- A moldura já é chumbo. O que resta de papel (a etiqueta do título, as tiras do painel, a aba do perfil, a capa do Registro e o registro ninja da tela do nome) muda na tarefa dos Menus deste lote ([Base](../visual.md#materiais)).
+- Nenhuma peça de papel claro na navegação (tarefa `menus-chumbo`, 02/12/2026). O papel fica só nos objetos do mundo, como a ficha de cartaz do Livro Bingo ([Base](../visual.md#materiais)).
 
 - **Celular** (até 1023px no Portão e nas telas de modo): painel, cards em pilha e, nas telas de modo, o **Voltar** depois dos cards. A partir de 600px, os cards ficam lado a lado. A navegação fica na barra inferior.
 - **Desktop** (a partir de 1024px): o painel vai da barra lateral até a borda direita, sem coluna à direita, e os cards ficam lado a lado embaixo, na mesma altura em todas as telas. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
-- **Sobre o painel** só ficam o letreiro e a tira de papel que pertence a ele (a frase do Arcade, os estágios da Campanha, a citação da História). Nada mais cobre a arte.
+- **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha (com um ⓘ que abre a dica dos três estágios) e a citação da História (com o autor numa linha menor). O subtítulo é HUD marfim em maiúsculas, sem placa, com contorno de tinta e sombra dura, para ler sobre qualquer arte; tem até duas linhas. Nada mais cobre a arte.
 
 ### Título dos cards
 
-Todos os cards de modo usam a mesma **etiqueta de papel** no título (`prototype/styles/shinobi/cards-etiqueta.css`): as capas do Portão, Naruto e Sasuke na História, Aventureiro e Ninja Experiente no Arcade e na Campanha.
+Todos os cards de modo usam o mesmo título (`prototype/styles/shinobi/menus-chumbo.css`, sobre a base de `cards-etiqueta.css`): as capas do Portão, Naruto e Sasuke na História, Aventureiro e Ninja Experiente no Arcade e na Campanha.
+
+- **Placa de chumbo** (`--chumbo-painel`) com filete dourado, inclinada em −2° e com sombra dura.
+- **Carimbo do modo** à esquerda do nome (`modeStamp()` em `prototype/art.ts`): vermelho, com o kanji em marfim, na forma do modo. É um anel com 運 no Arcade, um requadro de mangá com 話 na História e um losango com 道 na Campanha. Mede pelo menos 28 px e é decorativo (`aria-hidden`).
+- **Nome em letreiro**: pincel marfim, com a sombra dura vermelha dos letreiros, numa linha só. O tamanho acompanha a largura do card.
+
+Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kNzq1jC5e25mYp)): a mistura da placa (caminho A) com o carimbo e o letreiro (caminho C).
 
 - Papel com grão, tinta escura, pincel (`--font-display`), inclinação de −2° e sombra dura. É o mesmo objeto da frase do painel do Arcade.
 - Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
-- **O card mostra pouco texto**: etiqueta, números (chip) e ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
+- **O card mostra pouco texto**: o título, os números (chip) e a ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
 - No pé esquerdo do card. Nos cards com arte, acima dos pontos do carrossel e do ⓘ; nos cards sólidos, entre os retratos e a linha da descrição e da ação.
 - A arte dos cards fica limpa, sem sombra no centro; só os controles do pé têm fundo escuro.
 
-Decisão do usuário, que pediu para padronizar. Ele escolheu a etiqueta entre ela e uma faixa de tinta embaixo, e o pincel entre ele e a manuscrita.
+Antes da identidade em chumbo, o título era uma etiqueta de papel, escolhida pelo usuário quando ele pediu para padronizar. Ela ficou no mesmo lugar e com o mesmo gesto, mas agora em chumbo.
 
 ### Carrossel
 
-Os cards com mais de uma face (o pergaminho do Portão no celular, o Naruto na História, os cards com partida salva na Campanha) usam o mesmo carrossel (`prototype/carousel.cjs`, `styles/carousel.css`):
+Os cards com mais de uma face (o card do Portão no celular, o Naruto na História, os cards com partida salva na Campanha) usam o mesmo carrossel (`prototype/carousel.cjs`, `styles/carousel.css`):
 - troca pelo arraste, pelos pontos (alvo de 44px, no canto inferior esquerdo) e pelas setas do teclado, sem troca automática;
 - os slides têm a mesma altura;
 - com menos movimento, a troca é imediata;
 - o leitor de tela anuncia "Slide n de N" e o nome do slide.
+
+## Janelas
+
+Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, perspectiva da História, escolha da classe e classe aleatória. A tela do nome usa o mesmo desenho, sem o X. Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kNzq1jC5e25mYp)): a aba de pasta (caminho C) com a capa de selo (caminho A), ajustada por ele para "como se fosse uma aba do Google".
+
+- **Barra de abas**: a faixa do alto, em `--chumbo-fundo`, presa ao topo durante a rolagem, com um filete dourado embaixo.
+- **Aba** (`.modal-tab`): a aba ativa tem o mesmo chumbo do corpo e se funde com ele, como num navegador. É um pouco mais larga que o título (pelo menos 60% da janela), com o canto direito em diagonal. Dentro dela ficam o selo vermelho da seção (忍 no perfil, no avatar e no nome; 歴 e os outros selos no Registro; o selo da perspectiva na História; 道 na classe), o título em HUD dourado (reticências se não couber; o nome inteiro fica no `aria-label` da janela) e o X. A aba tem pelo menos 44 px de altura no toque.
+- **Corpo**: `--chumbo-painel` com filete dourado. As fichas internas (a da classe, a faixa da recompensa) são placas em `--chumbo-placa`.
+- As janelas das runs (relíquias, moveset, talentos, a Ficha do Arcade) ficam fora desta regra até a vez da superfície delas.
 
 ## Portão
 
 `gateScreen` em `prototype/gate.ts`, capas em `prototype/gateCover.ts`, estilo em `prototype/styles/shinobi/portao-home.css`.
 
 - **Painel**: a pintura `portao`, com o Monte Hokage no centro, e o letreiro Ninshu Roots embaixo dos rostos, sobre os telhados, em todas as faixas. O foco mantém os cinco rostos e o portão nos recortes estreitos. Nada cobre os rostos.
-- **Capas dos modos**: Arcade, História e Campanha, cada uma com a arte do painel da sua tela de modo (`arcade`, `jornada`, `caminho-ninja`) e só o título na etiqueta, sem frase nem botão escrito. A frase do modo fica para o leitor de tela (`aria-describedby`). O toque na capa abre o modo.
-  - **Até 1023px**: um pergaminho só, com os três modos no carrossel. Quadrado até 599px e 16:9 a partir de 600px.
-  - **Desktop**: um pergaminho por modo, lado a lado.
+- **Capas dos modos**: Arcade, História e Campanha, cada uma com a arte do painel da sua tela de modo (`arcade`, `jornada`, `caminho-ninja`) e só o título na placa, sem frase nem botão escrito. A frase do modo fica para o leitor de tela (`aria-describedby`). O toque na capa abre o modo.
+  - **Até 1023px**: um card só, com os três modos no carrossel. Quadrado até 599px e 16:9 a partir de 600px.
+  - **Desktop**: um card por modo, lado a lado.
 - **Perfil**:
-  - **Até 1023px**: a **aba do perfil**, uma etiqueta de papel presa ao alto da cena, no canto direito, com o avatar e o nome, quase toda sobre o céu.
+  - **Até 1023px**: a **aba do perfil**, a mesma placa de chumbo dos títulos, presa ao alto da cena, no canto direito, com o avatar no lugar do carimbo e o nome em letreiro, quase toda sobre o céu.
   - **Desktop**: o [selo do perfil](#selo-do-perfil) na barra lateral. O painel fica livre.
 - Não há conquistas nem números no Portão: ficam no Registro e na Ficha. A partida salva se retoma pela tela do modo.
 - A citação aparece na faixa de frases do rodapé (`#quote-strip`), no desktop.
@@ -73,7 +86,7 @@ Os cards com mais de uma face (o pergaminho do Portão no celular, o Naruto na H
 ### Arcade
 
 O lobby (`.gate.jgate.jhub.rlobby`):
-- **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase fica numa tira de pergaminho no canto inferior, também no celular.
+- **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
 - **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
@@ -83,7 +96,7 @@ O lobby (`.gate.jgate.jhub.rlobby`):
 ### História
 
 A tela `.jstory`:
-- **Painel** `jornada`, com o letreiro "Modo História" e uma citação em pergaminho.
+- **Painel** `jornada`, com o letreiro "Modo História" e uma citação como subtítulo, com o autor embaixo.
 - **Card do Naruto**, com carrossel: a capa da perspectiva; **Nova partida**, com a arte do primeiro arco; e, com partida salva, **Continuar**, com a arte do arco atual e a parada no alto. O ⓘ abre a [janela da perspectiva](#janela-da-perspectiva).
 - **Card do Sasuke**: a capa com a arte `perspectiva-sasuke` e o selo **Em breve**.
 - A ilustração diurna identifica o Naruto e a noturna, o Sasuke, sobre o mesmo grafite.
@@ -101,13 +114,13 @@ A tela `.jstory`:
 ### Campanha
 
 A tela `.jcamp`:
-- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e uma tira de pergaminho só com o título ("Três estágios, um chefe sorteado em cada"). Os estágios ficam na dica da tira, que recebe foco pelo teclado.
+- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada". Os estágios ficam na dica de um ⓘ ao lado, que recebe foco pelo teclado.
 - **Dois cards sólidos**, em verde e linhas de mapa, com a frase na dica:
   - **Aventureiro**: os retratos das classes em leque (`.jclass-fan`); abre o cardápio de classes;
-  - **Ninja Experiente**: silhuetas em papel claro, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
+  - **Ninja Experiente**: silhuetas em ouro sobre placas de chumbo, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
 - Cada partida salva aparece no segundo slide do card do seu caminho. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
-- **Classe aleatória** (`.jrandom-class`): as classes que podem sair numa fileira de retratos com nome; uma faixa de papel com o baú destaca a relíquia extra acima de **Sortear e começar**.
+- **Classe aleatória** (`.jrandom-class`): as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
 
 ## Perfil
 
@@ -119,7 +132,7 @@ A **janela da Ficha** (`openProfileDialog` em `prototype/gate.ts`) abre pela aba
 - O avatar mostra o retrato com o fundo original da arte, num quadro de tinta com sombra dura, como os retratos do Livro Bingo.
 - O **Registro do ninja** já vem aberto, com os números do perfil.
 - **Escolha do avatar** (`openAvatarPicker`): grade por grupo (Origens, Aliados, Vilões). O bloqueado aparece em silhueta (o retrato sem recorte usa a silhueta genérica de cabeça e ombros), com o requisito na dica.
-- **Tela do nome** (`prototype/playerName.ts`, primeira entrada no Arcade ou na Campanha): o registro ninja em papel, com o selo 忍.
+- **Tela do nome** (`prototype/playerName.ts`, primeira entrada no Arcade ou na Campanha): a mesma janela de chumbo, com a aba do selo 忍 e sem X (a tela tem **Agora não**); o campo usa o fundo da arena, com filete e foco dourado.
 
 ### Selo do perfil
 
@@ -147,7 +160,7 @@ O voltar do navegador (e do Android) faz o mesmo: cada janela, o Registro inclus
 `openRegistry` em `prototype/registry.ts`. Histórico, Livro Bingo, Relíquias e Conquistas abrem numa **janela por cima da tela atual**, também no meio da partida, que continua de onde estava ao fechar.
 
 - **Celular**: a janela ocupa a tela inteira, cobre a barra inferior e respeita as bordas seguras. **Desktop**: moldura chanfrada de até 1320px de largura e 92% da altura.
-- A capa de pergaminho reúne o selo da seção, o título manuscrito e o X, que fica ao alcance durante a rolagem. As quatro abas de laca têm mais destaque que os seletores, e todos usam alvos de pelo menos 44px.
+- A [janela](#janelas) com a aba do selo da seção, o título e o X, que fica ao alcance durante a rolagem. As quatro abas de laca têm mais destaque que os seletores, e todos usam alvos de pelo menos 44px.
 - A janela abre no modo do contexto ([perfil](../base/perfil.md)). O Histórico e o Livro Bingo têm seletores por modo (Arcade, História, Campanha); as Relíquias e as Conquistas separam, nesta ordem, Todas, Arcade e História e Campanha (a mesma ordem da navegação).
 - **Histórico**: o Arcade tem os filtros Geral, Origens e Caminhos; História e Campanha mostram o save do modo, as runs terminadas e as conquistas; a Campanha mostra o recorde. Cada run é uma linha-botão (`aria-expanded`): o símbolo da origem ou da classe com o ícone do modo no canto, o nome, a data e até onde foi, os chips de caminho e resultado (a etiqueta **Infinito · ciclo N** leva ícone dourado) e uma seta. Aberta, mostra os detalhes numa lista de rótulo e valor e, no Arcade, os vilões em ordem com o retrato e a marca de vitória ou derrota. Mais de uma linha pode ficar aberta, para comparar. Run antiga sem detalhes mostra a nota "detalhes não registrados".
 - **Livro Bingo**: contrato próprio ([Livro Bingo](componentes/livro-bingo.md)).

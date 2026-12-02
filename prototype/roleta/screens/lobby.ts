@@ -42,14 +42,14 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
     h(`<div class="screen gate jgate jhub rlobby">
       <div class="gate-main">
         <div class="gate-banner">
-          <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${S.jornada.start.logoTop}</span><span class="l2">${L.logo}</span></h1></header>
+          <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${S.jornada.start.logoTop}</span><span class="l2">${L.logo}</span></h1>
+            <p class="gate-subtitle">${S.jornada.modes.roleta.desc}</p></header>
           <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
-          <p class="parchment gate-quote rlobby-tag">${S.jornada.modes.roleta.desc}</p>
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
-          ${modeCard({ id: 'spin', art: modeCoverBackground('arcade'), name: L.spinCard.name,
+          ${modeCard({ id: 'spin', form: 'arcade', art: modeCoverBackground('arcade'), name: L.spinCard.name,
             desc: L.spinCard.desc, cta: L.spin, cover: { portraits: originFan(), note: pathLine(runs, 'adventurer') } })}
-          ${modeCard({ id: 'cycle', art: modeCoverBackground('arcade', true), name: L.cycleCard.name,
+          ${modeCard({ id: 'cycle', form: 'arcade', art: modeCoverBackground('arcade', true), name: L.cycleCard.name,
             desc: L.cycleCard.desc, cta: L.spin, cover: { portraits: cycleFan(), note: pathLine(runs, 'expert') }, locked: expertLock })}
         </nav>
       </div>

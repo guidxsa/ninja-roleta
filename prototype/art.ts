@@ -26,6 +26,15 @@ export function chestArt(stage: 'fechado' | 'abrindo' | 'aberto'): string | null
   return customImage('bau', stage);
 }
 
+/** Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História, losango na Campanha. */
+export type ModeForm = 'arcade' | 'historia' | 'campanha';
+const MODE_KANJI: Record<ModeForm, string> = { arcade: '運', historia: '話', campanha: '道' };
+
+/** Carimbo vermelho na forma do modo, com o kanji dele (título dos cards dos menus). Decorativo: o nome vem do texto ao lado. */
+export function modeStamp(form: ModeForm): string {
+  return `<span class="mode-stamp mode-stamp--${form}" aria-hidden="true"><span>${MODE_KANJI[form]}</span></span>`;
+}
+
 /** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
 export function dangerArt(category: string): string | null {
   const src = customImage('perigo', category === 'boss' ? 'chefe' : category);

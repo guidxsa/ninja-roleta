@@ -146,7 +146,7 @@ function syncProfileBadge(): void {
 export function openProfileDialog(): void {
   const D = S.ui.desk;
   const overlay = h(`<div class="modal ghome-profile-modal" aria-label="${D.profileTitle}"><div class="modal-body ghome-profile jmodes">
-    <div class="modal-head"><h2>${D.profileTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">忍</span><h2>${D.profileTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     ${profileCard()}
   </div></div>`);
   overlay.querySelector<HTMLDetailsElement>('.ninja-record')!.open = true;
@@ -292,8 +292,8 @@ export function openAvatarPicker(): void {
     return `<section class="avatar-group"><h3 class="ach-cat">${D.avatarGroups[group]} <small class="muted">${S.achievements.progress(got, list.length)}</small></h3>
       <div class="avatar-grid">${list.map(option).join('')}</div></section>`;
   }).join('');
-  const overlay = h(`<div class="modal" aria-label="${D.avatarPick}"><div class="modal-body avatar-pick">
-    <div class="modal-head"><h2>${D.avatarPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+  const overlay = h(`<div class="modal avatar-modal" aria-label="${D.avatarPick}"><div class="modal-body avatar-pick">
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">忍</span><h2>${D.avatarPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     ${groups}</div></div>`);
   overlay.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
