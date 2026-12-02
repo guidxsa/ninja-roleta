@@ -1,1 +1,0 @@
-**Arcade em círculo no celular e em duelo no PC.** A roleta usa ícones, indica as chances pelo tamanho das fatias e revela cada resultado antes do próximo sorteio. Com movimento reduzido, os giros ficam mais curtos. O modo Instantâneo vai direto ao resultado.

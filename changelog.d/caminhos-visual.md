@@ -1,1 +1,0 @@
-**Caminhos mais fáceis de distinguir.** O Ninja Experiente ganha tons de laca e um cadeado mais claro quando está travado. No PC, o Voltar fica no alto das entradas do Arcade, da História e da Campanha. A escolha de seguir no infinito aparece junto das ações da vitória, e o ciclo ganha uma etiqueta própria no Histórico.
