@@ -1,1 +1,0 @@
-**Roda e resultados do Arcade.** A roda fica no centro, com ícones nas fatias e na legenda. O resultado ocupa seu lugar após o giro. O mapa nomeia as seis estações, os avisos de nível e ciclo ganham o visual do Arcade e os detalhes se abrem ao lado dos itens.

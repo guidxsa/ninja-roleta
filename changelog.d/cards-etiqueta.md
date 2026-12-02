@@ -1,1 +1,0 @@
-**Títulos dos cards em etiqueta de papel.** Todos os cards de modo usam o mesmo título: uma etiqueta de papel no canto de baixo, no pincel dos letreiros. Vale para o Portão, Naruto e Sasuke na História e Aventureiro e Ninja Experiente no Arcade e na Campanha. As artes ficaram limpas, sem a sombra no centro.

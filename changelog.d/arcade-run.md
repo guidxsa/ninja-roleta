@@ -1,1 +1,0 @@
-**Run do Arcade mais clara.** No mapa, o próximo vilão aparece grande no centro da cena, a trilha perdeu os rótulos repetidos e a Ficha ao lado mostra só o essencial. No evento, o resultado aparece ao lado da roda, sem tapá-la. O fim da run virou um pergaminho, com o carimbo e o título em destaque. No celular, o mapa ficou mais curto.

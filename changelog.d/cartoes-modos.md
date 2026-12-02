@@ -1,1 +1,0 @@
-**Cards dos modos e saves separados na Campanha.** Arcade e Campanha ganham novas capas de pergaminho, com retratos maiores em telas largas. Cada card da Campanha mostra o capítulo, o estágio e o progresso da própria aventura. Aventureiro e Ninja Experiente guardam partidas independentes.
