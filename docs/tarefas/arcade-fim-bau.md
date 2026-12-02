@@ -5,6 +5,7 @@ fora: ["src/core/**", "src/data/roleta/**", "src/data/balance*", "prototype/role
 pronto: ["npm run check verde", "fotos do UI Lab (roleta.end:victory, roleta.end:victory-expert, roleta.end:defeat, roleta.end:abandoned, roleta.end:infinite, roleta.chest) em 360, 390, 768, 1024, 1280 e 1440 px, com menos movimento, sem rolagem horizontal nem erro no console", "nenhuma peça de papel claro e nenhuma barraca nas duas telas", "na derrota e no abandono, o quadro de quem parou a run e os seguintes ficam acinzentados", "quadro sem vilão sorteado mostra o símbolo de perigo da categoria", "o toque, o clique ou o Enter num quadro abre a janela da etapa; Esc, Fechar e o toque fora fecham, e o foco volta ao quadro", "o baú do chefe abre com um toque e só libera Pegar depois da escolha; no modo Instantâneo, os medalhões aparecem direto", "Compartilhar, Nova run e Seguir para o ciclo seguinte continuam com os mesmos data-choice", "texto com contraste AA"]
 agente: claude
 superficie: ["run-arcade"]
+aprovado: 2026-12-02
 ---
 
 # Arcade: fim da run em relatório e baú do chefe em medalhões
