@@ -5,6 +5,7 @@ fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "prototype/role
 pronto: ["npm run check verde", "numa etapa comum, sem sub-roda nem escolha de melhoria, são três toques fora da luta: Girar o evento, Lutar e abrir o baú do espólio, mais o Seguir", "as regras, os sorteios e as recompensas não mudam (mesma seed, mesmo resultado)", "as estações do anel usam os quatro símbolos em traço das categorias, no celular e no PC", "a Ficha do ninja tem o alto fixo e duas páginas (1: passivas e técnicas; 2: relíquias e bolsa), no painel do PC e na janela da Ficha no celular, e lembra a página aberta", "no PC, a tela da run tem duas zonas (Ficha e palco); a roda fica centrada no palco e não se move quando a ficha do vilão entra", "a ficha do vilão sai do medalhão a partir de 1280 px e vira a faixa do confronto entre 1024 e 1279 px; sem linha ligando o medalhão à ficha", "fotos do UI Lab (roleta.origin, roleta.map, roleta.map:fight, roleta.event.*, roleta.relic, roleta.levelup, roleta.notice, meta.sheet.roleta) em 360, 390, 768, 1024, 1280 e 1440 px, com menos movimento, sem rolagem horizontal nem erro no console"]
 agente: claude
 superficie: ["run-arcade", "componentes/roleta"]
+aprovado: 2026-12-02
 ---
 
 # Arcade mais enxuto: três toques por etapa, Ficha em páginas e palco sem terceira coluna
