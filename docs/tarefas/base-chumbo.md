@@ -5,6 +5,7 @@ fora: ["src/**", "prototype/**/*.ts", "prototype/lab/**", "scripts/**", "tests/*
 pronto: ["npm run check verde", "a Base (docs/visual.md) não prescreve mais papel claro para interface: Materiais, Identidade por modo, Tipografia e ornamentos, Cartões e Acabamento reescritos", "DESIGN.md e .impeccable/design.json dizem o mesmo que a Base", "tokens comuns do chumbo e das formas no base.css, e o piloto do Arcade lendo deles", "fotos do UI Lab do Arcade (roleta.origin, roleta.map, roleta.event.summon:level, roleta.relic, roleta.notice) iguais antes e depois, em 390 e 1440 px", "item 56 do decisoes.md atualizado e entrada no registro"]
 agente: claude
 superficie: base
+aprovado: 2026-12-02
 ---
 
 # Base nova: chumbo, papel só como objeto, forma por modo

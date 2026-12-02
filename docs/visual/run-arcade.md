@@ -1,6 +1,6 @@
 # Contrato visual: Run do Arcade
 
-O Arcade é o piloto da identidade em chumbo, dourado e vermelho. Origem, mapa do ciclo, evento pré-luta e avisos de progressão usam placas escuras. A tabela de materiais da [Base](../visual.md) será revista depois do piloto. A luta e a roda têm contratos próprios ([Combate](combate.md) e [Roleta](componentes/roleta.md)).
+O Arcade é o piloto da identidade em chumbo, dourado e vermelho. Origem, mapa do ciclo, evento pré-luta e avisos de progressão usam placas escuras. A [Base](../visual.md#materiais) foi revista a partir dele (02/12/2026). O baú do chefe e o fim da run ainda usam papel e mudam na tarefa do resto do Arcade, neste lote. A luta e a roda têm contratos próprios ([Combate](combate.md) e [Roleta](componentes/roleta.md)).
 
 ## Resumo
 
@@ -59,8 +59,8 @@ Os detalhes da barra de run e das estações do mapa abrem num cartão de chumbo
 ## Demais paradas do Arcade
 
 - **Relíquia.** O sorteio (raridade e relíquia) acontece escondido, pela mesma regra. A relíquia sai de um baú laqueado com o selo 封 (`public/img/bau/`): fechado no centro, ele abre com um toque (fechado, abrindo, aberto), e a coluna de luz ganha a cor da raridade (ouro para comum, verde para incomum, vermelho para rara). A relíquia sobe de dentro do baú num medalhão de chumbo e ouro, com a raridade no aro, o nome e o efeito, e só então entra **Continuar**. Sem relíquia para sortear, o baú abre e mostra o XP. No modo Instantâneo, não há baú; com menos movimento, as etapas trocam num esmaecer curto. A outra direção de baú fica em `public/reserva/bau-opcoes/`. Não há roda nem fundo de cena.
-- **Baú do chefe.** Três cartões de papel ocupam o centro da vista do Vale do Fim, com **Pegar** embaixo. Cada cartão mostra ícone, nome, raridade e efeito da relíquia. No celular, os cartões empilham.
-- **Fim da run.** A paisagem é da categoria em que a run parou. À esquerda, o relatório em papel reúne o símbolo do clã ou o vilão que venceu, o carimbo 勝, 敗 ou 報 e os números da run. A Ficha resumida vem abaixo. À direita, a trilha mostra o que cada etapa deu. No celular, a trilha entra entre o relatório e a Ficha. A decisão de seguir para o infinito aparece acima das ações quando disponível.
+- **Baú do chefe** (a converter). Três cartões de papel ocupam o centro da vista do Vale do Fim, com **Pegar** embaixo. Cada cartão mostra ícone, nome, raridade e efeito da relíquia. No celular, os cartões empilham.
+- **Fim da run** (a converter). A paisagem é da categoria em que a run parou. À esquerda, o relatório em papel reúne o símbolo do clã ou o vilão que venceu, o carimbo 勝, 敗 ou 報 e os números da run. A Ficha resumida vem abaixo. À direita, a trilha mostra o que cada etapa deu. No celular, a trilha entra entre o relatório e a Ficha. A decisão de seguir para o infinito aparece acima das ações quando disponível.
 
 ## Textos
 

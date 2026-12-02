@@ -113,6 +113,20 @@
   --sh-sumi-8: #191b1f;
   --sh-sumi-9: #121417;
   --sh-ouro-7: #8d7345;
+  /* Identidade em chumbo (docs/visual.md, Materiais): fundo, painel e placa, o filete dourado e os recortes
+     comuns. Toda superfície convertida lê daqui; o --pilot-* do Arcade aponta para estes. */
+  --chumbo-fundo: var(--sh-sumi-9);
+  --chumbo-painel: var(--sh-sumi-7);
+  --chumbo-placa: var(--sh-sumi-6);
+  --filete: var(--sh-ouro-7);
+  --recorte-chanfro: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --recorte-placa: polygon(var(--sp-4) 0, calc(100% - var(--sp-4)) 0, 100% var(--sp-4), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--sp-4));
+  --recorte-aba: polygon(0 0, calc(100% - var(--sp-5)) 0, 100% var(--sp-3), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  /* Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História,
+     losango de carta na Campanha. Usadas em clip-path, sempre em ::before/::after. */
+  --forma-arcade: circle(50%);
+  --forma-historia: polygon(0 0, 100% 0, 100% calc(100% - var(--sp-4)), 0 100%);
+  --forma-campanha: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 body {
   background: var(--shinobi-ground);
