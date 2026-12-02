@@ -69,3 +69,4 @@ Segunda tarefa do lote "identidade em todas as telas". O [estudo](https://claude
 - **Abandono:** o quadro da etapa em que o jogador saiu recebe a marca de abandono, e não a de derrota.
 
 ## Achados
+- **CSS morto em `shinobi/arcade-run.css`:** as regras do fim e do baú antigos (`.rend*`, `.rchest*`, `.rchest .jrboss-*`) ficaram sem uso. Uma delas (`.rend-decision { grid-area: decisao }`) abria uma coluna a mais no relatório e foi anulada com `grid-area: auto`. A issue não foi aberta: a criação foi negada nesta sessão.
