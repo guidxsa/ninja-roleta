@@ -147,7 +147,7 @@ No desktop, no pé da barra lateral, em todas as telas, inclusive no meio da par
 
 - **Barra lateral** (desktop, `#side-nav`): a marca, Início, Arcade, História e Campanha, as quatro seções do Registro e, no pé, o selo do perfil. Conserva largura, tamanho e alinhamento em todas as telas. O item ativo é uma fita vermelha com a ponta cortada; o hover marca um traço vermelho à esquerda.
 - **Barra inferior** (até 1023px no Portão e nas telas de modo, `#gate-nav`): Início, Arcade, História, Campanha e Registro, com alvos de pelo menos 44px. A aba ativa tem um traço vermelho com as pontas cortadas.
-- **Ferramentas**: no PC, Instantâneo, Animado, Som e Música ficam no pé da barra lateral, acima do selo do perfil, e não há aba no topo. No celular, um selo redondo com a folha de Konoha no canto superior direito abre a barra por toque, foco do teclado ou mouse; aberta por toque ou clique, ela vira uma folha sobre um fundo escurecido, com **Fechar**, e não cobre o topo da tela sem aviso. Os controles ficam acessíveis enquanto têm foco. A barra recolhe ao sair, tocar fora, tocar de novo na alça, usar Fechar ou Esc. Com menos movimento, a troca é imediata.
+- **Ferramentas**: no PC, Instantâneo, Animado, Som e Música ficam no pé da barra lateral, acima do selo do perfil, e não há aba no topo. No celular, as ferramentas ficam à vista na faixa do alto, à direita, só com o ícone e alvos de 44 px: Instantâneo, Animado, Som, Música e Registro. Não há alça, folha nem botão Menu, porque a barra de baixo já leva ao Início (decisão do usuário, 02/12/2026). Nas telas de run, onde a barra de baixo não aparece, a volta ao Portão fica no Abandonar.
 
 ### Voltar e Esc
 
