@@ -51,10 +51,11 @@ import { roletaExtraVillains, roletaVillainsById as villainsById } from '../src/
 import { ptBR } from '../src/data/strings/ptBR';
 import { runRoletaRun } from '../src/sim/roletaRunner';
 
+
 /** Rng que devolve sempre o mesmo valor (0 = acerta e dispara tudo; 0,99 = erra). */
 const fixed = (v: number) => () => v;
 const origin = (lineageId: string | null, elements: Origin['elements'] = [], extra: Partial<Origin> = {}): Origin => ({ lineageId, elements, jinchuuriki: false, ...extra });
-const villain = (id: string): VillainDef => scaleVillain(villainsById[id]!, 'normal', data.base);
+const villain = (id: string): VillainDef => scaleVillain(villainsById[id]!, 'adventurer', data.base);
 /** Luta com o jogador agindo primeiro e o vilão sem chakra nem crítico, para isolar o que se testa. */
 function battle(o: Origin, villainId = 'mizuki', over: Partial<RBattle['player']> = {}): RBattle {
   const p = { ...createRoletaPlayer(o, data), ...over };
@@ -284,7 +285,7 @@ describe('combate do Roleta enxuto', () => {
   });
 
   it('a run simulada termina, com lutas curtas', () => {
-    const r = runRoletaRun(createRoletaPlayer(origin(null, ['fire']), data, 'easy'), villainsById, createRng(3), data, 'easy');
+    const r = runRoletaRun(createRoletaPlayer(origin(null, ['fire']), data, 'adventurer'), villainsById, createRng(3), data, 'adventurer');
     expect(r.rounds.length).toBeGreaterThan(3);
     expect(r.rounds.every((n) => n < 60)).toBe(true);
   });
@@ -295,7 +296,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
 
   it('o ciclo tem 6 lutas por categoria e sorteia sem repetir no ciclo', () => {
     expect(data.cycle).toEqual(['genin', 'genin', 'chunin', 'chunin', 'jounin', 'boss']);
-    let run = newRoletaRun(p0(), 'normal');
+    let run = newRoletaRun(p0(), 'adventurer');
     run = drawVillain(run, data, fixed(0));
     expect(data.categories.genin).toContain(run.villainId);
     const first = run.villainId!;
@@ -305,8 +306,8 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     expect(data.categories.genin).toContain(run.villainId);
   });
 
-  it('vitória avança o passo; o chefe abre o baú; o 1º ciclo vencido (no Hardcore) segue mais forte', () => {
-    let run = { ...newRoletaRun(p0(), 'hardcore'), villainId: 'mizuki' };
+  it('vitória avança o passo; o chefe abre o baú; o 1º ciclo vencido (no caminho do infinito) segue mais forte', () => {
+    let run = { ...newRoletaRun(p0(), 'expert'), villainId: 'mizuki' };
     const win = (r: typeof run) => {
       const b = startRoletaBattle(r.player, villainFor(r, villainsById, data), {}, data, fixed(0.5));
       return { ...b, status: 'won' as const };
@@ -322,7 +323,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     const after = chooseChest(res.run, res.run.bossChoice![0]!, data);
     expect(after.status).toBe('victory');
     expect(after.player.relics).toContain(res.run.bossChoice![0]);
-    const next = continueRoletaCycle(after);
+    const next = continueRoletaCycle(after, data);
     expect([next.cycle, next.step, next.used, next.status]).toEqual([1, 0, [], 'inProgress']);
     expect(cycleMult(next, data)).toBeCloseTo(1 + data.r.infinite.perCycle);
     const v0 = villainFor({ ...after, villainId: 'mizuki' }, villainsById, data);
@@ -330,19 +331,21 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     expect(v1.hp).toBeGreaterThan(v0.hp);
   });
 
-  it('modo infinito só no Hardcore: vencer em outra dificuldade encerra a run', () => {
-    const won = { ...newRoletaRun(p0(), 'hard'), status: 'victory' as const };
-    expect(canContinueRoleta(won)).toBe(false);
-    expect(() => continueRoletaCycle(won)).toThrow();
-    expect(canContinueRoleta({ ...won, difficulty: 'hardcore' })).toBe(true);
+  it('modo infinito só no Ninja Experiente: no Aventureiro, vencer encerra a run', () => {
+    const won = { ...newRoletaRun(p0(), 'expert'), status: 'victory' as const };
+    expect(data.r.infinite.difficulty).toBe('expert');
+    expect(canContinueRoleta(won, data)).toBe(true);
+    const adv = { ...won, difficulty: 'adventurer' as const };
+    expect(canContinueRoleta(adv, data)).toBe(false);
+    expect(() => continueRoletaCycle(adv, data)).toThrow();
   });
 
   it('ciclo novo: todo status de um Genin fica acima do último chefe (o kit não muda)', () => {
-    let run: ReturnType<typeof newRoletaRun> = { ...newRoletaRun(p0(), 'hardcore'), step: 5, villainId: 'orochimaru' };
+    let run: ReturnType<typeof newRoletaRun> = { ...newRoletaRun(p0(), 'expert'), step: 5, villainId: 'orochimaru' };
     const boss = villainFor(run, villainsById, data);
     const b = { ...startRoletaBattle(run.player, boss, {}, data, fixed(0.5)), status: 'won' as const };
     const res = finishRoletaFight(run, b, data, fixed(0.3));
-    run = continueRoletaCycle(chooseChest(res.run, res.run.bossChoice![0]!, data));
+    run = continueRoletaCycle(chooseChest(res.run, res.run.bossChoice![0]!, data), data);
     const genin = villainFor({ ...run, villainId: data.categories.genin[0]! }, villainsById, data);
     expect(genin.hp).toBeGreaterThan(boss.hp);
     expect(genin.speed).toBeGreaterThan(boss.speed);
@@ -353,7 +356,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
 
   it('a vitória recupera HP e chakra por inteiro (v0.61.0); a luta não cura antes de começar', () => {
     const hurt = { ...p0(), hp: 10, chakra: 1 };
-    const run = { ...newRoletaRun(hurt, 'normal'), villainId: 'mizuki' };
+    const run = { ...newRoletaRun(hurt, 'adventurer'), villainId: 'mizuki' };
     const start = startRoletaBattle(hurt, villainFor(run, villainsById, data), {}, data, fixed(0.5));
     expect([start.player.hp, start.player.chakra]).toEqual([10, 1]);
     const after = finishRoletaFight(run, { ...start, status: 'won' as const }, data, fixed(0.3)).run.player;
@@ -363,7 +366,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
   it('Akatsuki: o HP e o chakra cortados no evento chegam à luta seguinte', () => {
     const weakened = applyAkatsuki({ ...p0(), revives: 0 }, 'meddled', data.base).player;
     expect(weakened.hp).toBeLessThan(weakened.maxHp);
-    const run = { ...newRoletaRun(p0(), 'normal'), player: weakened, villainId: 'mizuki' };
+    const run = { ...newRoletaRun(p0(), 'adventurer'), player: weakened, villainId: 'mizuki' };
     const b = startRoletaBattle(run.player, villainFor(run, villainsById, data), {}, data, fixed(0.5));
     expect(b.player.hp).toBe(weakened.hp);
     expect(b.player.chakra).toBe(weakened.chakra);
@@ -372,7 +375,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
   it('Cupom do Ichiraku: começa a luta acima do máximo; cura e regeneração não passam do máximo nem tiram o excedente', () => {
     const pct = data.relics.find((r) => r.id === 'ichirakuCoupon')!.roleta!.startOverPct!;
     const p = gainRoletaRelic(p0(), 'ichirakuCoupon', data);
-    const run = { ...newRoletaRun(p, 'normal'), villainId: 'mizuki' };
+    const run = { ...newRoletaRun(p, 'adventurer'), villainId: 'mizuki' };
     const b = startRoletaBattle(p, villainFor(run, villainsById, data), {}, data, fixed(0.5));
     expect(b.player.hp).toBe(p.maxHp + Math.floor(p.maxHp * pct));
     expect(b.player.chakra).toBe(p.maxChakra + Math.floor(p.maxChakra * pct));
@@ -400,7 +403,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
   });
 
   it('derrota encerra a run', () => {
-    const run = { ...newRoletaRun(p0(), 'normal'), villainId: 'mizuki' };
+    const run = { ...newRoletaRun(p0(), 'adventurer'), villainId: 'mizuki' };
     const b = { ...startRoletaBattle(run.player, villainFor(run, villainsById, data), {}, data, fixed(0.5)), status: 'lost' as const };
     expect(finishRoletaFight(run, b, data, fixed(0.5)).run.status).toBe('defeat');
   });
@@ -450,7 +453,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
   });
 
   it('Pesos de treino: +1 de taijutsu a cada 2 vitórias', () => {
-    let run = newRoletaRun(gainRoletaRelic(p0(), 'trainingWeights', data), 'normal');
+    let run = newRoletaRun(gainRoletaRelic(p0(), 'trainingWeights', data), 'adventurer');
     const tai = run.player.offense.taijutsu;
     const win = () => {
       if (!run.villainId) run = drawVillain(run, data, createRng(1));
@@ -493,8 +496,10 @@ describe('mais vilões no sorteio (v0.47.0)', () => {
   });
 
   it('Espelhos: uma roleta por golpe, com o dano dos dois e a fumaça anulando o ataque inteiro', () => {
-    const start = () => startRoletaBattle(createRoletaPlayer(origin(null, ['fire']), data), villain('haku'), { villainStartsFirst: true }, data, fixed(0.5));
-    const plain = { ...villain('haku'), passive: undefined };
+    // No Ninja Experiente: com o ataque maior, o arredondamento de cada golpe não esconde a soma dos dois.
+    const haku = scaleVillain(villainsById.haku!, 'expert', data.base);
+    const start = () => startRoletaBattle(createRoletaPlayer(origin(null, ['fire']), data), haku, { villainStartsFirst: true }, data, fixed(0.5));
+    const plain = { ...haku, passive: undefined };
     const hit = playRoletaRound(start(), 'guard', data, fixed(0.5));
     const base = playRoletaRound(startRoletaBattle(createRoletaPlayer(origin(null, ['fire']), data), plain, { villainStartsFirst: true }, data, fixed(0.5)), 'guard', data, fixed(0.5));
     const dmg = (s: typeof hit) => s.log.filter((e) => e.type === 'damage' && e.side === 'player' && e.source === 'attack');

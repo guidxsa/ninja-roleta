@@ -1,0 +1,28 @@
+# Contrato visual: Roleta
+
+Herda a [Base](../../visual.md). Vale para a roda e a legenda em todas as telas de sorteio do Arcade. A composição das telas em volta está na [Run do Arcade](../run-arcade.md).
+
+## Resumo
+
+| | |
+|---|---|
+| **Finalidade** | O jogador lê as chances pelo tamanho das fatias, vê a roda girar e entende o que saiu |
+| **Modo (Impeccable)** | *Experience* |
+| **Identidade** | No piloto, roda de chumbo e latão no centro da arena. As demais paradas usam a roda de madeira na barraca do festival |
+| **Herda da Base** | Tokens, foco, alvos de toque, movimento (durações por token, modo instantâneo, menos movimento) |
+| **Pode quebrar** | As fatias e a barraca usam cor fixa de objeto do mundo |
+| **Código** | `prototype/wheel.ts`, `prototype/wheelLabel.ts`, `prototype/lineageEmblems.ts`; estilos `wheel.css`, `shinobi/sorteios.css`, `shinobi/arcade-piloto.css` |
+| **Cenários** | `roleta.origin`, `roleta.event.*`, `roleta.chest`, `roleta.relic`, `roleta.levelup`, `roleta.upgrade` |
+
+## Regras
+
+- **Ícones e chances.** O tamanho da fatia representa a chance. Cada fatia visível tem um ícone centrado e mantido em pé durante o giro e na parada. A legenda repete a cor, o ícone e o nome na ordem das fatias. A roda, a legenda e as dicas omitem os números de chance. Fatia e legenda se acendem juntas no mouse, no toque ou no foco, e as duas abrem a ajuda (o nome e, quando existe, a descrição da opção), sem linha entre a ajuda e o item. Ícones com cor própria (o redemoinho do jinchuuriki) usam a tinta de contraste da fatia, com um contorno escuro fino.
+- **Aro e ponteiro.** Filetes e pinos de latão marcam o giro. Um eixo gravado gira com as fatias, e um kunai aponta para o resultado. No piloto, o aro é de chumbo e as fatias usam tinta opaca. Na barraca, o aro tem veio de madeira e as fatias têm grão de papel. A roda fica sozinha: sem o anel de estações em volta.
+- **Um sorteio por vez.** A roda acompanha a largura e a altura disponíveis. A legenda fica abaixo no piloto, com o botão **Girar** em sua própria faixa. Quando o giro para, o contorno da fatia vencedora ganha dourado, a legenda destaca o item e as outras fatias escurecem levemente. A roda e a legenda saem antes da revelação, que espera o toque em **Continuar** antes de outra roda, escolha ou resultado.
+- **Movimento.** Com movimento reduzido, o giro é mais curto, com menos voltas, e as trocas se limitam a um esmaecer. Só o modo Instantâneo apresenta os resultados diretamente.
+
+## Fundo por tipo
+
+- **Evento pré-luta.** Dado discreto na borda do fundo de chumbo. A paisagem da categoria fica no círculo do mapa, não atrás da roda.
+- **Origem.** Kanji e selo em traço dourado sobre chumbo. A roda tem um aro ornamental, sem estações de combate ou paisagem.
+- **Recompensa e nível.** O dourado do baú e a laca do carimbo têm tokens reservados para a próxima etapa da identidade.

@@ -124,10 +124,21 @@ function runTicks(hit: HTMLElement, tickMs: number, onTick: (tick: number, taps:
     hit.addEventListener('pointerdown', tap);
     hit.addEventListener('keydown', key);
     hit.focus();
-    const t0 = performance.now();
+    let t0 = performance.now();
     let last = -1;
+    let pausedAt: number | null = null;
     const frameFn = (now: number) => {
       if (done) return;
+      // Janela aberta por cima do minijogo (Registro, Ficha): o relógio para e volta de onde estava ao fechar.
+      if ([...document.querySelectorAll('[aria-modal="true"]')].some((m) => !m.contains(hit))) {
+        pausedAt ??= now;
+        requestAnimationFrame(frameFn);
+        return;
+      }
+      if (pausedAt !== null) {
+        t0 += now - pausedAt;
+        pausedAt = null;
+      }
       const tick = Math.floor((now - t0) / tickMs);
       while (last < tick && !done) {
         last++;

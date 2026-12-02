@@ -34,6 +34,9 @@
   --gold: #b8954f;
   --gold-2: #dcbd78;
   --gold-deep: #6e5428;
+  /* Letreiro do Arcade: ameixa na sombra e no contorno, rosado no texto. */
+  --plum: #46234f;
+  --plum-ink: #f5dbf2;
   --ink: #0b0a09;
   --paper: #e8dcc0;
   --paper-2: #d4c39e;
@@ -99,6 +102,14 @@
   --shadow: #000;
   --shadow-soft: rgba(0, 0, 0, .5);
   --scrim: rgba(6, 5, 4, .82);
+  --cover-text: #fff;
+  --cover-center-shade: rgba(9, 10, 14, .76);
+  --cover-footer-shade: rgba(9, 10, 14, .66);
+  --cover-title-shadow: rgba(0, 0, 0, .65);
+  --cover-label-bg: rgba(9, 10, 14, .78);
+  --story-stage-shade: rgba(9, 10, 14, .86);
+  --story-stage-fade: rgba(9, 10, 14, .7);
+  --cover-meter-track: rgba(255, 255, 255, .22);
 
   /* Tipos de técnica (o elemento, quando há, vem no estilo da própria célula). */
   --t-taijutsu: #c4682f;

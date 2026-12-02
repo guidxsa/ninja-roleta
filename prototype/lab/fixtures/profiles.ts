@@ -34,18 +34,18 @@ export const profiles = {
     p = discoverRelics(p, allRelics.slice(0, 10).map((r) => r.id), day(10));
     const villains = Object.fromEntries(roletaVillains.slice(0, 6).map((v, i) => [v.id, villain(i + 2, i + 1, i % 2)]));
     const jornadaFoes = Object.fromEntries(enemies.slice(0, 8).map((e, i) => [e.id, villain(i + 1, i, i % 2)]));
-    return { ...p, villains, jornadaFoes, jornadaAllies: ['naruto', 'sasuke', 'sakura'], jornada: { generic: { cycle: 1, stage: 3, won: false } }, roleta: { cycle: 1, fights: 4 } };
+    return { ...p, villains, jornadaFoes, jornadaAllies: ['naruto', 'sasuke', 'sakura'], jornada: { generic: { cycle: 1, stage: 3, won: false } }, roleta: { cycle: 1, fights: 4 }, expertUnlocked: { roleta: true, path: true } };
   },
 
-  /** Tudo liberado: todas as conquistas (com as legadas), vilões, relíquias, Hardcore e recordes altos. */
+  /** Tudo liberado: todas as conquistas (com as legadas), vilões, relíquias e recordes altos. */
   full: (): Profile => {
-    let p: Profile = { ...emptyProfile(), backfilled: true, playerName: FIXTURE_NAME, hardcoreUnlocked: true };
+    let p: Profile = { ...emptyProfile(), backfilled: true, playerName: FIXTURE_NAME };
     p = unlockAchievements(p, achievements.map((a) => a.id), day(0));
     p = unlockAchievements(p, jornadaAchievements.map((a) => a.id), day(20));
     p = discoverRelics(p, allRelics.map((r) => r.id), day(5));
     const villains = Object.fromEntries(roletaVillains.map((v, i) => [v.id, villain(5 + i, 4 + i, 1 + (i % 3))]));
     const jornadaFoes = Object.fromEntries(enemies.map((e, i) => [e.id, villain(3 + (i % 5), 2 + (i % 4), i % 3)]));
-    return { ...p, villains, jornadaFoes, jornada: { generic: { cycle: 4, stage: 2, won: false } }, roleta: { cycle: 3, fights: 17 } };
+    return { ...p, villains, jornadaFoes, jornada: { generic: { cycle: 4, stage: 2, won: false } }, roleta: { cycle: 3, fights: 17 }, expertUnlocked: { roleta: true, path: true } };
   },
 };
 
@@ -61,7 +61,9 @@ export function seedRunHistory(storage: KeyValueStorage, count: number): void {
     startRun(storage, { id, origin: rollOrigin(rng, data).origin, now: day(i), seed: 1000 + i }, max);
     // A cada quatro, uma run de antes do histórico detalhado (sem vilões, relíquias nem eventos).
     const details = i % 4 === 3 ? {} : runDetailsFixture(i);
-    updateRun(storage, id, { status: statuses[i % statuses.length]!, difficulty: difficulties[i % difficulties.length]!, cycle: i % 3, fights: 2 + (i % 6), ...details }, day(i), max);
+    const difficulty = difficulties[i % difficulties.length]!;
+    // Só o Ninja Experiente passa do 1º ciclo (o infinito é dele).
+    updateRun(storage, id, { status: statuses[i % statuses.length]!, difficulty, cycle: difficulty === 'expert' ? i % 3 : 0, fights: 2 + (i % 6), ...details }, day(i), max);
   }
 }
 
@@ -84,7 +86,7 @@ export function seedJornadaHistory(storage: KeyValueStorage, count: number): voi
   const statuses = ['defeat', 'victory', 'abandoned'] as const;
   for (let i = 0; i < count * 2; i++) {
     const generic = i % 2 === 1;
-    const base = newRun(300 + i, i % 3 === 0 ? 'hard' : 'normal', jornadaData);
+    const base = newRun(300 + i, i % 3 === 0 ? 'expert' : 'adventurer', jornadaData);
     const status = statuses[i % 3]!;
     const run = {
       ...base,

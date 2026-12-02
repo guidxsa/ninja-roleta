@@ -61,8 +61,9 @@ export const achievements: AchievementDef[] = [
   { id: 'r_cycle3', category: 'milestone', check: (c) => (c.cyclesWon ?? 0) >= 3 },
   { id: 'r_cycle5', category: 'milestone', check: (c) => (c.cyclesWon ?? 0) >= 5 },
   { id: 'awakened', category: 'milestone', check: (c) => c.level >= 7 },
-  { id: 'noFear', category: 'milestone', check: (c) => won(c) && (c.difficulty === 'hard' || c.difficulty === 'hardcore') },
-  { id: 'legend', category: 'milestone', check: (c) => won(c) && c.difficulty === 'hardcore' },
+  // Prestígio do Ninja Experiente (docs/decisoes.md, item 53): vencer, e passar do fim original no infinito.
+  { id: 'noFear', category: 'milestone', check: (c) => won(c) && c.difficulty === 'expert' },
+  { id: 'legend', category: 'milestone', check: (c) => c.difficulty === 'expert' && (c.cyclesWon ?? 0) >= 2 },
   { id: 'innerBeast', category: 'milestone', check: (c) => won(c) && c.origin.jinchuuriki },
   ...originWins,
   {
@@ -116,7 +117,7 @@ export const achievements: AchievementDef[] = [
   { id: 'ichiraku', category: 'secret', hidden: true, check: (c) => (c.stats.preEvents.ramen ?? 0) >= 3 },
   { id: 'pervySage', category: 'secret', hidden: true, check: (c) => c.summon?.animal === 'toad' && c.summon.level >= 3 },
   { id: 'thatBody', category: 'secret', hidden: true, check: (c) => is(c, 'uchiha') && c.summon?.animal === 'snake' },
-  { id: 'hokage', category: 'secret', hidden: true, check: (c) => won(c) && is(c, 'common') && c.difficulty === 'hardcore' },
+  { id: 'hokage', category: 'secret', hidden: true, check: (c) => is(c, 'common') && c.difficulty === 'expert' && (c.cyclesWon ?? 0) >= 2 },
   { id: 'secondHokage', category: 'secret', hidden: true, check: (c) => won(c) && is(c, 'senju') && c.origin.elements[0] === 'water' },
   { id: 'avenger', category: 'secret', hidden: true, check: (c) => is(c, 'uchiha') && c.origin.elements.includes('lightning') },
   { id: 'iceMirrors', category: 'secret', hidden: true, check: (c) => c.origin.kekkeiGenkai === 'ice' && anyFight(c, (x) => x.won && x.villainId === 'haku') },

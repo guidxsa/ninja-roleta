@@ -19,10 +19,9 @@ export const SETTINGS_KEY = 'proto_settings_v1';
 export const DIFFICULTIES = Object.keys(rdata.base.balance.difficulty.multipliers) as Difficulty[];
 export const DEFAULT_DIFFICULTY: Difficulty = rdata.base.balance.difficulty.default;
 
-/** Preferências do aparelho (não é estado de campanha). A dificuldade é a última escolhida. */
+/** Preferências do aparelho (não é estado de campanha). O caminho não fica salvo: cada card do lobby escolhe o dele. */
 export interface Settings {
   instant: boolean;
-  difficulty: Difficulty;
   /** Efeitos sonoros (ligados por padrão). */
   sfx: boolean;
   /** Música de fundo (desligada por padrão). */
@@ -31,6 +30,8 @@ export interface Settings {
   animated: boolean;
   /** Minijogos de tempo da Jornada sem pressa (v0.91.0). */
   calmGames?: boolean;
+  /** Último modo jogado (run começada ou retomada): o Registro aberto no Portão começa nele (docs/base/perfil.md). */
+  lastMode?: 'roleta' | 'story' | 'path';
 }
 
 /** Run do Roleta (só em memória). */
@@ -60,6 +61,8 @@ export interface StepLog {
 export interface Session {
   storage: KeyValueStorage;
   settings: Settings;
+  /** Caminho da próxima run do Arcade, escolhido pelo card do lobby (Aventureiro ou Ninja Experiente). */
+  path: Difficulty;
   /** Perfil: conquistas, Livro Bingo, relíquias, nome e avatar. */
   profile: Profile;
   /** Seed fixa (`?seed=N`); null = cada run sorteia a sua. */
@@ -86,10 +89,10 @@ export const ses = {} as Session;
 export function loadSettings(storage: KeyValueStorage): Settings {
   try {
     const saved = JSON.parse(storage.getItem(SETTINGS_KEY) ?? '{}') as Partial<Settings>;
-    const difficulty = saved.difficulty && DIFFICULTIES.includes(saved.difficulty) ? saved.difficulty : DEFAULT_DIFFICULTY;
-    return { instant: Boolean(saved.instant), difficulty, sfx: saved.sfx !== false, music: Boolean(saved.music), animated: Boolean(saved.animated), calmGames: Boolean(saved.calmGames) };
+    const lastMode = saved.lastMode && ['roleta', 'story', 'path'].includes(saved.lastMode) ? saved.lastMode : undefined;
+    return { instant: Boolean(saved.instant), sfx: saved.sfx !== false, music: Boolean(saved.music), animated: Boolean(saved.animated), calmGames: Boolean(saved.calmGames), ...(lastMode ? { lastMode } : {}) };
   } catch {
-    return { instant: false, difficulty: DEFAULT_DIFFICULTY, sfx: true, music: false, animated: false };
+    return { instant: false, sfx: true, music: false, animated: false };
   }
 }
 
@@ -106,6 +109,7 @@ export function initSession(storage: KeyValueStorage, seed: number | null): void
   Object.assign(ses, {
     storage,
     settings: loadSettings(storage),
+    path: DEFAULT_DIFFICULTY,
     profile: loadProfile(storage),
     seed,
     seedUsed: false,

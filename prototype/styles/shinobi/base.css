@@ -11,7 +11,6 @@
   --shinobi-ground: var(--shinobi-sumi);
   --shinobi-flare: #d6ae68;
   --shinobi-veil: rgba(10, 19, 32, 0.2);
-  --shinobi-booth: linear-gradient(#1118279c, #181c22e8), url('img/cenas/noite.jpg') center 53% / cover;
   --shinobi-stage: var(--bg-2);
   --shinobi-scene-light: 0.9;
   --shinobi-line: #6f6250;
@@ -108,6 +107,12 @@
   --sh-sumi-3: #201e1a;
   --sh-sumi-4: #151119;
   --sh-sumi-5: #100d09;
+  /* Chumbo do piloto Arcade, da chapa iluminada ao fundo da arena. */
+  --sh-sumi-6: #282a2e;
+  --sh-sumi-7: #202226;
+  --sh-sumi-8: #191b1f;
+  --sh-sumi-9: #121417;
+  --sh-ouro-7: #8d7345;
 }
 body {
   background: var(--shinobi-ground);
@@ -137,15 +142,16 @@ select:focus-visible,
   font: 700 18px var(--shinobi-serif);
   letter-spacing: 0;
 }
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
   :root {
-    --side-w: clamp(84px, 9vw, 148px);
+    --side-w: clamp(128px, 10vw, 160px);
   }
   .side-nav {
     background: var(--shinobi-sumi);
     border-right: 1px solid var(--sh-terra-5);
     padding: 14px 7px;
     gap: 5px;
+    scrollbar-width: thin;
   }
   .side-nav .side-brand {
     margin-block: 12px 22px;
@@ -165,12 +171,15 @@ select:focus-visible,
     height: 18px;
     flex: none;
   }
+  .side-nav button > span { white-space: nowrap; }
   .side-nav button[aria-current] {
     background: var(--shinobi-lacquer);
     color: var(--sh-papel-1);
     border-color: var(--sh-laca-3);
     box-shadow: none;
   }
+}
+@media (min-width: 900px) and (min-height: 560px) {
   .top,
   body.mode-jornada .top,
   body:has(.rwheel) main,
@@ -224,11 +233,14 @@ body header.top {
 .top-grip {
   display: grid;
   place-items: center;
-  position: relative;
+  /* A rolagem da página não desloca a alça em relação à lateral e à janela. */
+  position: fixed;
+  top: 0;
+  left: calc((100vw + var(--side-w, 0px)) / 2);
+  translate: -50%;
   z-index: 1;
   width: 64px;
   height: var(--grip-h);
-  margin-inline: auto;
   padding: 0;
   color: var(--gold-2);
   border: 0;
@@ -256,4 +268,46 @@ body header.top {
 }
 @media (prefers-reduced-motion: reduce) {
   #top-tools { transition: none; transform: none; }
+}
+
+/* Barra de ferramentas aberta por toque ou clique: folha sobre um fundo escurecido, com Fechar (docs/visual/menus.md). */
+.top-close { display: none; }
+body.tools-sheet .top-close { display: inline-flex; align-items: center; gap: var(--sp-1); margin-inline-start: auto; }
+body.tools-sheet::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 64%, transparent);
+  /* A mesma camada serve de fundo à janela do Registro, que a deixa invisível por padrão. */
+  opacity: 1;
+}
+body.tools-sheet header.top { z-index: 41; }
+body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var(--sp-1) 0 var(--bg); }
+
+/* Ajustes do jogo: no PC, no pé da barra lateral (a aba de cima some); no celular, um selo redondo no canto. */
+.side-tools { display: none; }
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
+  body header.top .top-grip, body header.top #top-tools { display: none; }
+  body header.top { --grip-h: 0px; height: 0; min-height: 0; overflow: visible; }
+  html body:has(.arcade-pilot) { --pilot-grip: 0px; }
+  .side-nav .side-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-block-start: auto; padding-block: var(--sp-2); border-block-start: 1px solid var(--shinobi-line); }
+  .side-nav .side-tools .btn { min-width: var(--tap); min-height: var(--tap); padding: var(--sp-1); }
+  .side-nav .side-tools .tool-group { display: contents; }
+}
+@media (max-width: 1023px) and (max-width: 899px), (max-width: 1023px) and (max-height: 559px) {
+  body header.top { --grip-h: 52px; }
+  html body:has(.arcade-pilot) { --pilot-grip: 52px; }
+  body .top-grip {
+    left: auto;
+    right: max(var(--sp-3), env(safe-area-inset-right, 0px));
+    top: var(--sp-1);
+    translate: none;
+    width: var(--tap-touch, 44px);
+    height: var(--tap-touch, 44px);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  body .top-grip .ico { width: 22px; height: 22px; }
 }

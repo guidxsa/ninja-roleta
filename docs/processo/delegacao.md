@@ -4,7 +4,7 @@ Cada agente tem a sua área ([AGENTS.md](../../AGENTS.md#dois-agentes)): o **Cod
 
 ## Como o Claude delega
 
-1. **Contrato** `docs/tarefas/<tema>.md` pelo [modelo](tarefa-modelo.md), com `agente: codex`, o escopo estreito (em geral `prototype/styles/**`, os cenários do UI Lab, `public/img/**`, `docs/visual.md`) e a seção **Briefing visual**: arquivos e telas, cenários do UI Lab para conferir, o que melhorar e por quê, e os ids, `data-*` e classes que não mudam. Com o usuário na conversa, ele aprova antes. O contrato pode ser escrito em qualquer pasta (o scratchpad, por exemplo), sem sujar o clone.
+1. **Contrato** `docs/tarefas/<tema>.md` pelo [modelo](tarefa-modelo.md), com `agente: codex`, a `superficie:` que a tarefa segue ([contratos visuais](../visual.md#contratos-de-superfície)), o escopo estreito (em geral `prototype/styles/**`, os cenários do UI Lab, `public/img/**`, o contrato visual da superfície) e a seção **Briefing visual**: o contrato visual a seguir, arquivos e telas, cenários do UI Lab para conferir, o que melhorar e por quê, e os ids, `data-*` e classes que não mudam. Com o usuário na conversa, ele aprova antes. O contrato pode ser escrito em qualquer pasta (o scratchpad, por exemplo), sem sujar o clone.
 2. **Conferir sem rodar**: `npm run delegar -- <tema> --contrato <arquivo> --seco` mostra a pasta, a branch, o comando e o prompt.
 3. **Delegar**: `npm run delegar -- <tema> --contrato <arquivo>`, em segundo plano (pode levar dezenas de minutos). O script (`scripts/delegar.ts`):
    - recusa contrato sem `agente: codex` ou sem `escopo`, e tema de processo, de issue ou de release;

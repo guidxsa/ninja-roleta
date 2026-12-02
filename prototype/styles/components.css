@@ -346,16 +346,10 @@ button[data-tip] { cursor: pointer; }
 .compare .now { color: var(--gold-2); padding: 1px 8px; border: 1px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .compare .ico { width: 16px; height: 16px; color: var(--gold); }
 
-/* Dificuldade: segmentos retos; o escolhido ganha a cor e um losango. */
-.difficulty-box { padding: 4px 0 6px; margin-bottom: 6px; }
-.difficulty-box h3 { font-size: var(--fs-md); color: var(--muted); letter-spacing: .12em; }
+/* Seletores segmentados do Registro, das relíquias e do UI Lab. */
 .segmented { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .btn.seg { min-height: 44px; font: 700 var(--fs-lg)/1 var(--font-hud); letter-spacing: .08em; text-transform: uppercase; }
 .btn.seg[aria-pressed='true'] { border-color: var(--text); }
-.btn.seg.diff-easy[aria-pressed='true'] { background: color-mix(in srgb, var(--leaf) 30%, var(--surface-2)); border-color: var(--leaf); }
-.btn.seg.diff-normal[aria-pressed='true'] { background: color-mix(in srgb, var(--gold) 26%, var(--surface-2)); border-color: var(--gold-2); }
-.btn.seg.diff-hard[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent-2); }
-.btn.seg.diff-hardcore[aria-pressed='true'] { background: var(--ink); color: var(--accent-text); border-color: var(--accent); }
 .btn.seg:disabled { opacity: .4; }
 
 /* Natureza silenciosa (origem sem ninjutsu elemental, v0.59.0): o chip aparece tracejado e mais apagado. */

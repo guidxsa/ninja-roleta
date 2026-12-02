@@ -7,7 +7,7 @@ const base: LabConfig = {
   lineageId: 'common',
   elements: ['water'],
   jinchuuriki: false,
-  difficulty: 'normal',
+  difficulty: 'adventurer',
   level: 1,
   techniques: [],
   bag: {},
@@ -44,12 +44,12 @@ describe('labOrigin', () => {
 
 describe('buildLabPlayer', () => {
   it('nível 1 sem extras é a ficha da campanha', () => {
-    expect(buildLabPlayer(base, data)).toEqual(createPlayer(labOrigin(base, data), data, 'normal'));
+    expect(buildLabPlayer(base, data)).toEqual(createPlayer(labOrigin(base, data), data, 'adventurer'));
   });
 
   it('sobe os níveis com HP cheio, XP zerado e upgrades de marco pendentes', () => {
     const p = buildLabPlayer({ ...base, level: 7 }, data);
-    const start = createPlayer(labOrigin(base, data), data, 'normal');
+    const start = createPlayer(labOrigin(base, data), data, 'adventurer');
     expect(p.level).toBe(7);
     expect(p.xp).toBe(0);
     expect(p.maxHp).toBe(start.maxHp + 6 * start.growth.hp);

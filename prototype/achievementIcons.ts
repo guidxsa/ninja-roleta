@@ -63,8 +63,6 @@ export const ACHIEVEMENT_ICONS: Record<string, string> = {
   j_waves: 'water',
   j_exam: 'scroll',
   j_canonWin: 'swords',
-  j_canonHard: 'medal',
-  j_canonHardcore: 'crit',
   j_noneLeftBehind: 'heart',
   j_rich: 'coin',
   j_collector: 'card',

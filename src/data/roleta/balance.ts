@@ -1,3 +1,4 @@
+import type { Difficulty } from '../../core/difficulty';
 // Números do Roleta enxuto (docs/roleta/combate.md). Valores provisórios: ajustar com `npm run sim`.
 // Acerto, crítico, dano, dificuldade, níveis, eventos e recompensas vêm do `balance` da base.
 
@@ -59,7 +60,7 @@ export const roletaBalance = {
   sandShieldPct: 0.1,
   // Invocações (passivas): sapo (dano verdadeiro em % do HP máximo do vilão por ataque que acerta), lesma (cura por rodada).
   summons: { toadPct: 0.06, toadPerLevel: 0.02, slugPct: 0.03, slugPerLevel: 0.01 },
-  // Vilões: Insano (Orochimaru) sem limite nos dados (hardcore) volta no máximo esta quantidade de vezes.
+  // Vilões: Insano (Orochimaru) sem limite nos dados (passiva cruel) volta no máximo esta quantidade de vezes.
   // `insaneRevivesCap`: teto de volta do Orochimaru no Roleta em qualquer dificuldade (o ciclo é curto).
   villains: { insaneMaxRevives: 3, insaneRevivesCap: 1 },
   // Run (docs/roleta/run.md): relíquias do baú do chefe.
@@ -69,19 +70,23 @@ export const roletaBalance = {
   // Linhagens que saíram do sorteio do Roleta (v0.52.0): funcionam melhor como suporte e ficam guardadas para a Jornada.
   // As conquistas delas viram clássicas e os dados seguem em `gameData`.
   retiredLineages: ['nara', 'yamanaka', 'aburame'] as readonly string[],
-  // Modo infinito (só no Hardcore): força por ciclo e o piso do ciclo novo, que parte dos status do último chefe
-  // (cada status do vilão ≥ o do chefe × floor da categoria; proposta, v0.59.0).
-  infinite: { perCycle: 0.3, floor: { genin: 1.05, chunin: 1.1, jounin: 1.18, boss: 1.28 } as Record<string, number> },
+  // Modo infinito: força por ciclo e o piso do ciclo novo, que parte dos status do último chefe (cada status do vilão ≥
+  // o do chefe × floor da categoria; proposta, v0.59.0). `difficulty`: o caminho que continua depois do chefe final, o
+  // Ninja Experiente (decisoes.md, item 53).
+  infinite: {
+    perCycle: 0.3,
+    floor: { genin: 1.05, chunin: 1.1, jounin: 1.18, boss: 1.28 } as Record<string, number>,
+    difficulty: 'expert' as Difficulty | null,
+  },
   // Toda luta começa com HP e chakra cheios (v0.59.0): força dos vilões por categoria (× HP e ataques). Calibrado pela
-  // simulação (`npm run sim:origens`): sem a roleta de recompensa o jogador cresce menos, e o Médio só volta a ~65% com o
+  // simulação (`npm run sim:origens`): sem a roleta de recompensa o jogador cresce menos, e a vitória só volta à meta com o
   // chefe a ×0,9. Proposta para o usuário.
   villainPower: { genin: 1, chunin: 1, jounin: 1, boss: 0.9 } as Record<string, number>,
-  // Força dos vilões por dificuldade só no Roleta (v0.92.0, × HP e ataques, por cima de `balance.difficulty`), calibrada
-  // pela simulação para a curva bater a meta 90/65/40/15 (decisoes.md). Com a base (0,9 / 1,1 / 1,25 / 1,25), o total
-  // fica ~1,17 / 1,32 / 1,40 / 1,53: o Hardcore ganha um degrau próprio acima do Difícil.
-  difficultyPower: { easy: 1.3, normal: 1.2, hard: 1.12, hardcore: 1.22 } as Record<string, number>,
+  // Força dos vilões por caminho só no Arcade (v0.92.0, × HP e ataques, por cima de `balance.difficulty`), calibrada
+  // pela simulação contra a meta (decisoes.md). Com a base (0,9 / 1,25), o total fica ~1,29 / ~1,33 (calibração dos caminhos, 28/11/2026).
+  difficultyPower: { adventurer: 1.43, expert: 1.06 } as Record<string, number>,
   // Forma da categoria por cima da força (v0.81.0, R2 aprovado pelo usuário): o chefe com 15% menos HP e 10% mais
-  // ataque, para a luta ficar mais curta e mais perigosa (antes durava ~13 rodadas no Médio).
+  // ataque, para a luta ficar mais curta e mais perigosa (antes durava ~13 rodadas).
   villainShape: { boss: { hp: 0.85, offense: 1.1 } } as Record<string, { hp: number; offense: number }>,
   // Bolsa no começo da run (v0.81.0, R4 aprovado pelo usuário).
   startBag: { medKit: 1, soldierPill: 1 },

@@ -7,7 +7,7 @@
 .side-nav, .gate-aside, .quote-strip, .mode-cta { display: none; }
 .gate-main, .gate-banner { display: contents; }
 
-@media (min-width: 900px) and (min-height: 560px) {
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
   :root { --side-w: 92px; }
   body { padding-left: var(--side-w); }
 
@@ -31,12 +31,11 @@
     color: var(--side-nav-current-ink); border-color: var(--side-nav-current-edge); box-shadow: inset 3px 0 0 var(--primary);
     background: linear-gradient(180deg, var(--side-nav-current-bg-top), var(--side-nav-current-bg-bottom));
   }
-  /* O Menu da barra superior sai (a barra lateral tem o Início); a barra inferior do Portão é só do celular. */
+  /* A navegação da casca já oferece Início. */
   #home-btn { display: none !important; }
-  /* O progresso da Jornada salva fica na coluna direita; o card do celular (acima dos modos) sai. */
-  body.at-gate { padding-bottom: 0; }
-  body.at-gate .gate-nav { display: none; }
+}
 
+@media (min-width: 900px) and (min-height: 560px) {
   /* Rodapé: frase sorteada à esquerda; o aviso de projeto de fã e a versão à direita, pequenos. */
   footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; max-width: var(--shell-max); padding: 8px 24px 12px; text-align: left; }
   .quote-strip { display: block; flex: 1; min-width: 0; margin: 0; font: 400 var(--fs-lg)/1.3 var(--font-hand); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
@@ -228,10 +227,9 @@
   /* Com run salva, o progresso (que nunca sai) precisa do espaço: os números da ficha e as notas da dificuldade cedem. */
   @container gate-aside (max-height: 680px) { .gate-aside:has(.desk-prog) .desk-profile dl { display: none; } }
   @container gate-aside (max-height: 560px) {
-    .gate-aside:has(.jprogress) .difficulty-box p { display: none; }
     .gate-aside .jprogress-bar { margin: 8px 0 10px; }
   }
-  @container gate-aside (max-height: 400px) { .desk-profile dl, .difficulty-box p { display: none; } }
+  @container gate-aside (max-height: 400px) { .desk-profile dl { display: none; } }
 }
 /* Compacta (altura baixa): a cena cede altura; 2) a descrição do card encurta e, no arranjo empilhado, some. */
 @media (min-width: 900px) and (min-height: 560px) and (max-height: 720px) {

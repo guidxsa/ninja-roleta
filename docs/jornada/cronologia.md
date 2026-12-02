@@ -20,7 +20,7 @@
 **Gatilho** é o mecanismo dentro de um combate (roteiro), não uma parada: transformação, troca de fase ou consequência.
 
 **Regras das escolhas** (v0.70.0):
-- **Toda escolha tem pelo menos 2 opções**, na História e no Caminho Ninja, com qualquer marca e mesmo sem ryō.
+- **Toda escolha tem pelo menos 2 opções**, na História e na Campanha, com qualquer marca e mesmo sem ryō.
 - **A opção não conta a consequência**: mostra só a fala ou a ação (o ícone de carta avisa do minijogo). O que ela deu aparece depois, na faixa "O que mudou" da tela seguinte.
 - **Paradas de etapas**: eventos em sequência viraram uma parada só, e as etapas abrem uma atrás da outra. Um evento logo depois de outro também abre direto, sem voltar à trilha. A run é salva a cada etapa.
 - A História tem **48 paradas** (eram 54): cinco sequências foram juntadas.

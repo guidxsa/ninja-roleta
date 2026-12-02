@@ -1,0 +1,71 @@
+/*
+ * Run da História e da Campanha (docs/visual/run-historia.md, run-campanha.md; tarefa jornada-run): o fundo das paradas
+ * com a arte do arco, o descanso com escolhas em papel, a trilha com mais espaço para a arte e a loja com o preço em chip.
+ */
+
+/* Trilha: o tipo da parada sai da vista (o ícone diz) e fica para o leitor de tela. */
+.jtrail .jstop-kind {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.jtrail .jstop { min-height: 44px; }
+
+/* Descanso: as escolhas como tiras de papel, primeiro; a equipe embaixo. */
+.jrest-choices { display: flex; flex-direction: column; gap: var(--gap); }
+.jrest-choices > span { display: contents; }
+.jrest .btn.jrest-opt {
+  justify-content: flex-start;
+  padding-inline-start: var(--sp-5);
+  background: var(--grain-dark), var(--sh-papel-5);
+  color: var(--paper-ink);
+  border: 0;
+  border-inline-start: 4px solid var(--primary);
+  box-shadow: 3px 4px 0 var(--shadow-soft);
+  font: 700 var(--fs-xl) / 1.2 var(--font-hand);
+}
+.jrest .btn.jrest-opt:is(:hover, :focus-visible) { border-inline-start-color: var(--gold); }
+.jrest .btn.jrest-opt .ico { color: var(--paper-ink); }
+
+/* Loja: o preço num chip ao lado do botão. */
+.jshop-price { flex: none; gap: var(--sp-1); font-family: var(--font-hud); }
+.jrelic > .jshop-price { margin-inline-start: auto; }
+.jrelic > .jshop-price + .btn { margin-inline-start: var(--sp-2); }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .jstaged > .jstage-bg.jstage-arc > .scene-media > :is(img, video) {
+    filter: brightness(.65) saturate(.85);
+  }
+
+  /* Títulos e avisos têm papel próprio para leitura sobre a arte. */
+  .screen.jstaged > :is(h2, .muted),
+  .jstaged > :is([data-detail], [data-slot]) > .muted {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    padding: var(--sp-2) var(--sp-4);
+    color: var(--paper-ink);
+    text-align: center;
+    text-shadow: none;
+  }
+  .jstaged > :is(h2, .muted)::before,
+  .jstaged > :is([data-detail], [data-slot]) > .muted::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--grain-dark), var(--paper);
+    clip-path: var(--shinobi-cut);
+  }
+  .jrest > [data-hud] { width: min(100%, 640px); }
+
+  /* Trilha: a lista mais estreita, a arte do arco com a maior parte da largura. */
+  .jtrail-screen > .jtrail-arc { grid-template-columns: minmax(200px, 38%) minmax(0, 1fr); }
+}

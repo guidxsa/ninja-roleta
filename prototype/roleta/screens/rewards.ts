@@ -1,16 +1,20 @@
 // Roleta: nível, upgrade, aviso entre ciclos, relíquia da vitória e baú do chefe.
+import { playerTechnique } from '../../../src/core/combat';
 import { canLevelUp, upgradeTechnique, techniqueLevel } from '../../../src/core/player';
 import { upgradeOptions, type Step, forfeitUpgrade, chooseUpgrade, levelUp, xpStep } from '../../../src/core/progression';
 import { rollRelicReward, gainRoletaRelic, rewardXp } from '../../../src/core/roleta/run';
 import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { type RCategory } from '../../../src/data/roleta/villains';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
-import { icon, clanSymbol } from '../../art';
+import { icon, clanSymbol, chestArt } from '../../art';
 import { mood } from '../../audio';
 import { show, h, esc, choose, sleep } from '../../dom';
+import { prefersStill } from '../../layout';
 import { relicIcon } from '../../jornada/relicIcons';
-import { relicName, relicCard, relicTier } from '../../jornada/relics';
-import { data, rstage, playerPanel, techName, roman, applyStep, showEffect, bigWheel, PALETTE, discoverRoletaRelics, stepLog } from '../common';
+import { relicName, relicDesc, relicTier } from '../../jornada/relics';
+import { tip } from '../../tooltip';
+import { playerTechTip, techIconName } from '../../tips';
+import { data, rstage, techName, roman, applyStep, showEffect, effectText, levelNotes, discoverRoletaRelics, stepLog, getRun, pilotArena, pilotRunBar, animatePilotStage } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -30,79 +34,103 @@ export async function levelUps(): Promise<void> {
 /** Gasta um upgrade pendente: o jogador escolhe a técnica (sem alvo, vira XP). */
 export async function upgradeScreen(): Promise<void> {
   const c = ses.camp!;
-  const root = show(
-    h(`<div class="screen rwheel"><h2>${S.ui.upgradeTitle}</h2><div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
-  );
+  const root = pilotNotice(S.ui.upgradeTitle, '昇');
   const slot = root.querySelector<HTMLElement>('#slot')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
-  hud.innerHTML = playerPanel(c.player, c.mods);
+  const results = root.querySelector<HTMLElement>('#results')!;
   const options = upgradeOptions(c.player, data);
   let step: Step;
   if (options.length === 0) {
-    slot.innerHTML = `<p class="center muted">${S.ui.upgradeNone}</p>`;
+    results.innerHTML = noticeLine('scroll', S.ui.upgradeNone);
     step = forfeitUpgrade(c.player, data);
   } else {
-    const label = (id: string) => {
+    const cards = options.map((id) => {
       const after = upgradeTechnique(c.player, id, data);
       const to = after.techniques.find((t) => !c.player.techniques.includes(t)) ?? id;
-      return S.ui.upgradeTo(esc(techName(id)), esc(techName(to)), roman(techniqueLevel(after, to, data)));
-    };
-    slot.innerHTML = `<div class="wheel-box"><p class="center">${S.ui.upgradeChoose(c.player.pendingUpgrades)}</p>
-      <div class="act-grid">${options.map((id) => `<button class="btn" data-choice="${id}">${label(id)}</button>`).join('')}</div></div>`;
+      const t = playerTechnique(after, to, data);
+      const name = esc(techName(id));
+      const next = esc(techName(to));
+      const level = roman(techniqueLevel(after, to, data));
+      return `<div class="rpilot-card rpilot-upgrade">
+        <div class="rpilot-upgrade-detail"${playerTechTip(after, to)}>
+          ${icon(techIconName(t.type, t.element ?? null))}<b>${name}</b>
+          <span>${icon('chevron')}${id === to ? `${S.ui.level} ${level}` : `${next} · ${level}`}</span>
+        </div>
+        <button class="btn" data-choice="${id}" aria-label="${S.ui.upgradeTo(name, next, level)}">${S.ui.upgradeTitle}</button>
+      </div>`;
+    });
+    slot.innerHTML = `<div class="rpilot-upgrades"><p>${S.ui.upgradeChoose(c.player.pendingUpgrades)}</p><div class="act-grid">${cards.join('')}</div></div>`;
     step = chooseUpgrade(c.player, await choose<string>(slot), data);
-    slot.innerHTML = '';
   }
   applyStep(step);
-  showEffect(root.querySelector<HTMLElement>('#results')!, step.effect);
-  hud.innerHTML = playerPanel(c.player, c.mods);
+  slot.replaceChildren();
+  showEffect(results, step.effect, noticeLine('advantage', esc(effectText(step.effect))));
+  hud.innerHTML = pilotRunBar(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
-  const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div>`;
-  await choose(cta);
+  await continueNotice(root);
 }
 
 export async function levelUpScreen(): Promise<void> {
   const c = ses.camp!;
-  const root = show(
-    // O palco, antes vazio, recebe o carimbo do nível novo: é o momento da subida, não uma linha de texto.
-    h(`<div class="screen rwheel"><h2>${S.ui.levelUpTitle}</h2>
-      <div class="rstage-box">${rstage()}<div id="slot">${stageStamp('昇', S.ui.levelLabel(c.player.level + 1))}</div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
-  );
-  const hud = root.querySelector<HTMLElement>('#hud')!;
-  hud.innerHTML = playerPanel(c.player, c.mods);
-
-  await sleep(ses.settings.instant ? 0 : 300);
   const step = levelUp(c.player, data);
   applyStep(step);
-  showEffect(root.querySelector<HTMLElement>('#results')!, step.effect);
+  const root = pilotNotice(S.ui.levelUpTitle, '昇', S.ui.levelLabel(c.player.level));
+  const e = step.effect;
+  if (e.kind === 'levelUp') {
+    const full = S.effects.levelUp(e.level, e.hp, e.chakra);
+    const lines = [
+      noticeLine('heart', `${S.stats.hp} ${c.player.hp}/${c.player.maxHp} <b>+${e.hp}</b>`, tip('', full)),
+      noticeLine('water', `${S.stats.chakra} ${c.player.chakra}/${c.player.maxChakra} <b>+${e.chakra}</b>`, tip('', full)),
+      ...levelNotes(e).map((note) => noticeLine(note.icon, esc(note.text))),
+    ];
+    showEffect(root.querySelector<HTMLElement>('#results')!, e, lines.join(''));
+  }
   // Despertar da linhagem nos níveis 4 e 7 (kits completos do clássico, v0.80.0).
   const awakening = c.player.level === 4 || c.player.level === 7 ? S.awakening[c.player.origin.lineageId ?? 'common']?.[c.player.level] : undefined;
   if (awakening) {
     root
       .querySelector<HTMLElement>('#results')!
-      .insertAdjacentHTML('beforeend', `<div class="result-card pop"><h3>${clanSymbol(c.player.origin.lineageId)} ${S.ui.awakeningTitle(c.player.level)}</h3><p>${awakening}</p></div>`);
+      .insertAdjacentHTML('beforeend', `<div class="result-card rpilot-card rpilot-awakening"><h3>${clanSymbol(c.player.origin.lineageId)} ${S.ui.awakeningTitle(c.player.level)}</h3><p>${awakening}</p></div>`);
   }
-  hud.innerHTML = playerPanel(c.player, c.mods);
-  hud.firstElementChild?.classList.add('pulse');
+  await continueNotice(root);
+}
+
+function noticeLine(ico: string, text: string, attributes = ''): string {
+  return `<p class="rpilot-notice-line"${attributes}>${icon(ico)}<span>${text}</span></p>`;
+}
+
+/**
+ * Aviso do piloto (nível, melhoria, ciclo novo, relíquia): a ficha do ninja e o aviso no centro. A ficha do vilão não
+ * entra: ela não tem relação com a mensagem. Sem `kanji`, não há carimbo (a relíquia já tem o medalhão).
+ */
+function pilotNotice(title: string, kanji: string, label = '', arena = '', extraClass = ''): HTMLElement {
+  const c = ses.camp!;
+  return show(h(`<div class="screen arcade-stage arcade-pilot rwheel rreward rpilot-notice${extraClass ? ` ${extraClass}` : ''}">
+    <div id="hud" class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
+    <div class="rpilot-notice-stage${arena ? ' rpilot-cycle-notice' : ''}">
+      ${arena}
+      <div class="rpilot-notice-core">
+        ${kanji ? `<div class="stage-stamp"><span class="rpilot-stamp kanji" aria-hidden="true">${kanji}</span></div>` : ''}
+        <h2>${title}</h2>
+        ${label ? `<b class="rpilot-notice-label">${label}</b>` : ''}
+        <div class="rstage-box"><div id="slot"></div></div>
+        <div id="results" aria-live="polite"></div>
+      </div>
+    </div>
+    <div id="cta" class="rpilot-notice-actions"></div></div>`));
+}
+
+async function continueNotice(root: HTMLElement): Promise<void> {
   const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div>`;
+  // A Ficha já está na barra da run: um segundo botão Ficha aqui só repetia.
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div>`;
   await choose(cta);
 }
 
-/** Aviso simples entre telas (ex.: restauração do fim do exame). */
-/** Carimbo grande no palco das telas sem roda (nível, ciclo novo): selo de laca e o rótulo embaixo. */
-function stageStamp(kanji: string, label: string): string {
-  return `<div class="stage-stamp"><span class="seal stamp gold" aria-hidden="true">${kanji}</span>${label ? `<b>${label}</b>` : ''}</div>`;
-}
-
 export async function noticeScreen(title: string, text: string, kanji = '道'): Promise<void> {
-  const c = ses.camp!;
-  const root = show(
-    h(`<div class="screen rwheel"><h2>${title}</h2><div class="rstage-box">${rstage()}<div id="slot">${stageStamp(kanji, '')}</div></div>
-      <div class="rside"><div class="effect pop">${text}</div><div id="hud">${playerPanel(c.player, c.mods)}</div>
-      <div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div></div></div>`),
-  );
-  await choose(root);
+  const root = pilotNotice(title, kanji, '', pilotArena(getRun()));
+  root.querySelector('#results')!.innerHTML = noticeLine('cycle', text);
+  await continueNotice(root);
 }
 
 /** Cores da roleta de raridade da relíquia. */
@@ -115,44 +143,61 @@ export const RELIC_TIER_COLORS: Record<string, string> = { common: '#5d6168', un
 export async function relicRewardScreen(cat: RCategory): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
-  const root = show(
-    h(`<div class="screen rwheel rrelic"><i class="festival-lamp" aria-hidden="true"></i><h2>${RR.relicRewardTitle}</h2><p class="center"><span class="chip">${RR.categories[cat]}</span></p>
-      <div class="rstage-box">${rstage()}<div id="slot"></div></div><div class="rside"><div id="results"></div><div id="hud"></div><div id="cta"></div></div></div>`),
-  );
-  const slot = root.querySelector<HTMLElement>('#slot')!;
+  // O sorteio continua o mesmo (raridade e relíquia), mas acontece escondido: nenhuma roda sobre a coleção.
+  const roll = rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng);
+  const root = pilotNotice(RR.relicRewardTitle, '', RR.categories[cat], '', 'rrelic');
   const results = root.querySelector<HTMLElement>('#results')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
-  hud.innerHTML = playerPanel(c.player, c.mods);
-  const roll = rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng);
-  const tiers = S.jornada.relics.tiers;
-  if (roll.tierStep) {
-    await bigWheel(slot, S.roulettes.relicTier, roll.tierStep.slices.map((s) => ({ label: tiers[s.value] ?? s.value, weight: s.weight, color: RELIC_TIER_COLORS[s.value] ?? PALETTE[0]! })), roll.tierStep.index);
-  }
-  if (roll.relicStep) {
-    await bigWheel(
-      slot,
-      S.roulettes.relic,
-      roll.relicStep.slices.map((s, i) => ({ label: relicName(s.value), weight: s.weight, color: PALETTE[i % PALETTE.length]!, icon: relicIcon(s.value) })),
-      roll.relicStep.index,
-    );
-  }
+  await openChest(root.querySelector<HTMLElement>('#slot')!, roll.relic ? relicTier(roll.relic) : 'xp');
   if (roll.relic) {
-    c.player = gainRoletaRelic(c.player, roll.relic, rdata);
-    discoverRoletaRelics([roll.relic]);
-    results.innerHTML = relicCard(roll.relic, '', 'pop', 'roleta');
-    stepLog()?.items.push(`${icon('sparkle')} ${relicName(roll.relic)}`);
+    const id = roll.relic;
+    const tier = relicTier(id);
+    c.player = gainRoletaRelic(c.player, id, rdata);
+    discoverRoletaRelics([id]);
+    results.innerHTML = `<div class="rpilot-relic tier-${tier} rpilot-rise">
+      <span class="rpilot-relic-medal" aria-hidden="true">${relicIcon(id)}</span>
+      <small>${S.jornada.relics.tiers[tier] ?? tier}</small>
+      <b>${esc(relicName(id))}</b>
+      <p>${relicDesc(id, 'roleta')}</p>
+    </div>`;
+    stepLog()?.items.push(`${icon('sparkle')} ${relicName(id)}`);
     mood('good');
   } else {
     const step = xpStep(c.player, rewardXp(c.player, 2, rdata), data);
     applyStep(step);
-    showEffect(results, step.effect);
+    showEffect(results, step.effect, noticeLine('advantage', esc(effectText(step.effect))));
   }
-  hud.innerHTML = playerPanel(c.player, c.mods);
+  hud.innerHTML = pilotRunBar(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
-  const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn rsheet-open" data-sheet>${icon('scroll')} ${S.ui.openSheet}</button><button class="btn primary big" data-choice="ok">${S.ui.continue}</button></div>`;
-  await choose(cta);
+  void animatePilotStage(results, true);
+  await continueNotice(root);
   await levelUps();
+}
+
+/**
+ * O baú da relíquia: fechado no centro, abre com um toque (fechado, abrindo, aberto) e a luz ganha a cor da raridade.
+ * Só depois a relíquia aparece. No modo Instantâneo (ou sem a arte), não há baú; com menos movimento, as etapas trocam
+ * num esmaecer curto.
+ */
+async function openChest(slot: HTMLElement, tier: string): Promise<void> {
+  const frames = (['fechado', 'abrindo', 'aberto'] as const).map((stage) => [stage, chestArt(stage)] as const);
+  if (ses.settings.instant || frames.some(([, src]) => !src)) return;
+  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="fechado">
+      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${S.roleta.run.relicRewardTitle}">
+        ${frames.map(([stage, src]) => `<img class="chest-frame chest-${stage}" src="${src}" alt="" decoding="async">`).join('')}
+        <span class="chest-light" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>
+    </div>`;
+  const chest = slot.querySelector<HTMLElement>('.rpilot-chest')!;
+  await choose(chest);
+  chest.querySelector('.btn')?.remove();
+  chest.querySelector<HTMLButtonElement>('.rpilot-chest-art')!.disabled = true;
+  const beat = prefersStill() ? 120 : 360;
+  chest.dataset.stage = 'abrindo';
+  await sleep(beat);
+  chest.dataset.stage = 'aberto';
+  await sleep(beat);
 }
 
 /** Baú do chefe: 3 relíquias lado a lado; tocar destaca, o botão confirma. */
@@ -160,20 +205,28 @@ export async function chestScreen(options: string[]): Promise<string> {
   const RR = S.roleta.run;
   discoverRoletaRelics(options);
   let pick: string | undefined;
-  const root = show(h(`<div class="screen jrboss"><h2>${RR.chestTitle}</h2>
-    <div class="jrboss-row">${options
-      .map((id) => `<button type="button" class="jrboss-opt tier-${relicTier(id)}" data-opt="${id}" aria-label="${relicName(id)}">
-        <span class="jrslot huge tier-${relicTier(id)}">${relicIcon(id)}</span><b>${relicName(id)}</b></button>`)
-      .join('')}</div>
-    <div data-detail><p class="muted center">${RR.chestPick}</p></div>
-    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div>`));
+  const root = show(h(`<div class="screen arcade-stage jrboss rchest">${rstage('boss')}<h2>${RR.chestTitle}</h2>
+    <div class="rchest-choices">
+    <div class="jrboss-row">${options.map((id) => {
+      const name = relicName(id);
+      const tier = relicTier(id);
+      const rarity = S.jornada.relics.tiers[tier];
+      const effect = relicDesc(id, 'roleta');
+      return `<button type="button" class="jrboss-opt parchment tier-${tier}" data-opt="${id}" aria-pressed="false"${tip(name, `${rarity}<br>${effect}`)}>
+        <span class="jrslot huge tier-${tier}" aria-hidden="true">${relicIcon(id)}</span><b>${name}</b><small>${rarity}</small><span class="rchest-effect">${effect}</span></button>`;
+    }).join('')}</div>
+    <div data-detail class="sr-only" aria-live="polite"></div>
+    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div></div>`));
   const take = root.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
   root.querySelector('.jrboss-row')!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
     if (!b) return;
     pick = b.dataset.opt!;
-    root.querySelectorAll('[data-opt]').forEach((x) => x.classList.toggle('on', x === b));
-    root.querySelector('[data-detail]')!.innerHTML = relicCard(pick, '', 'pop', 'roleta');
+    root.querySelectorAll('[data-opt]').forEach((x) => {
+      x.classList.toggle('on', x === b);
+      x.setAttribute('aria-pressed', String(x === b));
+    });
+    root.querySelector('[data-detail]')!.textContent = relicName(pick);
     take.disabled = false;
     take.textContent = RR.chestTake(relicName(pick));
   });

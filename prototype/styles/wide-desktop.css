@@ -1,10 +1,6 @@
 /* Monitores grandes: a mesma unidade dimensiona o texto e as peças que o cercam. */
 @media (min-width: 2200px) and (min-height: 1200px) {
-  /* A entrada da História e a preparação da Campanha têm composição própria. */
-  body:not(:has(.jcampaigns, .jpath)) {
-    --side-w: calc(156 * var(--ui-unit));
-  }
-  body.at-gate:not(:has(.jcampaigns, .jpath)) {
+  :root {
     --side-w: calc(168 * var(--ui-unit));
   }
   body:where(:not(:has(.jcampaigns, .jpath))) .side-nav {
@@ -54,9 +50,9 @@
   }
 
   /* A cena e os pergaminhos têm linhas próprias. A coluna de perfil acompanha a largura da mesa. */
-  .gate.jmodes {
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(24%, calc(460 * var(--ui-unit))));
-    grid-template-rows: minmax(0, 1.3fr) minmax(0, .7fr);
+  :is(.gate.jmodes, .gate.jhub) {
+    --gate-columns: minmax(0, 1fr) min(24%, calc(460 * var(--ui-unit)));
+    --gate-rows: minmax(0, 1.3fr) minmax(0, .7fr);
   }
   .gate.jmodes .gate-modes {
     gap: var(--gap-lg);
@@ -98,68 +94,6 @@
     grid-column: auto;
   }
 
-  /* Registro: mantém a medida da lista e reserva espaço extra para consultar a ficha aberta. */
-  body.at-gate main:has(.registry) {
-    max-width: min(100%, calc(1080 * var(--ui-unit)));
-    padding-inline: var(--sp-5);
-  }
-  body.at-gate main:has(.bingo-panel:not([hidden])) {
-    max-width: min(100%, calc(1320 * var(--ui-unit)));
-  }
-  .bingo-book:has(.bingo-panel:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, calc(460 * var(--ui-unit)));
-    gap: var(--gap-lg);
-  }
-
-  /* Arcade: o diâmetro acompanha a altura até o novo teto, com espaço para a legenda e os resultados. */
-  :is(.rorigin, .rrelic) {
-    --wheel-max: calc(640 * var(--ui-unit));
-  }
-  .rorigin:not(.rolled) .wheel-box:has(.lineage-wheel) {
-    max-width: calc(1120 * var(--ui-unit));
-    column-gap: var(--gap-lg);
-  }
-  .rorigin:not(.rolled) .lineage-wheel .wheel-wrap {
-    width: min(100%, 59vh, var(--wheel-max));
-  }
-  .rorigin:not(.rolled) .lineage-wheel .legend,
-  .rorigin:not(.rolled) .wheel-box:has(.lineage-wheel) .spin {
-    max-width: calc(420 * var(--ui-unit));
-  }
-  .rorigin:not(.rolled) .lineage-wheel .legend button {
-    min-height: calc(48 * var(--ui-unit));
-    font-size: var(--fs-3xl);
-  }
-  .rorigin:not(.rolled) .rstage-box:has(.lineage-wheel),
-  .rorigin.rolled > .rstage-box {
-    align-content: center;
-  }
-  .rorigin.rolled > .rside {
-    align-self: center;
-    max-height: 100%;
-    gap: var(--gap);
-  }
-  .rstage-box > #slot {
-    width: min(100%, calc(620 * var(--ui-unit)));
-  }
-  .rstage-box .wheel-wrap {
-    width: min(100%, 48vh, calc(580 * var(--ui-unit)));
-  }
-  .rwheel.rrelic .wheel-wrap {
-    width: min(93%, 52vh, var(--wheel-max));
-  }
-  .rrelic #results .jrcard {
-    min-height: min(43vh, calc(470 * var(--ui-unit)));
-  }
-  .rrelic .sticky-cta .btn {
-    font-size: var(--fs-2xl);
-  }
-  .rmap {
-    gap: var(--gap) var(--gap-lg);
-  }
-  .rmap-foe, .rmap > .sticky-cta {
-    width: min(100%, calc(480 * var(--ui-unit)));
-  }
   .screen.battle.rb-desk {
     gap: var(--gap) var(--gap-lg);
     grid-template-columns: minmax(0, .83fr) minmax(0, 1.65fr) minmax(0, 1fr);
@@ -176,32 +110,28 @@
     height: auto;
     aspect-ratio: 1;
   }
-  .rend {
-    max-width: calc(1400 * var(--ui-unit));
-    gap: var(--gap) var(--gap-lg);
-  }
-  body:has(main > .jrboss:not(.jboss)) main {
+  body:has(main > .jrboss:not(.jboss, .rchest)) main {
     display: grid;
     align-items: safe center;
     max-width: var(--shell-max);
     padding: var(--sp-5);
   }
-  .screen.jrboss:not(.jboss) {
+  .screen.jrboss:not(.jboss, .rchest) {
     max-width: calc(1240 * var(--ui-unit));
     gap: var(--gap-lg);
     padding-block: var(--sp-6);
   }
-  .jrboss:not(.jboss) .jrboss-row {
+  .jrboss:not(.jboss, .rchest) .jrboss-row {
     gap: var(--gap-lg);
   }
-  .jrboss:not(.jboss) .jrboss-opt {
+  .jrboss:not(.jboss, .rchest) .jrboss-opt {
     padding: var(--sp-6) var(--sp-4);
   }
-  .jrboss:not(.jboss) .jrslot.huge {
+  .jrboss:not(.jboss, .rchest) .jrslot.huge {
     width: calc(96 * var(--ui-unit));
     height: calc(96 * var(--ui-unit));
   }
-  .jrboss:not(.jboss) .jrslot.huge .ico {
+  .jrboss:not(.jboss, .rchest) .jrslot.huge .ico {
     width: calc(66 * var(--ui-unit));
     height: calc(66 * var(--ui-unit));
   }
@@ -245,12 +175,6 @@
   .jbattle {
     gap: var(--gap) var(--gap-lg);
     padding: var(--sp-3);
-  }
-  .jbattle .jb-head {
-    font-size: var(--fs-5xl);
-  }
-  .jbattle .jb-head [data-round] {
-    font-size: var(--fs-xl);
   }
   .jbattle :is(.jb-left, .jb-right),
   .jbattle .jb-right .jb-menu {

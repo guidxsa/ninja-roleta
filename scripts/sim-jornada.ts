@@ -1,13 +1,14 @@
-// Simulação da História da Jornada: um bot joga N runs por dificuldade e mostra onde elas param.
+// Simulação da Jornada: um bot joga N runs por caminho (Aventureiro e Ninja Experiente) e mostra onde elas param.
 // Uso: `npm run sim:jornada -- [runs] [seed] [ciclos]`. Com `ciclos` > 0, os vencedores do Caminho Ninja seguem no modo
 // infinito até cair (no máximo esse número de ciclos) e sai a curva de sobrevivência por ciclo. O bot do protagonista
 // (fase 2b, src/sim/jornadaBot.ts) segue um plano de talentos, escolhe a ação por valor esperado e compra kits; ainda
 // joga pior que um humano. Os números vão para o usuário decidir; nada é ajustado sozinho.
 // `--ramos` (v0.71.0): só a História, uma build focada por ramo da árvore do Naruto (e por par de ramos vizinhos, as
-// combinações), no Médio e no Difícil. A build segue o plano com esse ramo como principal (e o par como vizinho) e
+// combinações), nos dois caminhos. A build segue o plano com esse ramo como principal (e o par como vizinho) e
 // monta o moveset com as técnicas dele; sai a vitória de cada uma, a diferença entre a melhor e a pior e os talentos
 // mais comprados.
 import { chooseAiAction, chooseAiActive } from '../src/core/jornada/ai';
+import { ELEMENTS } from '../src/data/elements';
 import { awaitingPlayer, current, downed, openBattle, playerAct, startBattle, useFree, useItem } from '../src/core/jornada/battle';
 import { auditJornadaFight, relicCategory, Tally, type FightAudit } from '../src/sim/audit';
 import { eventOptions } from '../src/core/jornada/events';
@@ -20,6 +21,7 @@ import {
   chooseNode,
   choosingNode,
   newGenericRun,
+  newRandomGenericRun,
   nodeChoices,
   buyTalent,
   heroMovable,
@@ -79,7 +81,7 @@ const OLD_SHOP = OLD_BOT || process.argv.includes('--sem-kits');
 const RUNS = Number(ARGS[0] ?? 300);
 const SEED = Number(ARGS[1] ?? 1);
 const CYCLES = Number(ARGS[2] ?? 0);
-const DIFFS: Difficulty[] = ['easy', 'normal', 'hard', 'hardcore'];
+const DIFFS: Difficulty[] = ['adventurer', 'expert'];
 const unlocked = new Set<string>();
 
 // `--auditoria` (docs/balanceamento/benchmark.md): indicadores por estágio, sem mudar o jogo nem o rng.
@@ -279,28 +281,47 @@ function pickNode(run: JRun, rng: Rng): string {
 let patch: ((run: JRun) => JRun) | null = null;
 
 function newModeRun(seed: number, difficulty: Difficulty, mode: Mode): JRun {
-  const cls = mode === 'generic:prodigy' ? 'common' : mode.split(':')[1]!;
+  // `--aleatoria`: `generic:aleatoria` (card Classe aleatória), `generic:<classe>+sorteio` (a classe com a relíquia do
+  // sorteio) e `generic:common-sem` (o Comum de elemento sorteado sem a relíquia). `generic:common-escolha`: o Comum com o
+  // elemento escolhido no cardápio (um por seed, sem a relíquia), como no Aventureiro.
+  if (mode === 'generic:aleatoria') return patchRun(newRandomGenericRun(seed, difficulty, data, UNLOCKED));
+  if (mode === 'generic:common-escolha') return patchRun(newGenericRun(seed, difficulty, 'common', data, UNLOCKED, null, ELEMENTS[seed % ELEMENTS.length]!));
+  const [base, extra] = mode.split('+') as [string, string | undefined];
+  const cls = base === 'generic:prodigy' || base === 'generic:common-sem' ? 'common' : base.split(':')[1]!;
   // O Comum sorteia o elemento (e ganha a relíquia do sorteio); o prodígio é escolhido direto (sem elemento).
-  const run = mode === 'canon' ? newRun(seed, difficulty, data) : newGenericRun(seed, difficulty, cls, data, UNLOCKED, null, mode === 'generic:prodigy' ? null : 'random');
-  return patch ? patch(run) : run;
+  let run = base === 'canon' ? newRun(seed, difficulty, data) : newGenericRun(seed, difficulty, cls, data, UNLOCKED, null, base === 'generic:prodigy' ? null : 'random', extra === 'sorteio');
+  if (base === 'generic:common-sem') run = { ...run, relics: run.relics.filter((id) => data.relics.find((r) => r.id === id)?.tier === 'starter') };
+  return patchRun(run);
 }
 
-/** Vitória (%) de `runs` runs de um modo e dificuldade, com o remendo de agora. */
+const patchRun = (run: JRun): JRun => (patch ? patch(run) : run);
+
+/** Vitória (%) de `runs` runs de um modo e caminho, com o remendo de agora. */
 function winRate(mode: Mode, d: Difficulty, runs: number): number {
   let wins = 0;
   for (let i = 0; i < runs; i++) if (play(SEED * 100003 + i, d, mode).run.status === 'victory') wins++;
   return (wins / runs) * 100;
 }
 
+// `--aleatoria` (docs/balanceamento/benchmark.md): o card Classe aleatória da Campanha e cada classe com e sem a
+// relíquia do sorteio, nos dois caminhos. Não entra na guarda da meta (`check:meta` mede os grupos padrão).
+if (process.argv.includes('--aleatoria')) {
+  const modes = ['generic:common', 'generic:common-sem', 'generic:uchiha', 'generic:uchiha+sorteio', 'generic:hyuuga', 'generic:hyuuga+sorteio', 'generic:aleatoria'];
+  console.log(`Classe aleatória · ${RUNS} runs · seed ${SEED} · vitória (%)`);
+  console.log(`modo | ${DIFFS.join(' | ')}`);
+  for (const m of modes) console.log(`${m} | ${DIFFS.map((d) => winRate(m, d, RUNS).toFixed(1)).join(' | ')}`);
+  process.exit(0);
+}
+
 // `--reliquias` (docs/balanceamento/benchmark.md): valor marginal de cada relíquia (a vitória com ela desde o começo,
-// menos a linha de base) na História e no Comum, e quanto cada classe depende da inicial. No Difícil: no Médio a
-// vitória fica perto do teto e o efeito some. As mesmas seeds em todas as medidas (comparação pareada).
+// menos a linha de base) na História e no Comum, e quanto cada classe depende da inicial. No Ninja Experiente: no
+// Aventureiro a vitória fica perto do teto e o efeito some. As mesmas seeds em todas as medidas (comparação pareada).
 if (process.argv.includes('--reliquias')) {
-  const d: Difficulty = 'hard';
+  const d: Difficulty = 'expert';
   const modes = ['canon', 'generic:common'];
   patch = null;
   const base = modes.map((m) => winRate(m, d, RUNS));
-  console.log(`Valor marginal das relíquias · Difícil · ${RUNS} runs · linha de base: História ${base[0]!.toFixed(1)}% · Comum ${base[1]!.toFixed(1)}%`);
+  console.log(`Valor marginal das relíquias · Ninja Experiente · ${RUNS} runs · linha de base: História ${base[0]!.toFixed(1)}% · Comum ${base[1]!.toFixed(1)}%`);
   console.log('relíquia | classificação | categoria | História Δ | Comum Δ | média Δ');
   // `--so=id1,id2`: só essas relíquias (e sem a parte das iniciais).
   const only = process.argv.find((a) => a.startsWith('--so='))?.slice(5).split(',');
@@ -320,11 +341,11 @@ function starterOf(run: JRun): { starter?: string; evo?: string } {
   return { starter, evo: data.relics.find((r) => r.evolves === starter)?.id };
 }
 
-/** Vitória de cada classe sem a inicial, com ela e com a evolução desde o começo (Médio e Difícil). */
+/** Vitória de cada classe sem a inicial, com ela e com a evolução desde o começo (nos dois caminhos). */
 function starterAudit(): void {
   console.log(`\nRelíquias iniciais · ${RUNS} runs (vitória: sem a inicial · com a inicial · com a evolução desde o começo)`);
   for (const mode of ['generic:common', 'generic:prodigy', 'generic:uchiha', 'generic:hyuuga']) {
-    for (const diff of ['normal', 'hard'] as Difficulty[]) {
+    for (const diff of DIFFS) {
       patch = null;
       const withIt = winRate(mode, diff, RUNS);
       patch = (run) => ({ ...run, relics: run.relics.filter((id) => id !== starterOf(run).starter) });
@@ -445,7 +466,7 @@ if (BRANCHES) {
   const solo = process.argv.includes('--so-ramos');
   const only = process.argv.find((a) => a.startsWith('--ramo='))?.slice(7);
   const builds: { name: string; focus: string[] }[] = [{ name: OLD_TALENTS ? 'padrão (mais barato)' : 'padrão (plano)', focus: [] }, ...branches.map((b) => ({ name: b, focus: [b] })), ...(solo ? [] : pairs.map((p) => ({ name: p.join('+'), focus: p })))].filter((b) => !only || b.name === only);
-  const diffs: Difficulty[] = ['normal', 'hard'];
+  const diffs: Difficulty[] = DIFFS;
   const table: { name: string; pct: number[] }[] = [];
   for (const build of builds) {
     focus = build.focus;
@@ -464,7 +485,7 @@ if (BRANCHES) {
     table.push({ name: build.name, pct });
     const top = [...bought.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([id, n]) => `${id} ${Math.round((n / (RUNS * diffs.length)) * 100)}%`);
     const where = [...falls.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, n]) => `${k} ${n}`);
-    console.log(`${build.name.padEnd(22)} Médio ${String(pct[0]).padStart(5)}% · Difícil ${String(pct[1]).padStart(5)}% · cai em: ${where.join(', ')}`);
+    console.log(`${build.name.padEnd(22)} Aventureiro ${String(pct[0]).padStart(5)}% · Ninja Experiente ${String(pct[1]).padStart(5)}% · cai em: ${where.join(', ')}`);
     if (process.argv.includes('--talentos')) console.log(`${''.padEnd(22)} ${top.join(' · ')}`);
   }
   for (const [i, d] of diffs.entries()) {
@@ -474,13 +495,20 @@ if (BRANCHES) {
   process.exit(0);
 }
 
-// `--modo=canon` (ou generic:common...) mede só esse modo; `--dif=normal,hard` só essas dificuldades.
+// `--modo=canon` (ou generic:common...) mede só esse grupo; `--dif=adventurer` só esse caminho.
 const ONLY_MODE = process.argv.find((a) => a.startsWith('--modo='))?.slice(7);
 const ONLY_DIFF = process.argv.find((a) => a.startsWith('--dif='))?.slice(6).split(',');
-// `--json`: no fim, uma linha META_JSON com a vitória por modo e dificuldade (scripts/check-meta.ts).
+// `--json`: no fim, uma linha META_JSON com a vitória por grupo e caminho (scripts/check-meta.ts).
+// Cada grupo nos caminhos em que ele existe (docs/decisoes.md, item 53): a História só no Aventureiro; cada classe
+// escolhida no cardápio (sem a relíquia) no Aventureiro e sorteada pela Classe aleatória (com a relíquia) no Ninja
+// Experiente.
 const metaRows: { grupo: string; dif: Difficulty; vitoria: number }[] = [];
-for (const mode of ['canon', 'generic:common', 'generic:prodigy', 'generic:uchiha', 'generic:hyuuga'].filter((m) => !ONLY_MODE || m === ONLY_MODE)) for (const d of DIFFS.filter((x) => !ONLY_DIFF || ONLY_DIFF.includes(x))) {
-  cell = `${mode}|${d}|`;
+const groupPaths = (group: string): Difficulty[] => (group === 'canon' ? ['adventurer'] : DIFFS);
+const simMode = (group: string, d: Difficulty): Mode =>
+  group === 'canon' ? group : d === 'expert' ? `${group}+sorteio` : group === 'generic:common' ? 'generic:common-escolha' : group;
+for (const group of ['canon', 'generic:common', 'generic:prodigy', 'generic:uchiha', 'generic:hyuuga'].filter((m) => !ONLY_MODE || m === ONLY_MODE)) for (const d of groupPaths(group).filter((x) => !ONLY_DIFF || ONLY_DIFF.includes(x))) {
+  const mode = simMode(group, d);
+  cell = `${group}|${d}|`;
   const stops = new Map<string, number>();
   let wins = 0;
   let levels = 0;
@@ -498,14 +526,14 @@ for (const mode of ['canon', 'generic:common', 'generic:prodigy', 'generic:uchih
       infiniteLevels += inf.level;
     }
   }
-  metaRows.push({ grupo: mode, dif: d, vitoria: wins / RUNS });
+  metaRows.push({ grupo: group, dif: d, vitoria: wins / RUNS });
   const top = [...stops.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, n]) => `${k} ${Math.round((n / RUNS) * 100)}%`);
-  console.log(`${mode.padEnd(15)} ${d.padEnd(8)} vitória ${Math.round((wins / RUNS) * 100)}% · nível médio ${(levels / RUNS).toFixed(1)} · ${top.join(' · ')}`);
-  if (AUDIT) printAudit(cell, RUNS, mode === 'canon' ? data.stages.length : data.generic.stages.length);
+  console.log(`${group.padEnd(15)} ${d.padEnd(10)} vitória ${Math.round((wins / RUNS) * 100)}% · nível médio ${(levels / RUNS).toFixed(1)} · ${top.join(' · ')}`);
+  if (AUDIT) printAudit(cell, RUNS, group === 'canon' ? data.stages.length : data.generic.stages.length);
   if (CYCLES > 0 && curve.some((n) => n > 0)) {
     const avg = curve.reduce((a, n) => a + n, 0) / RUNS;
     const pts = curve.map((n, k) => `C${k + 1} ${Math.round((n / RUNS) * 100)}%`).join(' · ');
-    console.log(`${''.padEnd(15)} ${''.padEnd(8)} infinito: ${pts} · ciclos vencidos (média) ${avg.toFixed(2)} · nível final ${(infiniteLevels / RUNS).toFixed(1)}`);
+    console.log(`${''.padEnd(15)} ${''.padEnd(10)} infinito: ${pts} · ciclos vencidos (média) ${avg.toFixed(2)} · nível final ${(infiniteLevels / RUNS).toFixed(1)}`);
   }
 }
 if (process.argv.includes('--json')) console.log(`META_JSON ${JSON.stringify(metaRows)}`);

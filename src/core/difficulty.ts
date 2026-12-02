@@ -6,15 +6,14 @@ export type Difficulty = keyof GameData['balance']['difficulty']['multipliers'];
 const scale = (n: number, mult: number) => Math.max(1, Math.floor(n * mult));
 
 /**
- * Aplica o modificador de força da dificuldade ao vilão: HP, dano base e barreira das técnicas (inclusive as
- * da forma de monstro), ataques e resistências. Speed, chakra, crítico e XP ficam iguais. No hardcore, a
- * passiva do vilão vira a versão hardcore (`hardcorePassive`), quando ele tem uma. O limite de ressurreições do
- * Orochimaru (`revivesByDifficulty`) vira `maxRevives` da dificuldade.
+ * Aplica o modificador de força do caminho ao vilão: HP, dano base e barreira das técnicas (inclusive as da forma de
+ * monstro), ataques e resistências. Speed, chakra, crítico e XP ficam iguais. O limite de ressurreições do Orochimaru
+ * (`revivesByDifficulty`) vira `maxRevives` do caminho. A passiva cruel (`cruelPassive`) não entra em nenhum caminho.
  */
 export function scaleVillain(def: VillainDef, difficulty: Difficulty, data: GameData): VillainDef {
   const mult = data.balance.difficulty.multipliers[difficulty];
-  let passive = difficulty === 'hardcore' ? (def.hardcorePassive ?? def.passive) : def.passive;
-  if (passive?.kind === 'insane' && passive.revivesByDifficulty && difficulty !== 'hardcore') {
+  let passive = def.passive;
+  if (passive?.kind === 'insane' && passive.revivesByDifficulty) {
     passive = { ...passive, maxRevives: passive.revivesByDifficulty[difficulty] };
   }
   if (mult === 1 && passive === def.passive) return def;

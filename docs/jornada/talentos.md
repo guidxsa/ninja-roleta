@@ -51,11 +51,7 @@ Implementada na v0.44.0. Quando não sobra nada para aprender nem subir na árvo
 
 ## Na tela
 
-- Tela cheia com o **tema da classe**: cor, padrão de fundo e brasão (Naruto: laranja e espiral; Comum: folha, na cor do elemento sorteado; prodígio: verde e vermelho com faixas; Uchiha: vermelho e preto com tomoe; Hyuuga: lavanda com hexagrama). Tudo também no tema claro.
-- Cada talento é um selo em losango; os traços entre eles acendem na cor da classe quando aprendidos. Quem dá para aprender pulsa; o caminho fechado fica tracejado e riscado. Talentos com níveis mostram marcas de nível embaixo.
-- **Celular**: um ramo por vez, em abas (com a marca de quem tem algo para comprar). **PC**: todos os ramos lado a lado.
-- Tocar seleciona: o cartão de baixo mostra o efeito, o nível e o botão **Aprender** ou **Subir para o nível N**. Aprender tem um carimbo no selo e a tinta correndo pelo traço; o contador de pontos afunda, o nível novo pinga como tinta, o caminho recusado da bifurcação é riscado e, no talento final, o kanji do ramo acende atrás do selo ([visual.md](../visual.md#movimento)).
-- **Combinações**: aparecem no pé dos dois ramos que ligam, com selo redondo, linha tracejada e o nome do ramo parceiro; o cartão diz de quais ramos é e o que falta aprender.
+Como a árvore se vê (tema da classe, selos, ramos em abas, combinações e o movimento ao aprender) está no contrato visual da [árvore de talentos](../visual/componentes/arvore-talentos.md).
 
 ## Naruto
 
@@ -143,7 +139,7 @@ No código: `requiresAll` no nó (`src/core/jornada/talents.ts`); as regras dos 
 | Hyuuga | 64 Palmas | 2 (+2) | +25% de dano |
 | Hyuuga | Palma do Vácuo | 3 (+1 cada) | +20% de dano |
 
-## Comum (Caminho Ninja)
+## Comum (Campanha)
 
 Refeita na v0.84.0, no molde do Naruto: o ninja que faz de tudo. Desde a v0.93.0 se compra pelo [rascunho](#rascunho), com um núcleo por ramo. **Seis ramos em anel**, cada um com raiz, **bifurcação**, junção, um nó a mais e um **talento final** que muda uma regra; **seis combinações** ligam ramos vizinhos e **três assinaturas** premiam combos fortes. Um ramo custa 10 pontos; a árvore toda, uns 80, e uma run rende ~18: dá para fechar um ramo e meio, ou montar um combo. O ramo Elemento ensina as técnicas do elemento sorteado ([classes.md](classes.md#elemento-escolher-ou-sortear)).
 
@@ -213,9 +209,9 @@ As combinações (2 pontos) pedem a junção dos dois ramos vizinhos, em anel. A
 
 No código: os talentos finais e as assinaturas usam campos de `FighterMods` (`typePen`, `cloneEnemyAccuracy`, `taijutsuExtraHits`, `taijutsuHitsPerClone`, `comboStepPct`, `taijutsuHitChakra`, `cloneStrikePct`, `stunnedSplashPct`, `surviveHealPct`, `surviveTeamHealPct`), com testes em `tests/balanceamento.test.ts`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=commonNinja`.
 
-## Prodígio (Caminho Ninja)
+## Prodígio (Campanha)
 
-Refeita na v0.85.0, no molde do Comum. O prodígio é um personagem genérico: os nomes não citam personagens da obra (as técnicas do kit, Lótus, Furacão da Folha e Punho Bêbado, são as mesmas do Roleta). **Seis ramos em anel**, bifurcação e talento final em cada, **seis combinações** e **três assinaturas**. Começa com o Portão da Abertura; Portão da Vida libera até o 3º portão e a Lótus Oculta até o 5º.
+Refeita na v0.85.0, no molde do Comum. O prodígio é um personagem genérico: os nomes não citam personagens da obra (as técnicas do kit, Lótus, Furacão da Folha e Punho Bêbado, são as mesmas do Arcade). **Seis ramos em anel**, bifurcação e talento final em cada, **seis combinações** e **três assinaturas**. Começa com o Portão da Abertura; Portão da Vida libera até o 3º portão e a Lótus Oculta até o 5º.
 
 | Ramo | Estilo | Bifurcação | Talento final (a regra que muda) |
 |---|---|---|---|
@@ -281,7 +277,7 @@ Refeita na v0.85.0, no molde do Comum. O prodígio é um personagem genérico: o
 
 No código: `gateOpenDiscount`, `gateAutoUp`, `critMultBonus`, `critChakra`, `techExtraHits`, `openingCrit`, `counterChance`/`counterDamage`, `duelDamageMult`/`duelAccuracy`, `healthyTargetMult`, `fallenRally` e `hpCostFreeAtGate` em `FighterMods`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=prodigy`.
 
-## Uchiha (Caminho Ninja)
+## Uchiha (Campanha)
 
 Refeita na v0.86.0, no molde do Comum: um ninja genérico do clã. **Seis ramos em anel**, bifurcação e talento final em cada, **seis combinações** e **três assinaturas**. O ramo do Sasuke (easter egg da conta) e o ramo Raio (Chidori) saíram: o Sasuke vai ganhar a própria História.
 
@@ -349,9 +345,9 @@ Refeita na v0.86.0, no molde do Comum: um ninja genérico do clã. **Seis ramos 
 
 No código: `readNullChance`/`readCounterDamage`, `burnMult`, `genjutsuStunChance`, `illusionSureHit`, `techSplash`, `vengeanceMult`/`vengeanceAccuracy` e `burningDamageMult` em `FighterMods`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=uchihaNinja`.
 
-## Hyuuga (Caminho Ninja)
+## Hyuuga (Campanha)
 
-Reformulado na v0.87.0, no molde do Comum: um ninja genérico do clã. **Seis ramos**, bifurcação e talento final em cada, **sete combinações** e **três assinaturas**. **Casa principal e Casa secundária se excluem pela raiz**: o Hyuuga nasce numa só, então cada run usa cinco ramos (cinco das sete combinações). A Palma do Vácuo, pendente desde o Roleta, fica na bifurcação dos Oito Trigramas.
+Reformulado na v0.87.0, no molde do Comum: um ninja genérico do clã. **Seis ramos**, bifurcação e talento final em cada, **sete combinações** e **três assinaturas**. **Casa principal e Casa secundária se excluem pela raiz**: o Hyuuga nasce numa só, então cada run usa cinco ramos (cinco das sete combinações). A Palma do Vácuo, pendente desde o Arcade, fica na bifurcação dos Oito Trigramas.
 
 | Ramo | Estilo | Bifurcação | Talento final (a regra que muda) |
 |---|---|---|---|

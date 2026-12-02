@@ -42,7 +42,11 @@
 .bingo-sheet[data-tier="boss"] { border: 2px solid var(--accent-deep); }
 .bingo-sheet[data-tier="boss"]::before { inset: 5px; border: 3px solid var(--accent); }
 .bingo-sheet .muted, .bingo-sheet small { color: var(--paper-muted); }
-.sheet-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); }
+.sheet-head {
+  position: sticky; inset-block-start: var(--sheet-safe-top, 0px); z-index: 1;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3);
+  padding-block: var(--sp-1); background: var(--grain-dark), var(--paper);
+}
 .sheet-face .portrait { width: 96px; height: 96px; border: 2px solid var(--paper-ink); box-shadow: 3px 3px 0 color-mix(in srgb, var(--paper-ink) 45%, transparent); }
 .sheet-title { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); min-width: 0; }
 .sheet-title small { font: 700 var(--fs-xs)/1.2 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; }
@@ -53,8 +57,16 @@
 .sheet-title h2:focus { outline: none; }
 .sheet-tier { color: var(--paper-ink); border-color: color-mix(in srgb, var(--paper-ink) 45%, transparent); }
 .bingo-sheet[data-tier="elite"] .sheet-tier { color: var(--paper-ink); border-color: var(--gold-deep); background: color-mix(in srgb, var(--gold) 30%, transparent); }
-.bingo-sheet[data-tier="boss"] .sheet-tier { color: var(--accent-deep); border-color: var(--accent); }
-.sheet-close { align-self: start; min-width: 44px; min-height: 44px; }
+.bingo-sheet[data-tier="boss"] .sheet-tier {
+  color: var(--accent-deep); border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+.bingo-sheet .sheet-close {
+  align-self: start; min-width: max(44px, var(--tap)); min-height: max(44px, var(--tap));
+  border-color: var(--shinobi-edge); background: transparent; color: var(--paper-ink);
+}
+.bingo-sheet .sheet-close:hover:not(:disabled) { background: var(--paper-2); color: var(--paper-ink); }
+.bingo-sheet .sheet-close:focus-visible { outline-color: var(--primary-deep); }
 .sheet-wanted {
   position: absolute; left: 58px; top: 58px; display: grid; place-items: center; width: 52px; height: 52px; background: color-mix(in srgb, var(--paper) 55%, transparent);
   color: var(--accent); border: 3px solid currentColor; transform: rotate(-12deg); opacity: .85; pointer-events: none;
@@ -68,35 +80,57 @@
   border-bottom: 1px solid color-mix(in srgb, var(--paper-ink) 18%, transparent); cursor: help;
 }
 .sheet-techs li .ico { flex: none; width: 18px; height: 18px; }
-.sheet-techs li span { flex: 1; }
+.sheet-techs li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .sheet-techs li b { font: 700 var(--fs-md)/1 var(--font-hud); }
 .sheet-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); margin: 0; }
 .sheet-stats div { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-1); border: 1px solid color-mix(in srgb, var(--paper-ink) 22%, transparent); }
-.sheet-stats dt { font: 700 var(--fs-xs)/1.2 var(--font-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--paper-muted); text-align: center; }
+.sheet-stats dt { font: 700 var(--fs-xs)/1.2 var(--font-hud); letter-spacing: .06em; text-transform: uppercase; color: var(--paper-muted); text-align: center; overflow-wrap: anywhere; }
 .sheet-stats dd { margin: 0; font: 700 var(--fs-xl)/1 var(--font-hud); }
 .sheet-element { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
-.sheet-passive .chip { color: var(--paper-ink); }
+.sheet-element .chip, .sheet-passive .chip { color: var(--paper-ink); }
 .sheet-passive p { margin: 0; }
 .sheet-record { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; font: var(--fs-sm)/1.4 var(--font-hud); }
 
 /* Celular e tablet: a ficha cobre a tela, com rolagem própria. */
 .bingo-overlay {
-  position: fixed; inset: 0; z-index: 60; overflow-y: auto; background: color-mix(in srgb, var(--ink) 78%, transparent);
-  padding: max(var(--sp-3), env(safe-area-inset-top)) var(--sp-3) max(var(--sp-3), env(safe-area-inset-bottom));
+  position: fixed; inset: 0; z-index: 60; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--grain-dark), var(--paper);
+  --sheet-safe-top: env(safe-area-inset-top, 0px);
 }
 .bingo-overlay:focus { outline: none; }
-.bingo-overlay .bingo-sheet { max-width: 560px; min-height: 100%; margin: 0 auto; }
+.bingo-overlay .bingo-sheet {
+  max-width: 560px; min-height: 100%; margin: 0 auto;
+  padding: max(var(--sp-4), var(--sheet-safe-top))
+    max(var(--sp-4), env(safe-area-inset-right))
+    max(var(--sp-5), env(safe-area-inset-bottom))
+    max(var(--sp-4), env(safe-area-inset-left));
+}
 @media (max-width: 479px) {
-  .bingo-overlay { padding: 0; }
   .sheet-face .portrait { width: 76px; height: 76px; }
   .sheet-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sheet-wanted { left: 44px; top: 44px; width: 44px; height: 44px; }
   .sheet-wanted .kanji { font-size: var(--fs-xl); }
 }
 
-/* Desktop: lista e ficha lado a lado; a ficha acompanha a rolagem. */
-@media (min-width: 1024px) {
-  .bingo-book:has(.bingo-panel:not([hidden])) { grid-template-columns: minmax(0, 1fr) minmax(360px, 440px); }
-  .bingo-panel { position: sticky; top: var(--sp-4); max-height: calc(100vh - 2 * var(--sp-4)); overflow-y: auto; }
-  .bingo-panel[hidden] { display: none; }
+/* Desktop: o livro recebe a altura que sobra na janela; cada coluna rola por conta própria. */
+@media (min-width: 1024px) and (min-height: 431px) {
+  .registry .profile-body:has(> .bingo-book) { overflow: hidden; }
+  .registry .bingo-book { flex: 1; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .registry .bingo-book:has(> .bingo-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, clamp(380px, 46%, calc(480 * var(--ui-unit))));
+    gap: var(--sp-4);
+  }
+  .registry .bingo-lists, .registry .bingo-panel {
+    min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+  }
+  .registry .bingo-lists { padding-inline-end: var(--sp-2); }
+  .registry .bingo-panel { background: var(--paper); scrollbar-color: var(--shinobi-edge) var(--paper-2); }
+  .registry .bingo-panel .bingo-sheet { min-height: 100%; }
+}
+@media (min-width: 1024px) and (max-height: 430px) {
+  .registry .bingo-book:has(> .bingo-panel:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 46%);
+  }
+  .registry .bingo-panel { grid-column: 2; grid-row: 1; }
 }

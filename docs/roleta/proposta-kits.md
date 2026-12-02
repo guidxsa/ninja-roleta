@@ -1,4 +1,4 @@
-# Proposta: Roleta rápido e explosivo (aprovada e feita na v0.92.0)
+# Proposta: Arcade rápido e explosivo (aprovada e feita na v0.92.0)
 
 Item 40 de [decisoes.md](../decisoes.md). Aprovada pelo usuário em 17/11/2026 e implementada na v0.92.0; os números finais, calibrados pela simulação, estão em [combate.md](combate.md#kits). Este arquivo fica como registro da ficha. Os números são o ponto de partida: os finais saem da simulação, com a meta 90/65/40/15 por origem (±5) e 3 a 6 rodadas por luta (6 a 8 no chefe).
 
@@ -7,7 +7,7 @@ Item 40 de [decisoes.md](../decisoes.md). Aprovada pelo usuário em 17/11/2026 e
 - **Uma passiva por origem**, que evolui nos níveis 4 e 7 e faz sozinha o que as ativas faziam. A dica descreve o efeito em palavras, sem a conta.
 - **2 ou 3 técnicas-chave** (sem contar o Taijutsu básico), que sobem sozinhas com o nível.
 - **Turno de um toque**: técnica, Defender, Concentrar, mais o item da bolsa (que não gasta a vez). Não existe mais botão de ativa.
-- **Saem do Roleta**: as ativas, os clones e as barreiras (ficam na Jornada e no código, com testes). O Jinchuuriki continua: o Manto já é automático.
+- **Saem do Arcade**: as ativas, os clones e as barreiras (ficam na Jornada e no código, com testes). O Jinchuuriki continua: o Manto já é automático.
 - **Prodígio sem natureza**: nada de chip, roleta ou dica de natureza.
 
 ## Kits
@@ -52,10 +52,10 @@ Só 2 raridades vizinhas em cada roleta:
 | Chunin | — | 65 | 35 |
 | Jounin | — | 35 | 65 |
 
-No infinito, cada ciclo passa 10 pontos da Incomum para a Rara (Genin: da Comum para a Incomum), sem abrir uma terceira raridade. Raridade esgotada cai para a vizinha. O baú do chefe segue igual. A medida das relíquias do Roleta é refeita junto (item 42).
+No infinito, cada ciclo passa 10 pontos da Incomum para a Rara (Genin: da Comum para a Incomum), sem abrir uma terceira raridade. Raridade esgotada cai para a vizinha. O baú do chefe segue igual. A medida das relíquias do Arcade é refeita junto (item 42).
 
 ## Para decidir
 
-1. Tirar clones e barreiras do Roleta (proposta: sim, ficam na Jornada).
+1. Tirar clones e barreiras do Arcade (proposta: sim, ficam na Jornada).
 2. Os kits acima, origem por origem.
 3. Os dois eventos novos.

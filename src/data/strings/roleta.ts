@@ -131,6 +131,30 @@ export const roletaPtBR = {
     stunGuard: { name: 'Firme', desc: 'Acabou de sair de um atordoamento: não pode ser atordoado de novo até agir uma vez.' },
   } as Record<string, { name: string; desc: string }>,
 
+  /** Lobby do Arcade (docs/roleta/run.md, "Dificuldade e histórico"): a tela entre o Portão e as roletas de origem. */
+  lobby: {
+    logo: 'Arcade',
+    spin: 'Girar',
+    statsTitle: 'Desempenho',
+    runsLabel: 'Runs',
+    winsLabel: 'Vitórias',
+    bestCycleLabel: 'Melhor ciclo',
+    originsLabel: 'Origens vencidas',
+    originsValue: (won: number, total: number) => `${won}/${total}`,
+    lastTitle: 'Últimas runs',
+    lastEmpty: 'Suas runs aparecem aqui depois do primeiro giro.',
+    seeHistory: 'Ver histórico',
+    achTitle: 'Conquistas do Arcade',
+    achEmpty: 'Suas conquistas do Arcade aparecem aqui.',
+    seeAchievements: 'Ver todas',
+    chosenDifficulty: 'Caminho da run',
+    spinCard: { name: 'Aventureiro', desc: 'Sorteie seu clã e kit. Enfrente 2 genin, 2 chunin, 1 jounin e o chefe.' },
+    cycleCard: { name: 'Ninja Experiente', desc: 'Seis lutas com adversários mais fortes.' },
+    expertLocked: 'Vença o Arcade como Aventureiro para liberar.',
+    pathRecord: (runs: number, wins: number, best: number | null) =>
+      `${runs} ${runs === 1 ? 'run' : 'runs'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}${best !== null ? ` · ciclo ${best}` : ''}`,
+  },
+
   run: {
     title: 'Ciclo',
     cycle: (n: number) => `Ciclo ${n}`,
@@ -140,7 +164,6 @@ export const roletaPtBR = {
     fightLabel: (cycle: number, cat: string, name: string) => `${cycle > 1 ? `Ciclo ${cycle} · ` : ''}${cat} · ${name}`,
     go: (name: string) => `Lutar: ${name}`,
     chestTitle: 'Baú do chefe',
-    chestPick: 'Toque numa relíquia para escolher.',
     chestTake: (name: string) => `Pegar: ${name}`,
     /** Botão antes da escolha: só a ação; a instrução fica no texto acima (botão não leva instrução). */
     chestTakeIdle: 'Pegar',
@@ -161,10 +184,11 @@ export const roletaPtBR = {
     cycleWon: (n: number) => `Ciclo ${n} vencido!`,
     cycleWonText: 'O chefe caiu: HP e chakra cheios. O próximo ciclo começa com os vilões mais fortes.',
     infiniteOver: 'Fim do modo infinito',
-    infiniteHardcoreOnly: 'O modo infinito (ciclos seguintes) é só no Hardcore.',
+    infiniteExpertOnly: 'O modo infinito (ciclos seguintes) é só no Ninja Experiente.',
     relicRewardTitle: 'Relíquia da vitória',
     reached: (cycle: number, fights: number) => `Ciclo ${cycle} · ${fights} ${fights === 1 ? 'luta vencida' : 'lutas vencidas'}`,
     record: 'Recorde!',
+    continueAsk: 'A vitória já é sua. Quer continuar no modo infinito? A cada ciclo os vilões ficam mais fortes, e o recorde é o ciclo mais longe.',
     best: (cycle: number, fights: number) => `Recorde: ciclo ${cycle} · ${fights} lutas`,
     relicsTitle: 'Relíquias',
     eventRow: 'Evento',

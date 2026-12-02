@@ -1,0 +1,61 @@
+/* Tira de papel da Jornada, da mesma família da legenda da trilha. */
+.chapter-banner,
+.jbattle .jb-head {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  color: var(--paper-ink);
+}
+.chapter-banner::before,
+.jbattle .jb-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--grain-dark), var(--paper);
+  clip-path: var(--shinobi-cut);
+}
+.jtitle-seal { --s: var(--sp-6); }
+.jtitle-seal .ico { width: var(--fs-xl); height: var(--fs-xl); }
+.jtitle-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: 700 var(--fs-2xl) / 1.2 var(--font-hand);
+}
+.jbattle .jb-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.jb-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-width: 0;
+}
+.jb-kind {
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--gold-deep);
+  color: var(--sh-tinta-4);
+  font: 700 var(--fs-xs) / 1.4 var(--font-hud);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.jb-k-boss .jb-kind { border-color: var(--accent-deep); color: var(--accent-deep); }
+.jbattle .jb-head [data-round] {
+  padding: var(--sp-1) var(--sp-2);
+  border-inline-start: 1px solid var(--paper-muted);
+  color: var(--paper-muted);
+  font: 700 var(--fs-sm) / 1.2 var(--font-hud);
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .chapter-banner, .jbattle .jb-head { gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); }
+  .jtitle-name { font-size: var(--fs-4xl); }
+  .jbattle .jb-head [data-round] { padding-inline: var(--sp-3); font-size: var(--fs-base); }
+}

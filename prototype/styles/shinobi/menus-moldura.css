@@ -1,0 +1,71 @@
+/*
+ * Moldura dos menus (docs/visual/menus.md; tarefa menus-moldura). Os cards das telas de menu (.gate.jhub) são uma
+ * placa no chumbo da barra, com filete dourado fino e o canto de baixo à direita cortado; a arte acompanha o corte.
+ * O painel perde a moldura e fica com uma linha dourada embaixo. Na navegação, o item ativo é uma fita vermelha.
+ * As etiquetas de papel (cards-etiqueta.css) e o selo do perfil (perfil-selo.css) continuam.
+ */
+.gate.jhub {
+  --menu-cut: 18px;
+  --menu-cut-art: 14px;
+  --menu-edge: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+/* Cards: placa de chumbo, sem os rolos de madeira. */
+.gate.jhub .mode-card .scroll-roll { display: none; }
+.gate.jhub .mode-card::before {
+  inset: 0;
+  mask: none;
+  background: var(--sh-sumi-2);
+  border: 1px solid var(--menu-edge);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--menu-cut)), calc(100% - var(--menu-cut)) 100%, 0 100%);
+}
+/* Traço dourado que fecha o canto cortado. */
+.gate.jhub .mode-card::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: calc(var(--menu-cut) + 8px);
+  height: calc(var(--menu-cut) + 8px);
+  pointer-events: none;
+  background: linear-gradient(135deg, transparent 49%, var(--menu-edge) 49% 51%, transparent 51%);
+}
+.gate.jhub .mode-card .mode-body { padding: var(--sp-2); }
+.gate.jhub .mode-body .game-carousel,
+.gate.jhub .mode-card .mode-cover-face {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--menu-cut-art)), calc(100% - var(--menu-cut-art)) 100%, 0 100%);
+}
+.gate.jhub .gate-modes { gap: var(--gap-lg); }
+
+/* Hover e foco: o filete e a ação acendem em vermelho. */
+.gate.jhub .mode-card:is(:hover, :focus-within)::before { border-color: var(--primary); }
+.gate.jhub .mode-cover-action {
+  border-radius: 0;
+  padding-inline-end: var(--sp-4);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--sp-2)) 100%, 0 100%);
+}
+.gate.jhub .mode-card:is(:hover, :focus-within) .mode-cover-action { background: var(--primary); color: var(--primary-ink); }
+
+/* Painel sem moldura: só a linha dourada embaixo. */
+.gate.jhub .gate-banner {
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+}
+
+/* Navegação: o item ativo vira fita vermelha com a ponta cortada. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .side-nav button[aria-current] {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: transparent;
+    box-shadow: none;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  .side-nav button:not([aria-current]):hover { background: none; box-shadow: inset 2px 0 0 var(--primary); }
+  .side-nav button[aria-current]:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -4px; }
+}
+.gate-nav button[aria-current]::before {
+  left: 30%;
+  right: 30%;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+}

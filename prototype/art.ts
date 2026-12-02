@@ -21,6 +21,17 @@ function customImage(folder: string, name: string): string | null {
   return null;
 }
 
+/** Quadro da arte do baú da relíquia (`public/img/bau/`): `fechado`, `abrindo` ou `aberto`. */
+export function chestArt(stage: 'fechado' | 'abrindo' | 'aberto'): string | null {
+  return customImage('bau', stage);
+}
+
+/** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
+export function dangerArt(category: string): string | null {
+  const src = customImage('perigo', category === 'boss' ? 'chefe' : category);
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
 const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true">${body}</svg>`;
 
@@ -28,6 +39,7 @@ const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
 // Ícones (24×24). `currentColor` herda a cor do componente.
 
 const ICONS: Record<string, string> = {
+  akatsuki: '<path d="M7 17a4 4 0 0 1-.7-8 5.8 5.8 0 0 1 11.1.2A4 4 0 0 1 17 17h-4.5c-2.4 0-2.8-3.4-.6-3.9 1.2-.3 2 .5 2 1.3M7 17h1.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   house: '<path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   fortuneWheel: '<path d="M12 2a10 10 0 1 0 .01 0M12 2v20M2 12h20M5 5l14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   navScroll: '<path d="M7 3h12a2 2 0 0 1 0 4h-2M17 5v13a3 3 0 0 1-3 3H5a2 2 0 0 1 0-4h9M7 17V5a2 2 0 0 1 2-2m1 5h4m-4 4h4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -93,6 +105,7 @@ const ICONS: Record<string, string> = {
   dodge: '<path d="M14 4h6M11 9h10M14 14h6M3 19h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="6" cy="9" r="3" fill="currentColor"/>',
   clones: '<circle cx="8" cy="7" r="3.2" fill="currentColor"/><circle cx="16" cy="7" r="3.2" fill="currentColor" opacity=".6"/><path d="M2 21c0-5 2.7-8 6-8s6 3 6 8zM10 21c0-5 2.7-8 6-8s6 3 6 8z" fill="currentColor"/>',
   // Um shinobi de pé, com a bandana (minijogo do clone verdadeiro, v0.91.0).
+  ninjaSilhouette: '<path fill="currentColor" d="M12 2 9 4 5 3l1 4-2 3 2 2v2l3 3-1 2-4 1-2 3h20l-2-3-4-1-1-2 3-3v-2l2-2-2-3 1-4-4 1-3-2Z"/><path d="M6 10h12" stroke="var(--pilot-ground)" stroke-width="2"/>',
   shinobi: '<circle cx="12" cy="6" r="3.4" fill="currentColor"/><path d="M8.4 5h7.2" stroke="#0008" stroke-width="1.4"/><path d="M15.4 5.2l3 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6 22l1.6-8.5c.4-2 2.2-3.5 4.4-3.5s4 1.5 4.4 3.5L18 22h-3.4l-1-5h-3.2l-1 5z" fill="currentColor"/>',
   armor: '<path d="M12 2 4 5v6c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5z" fill="currentColor"/><path d="M13 6 8.5 13h3l-1 5 4.5-7h-3z" fill="#0008"/>',
   willOfFire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 3-6 .2 2 1 3 2.2 3.6C10.6 8.8 11 5.4 12 2z" fill="currentColor"/><path d="M12 21s-3.5-2.4-3.5-5a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1c0 2.6-3.5 5-3.5 5z" fill="#fff8"/>',
@@ -121,6 +134,10 @@ const ICONS: Record<string, string> = {
   slug: '<path d="M2 19c3 0 4-1 7-1h8c3 0 5-2 5-5s-2-5-5-5c-2.6 0-4.6 1.8-5 4.5L9 18" fill="currentColor"/><path d="M14 8 13 3M18 8l1-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   // Pips vazados (evenodd): com a cor fixa #0008 o dado virava um quadrado preto no tema claro.
   dice: '<path fill="currentColor" fill-rule="evenodd" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM8 6.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm-4 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm8 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/>',
+  diceOutline: '<g fill="none" stroke="currentColor" stroke-width=".65"><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="2"/><path d="M5 2.6v2.6H2.6m16.4 0V2.6M5 21.4v-2.6H2.6m18.8 0h-2.6v2.6"/><circle cx="7.5" cy="7.5" r="1.1"/><circle cx="16.5" cy="7.5" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="7.5" cy="16.5" r="1.1"/><circle cx="16.5" cy="16.5" r="1.1"/></g>',
+  bag: '<path d="M6 9h12l2 11H4L6 9Zm2 0V6a4 4 0 0 1 8 0v3M5.5 12h13M10 12v3h4v-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  dossier: '<path d="M4 4h6l2 2h8v14H4V4Zm4 6h8m-8 3h8m-8 3h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>',
+  sealOutline: '<path d="M2.5 3.5h14v14h-14zM5 6h9v9H5zm2 2h5l-3 5h3m7-3h2v12H9v-2m5 0v-2m3 2v-4" fill="none" stroke="currentColor" stroke-width=".7" stroke-linejoin="round"/>',
   swords: '<path d="M4 3l9 9M20 3l-9 9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M7 16l-3 3M17 16l3 3M9 14l-4 4 2 2 4-4M15 14l4 4-2 2-4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
   sun: '<circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
   moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/><circle cx="17" cy="5" r="1.2" fill="currentColor"/><circle cx="20.5" cy="9" r=".8" fill="currentColor"/>',
@@ -276,22 +293,27 @@ const DEFAULT_FOCUS: readonly [number, number] = [50, 35];
 export const SCENE_ART: Record<string, SceneArt> = {
   portao: { focus: [62, 35] },
   // Os pôsteres pertencem à escolha da perspectiva da História.
-  'perspectiva-naruto': { file: 'dia', focus: [64, 62] },
+  // Foco alto: os rostos do Monte Hokage e o Naruto no telhado cabem no card e no pôster.
+  'perspectiva-naruto': { file: 'dia', focus: [60, 22] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
-  // Entrada da Jornada e card do modo: o time 7, com o Naruto à direita.
+  // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
   'jornada': { focus: [62, 46] },
-  'modo-jornada': { focus: [50, 50] },
-  'modo-roleta': { focus: [50, 50] },
+  arcade: { focus: [55, 49] },
+  // Capas do Portão: a mesma arte do painel do modo, com o enquadramento do card (quase quadrado).
+  'capa-historia': { file: 'jornada', focus: [78, 40] },
+  'capa-campanha': { file: 'caminho-ninja', focus: [72, 45] },
   // Arcos da História do Naruto, pelo id do estágio (src/data/jornada/stages.ts).
   'arco-waves': { file: 'waves', focus: [62, 34] },
   'arco-exam': { file: 'chunnin', focus: [50, 58] },
   'arco-sannin': { file: 'sannin', focus: [50, 30] },
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
-  // A rota ilustra o modo. O pôster da preparação conserva seu enquadramento.
-  'caminho-ninja': { focus: [50, 30] },
-  'modo-caminho': { focus: [50, 50] },
-  // Roleta no PC (todas opcionais; sem imagem, vale o cenário desenhado): palco do sorteio e uma por categoria de vilão.
-  'roleta-boss': { file: 'roleta-chefe' },
+  // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
+  'caminho-ninja': { focus: [62, 45] },
+  // Vistas da barraca em página inteira: o recorte vertical mantém os troncos, o pavilhão e a cachoeira.
+  'roleta-genin': { focus: [54, 55] },
+  'roleta-chunin': { focus: [50, 50] },
+  'roleta-jounin': { focus: [50, 52] },
+  'roleta-boss': { file: 'roleta-chefe', focus: [50, 46] },
 };
 const sceneFile = (key: string): string => SCENE_ART[key]?.file ?? key;
 const sceneFocus = (key: string): readonly [number, number] => SCENE_ART[key]?.focus ?? DEFAULT_FOCUS;
@@ -300,7 +322,7 @@ const sceneFocus = (key: string): readonly [number, number] => SCENE_ART[key]?.f
 export function sceneImage(name: string): string | null {
   const image = customImage('cenas', sceneFile(name));
   // O SVG de amostra contém instruções de substituição. Sem a pintura, vale a cena de Konoha do CSS.
-  const sample = name === 'portao' || name === 'modo-jornada' || name === 'modo-roleta';
+  const sample = name === 'portao';
   return sample && image?.endsWith('.svg') ? null : image;
 }
 
@@ -325,7 +347,13 @@ function sceneInner(name: string): string {
   }
   if (!img) return '';
   const fallback = name === 'portao' ? ' onerror="this.remove()"' : '';
-  return `<img src="${img}" alt=""${fallback}>`;
+  const hd = `img/cenas/${sceneFile(name)}-lab-hd.webp`;
+  const originalWidth = IMAGE_META[img]?.[0];
+  const hdWidth = IMAGE_META[hd]?.[0];
+  const responsive = originalWidth && hdWidth
+    ? ` srcset="${img} ${originalWidth}w, ${hd} ${hdWidth}w" sizes="100vw"`
+    : '';
+  return `<img src="${img}" alt=""${responsive}${fallback}>`;
 }
 
 /**

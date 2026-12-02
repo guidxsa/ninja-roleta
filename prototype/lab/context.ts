@@ -8,7 +8,7 @@ import { allRelics } from '../../src/data/relics';
 import { emptyProfile, saveProfile } from '../../src/state/profile';
 import type { KeyValueStorage } from '../../src/state/runHistory';
 import { jornadaHost } from '../jornadaHost';
-import { DEFAULT_DIFFICULTY, initSession, SETTINGS_KEY, type Settings } from '../roleta/session';
+import { initSession, SETTINGS_KEY, type Settings } from '../roleta/session';
 import type { LabContext, LabPrefs, Scenario } from './types';
 
 /** Data em que o lab congela `Date.now` (os "há N dias" das conquistas ficam estáveis). */
@@ -46,7 +46,7 @@ export function makeDeterministic(seed: number): void {
 export function labContext(scenario: Scenario, prefs: LabPrefs, seed = scenario.seed ?? 1): LabContext {
   const storage = memoryStorage();
   saveProfile(storage, { ...(scenario.profile?.() ?? emptyProfile()), backfilled: true });
-  const settings: Settings = { instant: prefs.instant, difficulty: DEFAULT_DIFFICULTY, sfx: false, music: false, animated: false };
+  const settings: Settings = { instant: prefs.instant, sfx: false, music: false, animated: false };
   storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   scenario.setup?.(storage);
   initSession(storage, seed);

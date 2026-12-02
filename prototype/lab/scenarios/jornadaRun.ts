@@ -1,5 +1,5 @@
 // Cenários da Jornada com run em andamento. A run chega à parada jogando pelas regras reais (fixtures/jornada.ts);
-// as paradas do fim da História usam o Fácil porque o bot da fixture não gasta talentos e cai antes no Médio.
+// as paradas do fim da História usam a seed 2 porque o bot da fixture não gasta talentos e cai antes com a 7.
 import { canContinueCycle, continueCycle, currentStop, newGenericRun, choosingNode, stopScene, type JRun } from '../../../src/core/jornada/run';
 import { isFight } from '../../../src/core/jornada/trail';
 import { jornadaData as data } from '../../../src/data/jornada/index';
@@ -47,9 +47,9 @@ const withRun = (ctx: LabContext, run: JRun): JRun => {
 };
 
 /** História jogada até a parada `until` (id da parada ou teste). */
-// No Fácil, a seed 2: com a força por estágio da História (v0.82.0), a run de seed 7 do bot da fixture cai no 2º estágio.
+// A seed 2: com a força por estágio da História (v0.82.0), a run de seed 7 do bot da fixture cai no 2º estágio.
 const EASY_SEED = 1;
-const story = (until: Until, difficulty: 'normal' | 'easy' = 'normal') => playUntil(storyRun(difficulty === 'easy' ? EASY_SEED : 7, difficulty), until);
+const story = (until: Until, seed = 7) => playUntil(storyRun(seed, 'adventurer'), until);
 /** Caminho Ninja jogado até a condição. */
 const path = (until: Until) => playUntil(pathRun(7), until);
 
@@ -77,7 +77,7 @@ const minigame = (kind: Minigame, title: string, extra: { skin?: MinigameSkin; c
   const root = show(h(sceneScreen({ place: 'forest', title, seal: U.sceneSeals.training!, body: '', footer: '<div data-slot></div>' })));
   return playMinigame(kind, root.querySelector<HTMLElement>('[data-slot]')!, data, ctx.rng, {
     instant: ctx.prefs.instant,
-    difficulty: 'normal',
+    difficulty: 'adventurer',
     bonus: NO_BONUS,
     ...(extra.skin ? { skin: extra.skin } : {}),
     calm: extra.calm ?? false,
@@ -91,8 +91,8 @@ const end = (make: () => JRun) => (ctx: LabContext) => {
   return endScreen(ctx.jornadaHost, run, next, run.mode === 'generic');
 };
 
-// No Médio a run da seed 7 cai antes do exame (v0.77.0): o 2º estágio vem do Fácil.
-const WRITTEN = () => story('writtenTest', 'easy');
+// A run da seed 7 cai antes do exame (v0.77.0): o 2º estágio vem da seed 2.
+const WRITTEN = () => story('writtenTest', EASY_SEED);
 
 /** Árvore de talentos da run, pela tela real. */
 const tree = (make: () => JRun) => (ctx: LabContext) => {
@@ -101,26 +101,26 @@ const tree = (make: () => JRun) => (ctx: LabContext) => {
 };
 
 /** Caminho Ninja do Prodígio: o Comum que escolhe ficar sem elemento. */
-const prodigyRun = (): JRun => newGenericRun(7, 'normal', 'common', data, new Set(), null, null);
+const prodigyRun = (): JRun => newGenericRun(7, 'adventurer', 'common', data, new Set(), null, null);
 
 /** Run de classe jogada até a escolha do 1º nó do 2º estágio. */
 const classMid = (run: JRun): JRun => playUntil(run, (r) => choosingNode(r) && r.stageIndex === 1);
 
 /**
- * Caminho Ninja vencido no Hardcore. O bot da fixture não vence o Hardcore; a vitória é a do Médio com a dificuldade
- * marcada como Hardcore, o único campo que o jogo confere para liberar o ciclo seguinte (`canContinueCycle`).
+ * Caminho Ninja vencido como Ninja Experiente. O bot da fixture não vence o Ninja Experiente; a vitória é a do
+ * Aventureiro com o caminho marcado como Ninja Experiente.
  */
-const hardcoreWin = (): JRun => ({ ...playToEnd(pathRun(7)), difficulty: 'hardcore' });
+const expertWin = (): JRun => ({ ...playToEnd(pathRun(7)), difficulty: 'expert' });
 
 export const jornadaRun: Scenario[] = [
   // Início do Caminho Ninja
   { id: 'jornada.path.reveal', title: 'Revelação: elemento sorteado', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7))) },
-  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com o 2º elemento', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'normal', 'uchiha'))) },
+  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com o 2º elemento', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
   {
     id: 'jornada.path.reveal:prodigy',
     title: 'Revelação: prodígio sem elemento',
     group: 'Jornada',
-    mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, newGenericRun(7, 'normal', 'common', data, new Set(), null, null))),
+    mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, newGenericRun(7, 'adventurer', 'common', data, new Set(), null, null))),
   },
 
   // Trilha e mapa
@@ -149,9 +149,9 @@ export const jornadaRun: Scenario[] = [
       return stop(() => story('bells'))(ctx);
     },
   },
-  { id: 'jornada.trail:exam', title: 'Trilha no 2º estágio (Exame Chunin)', group: 'Jornada', mount: stop(() => story('orochimaruForest', 'easy')) },
-  { id: 'jornada.trail:sannin', title: 'Trilha no 3º estágio (Sannin, Fácil)', group: 'Jornada', mount: stop(() => story('tsunade', 'easy')) },
-  { id: 'jornada.trail:late', title: 'Trilha no último estágio (Fácil)', group: 'Jornada', mount: stop(() => story('valley', 'easy')) },
+  { id: 'jornada.trail:exam', title: 'Trilha no 2º estágio (Exame Chunin)', group: 'Jornada', mount: stop(() => story('orochimaruForest', EASY_SEED)) },
+  { id: 'jornada.trail:sannin', title: 'Trilha no 3º estágio (Sannin)', group: 'Jornada', mount: stop(() => story('tsunade', EASY_SEED)) },
+  { id: 'jornada.trail:late', title: 'Trilha no último estágio', group: 'Jornada', mount: stop(() => story('valley', EASY_SEED)) },
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },
   { id: 'jornada.map:mid', title: 'Mapa com rota feita', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.path.length >= 4)) },
   { id: 'jornada.map:stage2', title: 'Mapa do 2º estágio', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.stageIndex === 1)) },
@@ -204,7 +204,7 @@ export const jornadaRun: Scenario[] = [
     id: 'jornada.story-relic:new',
     title: 'Relíquia de história sem troca (colar)',
     group: 'Narrativa',
-    mount: (ctx) => storyRelicScene(ctx.jornadaHost, withRun(ctx, story('tsunade', 'easy')), 'firstHokageNecklace'),
+    mount: (ctx) => storyRelicScene(ctx.jornadaHost, withRun(ctx, story('tsunade', EASY_SEED)), 'firstHokageNecklace'),
   },
 
   // Combate
@@ -214,32 +214,32 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.battle:lesson', title: 'Teste do sino (derrota vira lição)', group: 'Combate', mount: fight(() => story('bells')) },
   { id: 'jornada.battle:path', title: 'Luta do Caminho Ninja', group: 'Combate', mount: fight(() => path((r) => !choosingNode(r) && !r.bossChoice && currentStop(r, data)?.kind === 'fight')) },
   // v0.94.0: o Hyuuga no cânone (Byakugan como postura, Palmas que pedem o Byakugan) numa luta do 2º estágio.
-  { id: 'jornada.battle:hyuuga', title: 'Luta do Hyuuga (Byakugan em postura)', group: 'Combate', mount: fight(() => playUntil(pathRun(1, 'normal', 'hyuuga'), (r) => r.stageIndex === 1 && !choosingNode(r) && !r.bossChoice && currentStop(r, data)?.kind === 'fight')) },
+  { id: 'jornada.battle:hyuuga', title: 'Luta do Hyuuga (Byakugan em postura)', group: 'Combate', mount: fight(() => playUntil(pathRun(1, 'adventurer', 'hyuuga'), (r) => r.stageIndex === 1 && !choosingNode(r) && !r.bossChoice && currentStop(r, data)?.kind === 'fight')) },
   { id: 'jornada.battle:downed', title: 'Luta com aliados caídos (aba Reerguer)', group: 'Combate', mount: fightFrom(() => story('demonBrothers'), downAllies) },
   { id: 'jornada.battle:low-hp', title: 'Luta com os dois lados feridos', group: 'Combate', mount: fightFrom(() => story('zabuza'), hpAt(0.3, 0.25)) },
-  { id: 'jornada.battle:late', title: 'Chefe do último estágio (Fácil)', group: 'Combate', mount: fight(() => story('valley', 'easy')) },
+  { id: 'jornada.battle:late', title: 'Chefe do último estágio', group: 'Combate', mount: fight(() => story('valley', EASY_SEED)) },
 
   // Progressão
   { id: 'jornada.talents', title: 'Árvore de talentos com pontos', group: 'Progressão', mount: (ctx) => { const run = withRun(ctx, WRITTEN()); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); } },
   { id: 'jornada.talents:start', title: 'Árvore no começo (sem pontos)', group: 'Progressão', mount: (ctx) => { const run = withRun(ctx, storyRun()); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); } },
   {
     id: 'jornada.talents:late',
-    title: 'Árvore no fim da História (muitos pontos, Fácil)',
+    title: 'Árvore no fim da História (muitos pontos)',
     group: 'Progressão',
     profile: profiles.full,
-    mount: (ctx) => { const run = withRun(ctx, story('valley', 'easy')); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); },
+    mount: (ctx) => { const run = withRun(ctx, story('valley', EASY_SEED)); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); },
   },
   { id: 'jornada.talents:path', title: 'Árvore do Comum (cor do elemento)', group: 'Progressão', mount: tree(() => pathRun(7)) },
   // Rascunho de talentos (v0.93.0): escolha do núcleo no começo e a oferta com pontos (3 cartões; 4 com 3 pontos guardados).
-  { id: 'jornada.talents:core', title: 'Escolha do núcleo (Comum)', group: 'Progressão', mount: (ctx) => coreChoiceScreen(withRun(ctx, pathRun(7, 'normal', 'common', false))) },
+  { id: 'jornada.talents:core', title: 'Escolha do núcleo (Comum)', group: 'Progressão', mount: (ctx) => coreChoiceScreen(withRun(ctx, pathRun(7, 'adventurer', 'common', false))) },
   { id: 'jornada.talents:draft', title: 'Rascunho de talentos (Comum, 2 pontos)', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talentPoints: 2 })) },
   { id: 'jornada.talents:draft-held', title: 'Rascunho com pontos guardados (4 cartões)', group: 'Progressão', mount: tree(() => ({ ...path((r) => r.stageIndex === 1 && choosingNode(r)), talentPoints: 4 })) },
   // Classes do Caminho Ninja: cada uma tem árvore e tema próprios. Jogadas até o 2º estágio, para ter pontos e nós comprados.
-  { id: 'jornada.talents:uchiha', title: 'Árvore do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'normal', 'uchiha'))) },
-  { id: 'jornada.talents:hyuuga', title: 'Árvore do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'normal', 'hyuuga'))) },
+  { id: 'jornada.talents:uchiha', title: 'Árvore do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'uchiha'))) },
+  { id: 'jornada.talents:hyuuga', title: 'Árvore do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'hyuuga'))) },
   { id: 'jornada.talents:prodigy', title: 'Árvore do Prodígio (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(prodigyRun())) },
-  { id: 'jornada.moveset:uchiha', title: 'Moveset do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'normal', 'uchiha')))) },
-  { id: 'jornada.moveset:hyuuga', title: 'Moveset do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'normal', 'hyuuga')))) },
+  { id: 'jornada.moveset:uchiha', title: 'Moveset do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'adventurer', 'uchiha')))) },
+  { id: 'jornada.moveset:hyuuga', title: 'Moveset do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'adventurer', 'hyuuga')))) },
   { id: 'jornada.moveset:prodigy', title: 'Moveset do Prodígio (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(prodigyRun()))) },
   { id: 'jornada.moveset', title: 'Moveset', group: 'Progressão', mount: (ctx) => movesetScreen(withRun(ctx, WRITTEN())) },
   { id: 'jornada.moveset:path', title: 'Moveset do Caminho Ninja', group: 'Progressão', mount: (ctx) => movesetScreen(withRun(ctx, pathRun(7))) },
@@ -269,11 +269,11 @@ export const jornadaRun: Scenario[] = [
   },
 
   // Fim da run
-  { id: 'jornada.end:story-victory', title: 'Fim: História vencida (Fácil)', group: 'Fim da run', mount: end(() => playToEnd(storyRun(EASY_SEED, 'easy'))) },
+  { id: 'jornada.end:story-victory', title: 'Fim: História vencida', group: 'Fim da run', mount: end(() => playToEnd(storyRun(EASY_SEED, 'adventurer'))) },
   { id: 'jornada.end:story-defeat', title: 'Fim: derrota na História', group: 'Fim da run', mount: end(() => playToEnd(storyRun(7))) },
-  { id: 'jornada.end:path-victory', title: 'Fim: Caminho Ninja vencido no Médio', group: 'Fim da run', mount: end(() => playToEnd(pathRun(7))) },
-  { id: 'jornada.end:path-victory-hardcore', title: 'Fim: Caminho Ninja vencido no Hardcore (Seguir ciclo)', group: 'Fim da run', mount: end(hardcoreWin) },
-  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito (ciclo 2)', group: 'Fim da run', mount: end(() => playToEnd(continueCycle(hardcoreWin(), data))) },
+  { id: 'jornada.end:path-victory', title: 'Fim: Caminho Ninja vencido como Aventureiro', group: 'Fim da run', mount: end(() => playToEnd(pathRun(7))) },
+  { id: 'jornada.end:path-victory-expert', title: 'Fim: Caminho Ninja vencido como Ninja Experiente', group: 'Fim da run', mount: end(expertWin) },
+  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito (ciclo 2)', group: 'Fim da run', mount: end(() => playToEnd(continueCycle(expertWin(), data))) },
 
   // Sistemas
   {
@@ -292,7 +292,7 @@ export const jornadaRun: Scenario[] = [
     title: 'Relíquias da run',
     group: 'Sistemas',
     mount: (ctx) => {
-      const run = withRun(ctx, story('valley', 'easy'));
+      const run = withRun(ctx, story('valley', EASY_SEED));
       const screen = playStop(ctx.jornadaHost, run);
       relicsModal(run);
       return screen;

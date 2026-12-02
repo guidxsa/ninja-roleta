@@ -1,4 +1,4 @@
-// Guarda da meta de vitória do bot (docs/decisoes.md: Fácil 90, Médio 65, Difícil 40, Hardcore 15). Não mede o
+// Guarda da meta de vitória do bot (docs/decisoes.md, item 53: Aventureiro 75, Ninja Experiente 50). Não mede o
 // balanceamento (para isso, `npm run sim:origens` e `npm run sim:jornada` com 300 runs e a skill auditar-balanceamento):
 // só acusa quando uma mudança mexeu na vitória sem querer. Simulação curta, seed fixa, faixa larga.
 // Uso: npm run check:meta   (roda na CI, em job próprio; leva cerca de 1 a 2 minutos)
@@ -11,8 +11,10 @@ import { promisify } from 'node:util';
 import { report, type Finding } from './harness';
 import { roletaData } from '../src/data/roleta/index';
 
-export const META: Record<string, number> = { easy: 0.9, normal: 0.65, hard: 0.4, hardcore: 0.15 };
-/** Folga de cada célula (origem ou classe × dificuldade, amostra pequena) e da média de cada modo por dificuldade. */
+export const META: Record<string, number> = { adventurer: 0.75, expert: 0.5 };
+/** Caminhos de um grupo que não joga os dois: a História (`canon`) é só Aventureiro. Os outros grupos, os da `META`. */
+export const CAMINHOS_DO_GRUPO: Record<string, readonly string[]> = { canon: ['adventurer'] };
+/** Folga de cada célula (origem ou classe × caminho, amostra pequena) e da média de cada modo por caminho. */
 export const FOLGA_CELULA = 0.2;
 export const FOLGA_MEDIA = 0.1;
 /** Grupos que cada simulação tem de devolver: as origens dos dados do Roleta e os modos da Jornada (os de sim-jornada.ts). */
@@ -52,7 +54,7 @@ export function parseMetaJson(stdout: string): MetaRow[] {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
 /**
- * A simulação cobriu tudo? Ao menos um grupo, uma célula por grupo e dificuldade da meta, sem repetição, e taxas
+ * A simulação cobriu tudo? Ao menos um grupo, uma célula por grupo e caminho dele, sem repetição, e taxas
  * finitas entre 0 e 1. Sem isso, a comparação com a meta ficaria verde sem ter medido nada.
  */
 export function validateRows(modo: string, rows: unknown, esperados?: readonly string[]): Finding[] {
@@ -73,8 +75,8 @@ export function validateRows(modo: string, rows: unknown, esperados?: readonly s
     const extra = [...new Set(cells.map((r) => r.grupo))].filter((g) => !esperados.includes(g));
     if (extra.length) return err('grupos que a simulação não deveria ter:', extra);
   }
-  const missing = groups.flatMap((g) => Object.keys(META).filter((d) => !keys.includes(`${g} · ${d}`)).map((d) => `${g} · ${d}`));
-  if (missing.length) return err('células faltando (cada grupo precisa das quatro dificuldades):', missing);
+  const missing = groups.flatMap((g) => (CAMINHOS_DO_GRUPO[g] ?? Object.keys(META)).filter((d) => !keys.includes(`${g} · ${d}`)).map((d) => `${g} · ${d}`));
+  if (missing.length) return err('células faltando (cada grupo precisa dos caminhos dele):', missing);
   return [];
 }
 

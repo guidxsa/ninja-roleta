@@ -86,7 +86,7 @@ describe('Hyuuga no cânone (v0.94.0)', () => {
 });
 
 describe('inimigos novos do Caminho Ninja (v0.94.0)', () => {
-  const seeds = (...ids: string[]) => ids.map((id) => enemySeed(id, 'normal', data));
+  const seeds = (...ids: string[]) => ids.map((id) => enemySeed(id, 'adventurer', data));
 
   it('todo inimigo novo existe, com técnicas que existem, e está num pool', () => {
     const ids = ['samurai', 'mistHunter', 'zori', 'waraji', 'gato', 'sandGenin', 'yoroi', 'misumi', 'kankuro', 'karasu', 'temari', 'hideoutGuard', 'doki', 'sakon2', 'ukon', 'itachi', 'kisame'];
@@ -124,17 +124,17 @@ describe('inimigos novos do Caminho Ninja (v0.94.0)', () => {
 
   it('Sakon nível 2: a 50% do HP o Ukon entra na luta', () => {
     const stage = data.generic.stages[2]!;
-    const run = newGenericRun(3, 'normal', 'common', data);
+    const run = newGenericRun(3, 'adventurer', 'common', data);
     expect(run.mode).toBe('generic');
     const enc = stage.encounters!.sakon2!;
-    const s0 = startBattle({ allies: [hero()], enemies: seeds('sakon2'), win: { kind: 'defeatAll' }, script: enc.script!, reserve: [{ side: 'enemy', seed: enemySeed('ukon', 'normal', data) }] }, data, fixed(HIT));
+    const s0 = startBattle({ allies: [hero()], enemies: seeds('sakon2'), win: { kind: 'defeatAll' }, script: enc.script!, reserve: [{ side: 'enemy', seed: enemySeed('ukon', 'adventurer', data) }] }, data, fixed(HIT));
     const hurt = { ...s0, fighters: s0.fighters.map((f) => (f.defId === 'sakon2' ? { ...f, hp: Math.floor(f.maxHp * 0.5) + 2 } : f)) };
     const s = playerAct(hurt, { kind: 'tech', techId: 'jStrike', target: foe(hurt).uid }, data, fixed(HIT));
     expect(s.fighters.some((f) => f.defId === 'ukon')).toBe(true);
     expect(s.log.some((e) => e.type === 'enter')).toBe(true);
   });
 
-  it('Itachi e Kisame: resistir 6 rodadas vence; a elite rara aparece pela chance e nunca no 1º ciclo do Fácil', () => {
+  it('Itachi e Kisame: resistir 6 rodadas vence; a elite rara aparece pela chance e nunca no 1º ciclo do Aventureiro', () => {
     const stage = data.generic.stages[2]!;
     expect(stage.rareElite).toEqual({ chance: 0.1, enemies: ['itachi', 'kisame'] });
     const enc = stage.encounters!['itachi+kisame']!;
@@ -148,7 +148,7 @@ describe('inimigos novos do Caminho Ninja (v0.94.0)', () => {
   });
 
   it('a luta do chefe novo leva o roteiro para a batalha', () => {
-    const run = { ...newGenericRun(5, 'normal', 'common', data) };
+    const run = { ...newGenericRun(5, 'adventurer', 'common', data) };
     const stage = data.generic.stages[2]!;
     expect(stage.bosses).toContainEqual(['sakon2']);
     expect(typeof battleSetup).toBe('function');

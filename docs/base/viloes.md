@@ -1,6 +1,6 @@
 # Vilões
 
-Fichas dos vilões da campanha: status, moveset, passiva, versão hardcore, comportamento e XP. A fonte dos números é `data/villains.ts`; este arquivo descreve o design e precisa bater com ele.
+Fichas dos vilões do Arcade: status, moveset, passiva, versão cruel, comportamento e XP. A fonte dos números é `data/villains.ts`; este arquivo descreve o design e precisa bater com ele.
 
 ## Ficha padrão
 
@@ -14,7 +14,7 @@ Fichas dos vilões da campanha: status, moveset, passiva, versão hardcore, comp
 | `techniques` | Fichas de técnica (as mesmas do jogador, com nível), mais o peso no sorteio e, nas de cura, `useBelowHpPct` (ver [tecnicas.md](tecnicas.md)) |
 | `reactions` | Pesos de Resistir, Disputa e Substituição (ver "Reações") |
 | `startingShield` | Barreira (técnica dele) já erguida no início da luta, sem custo |
-| `passive` / `hardcorePassive` | Passiva normal e a do hardcore |
+| `passive` / `cruelPassive` | Passiva e a versão cruel, guardada para os modificadores por ciclo (sem uso hoje) |
 | `behavior` | Comportamentos especiais (ex.: golpe carregado) |
 | `xp` | XP dado ao ser derrotado (ver [progressao.md](progressao.md)) |
 
@@ -29,7 +29,7 @@ Fichas dos vilões da campanha: status, moveset, passiva, versão hardcore, comp
 - **Intenção**: a próxima ação do vilão é sorteada no fim da rodada anterior. A passiva Gênio (Nara) mostra essa intenção na tela.
 - **Barreiras**: são ações. A técnica de barreira entra no sorteio da intenção (pelo peso) só quando o vilão não tem escudo ativo ([fundamentos.md](fundamentos.md#escudos)).
 - **Reações**: ao receber um ataque, o vilão sorteia a reação pelos pesos de `reactions`, só entre as que pode pagar e as que valem contra aquele ataque. Resistir é sempre possível. Na Disputa, a técnica é sorteada pelos pesos normais entre os ninjutsu de ataque que ele pode pagar.
-- **Dificuldade**: multiplica HP, dano base, ataques e resistências (ver [campanha.md](../roleta/campanha.md#dificuldade)). No hardcore, `passive` vira `hardcorePassive`.
+- **Caminho**: multiplica HP, dano base, ataques e resistências (ver [campanha.md](../roleta/campanha.md#caminhos)). A versão cruel não entra em nenhum caminho.
 - **Golpe carregado**: quando sorteia a técnica marcada, o vilão gasta a vez (e o chakra) concentrando e anuncia o golpe; na vez seguinte solta o ataque com dano ×2, que não pode ser crítico. A tela mostra o aviso, e o jogador decide entre postura defensiva, Bomba de fumaça ou esperar para reagir (Substituição ou disputa; na disputa, o poder do golpe carregado também dobra) ou erguer um escudo na vez do aviso. Usado pelos vilões marcados abaixo, com a técnica indicada (`behavior.charged`).
 
 ## Status base
@@ -72,7 +72,7 @@ Pesos de `reactions` (provisórios). Resistir é o padrão; as outras só entram
 | Kabuto | 2 | 1 | 3 | Médico calculista. |
 | Orochimaru | 2 | 2 | 2 (troca de pele) | Escorregadio. |
 
-Os genins do exame têm nomes próprios no jogo (não são do universo original). O Gaara foi aliviado de 160 de HP por ser o gargalo da campanha. O XP segue a curva planejada em [progressao.md](progressao.md#curva-da-campanha-clássica-reserva).
+Os genins do exame têm nomes próprios no jogo (não são do universo original). O Gaara foi aliviado de 160 de HP por ser o gargalo da run. O XP segue a curva planejada em [progressao.md](progressao.md#curva-do-ciclo-clássico-reserva).
 
 ## Moveset
 
@@ -117,7 +117,7 @@ Ordem das lutas no Quarteto do Som: Jirobo, Kidomaru, Tayuya e Sakon.
 
 ## Passivas
 
-| Vilão | Passiva | Efeito | Hardcore |
+| Vilão | Passiva | Efeito | Versão cruel (sem uso) |
 |---|---|---|---|
 | Mizuki | Enganador | Sobrevive ao primeiro golpe fatal com 1 de HP e continua lutando. | Sobrevive e o próximo ataque dele é crítico garantido. |
 | Haku | Espelhos | Cada ataque vale por 2 golpes com 60% do dano. Como toda técnica de vários golpes, é uma reação, um acerto e um crítico para os dois. | Os 2 golpes com 100% do dano. |
@@ -126,7 +126,7 @@ Ordem das lutas no Quarteto do Som: Jirobo, Kidomaru, Tayuya e Sakon.
 | Gaara | Jinchuuriki | Mesmo manto do jogador (ver [origens.md](origens.md#jinchuuriki)), pagando com o chakra dele, e imune a genjutsu. **Armadura de Areia** a luta toda: estado elemental de terra, então golpes de raio contam ×2 e de água ×0,75 (ver [tecnicas.md](tecnicas.md#estados-elementais)). | **Monstro**: ao ser derrotado pela 1ª vez, volta na forma do Shukaku com 50% do HP (e o chakra em 50% do máximo), troca as técnicas pelas de monstro (Garra do Shukaku, Bala de Ar e Funeral de Areia: mais dano, precisão de 55% a 65%) e fica com os multiplicadores do manto (×1,5 no dano, ×1,25 nas resistências) até morrer, sem custo de chakra e sem regeneração. |
 | Quarteto do Som | Marca da maldição | Mesmos valores do manto do jinchuuriki: ×1,5 no dano, ×1,25 nas resistências, regenera 5%, custo de 10% do chakra por rodada, 5 rodadas. Sem imunidade a genjutsu. | A marca já começa ativa. |
 | Kabuto | Bisturi | Chance de crítico +10%, e os críticos causam sangramento. | Todos os golpes fazem sangrar e furam 30% da resistência do jogador. |
-| Orochimaru | Insano | Acertos envenenam (bônus 1). Abaixo de 50% de HP, precisa ser derrotado em 5 rodadas, senão revive com 50% do HP máximo. Vale sempre que cair abaixo de 50%, até **1 vez no fácil, 2 no normal e 3 no difícil**; esgotado o limite, a contagem não começa mais. | Veneno com bônus 3, prazo de 4 rodadas, revive com 50% do HP **sem limite** e **não recebe acerto crítico**. |
+| Orochimaru | Insano | Acertos envenenam (bônus 1). Abaixo de 50% de HP, precisa ser derrotado em 5 rodadas, senão revive com 50% do HP máximo. Vale sempre que cair abaixo de 50%, até **1 vez no Aventureiro e 3 no Ninja Experiente**; esgotado o limite, a contagem não começa mais. | Veneno com bônus 3, prazo de 4 rodadas, revive com 50% do HP **sem limite** e **não recebe acerto crítico**. |
 
 ## Observações de balanceamento
 

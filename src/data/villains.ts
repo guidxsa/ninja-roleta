@@ -8,7 +8,7 @@ import { balance } from './balance';
 // nenhuma técnica, o vilão perde a vez concentrando chakra.
 // `reactions`: pesos de Resistir, Disputa e Substituição. Barreiras são ações (entram no sorteio sem escudo ativo).
 // `xp`: curva planejada em docs/base/progressao.md.
-// `passive`/`hardcorePassive`: passiva única; a versão hardcore substitui a normal nesse modo.
+// `passive`: passiva única. `cruelPassive`: a versão cruel, guardada para os modificadores por ciclo (sem uso hoje).
 // `behavior.charged`: golpe carregado (anuncia numa vez, solta ×2 sem crítico na seguinte).
 
 // Marca da maldição: mesmos valores do manto do jinchuuriki.
@@ -32,7 +32,7 @@ export const villains: VillainDef[] = [
       { id: 'giantShuriken', type: 'taijutsu', baseDamage: 11, chakraCost: 0, weight: 1, blade: 'cutting' },
     ],
     passive: { kind: 'trickster' },
-    hardcorePassive: { kind: 'trickster', counterCrit: true },
+    cruelPassive: { kind: 'trickster', counterCrit: true },
   },
   {
     id: 'haku',
@@ -51,9 +51,9 @@ export const villains: VillainDef[] = [
       { id: 'senbon', type: 'taijutsu', baseDamage: 7, chakraCost: 0, weight: 3 },
       { id: 'iceMirrors', type: 'ninjutsu', baseDamage: 8, chakraCost: 5, weight: 2 },
     ],
-    // Espelhos: cada ataque vale por 2 golpes, numa roleta só, cada um com 60% do dano (100% no hardcore).
+    // Espelhos: cada ataque vale por 2 golpes, numa roleta só, cada um com 60% do dano (100% na versão cruel).
     passive: { kind: 'mirrors', actions: 2, damageMult: 0.6 },
-    hardcorePassive: { kind: 'mirrors', actions: 2, damageMult: 1 },
+    cruelPassive: { kind: 'mirrors', actions: 2, damageMult: 1 },
   },
   {
     id: 'zabuza',
@@ -72,7 +72,7 @@ export const villains: VillainDef[] = [
     ],
     behavior: { charged: 'cleaverSwing' },
     passive: { kind: 'mist', turns: 4, evasionMult: 1.5 },
-    hardcorePassive: { kind: 'mist', turns: 4, evasionMult: 1.5, lastStand: { healPct: 0.5, damageMult: 1.1 } },
+    cruelPassive: { kind: 'mist', turns: 4, evasionMult: 1.5, lastStand: { healPct: 0.5, damageMult: 1.1 } },
   },
   // Exame chunin: genins genéricos (nomes próprios, não do universo original).
   {
@@ -150,9 +150,9 @@ export const villains: VillainDef[] = [
     ],
     behavior: { charged: 'sandTsunami' },
     passive: { kind: 'cloak', variant: 'beast', cloak: balance.jinchuuriki.cloak, genjutsuImmune: true },
-    // Hardcore: Monstro. Derrotado pela 1ª vez, volta como Shukaku com metade do HP, golpes de monstro
+    // Versão cruel: Monstro. Derrotado pela 1ª vez, volta como Shukaku com metade do HP, golpes de monstro
     // (mais dano, menos precisão) e os multiplicadores do manto até morrer.
-    hardcorePassive: {
+    cruelPassive: {
       kind: 'cloak',
       variant: 'beast',
       cloak: balance.jinchuuriki.cloak,
@@ -185,7 +185,7 @@ export const villains: VillainDef[] = [
       { id: 'earthWall', type: 'ninjutsu', baseDamage: 0, chakraCost: 5, weight: 1, barrier: 28, element: 'earth' },
     ],
     passive: curseMark,
-    hardcorePassive: { ...curseMark, fromStart: true },
+    cruelPassive: { ...curseMark, fromStart: true },
   },
   {
     id: 'kidomaru',
@@ -203,7 +203,7 @@ export const villains: VillainDef[] = [
       { id: 'spiderWeb', type: 'taijutsu', baseDamage: 8, chakraCost: 0, weight: 2 },
     ],
     passive: curseMark,
-    hardcorePassive: { ...curseMark, fromStart: true },
+    cruelPassive: { ...curseMark, fromStart: true },
   },
   {
     id: 'tayuya',
@@ -221,7 +221,7 @@ export const villains: VillainDef[] = [
       { id: 'summonedOgre', type: 'taijutsu', baseDamage: 11, chakraCost: 0, weight: 2 },
     ],
     passive: curseMark,
-    hardcorePassive: { ...curseMark, fromStart: true },
+    cruelPassive: { ...curseMark, fromStart: true },
   },
   {
     id: 'sakon',
@@ -240,7 +240,7 @@ export const villains: VillainDef[] = [
     ],
     behavior: { charged: 'twinStrike' },
     passive: curseMark,
-    hardcorePassive: { ...curseMark, fromStart: true },
+    cruelPassive: { ...curseMark, fromStart: true },
   },
   {
     id: 'kabuto',
@@ -259,9 +259,9 @@ export const villains: VillainDef[] = [
       // Palma Mística: só abaixo de 50% de HP; cada cura gasta a vez e 7 de chakra.
       { id: 'mysticPalm', type: 'ninjutsu', baseDamage: 0, chakraCost: 7, weight: 2, healPct: 0.15, useBelowHpPct: 0.5 },
     ],
-    // Bisturi: +10% de crítico e os críticos fazem sangrar. Hardcore: todos os golpes sangram e furam 30% da resistência.
+    // Bisturi: +10% de crítico e os críticos fazem sangrar. Versão cruel: todos os golpes sangram e furam 30% da resistência.
     passive: { kind: 'scalpel', critBonus: 0.1 },
-    hardcorePassive: { kind: 'scalpel', critBonus: 0.1, bleedOnHit: true, resistancePierce: 0.3 },
+    cruelPassive: { kind: 'scalpel', critBonus: 0.1, bleedOnHit: true, resistancePierce: 0.3 },
   },
   {
     id: 'orochimaru',
@@ -282,17 +282,17 @@ export const villains: VillainDef[] = [
     ],
     behavior: { charged: 'hiddenSnakes' },
     // Insano: acertos envenenam (bônus 1). Abaixo de 50% de HP, precisa ser derrotado em 5 rodadas,
-    // senão revive com 50% do HP máximo: no máximo 1 vez no fácil, 2 no normal e 3 no difícil.
+    // senão revive com 50% do HP máximo: no máximo 1 vez no Aventureiro e 3 no Ninja Experiente.
     passive: {
       kind: 'insane',
       snakeBonus: 1,
       hpThresholdPct: 0.5,
       killWindow: 5,
       revivePct: 0.5,
-      revivesByDifficulty: { easy: 1, normal: 2, hard: 3 },
+      revivesByDifficulty: { adventurer: 1, expert: 3 },
     },
-    // Hardcore: veneno com bônus 3, prazo de 4 rodadas, revive sem limite e não recebe crítico.
-    hardcorePassive: { kind: 'insane', snakeBonus: 3, hpThresholdPct: 0.5, killWindow: 4, revivePct: 0.5, critImmune: true },
+    // Versão cruel: veneno com bônus 3, prazo de 4 rodadas, revive sem limite e não recebe crítico.
+    cruelPassive: { kind: 'insane', snakeBonus: 3, hpThresholdPct: 0.5, killWindow: 4, revivePct: 0.5, critImmune: true },
   },
 ];
 

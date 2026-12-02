@@ -4,7 +4,7 @@
 
 A mesma Parte I, vista pelos olhos do Sasuke. Ela não repete a campanha do Naruto com outros inimigos. Os mesmos fatos ganham outro peso: onde o Naruto ganha laços, o Sasuke vai perdendo os dele por escolha própria. Nenhum dos dois é o lado "bom". O Naruto tem teimosia e solidão; o Sasuke tem trauma, orgulho e afeto pela Equipe 7 que ele não admite.
 
-A campanha é a **noite** da identidade visual: o Portão escuro, com o Sasuke observando Konoha ([visual.md](../visual.md#dualidade-naruto-e-sasuke)).
+A campanha é a **noite** da identidade visual: o Portão escuro, com o Sasuke observando Konoha ([visual.md](../visual/menus.md#história)).
 
 ## Arcos (cronologia do Sasuke)
 
@@ -43,7 +43,7 @@ São os mesmos acontecimentos, com regras e sentido trocados.
 ## Conquistas cruzadas
 
 - **Dois lados do Vale**: vencer o Vale do Fim nas duas campanhas.
-- **O mesmo céu**: terminar as duas campanhas na mesma dificuldade.
+- **O mesmo céu**: terminar as duas campanhas.
 - **Laço**: na campanha do Sasuke, recusar o selo amaldiçoado até o arco 3.
 - **Espelho**: vencer o hospital nas duas campanhas.
 
@@ -60,7 +60,7 @@ São os mesmos acontecimentos, com regras e sentido trocados.
 - o protagonista por campanha (hoje `newRun` usa o Naruto);
 - a relíquia inicial da campanha;
 - ~~`stageTechniques` por campanha~~: resolvido na v0.66.0 com os marcos da história (`grants` em cada campanha, [roteiro.md](roteiro.md#marcos));
-- o card da campanha na entrada da Jornada;
+- o card do Sasuke na tela da História;
 - os inimigos novos (Itachi, Naruto do Vale, Yoroi);
 - os eventos;
 - a árvore do Sasuke;

@@ -1,7 +1,7 @@
 import type { Difficulty } from '../core/difficulty';
 import type { JRun } from '../core/jornada/run';
 import type { Element } from '../core/types';
-import { backupUnreadable, type KeyValueStorage } from './runHistory';
+import { backupUnreadable, knownDifficulty, type KeyValueStorage } from './runHistory';
 
 // Histórico das runs da Jornada (docs/base/perfil.md#histórico-da-jornada): separado do `runs_v1` do Arcade, para não
 // entrar nos recordes por origem, no melhor ciclo nem no desempenho por dificuldade.
@@ -47,7 +47,8 @@ export function loadJornadaRuns(storage: KeyValueStorage): JornadaRunRecord[] {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) throw new Error('histórico não é uma lista');
     if (raw && !parsed.every(isRecord)) backupUnreadable(storage, JORNADA_RUNS_KEY, raw);
-    return parsed.filter(isRecord);
+    // Dificuldade antiga (antes dos dois caminhos): o campo é obrigatório aqui, então vira Aventureiro.
+    return parsed.filter(isRecord).map((r) => (knownDifficulty(r.difficulty) ? r : { ...r, difficulty: 'adventurer' as const }));
   } catch {
     if (raw) backupUnreadable(storage, JORNADA_RUNS_KEY, raw);
     return [];
@@ -96,4 +97,18 @@ export function recordJornadaRun(storage: KeyValueStorage, record: JornadaRunRec
   } catch {
     // Armazenamento cheio ou bloqueado: o histórico é conveniência, o jogo segue.
   }
+}
+
+/**
+ * Quantos arcos da História alguma run já passou, numa perspectiva (sem `campaign`: a do Naruto). Vitória conta todos;
+ * derrota ou abandono, os de antes do arco em que parou. Só leitura, para a tela da História marcar os concluídos.
+ */
+export function storyArcsCleared(records: readonly JornadaRunRecord[], arcCount: number, campaign = 'naruto'): number {
+  let best = 0;
+  for (const r of records) {
+    if (r.mode !== 'canon' || (r.campaign ?? 'naruto') !== campaign) continue;
+    const cleared = r.status === 'victory' ? arcCount : Math.max(0, Math.min(arcCount, Math.floor(Number(r.stageIndex) || 0)));
+    best = Math.max(best, cleared);
+  }
+  return best;
 }

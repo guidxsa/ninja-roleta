@@ -1,5 +1,4 @@
 // O que a Jornada precisa do resto do protótipo (main.ts): armazenamento, preferências, perfil e som.
-import type { Difficulty } from '../../src/core/difficulty';
 import type { JRun } from '../../src/core/jornada/run';
 import type { JBattle } from '../../src/core/jornada/types';
 import type { JornadaReach } from '../../src/state/profile';
@@ -19,15 +18,17 @@ export interface JornadaHost {
   unlocked: () => ReadonlySet<string>;
   /** Libera conquistas no perfil e mostra o aviso. */
   unlock: (ids: string[]) => void;
-  difficulty: () => Difficulty;
-  setDifficulty: (d: Difficulty) => void;
   mood: (m: Mood) => void;
   /** Pergunta o nome do jogador se ainda não perguntou (uma vez, no perfil). */
+  /** O Ninja Experiente da Campanha já foi liberado (vitória no Aventureiro da Campanha; sincroniza com o histórico). */
+  campaignExpertOpen: () => boolean;
   ensurePlayerName: () => Promise<void>;
   /** Nome do jogador ('' = não informou). */
   playerName: () => string;
   /** Relíquias que apareceram: entram na coleção do perfil. */
   discoverRelics: (ids: readonly string[]) => void;
+  /** A run começou ou foi retomada: o modo vira o último jogado (o Registro aberto no Portão começa nele). */
+  played?: (entry: 'story' | 'path') => void;
   /** Liga a Ficha do cabeçalho para a run em andamento (null = sem run). */
   setSheet: (open: (() => void) | null) => void;
   /** Recorde do modo infinito do Caminho Ninja (null = nenhum). */

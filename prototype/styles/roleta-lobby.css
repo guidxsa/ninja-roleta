@@ -1,0 +1,99 @@
+/* A arte e os dois caminhos usam toda a largura útil do lobby no desktop. */
+.rlobby .gate-banner .gate-hero :is(img, video) {
+  object-position: var(--fx, 50%) var(--fy, 50%);
+}
+.rlobby .gate-banner .gate-hero::after {
+  background: linear-gradient(180deg, var(--shadow-soft), transparent 55%);
+}
+.gate.jhub.rlobby .gate-head {
+  inset-inline: var(--sp-4);
+  width: auto;
+}
+.gate.jhub.rlobby .gate-head .jlogo {
+  text-align: start;
+  font-size: clamp(var(--fs-3xl), 6cqw, var(--fs-brand));
+}
+.gate.jhub.rlobby .jlogo .l1 {
+  font-size: max(var(--fs-xs), .4em);
+  text-shadow: var(--sp-1) var(--sp-1) var(--plum);
+}
+.gate.jhub.rlobby .jlogo .l2 {
+  color: var(--plum-ink);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .07em var(--plum);
+  text-shadow: .055em .07em var(--plum), .08em .1em var(--ink);
+}
+.gate.jhub.rlobby .gate-banner .rlobby-tag {
+  display: block;
+  position: absolute;
+  inset: auto auto var(--sp-2) var(--sp-2);
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--sp-2));
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  font: 700 var(--fs-md)/1.3 var(--font-hand);
+}
+
+.gate.jhub.rlobby .gate-modes {
+  grid-auto-rows: 1fr;
+}
+
+.rlobby .jclass-fan {
+  --fan-count: 7;
+}
+.rlobby .rlobby-cycle-fan {
+  --fan-count: 6;
+}
+/* A largura e a altura úteis da arte limitam o leque, com folga para o giro das pontas. */
+.rlobby .jclass-fan .jarc-fan-i {
+  --fan-size: min(calc(105cqw / var(--fan-count)), 72cqh, calc(220 * var(--ui-unit)));
+  --fan-offset: calc(var(--i) - var(--fan-count) / 2);
+  flex: none;
+  width: var(--fan-size);
+  margin-inline: calc(var(--fan-size) * -.075);
+  rotate: calc(var(--fan-offset) * 3deg);
+  translate: 0 calc(var(--fan-offset) * var(--fan-offset) * 1%);
+}
+.rlobby .rlobby-cycle-fan .jarc-fan-i:last-child {
+  border-color: var(--accent);
+}
+
+@media (min-width: 600px) and (max-width: 1023px) {
+  .gate.jhub.rlobby .gate-banner {
+    height: clamp(210px, 40vw, 320px);
+  }
+}
+@media (min-width: 900px) and (max-width: 1023px) and (min-height: 560px) {
+  body:has(.gate.jhub.rlobby) {
+    height: auto;
+  }
+  .gate.jhub.rlobby {
+    flex: none;
+  }
+  .gate.jhub.rlobby .gate-main {
+    grid-template-rows: auto auto;
+  }
+}
+@media (min-width: 1024px) {
+  .gate.jhub.rlobby .gate-main {
+    row-gap: var(--sp-2);
+  }
+  .gate.jhub.rlobby .gate-modes {
+    column-gap: var(--gap);
+    padding: 0 0 var(--sp-2);
+  }
+  .gate.jhub.rlobby .gate-banner .rlobby-tag {
+    inset: auto auto var(--sp-4) var(--sp-4);
+    padding: var(--sp-2) var(--sp-4);
+  }
+}
+@container gate-banner (min-aspect-ratio: 12/5) {
+  .rlobby .gate-banner .gate-hero :is(img, video) {
+    object-position: var(--fx, 50%) 10%;
+  }
+}
+@container gate-banner (max-height: 230px) {
+  .gate.jhub.rlobby .gate-banner .rlobby-tag {
+    inset: auto auto var(--sp-2) var(--sp-2);
+  }
+}

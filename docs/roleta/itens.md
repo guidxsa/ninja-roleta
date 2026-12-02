@@ -1,6 +1,6 @@
 # Itens e recompensas
 
-> Desde a v0.46.0, os itens, a recompensa e as relíquias do Roleta estão em [run.md](run.md). Esta página descreve a versão clássica (reserva).
+> Desde a v0.46.0, os itens, a recompensa e as relíquias do Arcade estão em [run.md](run.md). Esta página descreve a versão clássica (reserva).
 
 Itens que o jogador ganha nas roletas, a bolsa de consumíveis e a roleta de recompensa pós-vilão.
 
@@ -22,7 +22,7 @@ Usada no evento "Achou um item" e nas fatias de item da roleta de recompensa.
 | Moeda viciada | 4 | Acumula | Fora de combate, permite girar de novo uma roleta (evento, item ou recompensa), uma vez. A escolha aparece logo depois do giro. |
 | Pesos de treino | 4 | Único | Ver abaixo. |
 
-O Pergaminho de técnica saiu na v0.45.0: no Roleta enxuto as técnicas sobem sozinhas com o nível.
+O Pergaminho de técnica saiu na v0.45.0: no Arcade enxuto as técnicas sobem sozinhas com o nível.
 
 ### Bolsa e consumíveis
 

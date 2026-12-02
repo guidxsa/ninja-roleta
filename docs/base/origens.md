@@ -1,6 +1,6 @@
 # Origens
 
-> **Combate clássico (reserva)**: desde a v0.45.0, o Roleta usa o combate enxuto de [roleta/combate.md](../roleta/combate.md); desde a v0.80.0, os kits, as exclusivas e o despertar desta página voltam ao Roleta, adaptados (tabela em [roleta/combate.md](../roleta/combate.md#kits)). Esta página segue valendo como descrição do combate clássico, guardado para a Jornada ([reserva/README.md](../reserva/README.md)); acerto, crítico, dano, resistência e dificuldade continuam valendo para todos.
+> **Combate clássico (reserva)**: desde a v0.45.0, o Arcade usa o combate enxuto de [roleta/combate.md](../roleta/combate.md); desde a v0.80.0, os kits, as exclusivas e o despertar desta página voltam ao Arcade, adaptados (tabela em [roleta/combate.md](../roleta/combate.md#kits)). Esta página segue valendo como descrição do combate clássico, guardado para a Jornada ([reserva/README.md](../reserva/README.md)); acerto, crítico, dano, resistência e dificuldade continuam valendo para todos.
 
 A origem do personagem é sorteada no início da run: linhagem, elementos e jinchuuriki. Ela define os status iniciais, as técnicas de partida e as habilidades exclusivas.
 
@@ -42,16 +42,16 @@ Não se aprende natureza nova durante a run: ela é a do sorteio (v0.59.0).
 
 Com o Senju em 3% da roleta de linhagem e o Mokuton em 3% dos Senju, a Madeira sai em cerca de **1 a cada 1100 runs**.
 
-Na Jornada, quem tem ninjutsu (todas as origens, menos o Prodígio do taijutsu) começa com o **Bunshin no Jutsu** ([fundamentos.md](fundamentos.md#clones)); o Roleta não tem clones desde a v0.92.0 ([roleta/combate.md](../roleta/combate.md#técnicas)).
+Na Jornada, quem tem ninjutsu (todas as origens, menos o Prodígio do taijutsu) começa com o **Bunshin no Jutsu** ([fundamentos.md](fundamentos.md#clones)); o Arcade não tem clones desde a v0.92.0 ([roleta/combate.md](../roleta/combate.md#técnicas)).
 
 ### Re-roll
 
 - Infinito, só na tela de origem, antes da primeira luta.
-- A run só entra no histórico ao começar a campanha (v0.58.0): re-rolar não deixa registro.
+- A run só entra no histórico ao começar a run (v0.58.0): re-rolar não deixa registro.
 
 ## Base única
 
-Desde a v0.64.0, as origens são também a base das classes do Caminho Ninja: a origem que tem o bloco `jornada` abre uma classe, e os status do protagonista são calculados dos status abaixo ([classes.md](../jornada/classes.md#base-única-e-status-derivados)). Hoje: Comum (com o Prodígio do taijutsu como protagonista sem elemento), Uchiha e Hyuuga.
+Desde a v0.64.0, as origens são também a base das classes da Campanha: a origem que tem o bloco `jornada` abre uma classe, e os status do protagonista são calculados dos status abaixo ([classes.md](../jornada/classes.md#base-única-e-status-derivados)). Hoje: Comum (com o Prodígio do taijutsu como protagonista sem elemento), Uchiha e Hyuuga.
 
 ## Status iniciais
 

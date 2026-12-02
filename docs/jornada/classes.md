@@ -2,11 +2,11 @@
 
 > Comum e prodígio na v0.36.0; Uchiha, Hyuuga, versões suporte e o easter egg do Sasuke (que saiu na v0.86.0) na v0.37.0; escolha do elemento, Hyuuga sem elemento e suportes com classe e nome sorteados na v0.43.0; base única com as origens na v0.64.0 ([README.md](README.md)). Dados no bloco `jornada` das origens (`src/data/lineages.ts`) e nas fichas de suporte (`characters.ts`).
 
-As classes são as protagonistas do Caminho Ninja ([caminho-ninja.md](caminho-ninja.md)). Vêm das origens do Roleta ([origens.md](../base/origens.md)), com um corte: cada classe é uma árvore de talentos inteira ([talentos.md](talentos.md)).
+As classes são as protagonistas da Campanha ([caminho-ninja.md](caminho-ninja.md)). Vêm das origens do Arcade ([origens.md](../base/origens.md)), com um corte: cada classe é uma árvore de talentos inteira ([talentos.md](talentos.md)).
 
 ## Elemento: escolher ou sortear
 
-- **Comum**: na tela de início, o jogador **escolhe** o elemento (fogo, vento, raio, terra, água ou **Prodígio**, sem elemento) ou **sorteia**. O sorteio é escondido (sem roleta na tela): os 5 elementos com peso 16 cada e **nenhum** com peso 20 (20%). **Quem sorteia ganha uma relíquia comum aleatória** no começo da run (`elementDraw.randomBonus`), mostrada na revelação.
+- **Comum**: no cardápio **Escolher a classe**, o jogador **escolhe** o elemento (fogo, vento, raio, terra, água ou **Prodígio**, sem elemento). Desde a tarefa `modos-jornada`, o sorteio com recompensa saiu do cardápio e virou o card [Classe aleatória](#classe-aleatória). O sorteio do elemento é escondido (sem roleta na tela): os 5 elementos com peso 16 cada e **nenhum** com peso 20 (20%).
 - **Comum sem elemento é o prodígio do taijutsu**: outra ficha (só taijutsu, mais HP e speed), outra árvore e a ativa Portões no lugar do Esforço.
 - **Uchiha**: sempre e só **Fogo** (v0.59.0: saiu o segundo elemento). Não escolhe.
 - **Hyuuga**: sem ninjutsu elemental (v0.43.0): luta com o Byakugan e o Punho Suave. Desde a v0.59.0 tem uma **natureza sorteada em silêncio**, só informativa, sem técnica (`noElement`); o Prodígio também.
@@ -15,9 +15,19 @@ As classes são as protagonistas do Caminho Ninja ([caminho-ninja.md](caminho-ni
 - Os 2 suportes sorteiam o elemento (nunca "nenhum"), a menos que a ficha tenha um fixo (Uchiha: fogo) ou não use ninjutsu elemental (Hyuuga: natureza silenciosa).
 - A tela de revelação mostra o elemento, a relíquia bônus (quando sorteou) e os parceiros.
 
+## Classe aleatória
+
+O segundo card da Campanha ([run.md](run.md#tela-de-início)): a sorte escolhe a classe e o elemento, e a run começa com uma relíquia extra.
+
+- A classe sai entre as **liberadas** (o Comum sempre; Uchiha e Hyuuga pelas conquistas), com peso igual, por um gerador próprio da seed (`newRandomGenericRun`, `src/core/jornada/run.ts`): a mesma seed dá o mesmo mapa, os mesmos suportes e os mesmos chefes que a classe escolhida daria.
+- O elemento sai sorteado como acima; no Comum, pode cair o Prodígio.
+- **Sempre** ganha uma relíquia comum aleatória no começo da run (`elementDraw.randomBonus`), também nas classes de elemento fixo (Uchiha, Hyuuga), que antes nunca ganhavam: a run guarda `classPick: 'random'` (`drewRandomly`). A revelação abre com "Sorteio da classe" e mostra a relíquia.
+- Medida contra a meta (`npm run sim:jornada -- 300 2 --aleatoria`, [benchmark](../balanceamento/benchmark.md)); o efeito no Comum escolhido e no Hyuuga está em [decisoes.md](../decisoes.md) (item 51).
+
+
 ## Base única e status derivados
 
-Desde a v0.64.0, cada classe sai de uma origem do Roleta ([origens.md](../base/origens.md#base-única)). A origem tem um bloco `jornada` com o que é próprio do Caminho Ninja (técnicas iniciais, IA, retrato, suportes, nomes e desbloqueio), e a natureza vem da regra da origem: elemento fixo (Uchiha), natureza silenciosa (Hyuuga) ou o protagonista sem elemento (o Comum que não sorteia elemento vira o do Prodígio, que não tem natureza nenhuma desde a v0.87.1).
+Desde a v0.64.0, cada classe sai de uma origem do Arcade ([origens.md](../base/origens.md#base-única)). A origem tem um bloco `jornada` com o que é próprio da Campanha (técnicas iniciais, IA, retrato, suportes, nomes e desbloqueio), e a natureza vem da regra da origem: elemento fixo (Uchiha), natureza silenciosa (Hyuuga) ou o protagonista sem elemento (o Comum que não sorteia elemento vira o do Prodígio, que não tem natureza nenhuma desde a v0.87.1).
 
 Os status do protagonista são **calculados** dos status da origem (`originScale` em `src/data/jornada/balance.ts`, proposta):
 
@@ -45,8 +55,8 @@ A tabela abaixo é gerada dos dados (`npm run docs:tabelas`); não edite à mão
 |---|---|
 | Comum | Inicial |
 | Prodígio | Subclasse do Comum: o Comum que sai sem elemento |
-| Uchiha | Vencer uma run do Caminho Ninja no Médio ou acima com um Comum de fogo (conquista *Chama do clã*) |
-| Hyuuga | Vencer uma run do Caminho Ninja no Médio ou acima com o prodígio (conquista *Olhos abertos*) |
+| Uchiha | Vencer uma run da Campanha como Aventureiro com um Comum de fogo (conquista *Chama do clã*) |
+| Hyuuga | Vencer uma run da Campanha como Aventureiro com o prodígio (conquista *Olhos abertos*) |
 
 Na tela de início, a classe trancada aparece com cadeado e a condição. Com a escolha do elemento (v0.43.0), dá para mirar direto no Comum de fogo ou no prodígio.
 
@@ -69,7 +79,7 @@ O Sharingan e o Byakugan **evoluem** com os talentos [3 tomoe e Byakugan despert
 - Fichas de suporte (2 por classe, para dois parceiros da mesma classe não repetirem): Comum — atacante (Kunai, Shuriken) e tática (Kunai, Armadilha de fios, Kai); Uchiha — atacante (Kunai, Ilusão dos corvos) e tática (Shuriken, Armadilha de fios), fogo fixo; Hyuuga — guardiã (Palma Suave, Rotação, Kunai) e atacante (Palma Suave, Shuriken, Palma do Vácuo), sem elemento.
 - O nome leva o clã: Comum só o nome ("Daichi"); Uchiha e Hyuuga com o sobrenome ("Kaede Uchiha", "Sei Hyuuga"). Saves antigos, sem nome sorteado, usam o nome da ficha (Daichi, Hana, Ren Uchiha, Mio Hyuuga).
 - Versão suporte: ficha menor que a de protagonista, sem árvore, sobe de nível com o protagonista ([personagens.md](personagens.md)).
-- A classe Comum tem uma **médica de campo** entre as fichas (Mika, v0.48.0): a única do Caminho Ninja que nasce com Reanimação ([combate.md](combate.md#cair-e-levantar)).
+- A classe Comum tem uma **médica de campo** entre as fichas (Mika, v0.48.0): a única da Campanha que nasce com Reanimação ([combate.md](combate.md#cair-e-levantar)).
 
 ## Easter eggs
 

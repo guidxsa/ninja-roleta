@@ -1,6 +1,11 @@
 // Card de modo (Início e entrada da Jornada): pergaminho com a arte numa moldura (.art-frame, styles/art.css) e o
 // texto ao lado ou embaixo, conforme a largura do próprio card. `data-choice` e as classes são contrato com o TS.
 import { icon } from './art';
+import { tip } from './tooltip';
+
+export function modeCoverBackground(mode: 'arcade' | 'campaign', expert = false): string {
+  return `<span class="mode-cover-background" data-cover-mode="${mode}"${expert ? ' data-expert' : ''}></span>`;
+}
 
 export interface ModeCardSpec {
   id: string;
@@ -12,11 +17,35 @@ export interface ModeCardSpec {
   name: string;
   desc: string;
   cta?: string;
+  /** Capa de arte inteira, com um leque de retratos e uma informação opcional acima do nome. */
+  cover?: { portraits: string; note?: string };
+  /** Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora) e o cadeado entra no botão. */
+  locked?: { title: string; reason: string };
 }
 
 export function modeCard(c: ModeCardSpec): string {
-  return `<button type="button" class="parchment mode-card" data-choice="${c.id}"${c.artVars ? ` style="${c.artVars}"` : ''}><span class="mode-body">
+  const lock = c.locked ? ` aria-disabled="true"${tip(c.locked.title, c.locked.reason)}` : '';
+  if (c.cover) {
+    // Card de capa: etiqueta, números e ação à vista; a frase (ou o motivo do bloqueio) vai na dica e no leitor de tela.
+    const coverTip = c.locked ? lock : tip(c.name, c.desc);
+    return `<button type="button" class="parchment mode-card mode-card--cover" data-choice="${c.id}"${c.locked ? ' aria-disabled="true"' : ''}${coverTip}>
+      <span class="mode-body">
+        <span class="mode-cover-face">
+          <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
+          <span class="mode-txt">
+            ${c.cover.note && !c.locked ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
+            <b class="mode-cover-caption">${c.name}</b>
+            <span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>
+            <small class="mode-cover-desc sr-only">${c.locked ? c.locked.reason : c.desc}</small>
+            <span class="mode-cover-action">${c.locked ? `${icon('lock')} Bloqueado` : `${c.cta ?? ''} ${icon('chevron')}`}</span>
+          </span>
+        </span>
+      </span>
+      <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
+    </button>`;
+  }
+  return `<button type="button" class="parchment mode-card" data-choice="${c.id}"${c.artVars ? ` style="${c.artVars}"` : ''}${lock}><span class="mode-body">
       <span class="mode-art art-frame art-ink" aria-hidden="true">${c.art}</span>
-      <span class="mode-txt"><b>${c.name}</b><small>${c.desc}</small>${c.cta ? `<span class="mode-cta">${c.cta} ${icon('chevron')}</span>` : ''}</span>${icon('chevron')}</span>
+      <span class="mode-txt"><b>${c.name}</b><small>${c.desc}</small>${c.cta ? `<span class="mode-cta">${c.locked ? `${icon('lock')} ` : ''}${c.cta} ${icon('chevron')}</span>` : ''}</span>${icon('chevron')}</span>
       <span class="scroll-roll ${c.cta ? 'l' : 't'}" aria-hidden="true"></span><span class="scroll-roll ${c.cta ? 'r' : 'b'}" aria-hidden="true"></span>${c.seal ? `<span class="seal mode-seal" aria-hidden="true">${c.seal}</span>` : ''}</button>`;
 }

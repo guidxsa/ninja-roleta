@@ -95,7 +95,7 @@ import type { JBattle } from '../src/core/jornada/types';
 import { createRng } from '../src/core/rng';
 import { jornadaData as data } from '../src/data/jornada';
 import { SCENES } from '../src/data/jornada/scenes';
-import { loadJornada, saveJornada, JORNADA_SAVE_KEY } from '../src/state/jornadaSave';
+import { loadJornada, saveJornada, JORNADA_SAVE_KEYS } from '../src/state/jornadaSave';
 import {
   cleanPlayerName,
   discoverRelics,
@@ -189,8 +189,8 @@ describe('equipe de resgate (estágio 4 da História, Vale do Fim)', () => {
 
   it('o HUD mostra quem luta na próxima parada da História', () => {
     // Sannin: a próxima luta é o Kabuto, e o Naruto vai sozinho.
-    expect(nextFightTeam({ ...newRun(1, 'normal', data), stageIndex: 2, stopIndex: 0 }, data)).toEqual([]);
-    const run = { ...newRun(1, 'normal', data), stageIndex: 3, stopIndex: 0 };
+    expect(nextFightTeam({ ...newRun(1, 'adventurer', data), stageIndex: 2, stopIndex: 0 }, data)).toEqual([]);
+    const run = { ...newRun(1, 'adventurer', data), stageIndex: 3, stopIndex: 0 };
     const ambush = stage.stops.findIndex((s) => s.id === 'soundAmbush');
     expect(nextFightTeam({ ...run, stopIndex: ambush }, data)).toEqual(['shikamaru', 'kibaAlly']);
   });
@@ -376,7 +376,7 @@ describe('combate de equipe da Jornada', () => {
     });
 
     it('a pílula usada sozinha sai da bolsa da run no fim da luta', () => {
-      const run0 = { ...newRun(1, 'normal', data), bag: { hpKit: 0, chakraKit: 0, reviveKit: 2 } };
+      const run0 = { ...newRun(1, 'adventurer', data), bag: { hpKit: 0, chakraKit: 0, reviveKit: 2 } };
       const stop = currentStop(run0, data)!;
       expect(isFight(stop)).toBe(true);
       const s = battleSetup(run0, data);
@@ -477,7 +477,7 @@ describe('combate de equipe da Jornada', () => {
   });
 
   it('o sino do Kakashi: levar o HP dele à metade vence a luta', () => {
-    const kakashi = { ...enemySeed('kakashi', 'normal', data), hp: 60 };
+    const kakashi = { ...enemySeed('kakashi', 'adventurer', data), hp: 60 };
     const b0 = startBattle(
       setup({ allies: [hero({ offense: { taijutsu: 40, ninjutsu: 10, genjutsu: 5 } })], enemies: [kakashi], win: { kind: 'hpThreshold', target: 'kakashi', pct: 0.5 } }),
       data,
@@ -495,7 +495,7 @@ describe('combate de equipe da Jornada', () => {
   });
 
   it('a mesma seed dá a mesma luta', () => {
-    const run = newRun(42, 'normal', data);
+    const run = newRun(42, 'adventurer', data);
     const a = advance(startBattle(battleSetup(run, data), data, createRng(5)), data, createRng(5));
     const b = advance(startBattle(battleSetup(run, data), data, createRng(5)), data, createRng(5));
     expect(a.log).toEqual(b.log);
@@ -505,7 +505,7 @@ describe('combate de equipe da Jornada', () => {
 describe('progresso da run (card da entrada)', () => {
   it('História: paradas feitas sobre todas as paradas', () => {
     const total = data.stages.reduce((n, s) => n + s.stops.length, 0);
-    const run = freshRun(1, 'normal', data);
+    const run = freshRun(1, 'adventurer', data);
     expect(journeyProgress(run, data)).toBe(0);
     expect(journeyProgress({ ...run, stageIndex: 1, stopIndex: 0 }, data)).toBeCloseTo(data.stages[0]!.stops.length / total);
     const last = data.stages.length - 1;
@@ -513,7 +513,7 @@ describe('progresso da run (card da entrada)', () => {
   });
 
   it('Caminho Ninja: estágios vencidos mais as linhas andadas', () => {
-    const run = newGenericRun(1, 'normal', 'common', data, new Set());
+    const run = newGenericRun(1, 'adventurer', 'common', data, new Set());
     const rows = run.map!.rows;
     const stages = data.generic.stages.length;
     expect(journeyProgress(run, data)).toBe(0);
@@ -527,7 +527,7 @@ describe('progresso da run (card da entrada)', () => {
 describe('cenário da parada', () => {
   it('usa o local da parada e, sem local, o do estágio', () => {
     const at = (stageIndex: number, id: string) => ({
-      ...newRun(1, 'normal', data),
+      ...newRun(1, 'adventurer', data),
       stageIndex,
       stopIndex: data.stages[stageIndex]!.stops.findIndex((s) => s.id === id),
     });
@@ -566,7 +566,7 @@ describe('trilha da História', () => {
   it('campanhas: a do Naruto é a História de sempre, e a run nova e o save antigo caem nela', () => {
     expect(data.campaigns.naruto!.stages).toBe(data.stages);
     expect(data.campaigns.naruto!.time).toBe('day');
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     expect(run.campaign).toBe('naruto');
     expect(storyStages(run, data)).toBe(data.stages);
     expect(storyStages({ campaign: undefined }, data)).toBe(data.stages);
@@ -590,7 +590,7 @@ describe('trilha da História', () => {
   });
 
   it('o Naruto enfrenta o Mizuki sozinho e o Kakashi com a Equipe 7', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     expect(battleSetup(run, data).allies.map((a) => a.defId)).toEqual(['naruto']);
     const bells = { ...run, stopIndex: at0('bells') };
     expect(battleSetup(bells, data).allies.map((a) => a.defId)).toEqual(['naruto', 'sasuke', 'sakura']);
@@ -604,17 +604,17 @@ describe('run da Jornada', () => {
 
   it('toda run começa com 60 ryō, uma vez só (v0.69.0)', () => {
     expect(data.j.run.startRyo).toBe(60);
-    expect(newRun(1, 'normal', data).ryo).toBe(60);
-    expect(newGenericRun(1, 'normal', 'uchiha', data, new Set(['j_unlockUchiha'])).ryo).toBe(60);
+    expect(newRun(1, 'adventurer', data).ryo).toBe(60);
+    expect(newGenericRun(1, 'adventurer', 'uchiha', data, new Set(['j_unlockUchiha'])).ryo).toBe(60);
     // Carregar o save não soma de novo.
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    saveJornada(storage, { ...newRun(1, 'normal', data), ryo: 7 });
-    expect(loadJornada(storage)!.ryo).toBe(7);
+    saveJornada(storage, { ...newRun(1, 'adventurer', data), ryo: 7 });
+    expect(loadJornada(storage, 'canon')!.ryo).toBe(7);
   });
 
   it('vencer dá ryō, XP e avança a parada', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     const b = startBattle(battleSetup(run, data), data, createRng(1));
     const { run: next, outcome } = finishFight(run, won(b), data);
     expect(outcome.ryo).toBe(data.j.rewards.story.ryo);
@@ -624,33 +624,32 @@ describe('run da Jornada', () => {
   });
 
   it('a História tem força própria por cima da dificuldade (v0.65.0)', () => {
-    const canon = newRun(1, 'normal', data);
+    const canon = newRun(1, 'adventurer', data);
     const generic = { ...canon, mode: 'generic' as const };
     // Por estágio desde a v0.82.0 (H1): o 1º estágio ×0,9.
     // Por cima, a força por dificuldade de cada tipo de run (v0.95.0).
-    const ds = data.j.difficultyMult.story.normal;
+    const ds = data.j.difficultyMult.story.adventurer;
     const mult = data.j.storyStrength * data.j.storyStageStrength[0]! * ds;
     expect(runEnemyMult(canon, data)).toBeCloseTo(mult);
     expect(runEnemyMult({ ...canon, stageIndex: 3 }, data)).toBeCloseTo(data.j.storyStrength * data.j.storyStageStrength[3]! * ds);
     // O Caminho Ninja tem a própria força por estágio (J3, v0.88.1).
-    expect(runEnemyMult(generic, data)).toBeCloseTo(data.j.genericStageStrength[0]! * data.j.difficultyMult.generic.normal);
+    expect(runEnemyMult(generic, data)).toBeCloseTo(data.j.genericStageStrength[0]! * data.j.difficultyMult.generic.adventurer);
     const foe = battleSetup(canon, data).enemies[0]!;
-    expect(foe.maxHp).toBe(enemySeed(foe.defId!, 'normal', data, mult).maxHp);
-    expect(data.j.enemyStrength.hardcore).toBeGreaterThan(data.j.enemyStrength.hard);
+    expect(foe.maxHp).toBe(enemySeed(foe.defId!, 'adventurer', data, mult).maxHp);
+    expect(data.j.enemyStrength.expert).toBeGreaterThan(data.j.enemyStrength.adventurer);
   });
 
   it('o XP da vitória que a tela mostra já tem os bônus de talentos e relíquias', () => {
-    const run = { ...newRun(1, 'normal', data), relics: ['trainingLog'] };
+    const run = { ...newRun(1, 'adventurer', data), relics: ['trainingLog'] };
     const b = startBattle(battleSetup(run, data), data, createRng(1));
     const { outcome } = finishFight(run, won(b), data);
     expect(outcome.xp).toBeGreaterThanOrEqual(Math.floor(data.j.rewards.story.xp * 1.15));
   });
 
-  it('perder acaba a run; até o Difícil a Vontade do Fogo recomeça a luta (v0.77.0: Fácil 2, Médio 1, Difícil 1)', () => {
-    const hardcore = newRun(1, 'hardcore', data);
-    expect(hardcore.willOfFire).toBe(0);
-    expect(finishFight(hardcore, lost(startBattle(battleSetup(hardcore, data), data, createRng(1))), data).run.status).toBe('defeat');
-    for (const [diff, n] of [['easy', 2], ['normal', 1], ['hard', 1]] as const) {
+  it('perder acaba a run; a Vontade do Fogo recomeça a luta (v0.77.0: Aventureiro 2, Ninja Experiente 1)', () => {
+    const noWill = { ...newRun(1, 'expert', data), willOfFire: 0 };
+    expect(finishFight(noWill, lost(startBattle(battleSetup(noWill, data), data, createRng(1))), data).run.status).toBe('defeat');
+    for (const [diff, n] of [['adventurer', 2], ['expert', 1]] as const) {
       const run = newRun(1, diff, data);
       expect(run.willOfFire, diff).toBe(n);
       const res = finishFight(run, lost(startBattle(battleSetup(run, data), data, createRng(1))), data);
@@ -660,12 +659,12 @@ describe('run da Jornada', () => {
       expect(res.run.stopIndex, diff).toBe(run.stopIndex);
     }
     // A última gasta: a próxima derrota acaba a run.
-    const spent = { ...newRun(1, 'normal', data), willOfFire: 0 };
+    const spent = { ...newRun(1, 'adventurer', data), willOfFire: 0 };
     expect(finishFight(spent, lost(startBattle(battleSetup(spent, data), data, createRng(1))), data).run.status).toBe('defeat');
   });
 
   it('subir de nível dá ponto de talento', () => {
-    const run = { ...newRun(1, 'normal', data), xp: data.j.xp.base - 1 };
+    const run = { ...newRun(1, 'adventurer', data), xp: data.j.xp.base - 1 };
     const { run: next, outcome } = finishFight(run, won(startBattle(battleSetup(run, data), data, createRng(1))), data);
     expect(outcome.levelUps).toBe(1);
     expect(next.level).toBe(2);
@@ -674,7 +673,7 @@ describe('run da Jornada', () => {
   });
 
   it('o chefe oferece 3 relíquias de chefe e a escolha avança', () => {
-    const run = { ...newRun(1, 'normal', data), stopIndex: at0('haku') };
+    const run = { ...newRun(1, 'adventurer', data), stopIndex: at0('haku') };
     const { run: next } = finishFight(run, won(startBattle(battleSetup(run, data), data, createRng(1))), data);
     expect(next.bossChoice).toHaveLength(3);
     for (const id of next.bossChoice!) expect(data.relics.find((r) => r.id === id)!.tier).toBe('boss');
@@ -685,14 +684,14 @@ describe('run da Jornada', () => {
   });
 
   it('elite vencida deixa uma relíquia comum, incomum ou rara; luta comum, não', () => {
-    let run = newRun(3, 'normal', data);
+    let run = newRun(3, 'adventurer', data);
     run = { ...run, stopIndex: data.stages[0]!.stops.findIndex((s) => s.id === 'zabuza') };
     const { run: next, outcome } = finishFight(run, won(startBattle(battleSetup(run, data), data, createRng(1))), data);
     expect(outcome.relic).toBeTruthy();
     expect(next.relics).toContain(outcome.relic);
     expect(['common', 'uncommon', 'rare']).toContain(data.relics.find((r) => r.id === outcome.relic)!.tier);
 
-    const thugs = { ...newRun(3, 'normal', data), stopIndex: data.stages[0]!.stops.findIndex((s) => s.id === 'thugs') };
+    const thugs = { ...newRun(3, 'adventurer', data), stopIndex: data.stages[0]!.stops.findIndex((s) => s.id === 'thugs') };
     const plain = finishFight(thugs, won(startBattle(battleSetup(thugs, data), data, createRng(1))), data);
     expect(plain.outcome.relic).toBeNull();
   });
@@ -713,12 +712,12 @@ describe('run da Jornada', () => {
   });
 
   it('cada classe começa com a sua relíquia inicial, que não recupera (a recuperação é da dificuldade)', () => {
-    expect(newRun(1, 'normal', data).relics).toEqual(['aviatorGoggles']);
+    expect(newRun(1, 'adventurer', data).relics).toEqual(['aviatorGoggles']);
     const unlocked = new Set(['j_unlockUchiha', 'j_unlockHyuuga']);
-    expect(newGenericRun(1, 'normal', 'uchiha', data, unlocked).relics[0]).toBe('uchihaFan');
-    expect(newGenericRun(1, 'normal', 'hyuuga', data, unlocked).relics[0]).toBe('gentleFistScroll');
+    expect(newGenericRun(1, 'adventurer', 'uchiha', data, unlocked).relics[0]).toBe('uchihaFan');
+    expect(newGenericRun(1, 'adventurer', 'hyuuga', data, unlocked).relics[0]).toBe('gentleFistScroll');
     for (let s = 0; s < 40; s++) {
-      const r = newGenericRun(s, 'normal', 'common', data);
+      const r = newGenericRun(s, 'adventurer', 'common', data);
       expect(r.relics[0]).toBe(r.hero === 'prodigy' ? 'greenJumpsuit' : 'academyManual');
     }
     for (const r of data.relics.filter((x) => x.tier === 'starter' || x.evolves)) {
@@ -736,7 +735,7 @@ describe('run da Jornada', () => {
     expect(bossChoices(relics, ['chuninVest'], 3, 1, createRng(1))).not.toContain('chuninVest');
     expect(bossChoices(relics, ['irukaHeadband'], 3, 1, createRng(1))).not.toContain('firstHokageNecklace');
 
-    const run = gainRelic({ ...newRun(1, 'normal', data), relics: ['irukaHeadband', 'goggles'] }, 'firstHokageNecklace', data);
+    const run = gainRelic({ ...newRun(1, 'adventurer', data), relics: ['irukaHeadband', 'goggles'] }, 'firstHokageNecklace', data);
     expect(run.relics).toEqual(['firstHokageNecklace', 'goggles']);
 
     const rng = createRng(5);
@@ -752,16 +751,16 @@ describe('run da Jornada', () => {
   it('save: não enfia a inicial em quem não é da História nem desfaz a evolução', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    const evolved = { ...newRun(1, 'normal', data), relics: ['firstHokageNecklace'] };
+    const evolved = { ...newRun(1, 'adventurer', data), relics: ['firstHokageNecklace'] };
     saveJornada(storage, evolved);
-    expect(loadJornada(storage)!.relics).toEqual(['firstHokageNecklace']);
-    saveJornada(storage, { ...newRun(1, 'normal', data), relics: [] });
-    expect(loadJornada(storage)!.relics).toEqual(['aviatorGoggles']);
-    saveJornada(storage, { ...newRun(1, 'normal', data), relics: [], flags: ['ev:graduation'] });
-    expect(loadJornada(storage)!.relics).toEqual(['irukaHeadband']);
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['firstHokageNecklace']);
+    saveJornada(storage, { ...newRun(1, 'adventurer', data), relics: [] });
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['aviatorGoggles']);
+    saveJornada(storage, { ...newRun(1, 'adventurer', data), relics: [], flags: ['ev:graduation'] });
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['irukaHeadband']);
     // Save de antes dos óculos (v0.68.1) que ainda não chegou à Formatura: segue com a bandana, sem duplicar.
-    saveJornada(storage, { ...newRun(1, 'normal', data), relics: ['irukaHeadband'] });
-    expect(loadJornada(storage)!.relics).toEqual(['irukaHeadband']);
+    saveJornada(storage, { ...newRun(1, 'adventurer', data), relics: ['irukaHeadband'] });
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['irukaHeadband']);
   });
 
   it('Naruto: os óculos de aviador, mais fracos, viram a Bandana do Iruka na Formatura (nas duas escolhas)', () => {
@@ -771,7 +770,7 @@ describe('run da Jornada', () => {
     expect(goggles.mods!.lowHpDamageMult!).toBeLessThan(band.mods!.lowHpDamageMult!);
     const grad = data.stages[0]!.stops.findIndex((s) => s.id === 'graduation');
     for (const opt of ['ramen', 'train']) {
-      const at = { ...newRun(1, 'normal', data), stopIndex: grad, relics: ['aviatorGoggles', 'goggles'] };
+      const at = { ...newRun(1, 'adventurer', data), stopIndex: grad, relics: ['aviatorGoggles', 'goggles'] };
       at.members[at.hero] = { hp: 50, chakra: 10 };
       const { run, relic } = resolveEvent(at, opt, true, data);
       expect(relic, opt).toBe('irukaHeadband');
@@ -785,30 +784,30 @@ describe('run da Jornada', () => {
     const sannin = data.stages.findIndex((s) => s.id === 'sannin');
     const scene = data.stages[sannin]!.stops.findIndex((s) => s.id === 'sannin');
     for (const opt of ['thank', 'spar']) {
-      const at = { ...newRun(1, 'normal', data), stageIndex: sannin, stopIndex: scene, relics: ['irukaHeadband', 'goggles'] };
+      const at = { ...newRun(1, 'adventurer', data), stageIndex: sannin, stopIndex: scene, relics: ['irukaHeadband', 'goggles'] };
       const got = resolveEvent(at, opt, true, data);
       expect(got.relic, opt).toBe('firstHokageNecklace');
       expect(got.run.relics, opt).toEqual(['firstHokageNecklace', 'goggles']);
       expect(got.gains, opt).toContainEqual({ kind: 'storyRelic', id: 'firstHokageNecklace' });
     }
     // Run antiga que já tem a bandana: a Formatura não mexe nela.
-    const old = { ...newRun(1, 'normal', data), stopIndex: grad, relics: ['irukaHeadband'] };
+    const old = { ...newRun(1, 'adventurer', data), stopIndex: grad, relics: ['irukaHeadband'] };
     expect(resolveEvent(old, 'train', true, data)).toMatchObject({ relic: null, run: { relics: ['irukaHeadband'] } });
   });
 
   it('save: troca os ids de relíquia antigos (v0.43.0) pelos novos', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    saveJornada(storage, { ...newRun(1, 'normal', data), relics: ['ichirakuDeluxe', 'hokageNecklace', 'goggles'] });
-    expect(loadJornada(storage)!.relics).toEqual(['firstHokageNecklace', 'willOfFireCharm', 'goggles']);
-    const generic = newGenericRun(1, 'normal', 'common', data);
+    saveJornada(storage, { ...newRun(1, 'adventurer', data), relics: ['ichirakuDeluxe', 'hokageNecklace', 'goggles'] });
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['firstHokageNecklace', 'willOfFireCharm', 'goggles']);
+    const generic = newGenericRun(1, 'adventurer', 'common', data);
     saveJornada(storage, { ...generic, relics: ['academyFlask', 'clanIncense', 'mainHouseTea'] });
-    expect(loadJornada(storage)!.relics).toEqual(['academyManual', 'uchihaFan', 'eightTrigramsScroll']);
+    expect(loadJornada(storage, 'generic')!.relics).toEqual(['academyManual', 'uchihaFan', 'eightTrigramsScroll']);
     for (const id of Object.values(RELIC_RENAMES)) expect(data.relics.some((r) => r.id === id), id).toBe(true);
   });
 
   it('o mercador tem uma vaga de loja; relíquias de loja e evento só saem no lugar delas', () => {
-    const run: JRun = newRun(4, 'normal', data);
+    const run: JRun = newRun(4, 'adventurer', data);
     const tiers = shopOffer(run, data).relics.map((r) => data.relics.find((x) => x.id === r.id)!.tier);
     expect(tiers).toHaveLength(data.j.shop.relics);
     expect(tiers.filter((t) => t === 'shop')).toHaveLength(1);
@@ -828,7 +827,7 @@ describe('run da Jornada', () => {
     expect(dropRelic(data.relics, everyone, data.j.relics.eliteWeights, rng)).toBe('emptyCharm');
     expect(dropRelic(data.relics, [...everyone, 'emptyCharm'], data.j.relics.eliteWeights, rng)).toBeNull();
     expect(rollRelic(data.relics, everyone, data.j.relics.eliteWeights, rng)).toBeNull();
-    expect(gainRelic({ ...newRun(1, 'normal', data), ryo: 0 }, 'emptyCharm', data).ryo).toBe(25);
+    expect(gainRelic({ ...newRun(1, 'adventurer', data), ryo: 0 }, 'emptyCharm', data).ryo).toBe(25);
   });
 
   it('ganchos novos das relíquias', () => {
@@ -865,7 +864,7 @@ describe('run da Jornada', () => {
   });
 
   it('bolsa maior e descanso melhor pelas relíquias', () => {
-    const run = { ...newRun(1, 'normal', data), bag: { hpKit: data.j.run.bagLimit, chakraKit: 0, reviveKit: 0 } };
+    const run = { ...newRun(1, 'adventurer', data), bag: { hpKit: data.j.run.bagLimit, chakraKit: 0, reviveKit: 0 } };
     expect(bagFull(run, data)).toBe(true);
     expect(bagFull(gainRelic(run, 'sturdyBag', data), data)).toBe(false);
     expect(restHeal(gainRelic(run, 'campBlanket', data), data)).toEqual({ hp: data.j.run.restHeal.hp + 10, chakra: data.j.run.restHeal.chakra + 3 });
@@ -892,7 +891,7 @@ describe('run da Jornada', () => {
     const b = startBattle(setup({ allies: [hero({ techniques: ['jStrike', 'jMysticPalm'] }), ally], enemies: [dummy({ hp: 500, maxHp: 500 })] }), data, fixed(0.99));
     const healed = playerAct(b, { kind: 'tech', techId: 'jMysticPalm', target: 'a1' }, data, fixed(0.99));
     expect(healed.log.find((e) => e.type === 'heal')).toMatchObject({ amount: data.techniques.jMysticPalm!.healHp });
-    expect(enemySeed('kabuto', 'hard', data).mods.healMult).toBeGreaterThan(1);
+    expect(enemySeed('kabuto', 'expert', data).mods.healMult).toBeGreaterThan(1);
   });
 
   it('coleção: relíquia entra ao aparecer, guarda a primeira data e perfil antigo carrega vazio', () => {
@@ -909,7 +908,7 @@ describe('run da Jornada', () => {
   });
 
   it('a árvore pede o nó anterior; as raízes canônicas vêm pela história', () => {
-    const run = { ...newRun(1, 'normal', data), talentPoints: 20 };
+    const run = { ...newRun(1, 'adventurer', data), talentPoints: 20 };
     const node = (id: string) => data.talents.find((t) => t.id === id)!;
     const none = new Set<string>();
     const ctx = { owned: run.talents, points: 20, stageIndex: 0, unlocked: none };
@@ -925,7 +924,7 @@ describe('run da Jornada', () => {
   });
 
   it('moveset de até 4 técnicas, só com as que o Naruto conhece', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     expect(heroMovable(run, data)).not.toContain('jKageBunshin');
     expect(() => setMoveset(run, ['jStrike', 'jRasengan'], data)).toThrow();
     expect(setMoveset(run, ['jStrike'], data).moveset).toEqual(['jStrike']);
@@ -934,7 +933,7 @@ describe('run da Jornada', () => {
   it('talentos: a maioria é única; só alguns sobem de nível, com limite', () => {
     const none = new Set<string>();
     const node = (id: string) => data.talents.find((t) => t.id === id)!;
-    let run: JRun = { ...newRun(1, 'normal', data), talentPoints: 30 };
+    let run: JRun = { ...newRun(1, 'adventurer', data), talentPoints: 30 };
     const withRanks = data.talents.filter((t) => (t.maxRank ?? 1) > 1);
     expect(withRanks.length).toBeLessThan(data.talents.length / 3);
     for (const t of withRanks) {
@@ -955,7 +954,7 @@ describe('run da Jornada', () => {
     expect(talentState(node('tRendan'), data.talents, talentContext(run, none))).toBe('maxed');
     expect(() => buyTalent(run, 'tRendan', none, data)).toThrow();
     // Sem pontos, não sobe: volta a mostrar 'owned'.
-    const broke = { ...buyTalent({ ...newRun(1, 'normal', data), talentPoints: 3 }, 'tMoreClones', none, data) };
+    const broke = { ...buyTalent({ ...newRun(1, 'adventurer', data), talentPoints: 3 }, 'tMoreClones', none, data) };
     const one = buyTalent(broke, 'tRendan', none, data);
     expect(talentState(node('tRendan'), data.talents, talentContext(one, none))).toBe('owned');
   });
@@ -963,7 +962,7 @@ describe('run da Jornada', () => {
   it('liberar o próximo pede só o anterior no nível 1, e dá para voltar e subir depois', () => {
     const none = new Set<string>();
     const node = (id: string) => data.talents.find((t) => t.id === id)!;
-    let run: JRun = { ...newRun(1, 'normal', data), talentPoints: 30 };
+    let run: JRun = { ...newRun(1, 'adventurer', data), talentPoints: 30 };
     run = buyTalent(buyTalent(run, 'tMoreClones', none, data), 'tRendan', none, data);
     expect(talentState(node('tCloneBlast'), data.talents, talentContext(run, none))).toBe('available');
     run = buyTalent(run, 'tCloneBlast', none, data);
@@ -974,7 +973,7 @@ describe('run da Jornada', () => {
   it('o nível aumenta o efeito da técnica', () => {
     const none = new Set<string>();
     // O Rasengan vem pelo treino com o Jiraiya (nível 1 de graça); os níveis seguintes são pagos.
-    let run: JRun = { ...newRun(1, 'normal', data), talentPoints: 30, stageIndex: 2, learned: ['jRasengan'] };
+    let run: JRun = { ...newRun(1, 'adventurer', data), talentPoints: 30, stageIndex: 2, learned: ['jRasengan'] };
     syncGrantedTalents(run, data);
     expect(run.talents).toContain('tRasengan');
     expect(heroMods(run, data).techDamageMult.jRasengan ?? 1).toBe(1);
@@ -990,7 +989,7 @@ describe('run da Jornada', () => {
   it('bifurcação: escolher um caminho fecha o outro, e qualquer um libera o seguinte', () => {
     const none = new Set<string>();
     const node = (id: string) => data.talents.find((t) => t.id === id)!;
-    const base: JRun = { ...newRun(1, 'normal', data), talentPoints: 30 };
+    const base: JRun = { ...newRun(1, 'adventurer', data), talentPoints: 30 };
     const a = buyTalent(buyTalent(base, 'tMoreClones', none, data), 'tRendan', none, data);
     expect(talentState(node('tCloneGuard'), data.talents, talentContext(a, none))).toBe('excluded');
     expect(() => buyTalent(a, 'tCloneGuard', none, data)).toThrow();
@@ -1038,7 +1037,7 @@ describe('run da Jornada', () => {
   it('talento de equipe vale para os suportes; run salva sem níveis carrega', () => {
     const none = new Set<string>();
     // A raiz dos Laços vem da lição do sino (v0.68.0).
-    let run: JRun = { ...newRun(1, 'normal', data), talentPoints: 30, flags: ['bellsLesson'] };
+    let run: JRun = { ...newRun(1, 'adventurer', data), talentPoints: 30, flags: ['bellsLesson'] };
     syncGrantedTalents(run, data);
     const hp = memberSheet(run, 'sasuke', data).maxHp;
     run = buyTalent(run, 'tTeam7', none, data);
@@ -1049,12 +1048,12 @@ describe('run da Jornada', () => {
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const old = JSON.parse(JSON.stringify(run));
     delete old.talentRanks;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    expect(loadJornada(storage)!.talentRanks).toEqual({});
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    expect(loadJornada(storage, 'canon')!.talentRanks).toEqual({});
   });
 
   it('loja, descanso e evento', () => {
-    let run: JRun = { ...newRun(1, 'normal', data), ryo: 500 };
+    let run: JRun = { ...newRun(1, 'adventurer', data), ryo: 500 };
     const offer = shopOffer(run, data);
     expect(offer.relics).toHaveLength(data.j.shop.relics);
     run = buy(run, { kind: 'training', price: offer.training }, data);
@@ -1062,16 +1061,16 @@ describe('run da Jornada', () => {
     const restAt = data.stages[0]!.stops.findIndex((s) => s.kind === 'rest');
     const resting = rest({ ...run, stopIndex: restAt }, 'train', data);
     expect(resting.talentPoints).toBe(2);
-    const tazuna = resolveEvent({ ...newRun(1, 'normal', data), stopIndex: at0('tazuna') }, 'protect', false, data).run;
+    const tazuna = resolveEvent({ ...newRun(1, 'adventurer', data), stopIndex: at0('tazuna') }, 'protect', false, data).run;
     expect(tazuna.flags).toContain('helpedTazuna');
     expect(shopOffer(tazuna, data).training).toBe(Math.floor(data.j.shop.trainingPrice * 0.8));
   });
 
   it('a História começa com os óculos de aviador; nem eles nem a Bandana do Iruka saem em sorteio', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     expect(run.relics).toEqual(['aviatorGoggles']);
     for (let s = 0; s < 40; s++) {
-      const r = { ...newRun(s, 'normal', data), ryo: 999 };
+      const r = { ...newRun(s, 'adventurer', data), ryo: 999 };
       const offer = shopOffer(r, data).relics.map((x) => x.id);
       expect(offer).not.toContain('irukaHeadband');
       expect(offer).not.toContain('aviatorGoggles');
@@ -1096,14 +1095,14 @@ describe('run da Jornada', () => {
   });
 
   it('relíquias que dão ryō e pontos de talento na hora', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     expect(gainRelic(run, 'luckyCoin', data).ryo).toBe(run.ryo + 60);
     expect(gainRelic(run, 'mastersJournal', data).talentPoints).toBe(run.talentPoints + 1);
     expect(gainRelic(run, 'heavenEarthScrolls', data).talentPoints).toBe(run.talentPoints + 2);
   });
 
   it('Caderno de treino: +15% de XP', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     const plain = finishFight(run, won(startBattle(battleSetup(run, data), data, createRng(1))), data).run;
     const withLog = gainRelic(run, 'trainingLog', data);
     const boosted = finishFight(withLog, won(startBattle(battleSetup(withLog, data), data, createRng(1))), data).run;
@@ -1111,7 +1110,7 @@ describe('run da Jornada', () => {
   });
 
   describe('loja sempre aberta (v0.50.0)', () => {
-    const rich = (over: Partial<JRun> = {}): JRun => ({ ...newRun(1, 'normal', data), ryo: 9999, ...over });
+    const rich = (over: Partial<JRun> = {}): JRun => ({ ...newRun(1, 'adventurer', data), ryo: 9999, ...over });
     const training = (r: JRun) => shopOffer(r, data).training;
     const base = data.j.shop.trainingPrice;
 
@@ -1146,7 +1145,7 @@ describe('run da Jornada', () => {
     });
 
     it('os eventos amaldiçoam e purificam', () => {
-      const run = { ...newGenericRun(5, 'normal', 'common', data), ryo: 9999 };
+      const run = { ...newGenericRun(5, 'adventurer', 'common', data), ryo: 9999 };
       const def = data.events.gBadOmen!;
       expect(def.options.find((o) => o.id === 'bargain')!.effects).toContainEqual({ kind: 'curse' });
       expect(eventOptions(data.events.gShrine!, run.flags).map((o) => o.id)).toEqual(['pray', 'meditate']);
@@ -1155,9 +1154,10 @@ describe('run da Jornada', () => {
     });
 
     it('a maldição segue no ciclo seguinte do infinito', () => {
-      const won = { ...newGenericRun(5, data.j.infinite.difficulty, 'common', data), status: 'victory' as const, flags: [SHOP_CURSE, 'ev:gRamen'] };
-      expect(canContinueCycle(won, data)).toBe(true);
-      expect(continueCycle(won, data).flags).toEqual([SHOP_CURSE]);
+      const inf = data;
+      const won = { ...newGenericRun(5, 'expert', 'common', inf), status: 'victory' as const, flags: [SHOP_CURSE, 'ev:gRamen'] };
+      expect(canContinueCycle(won, inf)).toBe(true);
+      expect(continueCycle(won, inf).flags).toEqual([SHOP_CURSE]);
     });
 
     it('atualizar a prateleira: troca as relíquias, fica mais caro a cada uso e volta no estágio novo', () => {
@@ -1255,34 +1255,34 @@ describe('run da Jornada', () => {
       const s = storage();
       // Save antigo de verdade: sem os campos da loja nem os marcadores das migrações seguintes (v0.67.0 e v0.68.0).
       const { shop: _s, shopPurchases: _p, storyArcs: _a, canonTree: _c, journey: _j, merged: _m, tree071: _t, ...old } = run;
-      s.mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-      return loadJornada(s)!;
+      s.mem.set(JORNADA_SAVE_KEYS[run.mode], JSON.stringify(old));
+      return loadJornada(s, run.mode)!;
     };
 
     it('save antigo da História: o índice perde o mercador que saiu', () => {
       const stops = data.stages[0]!.stops;
       // Depois do mercador (índice antigo 7 era o Zabuza): volta um.
-      const after = oldSave({ ...newRun(1, 'normal', data), stopIndex: 7 });
+      const after = oldSave({ ...newRun(1, 'adventurer', data), stopIndex: 7 });
       expect(stops[after.stopIndex]!.id).toBe('zabuza');
       expect(after.shopPurchases).toBe(0);
       // Parado no mercador (6): segue para a parada seguinte.
-      expect(stops[oldSave({ ...newRun(1, 'normal', data), stopIndex: 6 }).stopIndex]!.id).toBe('zabuza');
+      expect(stops[oldSave({ ...newRun(1, 'adventurer', data), stopIndex: 6 }).stopIndex]!.id).toBe('zabuza');
       // Antes do mercador (os capangas): na ordem da v0.68.0, a primeira parada que faltava são os Irmãos Demônio.
-      expect(stops[oldSave({ ...newRun(1, 'normal', data), stopIndex: 3 }).stopIndex]!.id).toBe('demonBrothers');
+      expect(stops[oldSave({ ...newRun(1, 'adventurer', data), stopIndex: 3 }).stopIndex]!.id).toBe('demonBrothers');
       // Estágios 2 e 3.
-      expect(data.stages[1]!.stops[oldSave({ ...newRun(1, 'normal', data), stageIndex: 1, stopIndex: 7 }).stopIndex]!.id).toBe('toadSummon');
+      expect(data.stages[1]!.stops[oldSave({ ...newRun(1, 'adventurer', data), stageIndex: 1, stopIndex: 7 }).stopIndex]!.id).toBe('toadSummon');
       // Antigo 3º estágio (hoje Sannin e Vale do Fim): o mercador saía depois do Kabuto.
       const at = (r: JRun) => data.stages[r.stageIndex]!.stops[r.stopIndex]!.id;
-      expect(at(oldSave({ ...newRun(1, 'normal', data), stageIndex: 2, stopIndex: 2 }))).toBe('kabuto');
-      expect(at(oldSave({ ...newRun(1, 'normal', data), stageIndex: 2, stopIndex: 4 }))).toBe('hospital');
+      expect(at(oldSave({ ...newRun(1, 'adventurer', data), stageIndex: 2, stopIndex: 2 }))).toBe('kabuto');
+      expect(at(oldSave({ ...newRun(1, 'adventurer', data), stageIndex: 2, stopIndex: 4 }))).toBe('hospital');
     });
 
     it('save da trilha em três estágios vai para a mesma parada nos quatro arcos', () => {
       const s = storage();
       const legacy = (stageIndex: number, stopIndex: number) => {
-        const { storyArcs: _a, canonTree: _c, journey: _j, ...old } = { ...newRun(1, 'normal', data), stageIndex, stopIndex };
-        s.mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-        const r = loadJornada(s)!;
+        const { storyArcs: _a, canonTree: _c, journey: _j, ...old } = { ...newRun(1, 'adventurer', data), stageIndex, stopIndex };
+        s.mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+        const r = loadJornada(s, 'canon')!;
         return [r.stageIndex, data.stages[r.stageIndex]!.stops[r.stopIndex]!.id, r.storyArcs];
       };
       // Na ordem da v0.68.0: a pousada vem antes do último treino, e a luta de Tanzaku virou cena depois do Kabuto.
@@ -1294,13 +1294,13 @@ describe('run da Jornada', () => {
       // Estágios de antes não mudam.
       expect(legacy(1, 5)).toEqual([1, 'kiba', 4]);
       // Já na trilha nova: nada muda.
-      const fresh = { ...newRun(1, 'normal', data), stageIndex: 2, stopIndex: 3 };
+      const fresh = { ...newRun(1, 'adventurer', data), stageIndex: 2, stopIndex: 3 };
       saveJornada(s, fresh);
-      expect(loadJornada(s)).toEqual(fresh);
+      expect(loadJornada(s, 'canon')).toEqual(fresh);
     });
 
     it('save antigo do mapa: mercador futuro vira luta e quem estava num segue adiante', () => {
-      const run = newGenericRun(5, 'normal', 'common', data);
+      const run = newGenericRun(5, 'adventurer', 'common', data);
       const nodes = run.map!.nodes.map((n, i) => (i === 3 || i === 5 ? { ...n, kind: 'shop' as never } : n));
       const here = nodes[3]!;
       const loaded = oldSave({ ...run, map: { ...run.map!, nodes }, nodeId: here.id, stopIndex: 2 });
@@ -1313,29 +1313,27 @@ describe('run da Jornada', () => {
 
     it('save novo não passa pela migração', () => {
       const s = storage();
-      const run = openShop({ ...newRun(1, 'normal', data), stopIndex: 7, shopPurchases: 2 }, data);
+      const run = openShop({ ...newRun(1, 'adventurer', data), stopIndex: 7, shopPurchases: 2 }, data);
       saveJornada(s, run);
-      expect(loadJornada(s)).toEqual(run);
+      expect(loadJornada(s, 'canon')).toEqual(run);
     });
   });
 
   it('desconto do mercador soma relíquias e Tazuna, com teto', () => {
-    const run = newRun(1, 'normal', data);
+    const run = newRun(1, 'adventurer', data);
     const price = data.j.shop.trainingPrice;
     expect(shopOffer(gainRelic(run, 'merchantToken', data), data).training).toBe(Math.floor(price * 0.85));
     const both = gainRelic(gainRelic({ ...run, flags: ['helpedTazuna'] }, 'merchantToken', data), 'bottomlessPouch', data);
     expect(shopOffer(both, data).training).toBe(Math.floor(price * (1 - data.j.shop.maxDiscount)));
   });
 
-  it('a recuperação depois da vitória vem da dificuldade, e as relíquias somam', () => {
-    const base = newRun(1, 'normal', data);
+  it('a recuperação depois da vitória vem do caminho, e as relíquias somam', () => {
+    const base = newRun(1, 'adventurer', data);
     expect(afterWinRecovery(base, data)).toEqual({ hp: 25, chakra: 8 });
-    expect(afterWinRecovery({ ...base, difficulty: 'easy' }, data)).toEqual({ hp: 35, chakra: 10 });
-    expect(afterWinRecovery({ ...base, difficulty: 'hard' }, data)).toEqual({ hp: 20, chakra: 6 });
-    expect(afterWinRecovery({ ...base, difficulty: 'hardcore' }, data)).toEqual({ hp: 15, chakra: 5 });
+    expect(afterWinRecovery({ ...base, difficulty: 'expert' }, data)).toEqual({ hp: 20, chakra: 6 });
     expect(afterWinRecovery(gainRelic(base, 'ichirakuCoupon', data), data)).toEqual({ hp: 35, chakra: 11 });
-    // No Difícil, cada um recupera 20 de HP.
-    const hurt: JRun = { ...base, difficulty: 'hard', stopIndex: at0('thugs'), members: { naruto: { hp: 20, chakra: 5 }, sasuke: { hp: 20, chakra: 5 }, sakura: { hp: 20, chakra: 5 } } };
+    // No Ninja Experiente, cada um recupera 20 de HP.
+    const hurt: JRun = { ...base, difficulty: 'expert', stopIndex: at0('thugs'), members: { naruto: { hp: 20, chakra: 5 }, sasuke: { hp: 20, chakra: 5 }, sakura: { hp: 20, chakra: 5 } } };
     const fought = won(startBattle(battleSetup(hurt, data), data, createRng(1)));
     const { run } = finishFight(hurt, fought, data);
     const sasuke = memberSheet(run, 'sasuke', data);
@@ -1344,9 +1342,9 @@ describe('run da Jornada', () => {
     expect(run.members.sasuke!.chakra).toBe(before.chakra + 6);
   });
 
-  it('a vitória recupera 25 de HP (Médio) da equipe do estágio, inclusive quem não lutou', () => {
+  it('a vitória recupera 25 de HP (Aventureiro) da equipe do estágio, inclusive quem não lutou', () => {
     // Capangas na casa do Tazuna: Naruto, Sasuke e Sakura. Depois, o Haku: só Naruto e Sasuke lutam.
-    const base = { ...newRun(1, 'normal', data), stopIndex: at0('thugs') };
+    const base = { ...newRun(1, 'adventurer', data), stopIndex: at0('thugs') };
     const hurt: JRun = { ...base, members: { naruto: { hp: 20, chakra: 5 }, sasuke: { hp: 20, chakra: 5 }, sakura: { hp: 20, chakra: 5 } } };
     const b = startBattle(battleSetup(hurt, data), data, createRng(1));
     const { run } = finishFight(hurt, won(b), data);
@@ -1361,7 +1359,7 @@ describe('run da Jornada', () => {
   });
 
   it('vencer o chefe deixa toda a equipe cheia, inclusive quem caiu', () => {
-    const run: JRun = { ...newRun(1, 'normal', data), stopIndex: at0('haku'), members: { naruto: { hp: 3, chakra: 0 }, sakura: { hp: 1, chakra: 0 } } };
+    const run: JRun = { ...newRun(1, 'adventurer', data), stopIndex: at0('haku'), members: { naruto: { hp: 3, chakra: 0 }, sakura: { hp: 1, chakra: 0 } } };
     const b = startBattle(battleSetup(run, data), data, createRng(1));
     const fallen = { ...won(b), fighters: b.fighters.map((f) => (f.defId === 'sasuke' ? { ...f, hp: 0, down: true } : f)) };
     const { run: next } = finishFight(run, fallen, data);
@@ -1374,15 +1372,58 @@ describe('run da Jornada', () => {
   it('salva e carrega a run', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    const run = { ...newRun(7, 'hard', data), ryo: 33 };
+    const run = { ...newRun(7, 'expert', data), ryo: 33 };
     saveJornada(storage, run);
-    expect(loadJornada(storage)).toEqual(run);
+    expect(loadJornada(storage, 'canon')).toEqual(run);
     saveJornada(storage, { ...run, status: 'victory' });
-    expect(mem.get(JORNADA_SAVE_KEY)).toBe('');
-    expect(loadJornada(storage)).toBeNull();
+    expect(mem.get(JORNADA_SAVE_KEYS.canon)).toBe('');
+    expect(loadJornada(storage, 'canon')).toBeNull();
     // Save de antes da relíquia inicial ganha a relíquia ao carregar.
     saveJornada(storage, { ...run, relics: ['goggles'] });
-    expect(loadJornada(storage)!.relics).toEqual(['aviatorGoggles', 'goggles']);
+    expect(loadJornada(storage, 'canon')!.relics).toEqual(['aviatorGoggles', 'goggles']);
+  });
+
+  it('História e Campanha guardam saves independentes', () => {
+    const mem = new Map<string, string>();
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const story = { ...newRun(7, 'adventurer', data), ryo: 11 };
+    const path = { ...newGenericRun(7, 'adventurer', 'common', data), ryo: 22 };
+    saveJornada(storage, story);
+    saveJornada(storage, path);
+    expect(loadJornada(storage, 'canon')).toEqual(story);
+    expect(loadJornada(storage, 'generic')).toEqual(path);
+    // Vencer ou cair apaga só o save do próprio modo.
+    saveJornada(storage, { ...path, status: 'defeat' });
+    expect(loadJornada(storage, 'generic')).toBeNull();
+    expect(loadJornada(storage, 'canon')).toEqual(story);
+    saveJornada(storage, path);
+    saveJornada(storage, { ...story, status: 'victory' });
+    expect(loadJornada(storage, 'canon')).toBeNull();
+    expect(loadJornada(storage, 'generic')).toEqual(path);
+    // Uma run gravada na chave do outro modo não é lida como a deste.
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(path));
+    expect(loadJornada(storage, 'canon')).toBeNull();
+  });
+
+  it.each(['adventurer', 'expert'] as const)('isola o save legado de Campanha em %s', (difficulty) => {
+    const mem = new Map<string, string>();
+    const storage = { getItem: (key: string) => mem.get(key) ?? null, setItem: (key: string, value: string) => void mem.set(key, value) };
+    const otherDifficulty = difficulty === 'adventurer' ? 'expert' : 'adventurer';
+    const legacy = newGenericRun(7, difficulty, 'common', data);
+    const other = newGenericRun(8, otherDifficulty, 'common', data);
+    mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify(legacy));
+    expect(loadJornada(storage, 'generic', difficulty)).toMatchObject({ seed: 7, difficulty });
+    expect(loadJornada(storage, 'generic', otherDifficulty)).toBeNull();
+
+    expect(saveJornada(storage, other)).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)?.seed).toBe(7);
+    const replacement = newGenericRun(9, difficulty, 'common', data);
+    expect(saveJornada(storage, replacement)).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)?.seed).toBe(9);
+
+    expect(saveJornada(storage, { ...replacement, status: 'defeat' })).toBe(true);
+    expect(loadJornada(storage, 'generic', difficulty)).toBeNull();
+    expect(loadJornada(storage, 'generic', otherDifficulty)).toMatchObject({ seed: 8, difficulty: otherDifficulty });
   });
 });
 
@@ -1412,7 +1453,7 @@ describe('Caminho Ninja', () => {
   it('o Comum que sorteia sem elemento vira prodígio; com elemento, aprende o nível I', () => {
     const kinds = new Set<string>();
     for (let s = 0; s < 80; s++) {
-      const run = newGenericRun(s, 'normal', 'common', data);
+      const run = newGenericRun(s, 'adventurer', 'common', data);
       kinds.add(run.hero);
       const el = run.elements[run.hero];
       // O Prodígio não tem natureza (v0.87.1) nem técnica de elemento.
@@ -1426,7 +1467,7 @@ describe('Caminho Ninja', () => {
   });
 
   it('escolher nó, lutar e avançar até o mapa do próximo estágio', () => {
-    let run = newGenericRun(3, 'easy', 'common', data);
+    let run = newGenericRun(3, 'adventurer', 'common', data);
     expect(choosingNode(run)).toBe(true);
     expect(() => chooseNode(run, 'n5-0')).toThrow();
     let guard = 0;
@@ -1452,7 +1493,7 @@ describe('Caminho Ninja', () => {
   });
 
   it('os suportes genéricos lutam com o elemento sorteado', () => {
-    let run = newGenericRun(5, 'normal', 'common', data);
+    let run = newGenericRun(5, 'adventurer', 'common', data);
     run = chooseNode(run, nodeChoices(run)[0]!.id);
     const setup = battleSetup(run, data);
     expect(setup.allies[0]!.defId).toBe(run.hero);
@@ -1465,7 +1506,7 @@ describe('Caminho Ninja', () => {
 
   it('o ramo Elemento ensina a técnica do elemento sorteado', () => {
     // Árvore clássica (sem rascunho): o nó se compra direto.
-    const run = { ...newGenericRun(1, 'normal', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5, draft: undefined };
+    const run = { ...newGenericRun(1, 'adventurer', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5, draft: undefined };
     const next = buyTalent(run, 'tElement2', new Set(), data);
     expect(next.learned).toContain('jWaterShark');
   });
@@ -1482,21 +1523,21 @@ describe('Caminho Ninja', () => {
   it('save do Caminho Ninja vai e volta; save antigo carrega como História', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    const run = newGenericRun(9, 'normal', 'common', data);
+    const run = newGenericRun(9, 'adventurer', 'common', data);
     saveJornada(storage, run);
-    expect(loadJornada(storage)).toEqual(run);
-    const old = JSON.parse(JSON.stringify(newRun(2, 'normal', data)));
+    expect(loadJornada(storage, 'generic')).toEqual(run);
+    const old = JSON.parse(JSON.stringify(newRun(2, 'adventurer', data)));
     for (const k of ['mode', 'hero', 'classId', 'elements', 'supports', 'map', 'nodeId', 'path', 'bossPlan']) delete old[k];
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    const loaded = loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    const loaded = loadJornada(storage, 'canon')!;
     expect([loaded.mode, loaded.hero]).toEqual(['canon', 'naruto']);
   });
 
-  it('desbloqueios: Uchiha com Comum de fogo e Hyuuga com prodígio, fora do Fácil', () => {
-    const base = { ...newGenericRun(1, 'normal', 'common', data), status: 'victory' as const };
+  it('desbloqueios: Uchiha com Comum de fogo e Hyuuga com prodígio, vencendo como Aventureiro', () => {
+    const base = { ...newGenericRun(1, 'adventurer', 'common', data), status: 'victory' as const };
     const fire = { ...base, hero: 'commonNinja', elements: { commonNinja: 'fire' as const } };
     expect(newJornadaAchievements(fire, new Set())).toEqual(expect.arrayContaining(['j_genericWin', 'j_unlockUchiha']));
-    expect(newJornadaAchievements({ ...fire, difficulty: 'easy' }, new Set())).not.toContain('j_unlockUchiha');
+    expect(newJornadaAchievements({ ...fire, difficulty: 'expert' }, new Set())).not.toContain('j_unlockUchiha');
     const prodigy = { ...base, hero: 'prodigy', elements: { prodigy: null } };
     expect(newJornadaAchievements(prodigy, new Set())).toContain('j_unlockHyuuga');
     expect(newJornadaAchievements(prodigy, new Set())).not.toContain('j_canonWin');
@@ -1504,9 +1545,9 @@ describe('Caminho Ninja', () => {
 
   it('Uchiha: sempre e só Fogo; Hyuuga com natureza silenciosa e nenhuma técnica elemental (v0.59.0)', () => {
     for (let s = 0; s < 60; s++) {
-      const u = newGenericRun(s, 'normal', 'uchiha', data);
+      const u = newGenericRun(s, 'adventurer', 'uchiha', data);
       expect([u.hero, u.elements[u.hero], u.secondElement]).toEqual(['uchihaNinja', 'fire', null]);
-      const h = newGenericRun(s, 'normal', 'hyuuga', data);
+      const h = newGenericRun(s, 'adventurer', 'hyuuga', data);
       expect(h.hero).toBe('hyuugaNinja');
       expect(h.elements[h.hero]).not.toBeNull();
       const elemental = new Set(Object.values(data.elementLines).flat());
@@ -1518,13 +1559,13 @@ describe('Caminho Ninja', () => {
     const none = new Set<string>();
     const all = new Set(['j_unlockUchiha', 'j_unlockHyuuga']);
     for (let s = 0; s < 20; s++) {
-      const r = newGenericRun(s, 'normal', 'common', data, none);
+      const r = newGenericRun(s, 'adventurer', 'common', data, none);
       expect(r.supports).toHaveLength(2);
       for (const id of r.supports) expect(['leafGeninA', 'leafGeninB', 'leafMedic']).toContain(id);
     }
     const seen = new Set<string>();
     for (let s = 0; s < 80; s++) {
-      const r = newGenericRun(s, 'normal', 'uchiha', data, all);
+      const r = newGenericRun(s, 'adventurer', 'uchiha', data, all);
       expect(r.supports).toHaveLength(2);
       expect(new Set(r.supports).size).toBe(2);
       r.supports.forEach((id) => seen.add(id));
@@ -1543,38 +1584,38 @@ describe('Caminho Ninja', () => {
   });
 
   it('Comum: escolher o elemento (ou o prodígio) ou sortear; o sorteio dá uma relíquia comum e não muda o mapa', () => {
-    const fire = newGenericRun(4, 'normal', 'common', data, new Set(), null, 'fire');
+    const fire = newGenericRun(4, 'adventurer', 'common', data, new Set(), null, 'fire');
     expect([fire.hero, fire.elements.commonNinja, fire.elementPick]).toEqual(['commonNinja', 'fire', 'chosen']);
     expect(fire.moveset).toContain('jFireSpark');
     expect(fire.relics).toEqual(['academyManual']);
-    const prodigy = newGenericRun(4, 'normal', 'common', data, new Set(), null, null);
+    const prodigy = newGenericRun(4, 'adventurer', 'common', data, new Set(), null, null);
     expect([prodigy.hero, prodigy.relics]).toEqual(['prodigy', ['greenJumpsuit']]);
     // O Prodígio não tem natureza, nem a silenciosa (v0.87.1).
     expect(prodigy.elements.prodigy).toBeNull();
     for (let s = 0; s < 30; s++) {
-      const random = newGenericRun(s, 'normal', 'common', data);
+      const random = newGenericRun(s, 'adventurer', 'common', data);
       expect(random.elementPick).toBe('random');
       expect(random.relics).toHaveLength(2);
       expect(data.relics.find((r) => r.id === random.relics[1])!.tier).toBe('common');
-      const chosen = newGenericRun(s, 'normal', 'common', data, new Set(), null, 'water');
+      const chosen = newGenericRun(s, 'adventurer', 'common', data, new Set(), null, 'water');
       expect(chosen.map).toEqual(random.map);
       expect(chosen.supports).toEqual(random.supports);
     }
     // Uchiha e Hyuuga não escolhem: fixo ou sem elemento, sem relíquia de sorteio.
-    const u = newGenericRun(4, 'normal', 'uchiha', data, new Set(), null, 'water');
+    const u = newGenericRun(4, 'adventurer', 'uchiha', data, new Set(), null, 'water');
     expect([u.elements.uchihaNinja, u.elementPick, u.relics]).toEqual(['fire', 'fixed', ['uchihaFan']]);
   });
 
   it('save antigo do Hyuuga guarda o elemento como natureza silenciosa e perde a técnica elemental', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    const h = newGenericRun(3, 'normal', 'hyuuga', data, new Set(['j_unlockHyuuga']));
+    const h = newGenericRun(3, 'adventurer', 'hyuuga', data, new Set(['j_unlockHyuuga']));
     const old = { ...h, elements: { ...h.elements, hyuugaNinja: 'water' as const }, moveset: ['jWaterBullet', 'jStrike'] };
     const raw = JSON.parse(JSON.stringify(old));
     delete raw.names;
     delete raw.elementPick;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(raw));
-    const loaded = loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify(raw));
+    const loaded = loadJornada(storage, 'generic')!;
     expect(loaded.elements.hyuugaNinja).toBe('water');
     expect(loaded.moveset).toEqual(['jStrike']);
     expect(loaded.names).toEqual({});
@@ -1586,9 +1627,9 @@ describe('Caminho Ninja', () => {
     const all = new Set(['j_unlockHyuuga', 'j_unlockUchiha']);
     for (let seed = 0; seed < 40; seed++) {
       for (const [cls, choice] of [['hyuuga', 'random'], ['common', null], ['common', 'random'], ['uchiha', 'random']] as const) {
-        const run = newGenericRun(seed, 'normal', cls, data, all, null, choice);
+        const run = newGenericRun(seed, 'adventurer', cls, data, all, null, choice);
         saveJornada(storage, run);
-        const loaded = loadJornada(storage)!;
+        const loaded = loadJornada(storage, 'generic')!;
         expect(loaded.elements).toEqual(run.elements);
         expect(loaded.moveset).toEqual(run.moveset);
       }
@@ -1601,12 +1642,12 @@ describe('Caminho Ninja', () => {
     const all = new Set(['j_unlockHyuuga', 'j_unlockUchiha']);
     for (let seed = 0; seed < 40; seed++) {
       for (const [cls, choice] of [['hyuuga', 'random'], ['common', null], ['common', 'random']] as const) {
-        const run = newGenericRun(seed, 'normal', cls, data, all, null, choice);
+        const run = newGenericRun(seed, 'adventurer', cls, data, all, null, choice);
         const lost = Object.fromEntries(Object.entries(run.elements).map(([id, el]) => [id, data.characters[id]?.noElement ? null : el]));
         // A função refaz exatamente o que a criação sorteou para as fichas sem ninjutsu elemental.
         expect(silentNatures(run, data)).toEqual(Object.fromEntries(Object.entries(run.elements).filter(([id, el]) => data.characters[id]?.noElement && el)));
-        mem.set(JORNADA_SAVE_KEY, JSON.stringify({ ...run, elements: lost }));
-        expect(loadJornada(storage)!.elements).toEqual(run.elements);
+        mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify({ ...run, elements: lost }));
+        expect(loadJornada(storage, 'generic')!.elements).toEqual(run.elements);
       }
     }
   });
@@ -1616,13 +1657,13 @@ describe('Caminho Ninja', () => {
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     let drawn = 0;
     for (let seed = 0; seed < 80; seed++) {
-      const chosen = newGenericRun(seed, 'normal', 'common', data, new Set(), null, null);
+      const chosen = newGenericRun(seed, 'adventurer', 'common', data, new Set(), null, null);
       expect(chosen.hero).toBe('prodigy');
       expect(chosen.elements.prodigy).toBeNull();
       expect(elementOf(chosen, 'prodigy', data)).toBeNull();
-      const random = newGenericRun(seed, 'normal', 'common', data);
+      const random = newGenericRun(seed, 'adventurer', 'common', data);
       // Os suportes e as naturezas deles são os mesmos de qualquer escolha com a mesma seed.
-      const fire = newGenericRun(seed, 'normal', 'common', data, new Set(), null, 'fire');
+      const fire = newGenericRun(seed, 'adventurer', 'common', data, new Set(), null, 'fire');
       expect(chosen.supports).toEqual(fire.supports);
       for (const id of chosen.supports) expect(chosen.elements[id]).toBe(fire.elements[id]);
       if (random.hero === 'prodigy') {
@@ -1632,20 +1673,20 @@ describe('Caminho Ninja', () => {
     }
     expect(drawn).toBeGreaterThan(0);
     // Save de antes da v0.87.1 com natureza no Prodígio volta sem ela.
-    const run = newGenericRun(5, 'normal', 'common', data, new Set(), null, null);
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify({ ...run, elements: { ...run.elements, prodigy: 'water' } }));
-    expect(loadJornada(storage)!.elements).toEqual(run.elements);
+    const run = newGenericRun(5, 'adventurer', 'common', data, new Set(), null, null);
+    mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify({ ...run, elements: { ...run.elements, prodigy: 'water' } }));
+    expect(loadJornada(storage, 'generic')!.elements).toEqual(run.elements);
   });
 
   it('o easter egg do Sasuke saiu (v0.86.0): sem ramo Sasuke, sem ramo Raio e sem a conquista', () => {
     const uchiha = data.talents.filter((t) => t.owner === 'uchihaNinja');
     expect(uchiha.some((t) => t.branch === 'sasuke' || t.branch === 'lightning' || t.account)).toBe(false);
-    const run = { ...newGenericRun(1, 'normal', 'uchiha', data), learned: ['jChidori'] };
+    const run = { ...newGenericRun(1, 'adventurer', 'uchiha', data), learned: ['jChidori'] };
     expect(newJornadaAchievements(run, new Set())).not.toContain('j_sasukeEgg');
   });
 
   it('o visual escolhido fica na run', () => {
-    expect(newGenericRun(1, 'normal', 'uchiha', data, new Set(), 'sasuke').skin).toBe('sasuke');
+    expect(newGenericRun(1, 'adventurer', 'uchiha', data, new Set(), 'sasuke').skin).toBe('sasuke');
   });
 });
 
@@ -1786,14 +1827,14 @@ describe('ativas grátis e Portões (v0.42.0)', () => {
   it('save com o Quinto portão antigo carrega sem a técnica', () => {
     const store: Record<string, string> = {};
     const storage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) };
-    const run = { ...newGenericRun(1, 'normal', 'common', data), learned: ['jGatesHigh', 'jPrimaryLotus'] };
-    store[JORNADA_SAVE_KEY] = JSON.stringify(run);
-    expect(loadJornada(storage)!.learned).toEqual(['jPrimaryLotus']);
+    const run = { ...newGenericRun(1, 'adventurer', 'common', data), learned: ['jGatesHigh', 'jPrimaryLotus'] };
+    store[JORNADA_SAVE_KEYS.generic] = JSON.stringify(run);
+    expect(loadJornada(storage, 'generic')!.learned).toEqual(['jPrimaryLotus']);
   });
 });
 
 describe('dōjutsu que evolui', () => {
-  const uchiha = () => ({ ...newGenericRun(1, 'normal', 'uchiha', data), talentPoints: 10 });
+  const uchiha = () => ({ ...newGenericRun(1, 'adventurer', 'uchiha', data), talentPoints: 10 });
   const heroSeed = (run: JRun) => battleSetup(chooseNode(run, nodeChoices(run)[0]!.id), data).allies.find((a) => a.protagonist)!;
 
   it('o 3 tomoe substitui o Sharingan: uma ativa só, na lista e na luta', () => {
@@ -1805,22 +1846,22 @@ describe('dōjutsu que evolui', () => {
   });
 
   it('o Byakugan desperto substitui o Byakugan', () => {
-    const run = { ...newGenericRun(1, 'normal', 'hyuuga', data), learned: ['jByakugan2'] };
+    const run = { ...newGenericRun(1, 'adventurer', 'hyuuga', data), learned: ['jByakugan2'] };
     expect(heroActives(run, data)).toEqual(['jByakugan2']);
   });
 
   it('save antigo com as duas formas carrega com uma ativa', () => {
     const store: Record<string, string> = {};
     const storage = { getItem: (k: string) => store[k] ?? null, setItem: (k: string, v: string) => void (store[k] = v) };
-    store[JORNADA_SAVE_KEY] = JSON.stringify({ ...uchiha(), learned: ['jSharingan3'] });
-    expect(heroActives(loadJornada(storage)!, data)).toEqual(['jSharingan3']);
+    store[JORNADA_SAVE_KEYS.generic] = JSON.stringify({ ...uchiha(), learned: ['jSharingan3'] });
+    expect(heroActives(loadJornada(storage, 'generic')!, data)).toEqual(['jSharingan3']);
   });
 
   it('o desconto da relíquia e do talento vale para a forma evoluída', () => {
     const run = buyTalent(uchiha(), 'tSharingan3', new Set(), data);
     expect(run.relics).toContain('uchihaFan');
     expect(heroMods(run, data).techChakraDiscount.jSharingan3).toBe(1);
-    const hyuuga = { ...newGenericRun(1, 'normal', 'hyuuga', data), talents: ['tByakuganRange'] };
+    const hyuuga = { ...newGenericRun(1, 'adventurer', 'hyuuga', data), talents: ['tByakuganRange'] };
     // A inicial do Hyuuga não dá mais desconto (v0.88.2): só o talento.
     expect(heroMods(hyuuga, data).techChakraDiscount.jByakugan2).toBe(1);
   });
@@ -1851,7 +1892,7 @@ describe('dano mostrado acompanha talentos e níveis', () => {
 
   for (const node of rankNodes) {
     it(`${node.owner}: ${node.id} sobe o dano a cada nível`, () => {
-      const run0 = node.owner === 'naruto' ? newRun(1, 'normal', data) : { ...newGenericRun(1, 'normal', 'common', data), hero: node.owner };
+      const run0 = node.owner === 'naruto' ? newRun(1, 'adventurer', data) : { ...newGenericRun(1, 'adventurer', 'common', data), hero: node.owner };
       const techIds = Object.keys(node.rankMods!.techDamageMult!);
       for (const techId of techIds) {
         const tech = data.techniques[techId]!;
@@ -1943,18 +1984,18 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   }
 
   it('o ciclo 0 sorteia como antes; o ciclo seguinte sorteia outra coisa', () => {
-    const run = newGenericRun(4, 'normal', 'common', data);
+    const run = newGenericRun(4, 'adventurer', 'common', data);
     const legacy = { ...run, cycle: undefined as unknown as number };
     expect(stopRng(run, 3)()).toBe(stopRng(legacy, 3)());
     expect(stopRng({ ...run, cycle: 1 }, 3)()).not.toBe(stopRng(run, 3)());
   });
 
   it('a cada ciclo os inimigos multiplicam: dificuldade × 1,5 ^ ciclo', () => {
-    const run = chooseNode(newGenericRun(5, 'hardcore', 'common', data), nodeChoices(newGenericRun(5, 'hardcore', 'common', data))[0]!.id);
+    const run = chooseNode(newGenericRun(5, 'expert', 'common', data), nodeChoices(newGenericRun(5, 'expert', 'common', data))[0]!.id);
     const id = (currentStop(run, data) as { enemies: string[] }).enemies[0]!;
     expect(cycleEnemyMult(run, data)).toBe(1);
-    const st = data.j.genericStageStrength[0]! * data.j.difficultyMult.generic.hardcore;
-    expect(battleSetup(run, data).enemies[0]).toEqual(enemySeed(id, 'hardcore', data, st));
+    const st = data.j.genericStageStrength[0]! * data.j.difficultyMult.generic.expert;
+    expect(battleSetup(run, data).enemies[0]).toEqual(enemySeed(id, 'expert', data, st));
     // No ciclo seguinte o sorteio da parada também muda: o inimigo vem da parada do ciclo 1.
     const next = { ...run, cycle: 1 };
     const id1 = (currentStop(next, data) as { enemies: string[] }).enemies[0]!;
@@ -1962,34 +2003,33 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     expect(cycleEnemyMult({ ...run, cycle: 2 }, data)).toBeCloseTo(2.25);
     expect(cycleEnemyMult({ ...run, cycle: 4 }, data)).toBeCloseTo(5.0625);
     const foe = battleSetup(next, data).enemies[0]!;
-    expect(foe).toEqual(enemySeed(id1, 'hardcore', data, 1.5 * st));
-    expect(foe.maxHp).toBe(Math.max(1, Math.floor(data.enemies[id1]!.hp * data.j.enemyStrength.hardcore * 1.5 * st)));
+    expect(foe).toEqual(enemySeed(id1, 'expert', data, 1.5 * st));
+    expect(foe.maxHp).toBe(Math.max(1, Math.floor(data.enemies[id1]!.hp * data.j.enemyStrength.expert * 1.5 * st)));
     // O multiplicador vale uma vez só no dano: entra no ataque, não em `damageMult`.
     expect(foe.mods.damageMult).toBe(1);
   });
 
-  it('só o Caminho Ninja vencido no Hardcore segue de ciclo', () => {
-    expect(() => continueCycle({ ...newRun(1, 'hardcore', data), status: 'victory' }, data)).toThrow();
-    expect(() => continueCycle(newGenericRun(1, 'hardcore', 'common', data), data)).toThrow();
-    expect(canContinueCycle({ ...newRun(1, 'hardcore', data), status: 'victory' }, data)).toBe(false);
-    expect(canContinueCycle({ ...newGenericRun(1, 'hardcore', 'common', data), status: 'victory' }, data)).toBe(true);
-    for (const d of ['easy', 'normal', 'hard'] as const) {
-      const won = { ...newGenericRun(1, d, 'common', data), status: 'victory' as const };
-      expect(canContinueCycle(won, data), d).toBe(false);
-      expect(() => continueCycle(won, data), d).toThrow();
-      // Save antigo já em ciclo 2 nessa dificuldade: termina o ciclo e não segue.
-      expect(canContinueCycle({ ...won, cycle: 1 }, data), d).toBe(false);
-    }
+  it('só a Campanha vencida como Ninja Experiente segue de ciclo; o Aventureiro e a História não', () => {
+    expect(data.j.infinite.difficulty).toBe('expert');
+    const inf = data;
+    expect(() => continueCycle({ ...newRun(1, 'expert', inf), status: 'victory' }, inf)).toThrow();
+    expect(() => continueCycle(newGenericRun(1, 'expert', 'common', inf), inf)).toThrow();
+    expect(canContinueCycle({ ...newRun(1, 'expert', inf), status: 'victory' }, inf)).toBe(false);
+    expect(canContinueCycle({ ...newGenericRun(1, 'expert', 'common', inf), status: 'victory' }, inf)).toBe(true);
+    const won = { ...newGenericRun(1, 'adventurer', 'common', inf), status: 'victory' as const };
+    expect(canContinueCycle(won, inf)).toBe(false);
+    expect(() => continueCycle(won, inf)).toThrow();
+    expect(canContinueCycle({ ...won, cycle: 1 }, inf)).toBe(false);
   });
 
   it('a força dos inimigos é da Jornada: mudar a do Roleta não muda aqui', () => {
-    expect(enemySeed('zabuza', 'normal', data).maxHp).toBe(Math.floor(data.enemies.zabuza!.hp * data.j.enemyStrength.normal));
-    const other = { ...data, base: { ...data.base, difficulty: { ...data.base.difficulty, multipliers: { easy: 9, normal: 9, hard: 9, hardcore: 9 } } } };
-    expect(enemySeed('zabuza', 'normal', other)).toEqual(enemySeed('zabuza', 'normal', data));
+    expect(enemySeed('zabuza', 'adventurer', data).maxHp).toBe(Math.floor(data.enemies.zabuza!.hp * data.j.enemyStrength.adventurer));
+    const other = { ...data, base: { ...data.base, difficulty: { ...data.base.difficulty, multipliers: { adventurer: 9, expert: 9 } } } };
+    expect(enemySeed('zabuza', 'adventurer', other)).toEqual(enemySeed('zabuza', 'adventurer', data));
   });
 
   describe('classe Comum (v0.51.0)', () => {
-    const run = newGenericRun(3, 'normal', 'common', data, new Set(), null, 'fire');
+    const run = newGenericRun(3, 'adventurer', 'common', data, new Set(), null, 'fire');
     it('Bunshin no Jutsu é técnica de turno com 1 clone; o Kage Bunshin segue ativa com 2', () => {
       expect(data.techniques.jBunshin).toMatchObject({ type: 'ninjutsu', clones: 1, chakraCost: 3 });
       expect(data.techniques.jBunshin!.active).toBeFalsy();
@@ -2027,7 +2067,7 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   });
 
   it('seguir de ciclo volta ao estágio 1 com tudo e sorteia mapa e chefes novos', () => {
-    const done = playCycle(newGenericRun(11, 'hardcore', 'common', data));
+    const done = playCycle(newGenericRun(11, 'expert', 'common', data));
     expect(done.status).toBe('victory');
     const next = continueCycle(done, data);
     expect(next.cycle).toBe(1);
@@ -2047,26 +2087,26 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     expect(playCycle(next).status).toBe('victory');
   });
 
-  it('a Vontade do Fogo volta ao mínimo da dificuldade a cada ciclo, sem tirar as que sobraram', () => {
-    const base = { ...newGenericRun(3, 'hardcore', 'common', data), status: 'victory' as const };
-    // O Hardcore não tem Vontade do Fogo de graça: só a que sobrou (de relíquia) continua.
-    expect(continueCycle({ ...base, willOfFire: 0 }, data).willOfFire).toBe(0);
-    expect(continueCycle({ ...base, willOfFire: 2 }, data).willOfFire).toBe(2);
-    const withMin = { ...data, j: { ...data.j, run: { ...data.j.run, willOfFire: { ...data.j.run.willOfFire, hardcore: 1 } } } };
-    expect(continueCycle({ ...base, willOfFire: 0 }, withMin).willOfFire).toBe(1);
+  it('a Vontade do Fogo volta ao mínimo do caminho a cada ciclo, sem tirar as que sobraram', () => {
+    const inf = data;
+    const base = { ...newGenericRun(3, 'expert', 'common', inf), status: 'victory' as const };
+    expect(continueCycle({ ...base, willOfFire: 0 }, inf).willOfFire).toBe(inf.j.run.willOfFire.expert);
+    expect(continueCycle({ ...base, willOfFire: 2 }, inf).willOfFire).toBe(2);
+    const noMin = { ...inf, j: { ...inf.j, run: { ...inf.j.run, willOfFire: { ...inf.j.run.willOfFire, expert: 0 } } } };
+    expect(continueCycle({ ...base, willOfFire: 0 }, noMin).willOfFire).toBe(0);
   });
 
   it('com as relíquias esgotadas, o ciclo ainda termina e segue', () => {
     const all = data.relics.filter((r) => r.tier !== 'starter' && !r.evolves).map((r) => r.id);
-    const run = { ...newGenericRun(12, 'easy', 'common', data), relics: all };
+    const run = { ...newGenericRun(12, 'adventurer', 'common', data), relics: all };
     const done = playCycle(run);
     expect(done.status).toBe('victory');
-    // O Fácil garante a vitória do bot; quem segue de ciclo é o Hardcore.
-    expect(continueCycle({ ...done, difficulty: 'hardcore' }, data).status).toBe('inProgress');
+    // O Aventureiro garante a vitória do bot; quem segue de ciclo é o Ninja Experiente.
+    expect(continueCycle({ ...done, difficulty: 'expert' }, data).status).toBe('inProgress');
   });
 
   it('árvore completa: nada a aprender nem a subir; bifurcação, elemento e conquista contam como nunca', () => {
-    const common = newGenericRun(6, 'normal', 'common', data);
+    const common = newGenericRun(6, 'adventurer', 'common', data);
     expect(talentTreeComplete(common, data)).toBe(false);
     expect(talentTreeComplete(withTree(common), data)).toBe(true);
     // Um nível que ainda dá para subir deixa a árvore aberta.
@@ -2074,16 +2114,16 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     const full = withTree(common);
     expect(talentTreeComplete({ ...full, talentRanks: { ...full.talentRanks, [leveled.id]: 1 } }, data)).toBe(false);
     // Uchiha: a árvore inteira (o ramo do Sasuke, preso à conta, saiu na v0.86.0).
-    const uchiha = { ...newGenericRun(6, 'normal', 'uchiha', data, new Set(['j_unlockUchiha'])), secondElement: 'water' as const };
+    const uchiha = { ...newGenericRun(6, 'adventurer', 'uchiha', data, new Set(['j_unlockUchiha'])), secondElement: 'water' as const };
     const uTree = withTree(uchiha, (n) => !n.account && !n.requiresElement);
     expect(talentTreeComplete(uTree, data)).toBe(true);
     // Naruto no começo com tudo o que já abre: os ramos da história ainda vêm.
-    const naruto = withTree(newRun(6, 'normal', data), (n) => n.fromStage === undefined && !n.account && !n.grantedBy);
+    const naruto = withTree(newRun(6, 'adventurer', data), (n) => n.fromStage === undefined && !n.account && !n.grantedBy);
     expect(treeComplete('naruto', data.talents, talentContext(naruto, new Set()))).toBe(false);
   });
 
   it('com a árvore completa, todo ponto de talento vira 30 ryō', () => {
-    const run = withTree(chooseNode(newGenericRun(7, 'normal', 'common', data), nodeChoices(newGenericRun(7, 'normal', 'common', data))[0]!.id));
+    const run = withTree(chooseNode(newGenericRun(7, 'adventurer', 'common', data), nodeChoices(newGenericRun(7, 'adventurer', 'common', data))[0]!.id));
     // Luta comum (sem ponto) que sobe um nível: o ponto do nível vira ryō.
     const leveling = { ...run, xp: xpToNext(run.level, data) - 1 };
     const { run: after, outcome } = finishFight(leveling, won(startBattle(battleSetup(leveling, data), data, createRng(1))), data);
@@ -2097,11 +2137,11 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
     const rested = rest({ ...run, nodeId: run.nodeId }, 'train', data);
     expect([rested.talentPoints, rested.ryo]).toEqual([0, run.ryo + 30]);
     expect(canBuy({ ...run, ryo: 999 }, { kind: 'training', price: 60 }, data)).toBe(false);
-    expect(canBuy({ ...newGenericRun(7, 'normal', 'common', data), ryo: 999 }, { kind: 'training', price: 60 }, data)).toBe(true);
+    expect(canBuy({ ...newGenericRun(7, 'adventurer', 'common', data), ryo: 999 }, { kind: 'training', price: 60 }, data)).toBe(true);
   });
 
   it('comprar o último talento converte os pontos que sobraram; save antigo com a árvore completa também', () => {
-    const run = newGenericRun(8, 'normal', 'common', data);
+    const run = newGenericRun(8, 'adventurer', 'common', data);
     const last = data.talents.filter((n) => n.owner === run.hero && talentMaxRank(n) === 1).at(-1)!;
     const almost = { ...withTree(run, (n) => n.id !== last.id), talentPoints: last.cost + 2 };
     const bought = buyTalent(almost, last.id, new Set(), data);
@@ -2115,14 +2155,14 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
   });
 
   it('as conquistas que a árvore usa vão para o retrato da run (a Ōdama saiu na v0.67.0)', () => {
-    const run = { ...newGenericRun(2, 'hardcore', 'uchiha', data, new Set(['j_unlockUchiha'])), status: 'victory' as const };
+    const run = { ...newGenericRun(2, 'expert', 'uchiha', data, new Set(['j_unlockUchiha'])), status: 'victory' as const };
     // Nenhuma árvore usa nó preso à conta desde a v0.86.0 (o ramo do Sasuke saiu): nada a guardar.
     expect(continueCycle(run, data, new Set(['j_sasukeEgg', 'j_unlockUchiha'])).unlocks).toEqual([]);
-    expect(newRun(1, 'normal', data, new Set(['j_canonWin', 'j_bell'])).unlocks).toEqual([]);
+    expect(newRun(1, 'adventurer', data, new Set(['j_canonWin', 'j_bell'])).unlocks).toEqual([]);
   });
 
   it('conquistas de ciclo só saem na vitória do ciclo certo, no Caminho Ninja', () => {
-    const g = newGenericRun(1, 'normal', 'common', data);
+    const g = newGenericRun(1, 'adventurer', 'common', data);
     expect(newJornadaAchievements({ ...g, status: 'victory' }, new Set())).not.toContain('j_cycle2');
     expect(newJornadaAchievements({ ...g, cycle: 1 }, new Set())).not.toContain('j_cycle2');
     expect(newJornadaAchievements({ ...g, cycle: 1, status: 'victory' }, new Set())).toEqual(expect.arrayContaining(['j_cycle2', 'j_genericWin']));
@@ -2132,19 +2172,20 @@ describe('modo infinito do Caminho Ninja e árvore completa (v0.44.0)', () => {
 
   it('save com ciclo vai e volta; save antigo carrega no ciclo 0', () => {
     const { mem, storage } = memStorage();
-    const run = { ...newGenericRun(9, 'normal', 'common', data), cycle: 2, unlocks: ['j_sasukeEgg'] };
+    const run = { ...newGenericRun(9, 'adventurer', 'common', data), cycle: 2, unlocks: ['j_sasukeEgg'] };
     saveJornada(storage, run);
-    expect(loadJornada(storage)).toEqual(run);
+    expect(loadJornada(storage, 'generic')).toEqual(run);
     const old = JSON.parse(JSON.stringify(run));
     delete old.cycle;
     delete old.unlocks;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    const loaded = loadJornada(storage)!;
+    mem.clear();
+    mem.set(JORNADA_SAVE_KEYS.generic, JSON.stringify(old));
+    const loaded = loadJornada(storage, 'generic')!;
     expect([loaded.cycle, loaded.unlocks]).toEqual([0, []]);
   });
 
   it('recorde do infinito: só sobe, e vencer passa qualquer estágio do mesmo ciclo', () => {
-    const run = newGenericRun(1, 'normal', 'common', data);
+    const run = newGenericRun(1, 'adventurer', 'common', data);
     expect(reachOf({ ...run, cycle: 1, stageIndex: 2 })).toEqual({ cycle: 2, stage: 3, won: false });
     expect(reachBeats({ cycle: 1, stage: 3, won: true }, { cycle: 1, stage: 3, won: false })).toBe(true);
     expect(reachBeats({ cycle: 2, stage: 1, won: false }, { cycle: 1, stage: 3, won: true })).toBe(true);
@@ -2166,7 +2207,7 @@ describe('save de antes da História canônica (v0.67.0)', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const { canonTree: _c, ...old } = {
-      ...newRun(4, 'normal', data),
+      ...newRun(4, 'adventurer', data),
       stageIndex: 1,
       stopIndex: 2,
       talentPoints: 0,
@@ -2175,8 +2216,8 @@ describe('save de antes da História canônica (v0.67.0)', () => {
       learned: ['jRasengan', 'jOdama'],
       moveset: ['jStrike', 'jOdama'],
     };
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    const run = loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    const run = loadJornada(storage, 'canon')!;
     // Antes estava no Trio do Som (índice 2); com o Orochimaru antes dele, o Trio é o índice 3.
     expect(data.stages[1]!.stops[run.stopIndex]!.id).toBe('forest');
     expect(run.flags).toContain('kyuubiAwakened');
@@ -2196,8 +2237,8 @@ describe('save de antes da cronologia (v0.68.0)', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const { journey: _j, ...old } = run;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    return loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    return loadJornada(storage, 'canon')!;
   };
   const V067 = (stage: number, id: string) =>
     ({
@@ -2208,7 +2249,7 @@ describe('save de antes da cronologia (v0.68.0)', () => {
   const idAt = (r: JRun) => data.stages[r.stageIndex]!.stops[r.stopIndex]!.id;
 
   it('volta na primeira parada nova que ainda faltava, e quem passou do sino ganha a lição', () => {
-    const base = freshRun(5, 'normal', data);
+    const base = freshRun(5, 'adventurer', data);
     // Nos capangas (antes eram a 1ª luta depois do sino): a primeira que faltava são os Irmãos Demônio.
     const thugs = load({ ...base, stopIndex: V067(0, 'thugs'), talents: ['tNeverGiveUp'], talentPoints: 0 });
     expect(idAt(thugs)).toBe('demonBrothers');
@@ -2229,8 +2270,8 @@ describe('save de antes das paradas juntadas (v0.70.0)', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const { merged: _m, ...old } = run;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    return loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    return loadJornada(storage, 'canon')!;
   };
   // As paradas da v0.69.0, por arco.
   const V069 = [
@@ -2239,7 +2280,7 @@ describe('save de antes das paradas juntadas (v0.70.0)', () => {
     ['jiraiyaJourney', 'itachiKisame', 'rasengan1', 'rasengan2', 'tsunade', 'rest4', 'rasenganTraining', 'kabuto', 'sannin'],
     ['hospital', 'sasukeLeft', 'soundAmbush', 'jirobo', 'chojiStays', 'treasure3', 'nejiStays', 'shikamaruStays', 'kibaStays', 'kimimaro', 'rest3', 'valleyTalk', 'valley', 'returnKonoha'],
   ];
-  const at = (stage: number, id: string) => ({ ...freshRun(5, 'normal', data), stageIndex: stage, stopIndex: V069[stage]!.indexOf(id) });
+  const at = (stage: number, id: string) => ({ ...freshRun(5, 'adventurer', data), stageIndex: stage, stopIndex: V069[stage]!.indexOf(id) });
   const where = (r: JRun) => [data.stages[r.stageIndex]!.stops[r.stopIndex]!.id, currentEvent(r, data)?.id ?? null, r.beat ?? 0];
 
   it('quem estava no meio de uma sequência volta na mesma cena, como etapa da parada nova', () => {
@@ -2277,9 +2318,9 @@ describe('save de antes das paradas juntadas (v0.70.0)', () => {
     const full = load({ ...at(0, 'graduation'), learned: ['jRendan', 'jHarem', 'jWarCry'], moveset: ['jStrike', 'jShuriken', 'jSexyJutsu', 'jRendan', 'jHarem', 'jWarCry'] });
     expect(full.moveset).not.toContain('jTajuuBunshin');
     expect(load({ ...at(0, 'sealScroll'), moveset: ['jStrike'] }).moveset).toEqual(['jStrike']);
-    const fresh = { ...freshRun(5, 'normal', data), stageIndex: 1, stopIndex: 3 };
-    const mem = new Map<string, string>([[JORNADA_SAVE_KEY, JSON.stringify(fresh)]]);
-    expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined })).toMatchObject({ stageIndex: 1, stopIndex: 3 });
+    const fresh = { ...freshRun(5, 'adventurer', data), stageIndex: 1, stopIndex: 3 };
+    const mem = new Map<string, string>([[JORNADA_SAVE_KEYS.canon, JSON.stringify(fresh)]]);
+    expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined }, 'canon')).toMatchObject({ stageIndex: 1, stopIndex: 3 });
   });
 });
 
@@ -2288,12 +2329,12 @@ describe('save de antes da árvore refeita (v0.71.0)', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
     const { tree071: _t, ...old } = run;
-    mem.set(JORNADA_SAVE_KEY, JSON.stringify(old));
-    return loadJornada(storage)!;
+    mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
+    return loadJornada(storage, 'canon')!;
   };
 
   it('devolve os pontos gastos nos ramos (com os níveis), tira as técnicas da árvore e mantém as raízes da história', () => {
-    const base = { ...freshRun(5, 'normal', data), stageIndex: 3, stopIndex: 0, flags: ['bellsLesson', 'kyuubiAwakened'] };
+    const base = { ...freshRun(5, 'adventurer', data), stageIndex: 3, stopIndex: 0, flags: ['bellsLesson', 'kyuubiAwakened'] };
     const old = {
       ...base,
       talentPoints: 2,
@@ -2313,10 +2354,10 @@ describe('save de antes da árvore refeita (v0.71.0)', () => {
   });
 
   it('save sem ponto gasto, de outra classe ou já migrado não muda', () => {
-    const plain = load({ ...freshRun(5, 'normal', data), talentPoints: 4 });
+    const plain = load({ ...freshRun(5, 'adventurer', data), talentPoints: 4 });
     expect(plain.talentPoints).toBe(4);
-    const fresh = { ...freshRun(5, 'normal', data), talentPoints: 1, talents: ['tMoreClones'] };
-    const mem = new Map<string, string>([[JORNADA_SAVE_KEY, JSON.stringify(fresh)]]);
-    expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined })).toMatchObject({ talentPoints: 1, talents: ['tMoreClones'] });
+    const fresh = { ...freshRun(5, 'adventurer', data), talentPoints: 1, talents: ['tMoreClones'] };
+    const mem = new Map<string, string>([[JORNADA_SAVE_KEYS.canon, JSON.stringify(fresh)]]);
+    expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined }, 'canon')).toMatchObject({ talentPoints: 1, talents: ['tMoreClones'] });
   });
 });

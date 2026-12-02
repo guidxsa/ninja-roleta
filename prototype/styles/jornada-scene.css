@@ -50,6 +50,20 @@
 
 /* Opções da cena: tiras de papel, não botões de painel. A tinta à esquerda marca que é uma escolha. */
 .jc-foot { display: flex; flex-direction: column; gap: 8px; }
+/* No relatório com continuação, a pergunta fecha o pergaminho junto das ações. */
+.jreport:has(.jc-foot > [data-choice='continue']) .jc-paper {
+  display: flex;
+  flex-direction: column;
+}
+.jreport:has(.jc-foot > [data-choice='continue']) .jc-paper > p:nth-of-type(2) {
+  order: 1;
+  align-self: center;
+  width: 100%;
+  margin: var(--sp-3) 0 0;
+  padding: var(--sp-2) var(--sp-3) 0;
+  border-block-start: 1px solid var(--gold-deep);
+  font: 600 var(--fs-base)/1.4 var(--font-body);
+}
 .jcene .joptions .btn {
   justify-content: flex-start; text-align: left; padding: 12px 54px 12px 18px; min-height: 52px;
   background: var(--grain-dark), var(--paper); color: var(--paper-ink);

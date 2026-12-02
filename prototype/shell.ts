@@ -67,14 +67,46 @@ function installHeaderGrip(): void {
   const grip = top.querySelector<HTMLButtonElement>('.top-grip')!;
   grip.innerHTML = icon('konoha');
   grip.setAttribute('aria-label', S.ui.gate.tools);
-  const setOpen = (open: boolean) => {
+  // Aberta por toque ou clique, a barra vira uma folha sobre um fundo escurecido, com Fechar: antes ela cobria o topo
+  // da tela (a ficha do Arcade, o título do mapa) sem aviso. Pelo mouse passando, segue como faixa rápida.
+  const tools = top.querySelector<HTMLElement>('#top-tools')!;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn small top-close';
+  close.innerHTML = `${icon('close')} ${S.ui.close}`;
+  tools.appendChild(close);
+  const setOpen = (open: boolean, sheet = false) => {
     top.classList.toggle('open', open);
+    document.body.classList.toggle('tools-sheet', open && sheet);
     grip.setAttribute('aria-expanded', String(open));
   };
+  close.addEventListener('click', () => {
+    setOpen(false);
+    grip.focus();
+  });
+  // No PC, os ajustes (Instantâneo, Animado, Som e Música) moram no pé da barra lateral e a aba de cima some; no celular,
+  // voltam para a folha aberta pelo selo redondo. O mesmo grupo de botões muda de lugar, com os ouvintes junto.
+  const settings = tools.querySelector<HTMLElement>('.tool-group');
+  const home = settings?.parentElement ?? null;
+  const desk = matchMedia('(min-width: 1024px), (min-width: 900px) and (min-height: 560px)');
+  const place = (tries = 0): void => {
+    if (!settings || !home) return;
+    const side = document.querySelector<HTMLElement>('#side-nav .side-tools');
+    if (desk.matches && !side) {
+      if (tries < 30) requestAnimationFrame(() => place(tries + 1));
+      return;
+    }
+    const target = desk.matches ? side! : home;
+    if (settings.parentElement !== target) target.prepend(settings);
+    if (desk.matches) setOpen(false);
+  };
+  place();
+  desk.addEventListener('change', () => place());
   const fine = matchMedia('(pointer: fine)');
   top.addEventListener('pointerenter', (e) => { if (fine.matches && e.pointerType === 'mouse') setOpen(true); });
   top.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse' && !top.querySelector(':focus-visible')) setOpen(false);
+    // A folha aberta por toque ou clique fica até o Fechar, o Esc ou um toque fora: só a faixa do mouse fecha ao sair.
+    if (e.pointerType === 'mouse' && !document.body.classList.contains('tools-sheet') && !top.querySelector(':focus-visible')) setOpen(false);
   });
   top.addEventListener('focusin', (e) => {
     if ((e.target as HTMLElement).matches(':focus-visible')) setOpen(true);
@@ -82,15 +114,34 @@ function installHeaderGrip(): void {
   top.addEventListener('focusout', (e) => {
     if (!top.contains(e.relatedTarget as Node | null)) setOpen(false);
   });
-  grip.addEventListener('click', () => setOpen(!top.classList.contains('open')));
+  grip.addEventListener('click', () => setOpen(!document.body.classList.contains('tools-sheet'), true));
   top.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       grip.focus();
       setOpen(false);
     }
   });
+  // Com a folha aberta, o Esc só a fecha: a escuta fica na janela, na captura, antes da do voltar da tela (back.ts), que
+  // apertaria o Voltar da tela por baixo.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !document.body.classList.contains('tools-sheet')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    setOpen(false);
+    grip.focus();
+  }, true);
   document.addEventListener('pointerdown', (e) => {
-    if (!top.contains(e.target as Node)) setOpen(false);
+    if (top.contains(e.target as Node)) return;
+    // O toque fora da folha só a fecha: o clique dele não chega ao controle de baixo (o fundo escurecido deixa passar).
+    if (document.body.classList.contains('tools-sheet')) {
+      const swallow = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, true), 700);
+    }
+    setOpen(false);
   });
 }
 

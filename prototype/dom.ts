@@ -15,6 +15,12 @@ export const sleep = (ms: number) => {
   return new Promise<void>((r) => setTimeout(() => s === session && r(), ms));
 };
 
+/** Espera `p` (uma animação, por exemplo). Como o `sleep`: se o jogador voltar ao menu no meio, nunca resolve. */
+export const inSession = <T>(p: Promise<T>): Promise<T> => {
+  const s = session;
+  return p.then((v) => new Promise<T>((r) => s === session && r(v)));
+};
+
 /** Espera o fluxo terminar ou o jogador voltar ao menu, o que vier primeiro. */
 export async function untilHome<T>(p: Promise<T>): Promise<T | typeof HOME> {
   let done!: () => void;
@@ -110,7 +116,8 @@ export function confirmDialog(text: string, yes: string, no: string, danger = tr
 
 /**
  * Janela por cima da tela (Ficha, Registro, loja, árvore...): marca como diálogo modal, põe o foco nela, mantém o Tab
- * dentro, fecha com Escape (aperta o `[data-close]` dela, o mesmo caminho do botão) e devolve o foco a quem abriu.
+ * dentro, fecha com Escape (aperta o `[data-close]` dela, o mesmo caminho do botão; antes, o de um painel aberto dentro dela,
+ * marcado com `[data-esc-close]`) e devolve o foco a quem abriu. Com uma janela sobre outra, só a de cima responde.
  * Os fechamentos de cada janela seguem iguais: ela só percebe que saiu do DOM.
  */
 export function openDialog(overlay: HTMLElement): void {
@@ -129,11 +136,18 @@ export function openDialog(overlay: HTMLElement): void {
 
   const onKey = (e: KeyboardEvent) => {
     if (!overlay.isConnected) return done();
+    // Janela por cima de outra (a ficha do Livro Bingo sobre o Registro, no celular): só a de cima responde.
+    const modals = document.querySelectorAll('[aria-modal="true"]');
+    if (modals[modals.length - 1] !== overlay) return;
     if (e.key === 'Escape') {
       // Com uma dica aberta, o Escape fecha só a dica.
       if (document.querySelector('.tip:not([hidden])')) return;
+      // Campo que trata o próprio Esc (o nome na Ficha): o Esc só cancela a edição, a janela fica.
+      if ((e.target as HTMLElement | null)?.closest?.('[data-esc-own]')) return;
       e.preventDefault();
-      overlay.querySelector<HTMLElement>('[data-close]')?.click();
+      // Painel aberto dentro da janela (a ficha do Livro Bingo ao lado da lista, no PC): fecha só o painel.
+      const panel = [...overlay.querySelectorAll<HTMLElement>('[data-esc-close]')].find((b) => b.offsetParent !== null);
+      (panel ?? overlay.querySelector<HTMLElement>('[data-close]'))?.click();
     } else if (e.key === 'Tab') {
       const items = [...overlay.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((x) => x.offsetParent !== null);
       if (!items.length) return e.preventDefault();
@@ -158,7 +172,9 @@ export function openDialog(overlay: HTMLElement): void {
     document.removeEventListener('keydown', onKey, true);
     watch.disconnect();
     release();
-    if (back?.isConnected) back.focus({ preventScroll: true });
+    // Quem abriu pode ter sumido de vista (o botão do cabeçalho recolhe quando o foco sai dele): volta pela alça do cabeçalho.
+    const to = back?.isConnected && back.offsetParent !== null ? back : back?.isConnected ? document.querySelector<HTMLElement>('.top-grip') : null;
+    to?.focus({ preventScroll: true });
   }
   // Captura: vê a dica ainda aberta antes de o Escape dela a fechar.
   document.addEventListener('keydown', onKey, true);

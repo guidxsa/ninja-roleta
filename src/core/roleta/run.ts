@@ -47,8 +47,8 @@ export interface VillainStats {
 
 const statsOf = (v: VillainDef): VillainStats => ({ hp: v.hp, chakra: v.chakra, speed: v.speed, offense: { ...v.offense }, resistance: { ...v.resistance } });
 
-/** O modo infinito existe só no Hardcore: só a run vencida nele segue para o próximo ciclo. */
-export const canContinueRoleta = (run: RRun) => run.status === 'victory' && run.difficulty === 'hardcore';
+/** O modo infinito: só a run vencida no caminho que continua (`r.infinite.difficulty`) segue para o próximo ciclo. */
+export const canContinueRoleta = (run: RRun, data: RoletaData) => run.status === 'victory' && run.difficulty === data.r.infinite.difficulty;
 
 export function newRoletaRun(player: PlayerState, difficulty: Difficulty): RRun {
   return {
@@ -373,8 +373,8 @@ function continueInPlace(run: RRun): void {
 }
 
 /** Modo infinito: depois da vitória do 1º ciclo, segue para o próximo (dos seguintes, o ciclo emenda sozinho). */
-export function continueRoletaCycle(prev: RRun): RRun {
-  if (!canContinueRoleta(prev)) throw new Error('só a run vencida no Hardcore segue de ciclo');
+export function continueRoletaCycle(prev: RRun, data: RoletaData): RRun {
+  if (!canContinueRoleta(prev, data)) throw new Error('só a run vencida no caminho do infinito segue de ciclo');
   const run = { ...prev };
   continueInPlace(run);
   return run;

@@ -52,15 +52,14 @@ export const PASSIVE_ICONS: Record<string, string> = {
   insane: 'snake',
 };
 
-/** Passivas do vilão como selos (na versão da dificuldade: a hardcore já vem trocada por scaleVillain). */
+/** Passivas do vilão como selos (já com o limite do caminho, de scaleVillain). */
 export function villainPassiveChips(v: VillainDefT): string {
   const out: string[] = [];
   const passive = v.passive;
   if (passive) {
     const key = passive.kind === 'cloak' ? passive.variant : passive.kind;
     const t = S.villainPassives[key]!;
-    const hardcore = ses.camp?.difficulty === 'hardcore' && v.hardcorePassive !== undefined;
-    out.push(`<span class="chip passive-chip foe"${tip(t.name, hardcore ? t.hardcore : t.desc)}>${icon(PASSIVE_ICONS[key] ?? 'warning')}${t.name}</span>`);
+    out.push(`<span class="chip passive-chip foe"${tip(t.name, t.desc)}>${icon(PASSIVE_ICONS[key] ?? 'warning')}${t.name}</span>`);
     if (passive.kind === 'cloak' && passive.genjutsuImmune) {
       const g = S.tips.status.genjutsuImmune;
       out.push(`<span class="chip passive-chip"${tip(g.name, g.desc)}>${icon('genjutsuImmune')}${S.ui.genjutsuImmune}</span>`);

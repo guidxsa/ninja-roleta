@@ -2,6 +2,49 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Campo superficie no contrato de tarefa (sem versão, 30/11/2026)
+
+Tarefa de processo [harness-superficies](tarefas/harness-superficies.md), aprovada pelo usuário:
+- **Campo novo:** o contrato de tarefa ganhou o campo `superficie:` (contratos de `docs/visual/`, `base` ou `nenhuma`).
+- **Conferência no `check:escopo`:** dá erro para um nome que não existe e aviso quando o diff mexe em interface sem superfície. Fica como aviso para não travar o loop das issues.
+- **Processo:** delegação, revisão, a skill `revisar-visual` e o modelo de PR passam a citar o contrato visual.
+- **Nomes dos modos no `AGENTS.md`:** Arcade, História e Campanha. Jornada fica só como o sistema comum e o nome de código.
+
+## Contratos visuais por superfície (sem versão, 30/11/2026)
+
+Tarefa [contratos-visuais](tarefas/contratos-visuais.md), com o contrato aprovado pelo usuário. Nenhuma tela nem regra de jogo mudou. O `docs/visual.md` virou a Base, com o glossário e o índice, e cada superfície ganhou um contrato em `docs/visual/`: Menus, Run do Arcade, Run da História, Run da Campanha, Combate e os componentes Roleta, Árvore de talentos, Moveset, Livro Bingo e Minigames. O texto foi reescrito com os termos atuais:
+- os modos são Arcade, História e Campanha; "Roleta" e "Jornada" ficam só como nome de código;
+- os caminhos são Aventureiro e Ninja Experiente;
+- saíram o histórico de versões e as telas que não existem mais.
+
+A parte visual de `docs/jornada/talentos.md` ("Na tela") foi para o contrato da árvore. Ela dizia que o PC mostra todos os ramos lado a lado; o código (`talentTree.ts`) usa abas em todas as faixas, e o contrato segue o código.
+
+## Portão em carrossel (sem versão, 30/11/2026)
+
+Tarefa [portao-carrossel](tarefas/portao-carrossel.md), com contrato e respostas aprovados pelo usuário. Nenhuma regra nem número de jogo mudou. Na nuvem não havia Codex, então o Claude fez o visual, como exceção desta tarefa. O usuário pediu "pasta de reserva" para as artes antigas, e o Claude decidiu sozinho três pontos:
+
+- **Local das artes:** os pergaminhos em tinta foram para `public/reserva/portao-pergaminhos/`, e não para `public/img/reserva/`. Assim ficam fora do build sem mexer no script de build, que é processo.
+- **Entrada antiga da Jornada:** o card do Caminho Ninja do cenário de laboratório `jornada.entry` perdeu a arte `modo-caminho` e cai no retrato de reserva.
+- **Ficha no PC:** fica com até 34% da largura do painel no canto superior direito, onde o usuário pediu. Pode cobrir a borda do último rosto do Monte Hokage, e o `docs/visual.md` registra isso.
+
+## Incongruências do harness (sem versão, 27/11/2026)
+
+Tarefa de processo [harness-incongruencias](tarefas/harness-incongruencias.md), com o contrato e as opções aprovados pelo usuário. Nenhuma regra nem número de jogo mudou. A trava de balanceamento da correção automática passa a cobrir o `balance.ts` de cada modo (#51); as negações do Claude Code valem também no PowerShell e pegam as formas que escapavam (#52); a lista `PROTECTED` ganha a configuração do Codex, o `skills-lock.json` e os scripts que workflows e hooks executam (#53); os hooks do Impeccable ficam, protegidos e com o risco escrito (#54); no push, os jobs da CI se chamam `check (push)` e `meta (push)` (#55); o `check:regras` avisa da cópia de skill em `.agents/skills/` (#58); o `revisar-visual` lê os cenários do registro do lab e fotografa também em 1280 px (#68, #81).
+
+## Classe aleatória com relíquia (27/11/2026)
+
+Tarefa [modos-jornada](tarefas/modos-jornada.md), decisão do usuário: o card Classe aleatória da Campanha sorteia a classe entre as liberadas (e o elemento, no Comum) e **sempre** dá a relíquia do sorteio, também ao Uchiha e ao Hyuuga; o "Sortear o elemento" saiu do cardápio. Antes, só o Comum que sorteava o elemento ganhava a relíquia. Simulação nova `--aleatoria` (`npm run sim:jornada -- 300 2 --aleatoria`); os grupos padrão da guarda da meta não mudaram. Revisão em [decisoes.md](decisoes.md) (item 51).
+
+| Modo (vitória %, 300 runs, seed 2) | Fácil | Médio | Difícil | Hardcore |
+|---|---:|---:|---:|---:|
+| Comum, elemento sorteado + relíquia (o "Sortear" antigo) | 90,0 | 64,0 | 38,7 | 18,7 |
+| Comum escolhido no cardápio, sem relíquia | 90,0 | 63,0 | 30,7 | 14,0 |
+| Uchiha escolhido | 91,0 | 69,0 | 38,0 | 14,0 |
+| Uchiha sorteado + relíquia | 95,0 | 68,0 | 40,3 | 19,3 |
+| Hyuuga escolhido | 98,7 | 74,3 | 37,0 | 11,7 |
+| Hyuuga sorteado + relíquia | 98,0 | 79,0 | 44,3 | 12,0 |
+| Classe aleatória (a mistura das três) | 95,3 | 67,3 | 43,0 | 16,3 |
+
 ## Monitores grandes (sem versão, 26/11/2026)
 
 Na tarefa [telas-4k](tarefas/telas-4k.md), o Codex escolheu `--shell-max` de 3600px a partir de 2200 × 1200 px. A barra lateral fica fora desse limite e a escala da interface acompanha a largura e a altura. Assim, em 4K, a casca ocupa os 3538px disponíveis ao lado da barra do Portão. Em janelas maiores, o limite contém a abertura das colunas.
@@ -211,13 +254,13 @@ Escolhas do usuário sobre o [diagnóstico](balanceamento/diagnostico.md), imple
 
 - **v0.83.0 (fase 6, parte 1)**: C3, a evolução da relíquia inicial vem garantida entre as 3 opções do 1º chefe (antes 50%). Médio v0.82.0 → v0.83.0: Comum 90 → 91, prodígio 94 → 93, Uchiha 81 → 82, Hyuuga 88 → 88; História igual (74%). O bot quase não muda porque escolhe pelo valor medido e as evoluções não estão na tabela dele (valem o padrão, 3).
 
-- **v0.84.0 (fase 6, parte 2)**: C2, árvore do Comum refeita no molde do Naruto, a pedido do usuário (mais ramos, conexões entre ramos, combos fortes; custo total acima do que a run rende): seis ramos em anel (Elemento, Ferramentas, Estilo da Folha, Clones, Equipe, Determinação), bifurcação e talento final em cada, seis combinações e três assinaturas ([talentos.md](jornada/talentos.md#comum-caminho-ninja)). Decidido sozinho: todos os nós e números (o usuário aprovou o desenho e pediu para seguir). Builds (`--ramos --classe=commonNinja`, 300 runs, Médio / Difícil): padrão 91 / 64; Elemento 91 / 66; Ferramentas 91 / 63; **Estilo da Folha 95 / 78**; Clones 93 / 59; Equipe 93 / 68; Determinação 92 / 67; diferença entre ramos 4,6 / 18,7 pontos. Primeira medição, antes do ajuste: Clones 87 / 51 e Estilo da Folha 96 / 80 (29 pontos no Difícil); ajustei os meus próprios números (Kawarimi 12%, Multiclones começa com 1 clone, Ilusão perfeita −25%, Mestre das armadilhas +40%, Bolsa ninja +5 de chakra, Treino básico +1, Reflexos 6%, Furacão +15% e Combo +7% por golpe). O Estilo da Folha segue na frente porque o Furacão (2 golpes sem chakra) pesa no começo da run.
+- **v0.84.0 (fase 6, parte 2)**: C2, árvore do Comum refeita no molde do Naruto, a pedido do usuário (mais ramos, conexões entre ramos, combos fortes; custo total acima do que a run rende): seis ramos em anel (Elemento, Ferramentas, Estilo da Folha, Clones, Equipe, Determinação), bifurcação e talento final em cada, seis combinações e três assinaturas ([talentos.md](jornada/talentos.md#comum-campanha)). Decidido sozinho: todos os nós e números (o usuário aprovou o desenho e pediu para seguir). Builds (`--ramos --classe=commonNinja`, 300 runs, Médio / Difícil): padrão 91 / 64; Elemento 91 / 66; Ferramentas 91 / 63; **Estilo da Folha 95 / 78**; Clones 93 / 59; Equipe 93 / 68; Determinação 92 / 67; diferença entre ramos 4,6 / 18,7 pontos. Primeira medição, antes do ajuste: Clones 87 / 51 e Estilo da Folha 96 / 80 (29 pontos no Difícil); ajustei os meus próprios números (Kawarimi 12%, Multiclones começa com 1 clone, Ilusão perfeita −25%, Mestre das armadilhas +40%, Bolsa ninja +5 de chakra, Treino básico +1, Reflexos 6%, Furacão +15% e Combo +7% por golpe). O Estilo da Folha segue na frente porque o Furacão (2 golpes sem chakra) pesa no começo da run.
 
-- **v0.85.0 (fase 6, parte 3)**: C2, árvore do prodígio refeita no molde do Comum, com nomes genéricos a pedido do usuário (o prodígio não é um personagem da obra): seis ramos em anel (Portões, Juventude, Punho Bêbado, Treino, Rivalidade, Mestre e pupilo), seis combinações e três assinaturas ([talentos.md](jornada/talentos.md#prodígio-caminho-ninja)). Decidido sozinho: os números. Builds (`--ramos --classe=prodigy`, Médio / Difícil), 1ª medição → final: Portões 92/69 → 92/68; Juventude 96/66 → 96/67; Punho Bêbado **97/93** → 97/76; Treino 90/55 → 90/55; Rivalidade 89/55 → 90/59; Mestre e pupilo 94/63 → 93/61; diferença entre ramos 8/38 → 7/22. O Punho Bêbado saiu da raiz (1 ponto, 3 golpes sem chakra logo no começo) para a junção; isso derrubou o bot padrão, que compra o mais barato, de 96/83 para **85/50** (cai no chefe final): o prodígio sem build ficou mais difícil.
+- **v0.85.0 (fase 6, parte 3)**: C2, árvore do prodígio refeita no molde do Comum, com nomes genéricos a pedido do usuário (o prodígio não é um personagem da obra): seis ramos em anel (Portões, Juventude, Punho Bêbado, Treino, Rivalidade, Mestre e pupilo), seis combinações e três assinaturas ([talentos.md](jornada/talentos.md#prodígio-campanha)). Decidido sozinho: os números. Builds (`--ramos --classe=prodigy`, Médio / Difícil), 1ª medição → final: Portões 92/69 → 92/68; Juventude 96/66 → 96/67; Punho Bêbado **97/93** → 97/76; Treino 90/55 → 90/55; Rivalidade 89/55 → 90/59; Mestre e pupilo 94/63 → 93/61; diferença entre ramos 8/38 → 7/22. O Punho Bêbado saiu da raiz (1 ponto, 3 golpes sem chakra logo no começo) para a junção; isso derrubou o bot padrão, que compra o mais barato, de 96/83 para **85/50** (cai no chefe final): o prodígio sem build ficou mais difícil.
 
-- **v0.86.0 (fase 6, parte 4)**: C2, árvore do Uchiha refeita no molde do Comum (seis ramos em anel, combinações e assinaturas; [talentos.md](jornada/talentos.md#uchiha-caminho-ninja)), com a técnica nova Shuriken giratória. A pedido do usuário, saiu o **easter egg do Sasuke** (ramo Raio com o Chidori, conquista `j_sasukeEgg`, ramo Sasuke e o visual do Sasuke na preparação): o Sasuke vai ganhar a própria História; o avatar fica para quem já tinha a conquista. Decidido sozinho: os números. Builds (`--ramos --classe=uchihaNinja`, Médio / Difícil), 1ª medição → final: Sharingan 84/44 → 83/39; Fogo 89/58 → 88/54; Ilusões 74/36 → 74/36; **Armas 96/87** → 87/60 (a Shuriken giratória saiu da raiz para a junção, como o Punho Bêbado); Orgulho 78/36 → 75/36; Polícia 78/37 → 78/41; diferença entre ramos 22/51 → 14/24; bot padrão 81/42 → 85/47. O Uchiha segue o mais fraco no Difícil; as Ilusões caem na elite do 1º estágio.
+- **v0.86.0 (fase 6, parte 4)**: C2, árvore do Uchiha refeita no molde do Comum (seis ramos em anel, combinações e assinaturas; [talentos.md](jornada/talentos.md#uchiha-campanha)), com a técnica nova Shuriken giratória. A pedido do usuário, saiu o **easter egg do Sasuke** (ramo Raio com o Chidori, conquista `j_sasukeEgg`, ramo Sasuke e o visual do Sasuke na preparação): o Sasuke vai ganhar a própria História; o avatar fica para quem já tinha a conquista. Decidido sozinho: os números. Builds (`--ramos --classe=uchihaNinja`, Médio / Difícil), 1ª medição → final: Sharingan 84/44 → 83/39; Fogo 89/58 → 88/54; Ilusões 74/36 → 74/36; **Armas 96/87** → 87/60 (a Shuriken giratória saiu da raiz para a junção, como o Punho Bêbado); Orgulho 78/36 → 75/36; Polícia 78/37 → 78/41; diferença entre ramos 22/51 → 14/24; bot padrão 81/42 → 85/47. O Uchiha segue o mais fraco no Difícil; as Ilusões caem na elite do 1º estágio.
 
-- **v0.87.0 (fase 6, parte 5)**: C2 e C4, Hyuuga reformulado no molde do Comum: seis ramos (Byakugan, Punho Suave, Rotação, Oito Trigramas, Casa principal, Casa secundária), com as duas casas se excluindo pela raiz a pedido do usuário (o Hyuuga nasce numa só), sete combinações e três assinaturas ([talentos.md](jornada/talentos.md#hyuuga-caminho-ninja)). Mecânica nova de proteger aliados (Guardião, Guarda-costas). Decidido sozinho: os números. Builds (`--ramos --classe=hyuugaNinja`, Médio / Difícil), 1ª medição → final: Byakugan 81/45 → 81/40; Punho Suave 78/40 → 76/41; Rotação 73/34 → 75/43; **Oito Trigramas 96/83** → 91/64 (as 64 Palmas saíram da bifurcação para a junção, e as 128 para o nó extra); Casa principal 77/46 → 82/49; Casa secundária 71/33 → 78/40; diferença entre ramos 24/50 → 16/24; bot padrão 88/54 → **78/43** (cai no chefe final).
+- **v0.87.0 (fase 6, parte 5)**: C2 e C4, Hyuuga reformulado no molde do Comum: seis ramos (Byakugan, Punho Suave, Rotação, Oito Trigramas, Casa principal, Casa secundária), com as duas casas se excluindo pela raiz a pedido do usuário (o Hyuuga nasce numa só), sete combinações e três assinaturas ([talentos.md](jornada/talentos.md#hyuuga-campanha)). Mecânica nova de proteger aliados (Guardião, Guarda-costas). Decidido sozinho: os números. Builds (`--ramos --classe=hyuugaNinja`, Médio / Difícil), 1ª medição → final: Byakugan 81/45 → 81/40; Punho Suave 78/40 → 76/41; Rotação 73/34 → 75/43; **Oito Trigramas 96/83** → 91/64 (as 64 Palmas saíram da bifurcação para a junção, e as 128 para o nó extra); Casa principal 77/46 → 82/49; Casa secundária 71/33 → 78/40; diferença entre ramos 24/50 → 16/24; bot padrão 88/54 → **78/43** (cai no chefe final).
 
 - **v0.87.1** (pedido do usuário): o Prodígio do Caminho Ninja não tem natureza, nem a silenciosa. O sorteio à parte continua (a seed dá as mesmas naturezas aos suportes) e saves de antes perdem o elemento do Prodígio. Decidido sozinho: a natureza silenciosa do Hyuuga e dos suportes sai do nome ("Kenta (Água)") e da revelação e fica só na Ficha, com o chip tracejado do Roleta. Simulação (`npm run sim:jornada -- 300 2`, Prodígio, Fácil/Médio/Difícil/Hardcore): 100/85/50/15 → 100/85/50/15; o elemento do lutador só pesa contra barreiras desde a v0.77.0 e o Prodígio só bate de taijutsu.
 
@@ -314,7 +357,7 @@ Pedido do usuário: o layout ficou apertado, sobreposto e com tamanhos errados e
 
 ## Combate unificado: efeitos, barreiras, clones (v0.77.0, 15/11/2026)
 
-Pedido do usuário, depois do relatório de diferenças entre os modos: cada golpe rola no Roleta; o elemento não multiplica o dano no HP, só contra barreiras; item sem gastar a vez no Roleta; os mesmos efeitos nos dois modos (atordoar com trava, mais o Medo); 8 tipos de clone; Vontade do Fogo da Jornada até o Difícil. Escolhido com ele: trazer as 4 barreiras do clássico para os dois modos; Veneno 5% por 3; os 8 clones com donos; Vontade Fácil 2, Médio 1, Difícil 1. Regras em [fundamentos.md](base/fundamentos.md#efeitos-roleta-e-jornada).
+Pedido do usuário, depois do relatório de diferenças entre os modos: cada golpe rola no Roleta; o elemento não multiplica o dano no HP, só contra barreiras; item sem gastar a vez no Roleta; os mesmos efeitos nos dois modos (atordoar com trava, mais o Medo); 8 tipos de clone; Vontade do Fogo da Jornada até o Difícil. Escolhido com ele: trazer as 4 barreiras do clássico para os dois modos; Veneno 5% por 3; os 8 clones com donos; Vontade Fácil 2, Médio 1, Difícil 1. Regras em [fundamentos.md](base/fundamentos.md#efeitos-arcade-história-e-campanha).
 
 **Decidido sozinho**, para revisar ([decisoes.md](decisoes.md) item 33): números de clone e de barreira (tabelas em fundamentos.md); no Roleta, o efeito da técnica rola uma vez por técnica que acertou (não por golpe) e a Bomba de fumaça esquiva o ataque inteiro; o Selo dos Pontos Vitais do Hyuuga troca 20% de atordoar por 25% de bloqueio de chakra; na Jornada, o Sino ilusório, a Flauta demoníaca e a Ilusão dos corvos trocam atordoar por Medo (35/30/30%), e os imunes a Medo são Naruto, Sasuke, Kakashi, os Uchiha e Gaara/Shukaku; na Jornada os clones de um lutador são todos de um tipo e erguer outra barreira troca a de pé; o Mokuton dá +10% de acerto (na Jornada não há "próxima ação" para mostrar); as chances de atordoar do Roleta não caíram, embora o atordoar tenha passado de 1 para 2 turnos; os vilões do Roleta não ganharam clones.
 
@@ -414,7 +457,7 @@ Conferido no navegador: tela do nome no celular (papel, selo, campo); Girar stic
 
 ### Etapa 3: progressão e fim (v0.75.0, 14/11/2026)
 
-O que entrou: cartão de técnica canônico (`techCard`) no moveset e na ficha; loja num container de papel nos dois tamanhos; fim de run da Jornada como relatório de missão, com caminho percorrido, equipe, relíquias e talentos finais, dentro da cena narrativa. Detalhe em [visual.md](visual.md#cartões).
+O que entrou: cartão de técnica canônico (`techCard`) no moveset e na ficha; loja num container de papel nos dois tamanhos; fim de run da Jornada como relatório de missão, com caminho percorrido, equipe, relíquias e talentos finais, dentro da cena narrativa. Detalhe em [visual.md](visual.md#cartões-e-peças-comuns-das-runs).
 
 Decidido sozinho: o botão de luta fica fora do cartão canônico (tem estado); as vagas do moveset seguem como selos; o cartão de relíquia já era um só, então só o container da loja mudou; o relatório do Caminho Ninja não tem o "caminho" (o mapa é sorteado, sem trilha fixa); a vitória e a derrota usam o mesmo relatório. A cor do tema na árvore, no moveset e na loja continua a da classe.
 
@@ -453,7 +496,7 @@ Adiado: confirmações nativas do modo Roleta; dica própria em cada ícone de e
 Pedido do usuário: revisar a etapa narrativa antes de seguir, sem funcionalidade nova, sem rosto substituto e sem incorporar as mudanças externas.
 
 Corrigido:
-- **Retrato substituto.** Na v0.72.0, quem não tinha ficha aparecia com o rosto de quem estava junto (o Kakashi no lugar do Tazuna e do Ebisu, o Naruto no da Hinata, o Sasuke no de Itachi e Kisame, o Mizuki numa cena em que o Naruto está sozinho), e o Haku da floresta aparecia de máscara. Agora o dado diz quem está de fato na cena, e quem não tem representação própria aparece só com o nome. O Iruka, que usa o ninja genérico, também. A regra e a tabela por personagem estão em [visual.md](visual.md#quem-aparece-na-cena).
+- **Retrato substituto.** Na v0.72.0, quem não tinha ficha aparecia com o rosto de quem estava junto (o Kakashi no lugar do Tazuna e do Ebisu, o Naruto no da Hinata, o Sasuke no de Itachi e Kisame, o Mizuki numa cena em que o Naruto está sozinho), e o Haku da floresta aparecia de máscara. Agora o dado diz quem está de fato na cena, e quem não tem representação própria aparece só com o nome. O Iruka, que usa o ninja genérico, também. A regra e a tabela por personagem estão em [visual.md](visual/run-historia.md#quem-aparece-na-cena).
 - **Nome por cima do título**: sem retrato, a tira com o nome ficava pendurada sobre o título do pergaminho; passou para dentro do quadro.
 - **Tema claro**: o pergaminho sumia sobre a página de papel (sombra mais marcada) e o cenário do quadro estava lavado (30% para 50%).
 - **PC sem ninguém em cena** (relíquia ganha): o quadro em pé era um vazio alto; virou uma vista baixa do local.
@@ -774,3 +817,54 @@ Pedido do usuário depois da revisão do fluxo: tirar a revisão cruzada, porque
 Motivo, medido no GitHub: 9 dos 13 PRs anteriores entraram com `revisao-dispensada` (cota do Codex desde 21/11 e a action do Claude, que só roda com o workflow igual ao do `master`, #79), e cerca de metade entrou sem `contrato-aprovado`. Antes: portão `revisao-cruzada`, loop de correção em até 3 rodadas, etiquetas `contrato-aprovado` e `revisao-dispensada`, `aprovacao.yml`. Depois: auto-merge com `check` e `meta`; PR de processo com merge do usuário; contrato sem etiqueta (aprovação na conversa no campo `aprovado`); PR permanente com a seção "Mudanças no processo" e a revisão de IA do lote (`codex exec review`) no "prepara"; aviso do `check:escopo` quando o agente sai da sua área; `npm run delegar` ([processo/delegacao.md](processo/delegacao.md)); `docs/processo/`, skills e modelos na lista protegida (#53, em parte). Issues resolvidas: #48, #49, #50, #57, #59, #61, #62 e #79.
 
 Decidido sem o usuário (seguindo as recomendações do contrato, que ele aprovou): um PR só; worktrees do Codex em `~/worktrees/ninja-roleta`; o Codex roda sem rede e não commita nem dá push (o 1º teste real, PR #82, mostrou que o sandbox não grava no `.git`; o Claude confere, commita e publica); o `staging.yml` passa a `pull_request_target`, para um PR não desligar a própria trava; a branch `feature/issue-<n>` continua exigindo a `correcao-automatica` posta pelo dono; a data de 02/12/2026 passa a exigir só o contrato.
+
+## Caminho até o v1.0.0 (27/11/2026)
+
+O usuário decidiu na revisão dos planos: o v1.0.0 sai quando houver uma entrega completa, depois de um rebalanceamento com todas as mudanças no jogo. Antes dele vêm o plano visual (lobby do Arcade e palco de combate), o harness (as issues de processo), a revisão narrativa da História feita por ele e a árvore de talentos nova; depois do 1.0 ficam os personagens e as classes novas (incluindo a versão suporte do prodígio), a campanha do Sasuke, os minijogos novos e o perfil. A release v0.97.0 saiu com o item 51 aberto, que entra no rebalanceamento final. Ordem e pendências em [decisões](decisoes.md), item 50.
+
+## Símbolos das origens (28/11/2026)
+
+O usuário pediu os brasões canônicos dos clãs como referência, e a folha de Konoha para o Comum. Isso substitui os motivos do item 48 (olho, chifres, borboleta, flor, besouro e folha).
+- O Claude conferiu os brasões no Narutopedia: Konoha, Uchiha, Hyuuga, Nara, Akimichi, Yamanaka, Aburame, Inuzuka, Uzumaki e Senju.
+- O Codex redesenhou os 12 símbolos como uma família só, numa fonte única para os selos coloridos e a roda.
+- O Prodígio do taijutsu e o Jinchuuriki não são clãs e mantêm o lótus e o selo.
+
+## Brasões fora da v0.97.0 (28/11/2026)
+
+O usuário decidiu revisar os brasões pessoalmente, junto com uma revisão visual de cada modo, e publicar a v0.97.0 sem eles. O PR #123 foi revertido no staging: voltam os motivos antigos dos símbolos, sem a prancha `lineage-emblems` do UI Lab e sem o fragmento do changelog. A decisão pelos brasões canônicos continua valendo. O contrato `docs/tarefas/simbolos-origens.md` fica como registro, e o trabalho volta revertendo esta reversão (merge `5f15107`).
+
+## Aventureiro e Ninja Experiente (28/11/2026)
+
+Numa avaliação das telas de Início, Arcade, História e Campanha, o usuário decidiu trocar as quatro dificuldades por dois caminhos: Aventureiro (casual, meta 75) e Ninja Experiente (competitivo, meta 50, com infinito depois do chefe final). Também decidiu separar o save por modo, sortear classe e elemento no Ninja Experiente, liberar o Ninja Experiente por modo e começar a v1.0.0 sem dados antigos. Detalhes e ordem dos PRs em [decisões](decisoes.md), item 53.
+### Calibração dos caminhos (PR `harness-dificuldade`, 28/11/2026)
+
+Os números de cada caminho começaram como cópia dos níveis antigos (o Aventureiro com os do Fácil e o Ninja Experiente com os do Difícil) e foram calibrados para a meta nova com a proposta C, escolhida pelo usuário entre três medidas (300 runs, seed 2):
+- Arcade: força dos vilões (`difficultyPower`) Aventureiro 1,3 → 1,43 e Ninja Experiente 1,12 → 1,06; ganho por nível do Aventureiro +10 HP e +2 chakra → +8 e +1.
+- Jornada: recuperação depois da vitória do Aventureiro 35/10 → 25/8; força por tipo de run (`difficultyMult`) da História 1,26 → 1,34 no Aventureiro e da Campanha 1,24 → 1,38 no Aventureiro e 1,08 → 1,05 no Ninja Experiente.
+
+| Grupo | Meta | Cópia (antes) | Proposta A | Proposta B | **C (aplicada)** |
+|---|---|---|---|---|---|
+| Arcade · Aventureiro | 75 | 92 (90–94) | 86 (80–91) | 84 (81–90) | **80** (73–88) |
+| Arcade · Ninja Experiente | 50 | 40 (34–47) | 44 (37–51) | 50 (42–57) | **49** (42–57) |
+| História · Aventureiro | 75 | 91 | 88 | 83 | **69** |
+| Campanha · Aventureiro | 75 | 93 (87–99) | 84 (76–93) | 85 (76–93) | **74** (68–81) |
+| Campanha · Ninja Experiente | 50 | 41 (39–44) | 49 (46–52) | 49 (46–52) | **49** (46–52) |
+
+A História ficou 6 pontos abaixo, e as classes e origens se espalham (Inuzuka 88 e 57 no Arcade, Uzumaki 42 no Ninja Experiente, Hyuuga 81 e Comum 68 no Aventureiro da Campanha). O usuário decidiu não ajustar agora: a meta por classe sai na revisão de balanceamento dele, depois de mudar kits e classes ([decisões](decisoes.md), item 54). A guarda (`check:meta`) passa: as médias ficam dentro de ±10 e as células dentro de ±20.
+
+### Infinito do Ninja Experiente ligado (PR `infinito-experiente`, 28/11/2026)
+
+O infinito passou do Hardcore para o Ninja Experiente (`infinite.difficulty: 'expert'` no Arcade e na Jornada), com a pergunta de continuar na tela de vitória e a etiqueta **Infinito · ciclo N** no Registro. A vitória até o fim original não mudou. Profundidade medida, sem meta (300 runs, seed 2, até 5 ciclos; a porcentagem é das runs que vencem cada ciclo):
+
+| Grupo (Ninja Experiente) | Ciclo 1 | Ciclo 2 | Ciclo 3 | Ciclo 4 | Ciclo 5 |
+|---|---|---|---|---|---|
+| Arcade, Comum | 51 | 38 | 30 | 22 | 19 |
+| Arcade, Senju (o que mais cai) | 43 | 27 | 14 | 9 | 4 |
+| Arcade, Hyuuga (o que não cai) | 48 | 47 | 47 | 47 | 47 |
+| Campanha, Comum | 46 | 44 | 42 | 39 | 32 |
+| Campanha, Uchiha | 46 | 46 | 46 | 46 | 46 |
+| Campanha, Hyuuga | 50 | 50 | 49 | 49 | 48 |
+
+Quem vence o 1º ciclo quase nunca cai depois na Campanha, e o Hyuuga não cai nem no Arcade. A escala por ciclo não aperta o bastante (item 55 das [decisões](decisoes.md)); fica para os modificadores por ciclo.
+
+

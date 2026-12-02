@@ -81,18 +81,18 @@ describe('fixtures', () => {
   it('a run jogada pela fixture alcança as paradas que os cenários usam', () => {
     const normal = ['team7', 'bells', 'graduation', 'demonBrothers', 'zabuza', 'treeClimbing', 'thugs', 'treasure1', 'rest1', 'haku'];
     for (const id of normal) expect(currentStop(playUntil(storyRun(7), id), jornadaData)?.id, id).toBe(id);
-    for (const id of ['writtenTest', 'orochimaruForest', 'tsunade', 'valley']) expect(currentStop(playUntil(storyRun(1, 'easy'), id), jornadaData)?.id, id).toBe(id);
+    for (const id of ['writtenTest', 'orochimaruForest', 'tsunade', 'valley']) expect(currentStop(playUntil(storyRun(1, 'adventurer'), id), jornadaData)?.id, id).toBe(id);
     // Árvores das classes: a run de cada classe chega ao 2º estágio.
     // Seed 2 desde a v0.95.0 (seed 1 na v0.94.0, 7 antes): as classes reajustadas mudam onde a run simples cai.
-    for (const cls of ['uchiha', 'hyuuga']) expect(playUntil(pathRun(2, 'normal', cls), (r) => choosingNode(r) && r.stageIndex === 1).talentPoints).toBeGreaterThan(0);
+    for (const cls of ['uchiha', 'hyuuga']) expect(playUntil(pathRun(2, 'adventurer', cls), (r) => choosingNode(r) && r.stageIndex === 1).talentPoints).toBeGreaterThan(0);
     expect(playUntil(pathRun(7), (r) => Boolean(r.bossChoice)).bossChoice).toHaveLength(3);
-    expect(playToEnd(storyRun(1, 'easy')).status).toBe('victory');
+    expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
     expect(playToEnd(storyRun(7)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
-    // Vitória marcada como Hardcore (cenário jornada.end:path-victory-hardcore) libera o ciclo 2, e nele o bot cai.
-    const hardcore = { ...playToEnd(pathRun(7)), difficulty: 'hardcore' as const };
-    expect(canContinueCycle(hardcore, jornadaData)).toBe(true);
-    expect(playToEnd(continueCycle(hardcore, jornadaData))).toMatchObject({ status: 'defeat', cycle: 1 });
+    // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue para o ciclo 2, e nele o bot cai.
+    const expert = { ...playToEnd(pathRun(7)), difficulty: 'expert' as const };
+    expect(canContinueCycle(expert, jornadaData)).toBe(true);
+    expect(playToEnd(continueCycle(expert, jornadaData))).toMatchObject({ status: 'defeat', cycle: 1 });
   });
 
   it('histórico e saves da Jornada são lidos como os do jogo', () => {
@@ -100,17 +100,23 @@ describe('fixtures', () => {
     seedRunHistory(s, 6);
     expect(loadRuns(s)).toHaveLength(6);
     saveRun(s, pathRun());
-    expect(loadJornada(s)?.mode).toBe('generic');
+    expect(loadJornada(s, 'generic')?.mode).toBe('generic');
     saveRun(s, storyRun());
-    expect(loadJornada(s)?.mode).toBe('canon');
+    expect(loadJornada(s, 'canon')?.mode).toBe('canon');
+    expect(loadJornada(s, 'generic')?.mode).toBe('generic');
     expect(pathRun()).toEqual(pathRun());
   });
 });
 
 describe('isolamento', () => {
   const lab = files('prototype/lab');
-  // As ferramentas do lab (scripts/lab-*.ts) podem importar dele; o jogo e o build do jogo não.
-  const outside = [...files('prototype').filter((f) => !f.startsWith('prototype/lab/')), ...files('src'), ...files('scripts').filter((f) => !/\/lab-[^/]+\.ts$/.test(f))];
+  // As ferramentas do lab (scripts/lab-*.ts e o revisar-visual, que lê a lista de cenários) podem importar dele; o jogo e
+  // o build do jogo não.
+  const outside = [
+    ...files('prototype').filter((f) => !f.startsWith('prototype/lab/')),
+    ...files('src'),
+    ...files('scripts').filter((f) => !/\/(lab-[^/]+|revisar-visual)\.ts$/.test(f)),
+  ];
 
   it('nada fora de prototype/lab importa do lab', () => {
     for (const f of outside) expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '[^']*\/lab\/[^']*'/);

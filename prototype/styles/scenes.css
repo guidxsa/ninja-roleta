@@ -46,8 +46,6 @@
   }
 }
 
-.jbattle.scene-konoha .jb-head, .jbattle.scene-deathForest .jb-head, .jbattle.scene-valleyEnd .jb-head { color: var(--text); }
-
 /* Relevo da carta (mapa do Caminho Ninja), em tinta, por região. */
 .jmap {
   --map-rose: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><g fill='none' stroke='%2324190f'><circle cx='30' cy='30' r='21'/><circle cx='30' cy='30' r='17.5' stroke-width='.6'/></g><path d='M30 2l4.5 23.5L58 30l-23.5 4.500L30 58l-4.500-23.500L2 30l23.500-4.500z' fill='%2324190f'/><path d='M30 2v28h28zM30 58V30H2z' fill='%23a3121b'/></svg>");

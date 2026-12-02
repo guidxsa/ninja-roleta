@@ -17,23 +17,42 @@
 }
 .wheel-box h3 { font-size: clamp(15px, 4.6vw, 18px); color: var(--text); }
 .wheel-wrap { position: relative; width: min(78vw, 300px); aspect-ratio: 1; margin: 24px auto 14px; cursor: pointer; }
-.wheel { width: 100%; height: 100%; transform-origin: 50% 50%; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .55)); overflow: visible; }
-/* Aro de laca escura com filete dourado; pinos de latão. */
-.wheel .rim { fill: #1d1210; stroke: var(--gold); stroke-width: 2; }
-.wheel .peg { fill: var(--gold-2); stroke: #2a1a0e; stroke-width: 1; }
-.wheel .slice { stroke: rgba(0, 0, 0, .7); stroke-width: 1.2; transition: opacity var(--dur-3); }
-.wheel .slice.dim { opacity: .22; }
-.wheel .slice-label {
-  fill: #f6eedc; font-weight: 700; font-family: var(--font-body); dominant-baseline: central;
-  paint-order: stroke; stroke: rgba(0, 0, 0, .75); stroke-width: 3px; stroke-linejoin: round;
-}
-/* Cubo: selo vermelho com a espiral (o redemoinho do chakra). */
-.wheel .hub { fill: var(--accent); stroke: #1d1210; stroke-width: 3; }
-.wheel .hub-leaf { fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; }
+.wheel { display: block; width: 100%; height: 100%; transform-origin: 50% 50%; overflow: visible; }
+.wheel .rim { stroke: var(--paper-ink); stroke-width: 3; }
+.wheel :is(.rim-inlay, .rim-toolmark, .hub-inlay) { fill: none; }
+.wheel .rim-inlay { stroke: var(--gold-2); stroke-width: 1.5; }
+.wheel .rim-toolmark { stroke: var(--gold-deep); stroke-width: 1; stroke-dasharray: 34 3 11 2; }
+.wheel .rim-lining { fill: var(--wood); stroke: var(--paper-ink); stroke-width: 3.5; }
+.wheel .peg { fill: var(--gold); stroke: var(--paper-ink); stroke-width: 1.4; }
+.wheel .peg-head { fill: var(--gold-2); }
+.wheel .slice { stroke: var(--paper-ink); stroke-width: 1.35; transition: opacity var(--dur-3); }
+.wheel .slice.dim { opacity: .42; }
+/* O grão sempre afasta a cor da fatia da tinta escolhida para o rótulo. */
+.wheel .slice-grain { opacity: .26; pointer-events: none; }
+.wheel .slice-grain.shade { mix-blend-mode: multiply; }
+.wheel .slice-grain.light { mix-blend-mode: screen; }
+.wheel .slice.dim + .slice-grain,
+.lineage-wheel.is-reading .slice:not(.read) + .slice-grain { opacity: 0; }
+.wheel .rpilot-slice-icon { color: var(--slice-ink); }
+/* Ícone com cor própria (o redemoinho do jinchuuriki) usa a tinta de contraste da fatia, com um contorno escuro fino. */
+.wheel .rpilot-slice-icon [stroke]:not([stroke='none']) { stroke: currentColor; }
+.wheel .rpilot-slice-icon [fill]:not([fill='none']) { fill: currentColor; }
+.wheel .rpilot-slice-icon { filter: drop-shadow(0 0 .6px var(--sh-sumi-9)) drop-shadow(0 0 .6px var(--sh-sumi-9)); }
+.wheel .rpilot-slice-icon.lit { color: var(--gold-2); }
+.wheel .rpilot-slice-icon.dim { color: var(--slice-muted-ink); }
+.wheel-block.settled .wheel .slice.dim { opacity: 1; fill: var(--slice-muted); }
+.wheel-block.settled .wheel :is(.slice:not(.dim), .rim-inlay) { stroke: var(--gold-2); stroke-width: 2.5; }
+.wheel-block[data-spinning] [data-tip] { pointer-events: none; }
+.wheel .hub-seat { fill: var(--paper-ink); }
+.wheel .hub { fill: var(--wood); stroke: var(--gold-2); stroke-width: 2; }
+.wheel .hub-inlay { stroke: var(--gold); stroke-width: 1; }
+.wheel .hub-rivet { fill: var(--gold); }
+.wheel .hub-leaf { fill: none; stroke: var(--gold-2); stroke-width: 2; stroke-linecap: round; }
 /* Ponteiro em forma de kunai: lâmina de aço, empunhadura com faixa vermelha. */
 .wheel-pointer {
-  position: absolute; top: -22px; left: 50%; transform: translateX(-50%); z-index: 1;
-  width: 24px; height: 44px; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, .8));
+  position: absolute; top: -5%; left: 50%; transform: translateX(-50%); z-index: 3;
+  width: 8%; height: 14%; filter: drop-shadow(1px 2px 0 var(--paper-ink));
+  pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 40'%3E%3Ccircle cx='11' cy='5' r='3.4' fill='none' stroke='%23c3c9d1' stroke-width='2'/%3E%3Crect x='8.6' y='8.4' width='4.8' height='11' fill='%232a2420'/%3E%3Cpath d='M8.6 10.5h4.8M8.6 13.5h4.8M8.6 16.5h4.8' stroke='%23b5161f' stroke-width='1.4'/%3E%3Cpath d='M11 39 3 22.5Q11 17.5 19 22.5z' fill='%23c9cfd6' stroke='%23000' stroke-width='.8'/%3E%3Cpath d='M11 37.5V21' stroke='%23858c96' stroke-width='1'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
@@ -91,36 +110,6 @@
 @media (max-width: 380px) {
   .legend { grid-template-columns: 1fr; }
 }
-
-/* Carimbo do resultado por cima da roda (só depois do giro; não bloqueia o toque). */
-.wheel-stamp {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; pointer-events: none;
-  max-width: 86%; width: max-content; padding: 7px 14px; text-align: center;
-  background: var(--grain-dark), var(--paper); color: var(--seal); border: 4px double var(--seal);
-  font: 700 clamp(19px, 6vw, 24px)/1.1 var(--font-hud); letter-spacing: .05em; text-transform: uppercase; overflow-wrap: anywhere;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, .6); animation: stamp .25s var(--ease) both;
-}
-
-/*
- * Sorteio do Roleta: barraca de festival da vila, sempre à noite (igual), com lanternas,
- * raios atrás da roda e aro laranja. É arte: as cores ficam aqui, como no aro e no ponteiro acima.
- */
-.wheel-box {
-  --frame: #ea6f14; --tab: transparent; --fill: #0e0805; --surface: #18110c; --text: #f6ecd6; --muted: #c9b79c; --line-strong: #5a4632;
-  --primary: #ea6f14; --primary-2: #ff9a3d; --primary-deep: #6d2c06; --primary-ink: #160a03; --gold: #d9a648; --gold-2: #f3c970;
-  color: var(--text); padding-top: 54px;
-}
-.wheel-box::after {
-  background:
-    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='46'><path d='M0 4q60 16 120 0' fill='none' stroke='%23b8954f' stroke-width='1.4'/><path d='M30 10v3' stroke='%23b8954f'/><ellipse cx='30' cy='23' rx='9' ry='10.5' fill='%23b5161f'/><path d='M21 23h18M22.5 18h15M22.5 28h15' stroke='%235e0b10' stroke-width='.9'/><path d='M26 12.5h8M26 33.5h8' stroke='%23f3c970' stroke-width='2'/><path d='M90 10v3' stroke='%23b8954f'/><ellipse cx='90' cy='23' rx='9' ry='10.5' fill='%23ea6f14'/><path d='M81 23h18M82.5 18h15M82.5 28h15' stroke='%236d2c06' stroke-width='.9'/><path d='M86 12.5h8M86 33.5h8' stroke='%23f3c970' stroke-width='2'/></svg>") 0 2px / 120px 46px repeat-x,
-    repeating-conic-gradient(from 0deg at 50% 216px, rgba(234, 111, 20, .1) 0 7.5deg, transparent 7.5deg 15deg),
-    var(--grain), var(--fill);
-}
-.wheel { filter: drop-shadow(0 0 16px rgba(234, 111, 20, .4)) drop-shadow(0 8px 12px rgba(0, 0, 0, .7)); }
-.wheel .rim { fill: #120a06; stroke: #ea6f14; stroke-width: 3; }
-.wheel .peg { fill: #f3c970; }
-.wheel .hub { fill: #ea6f14; stroke: #120a06; }
-.wheel .hub-leaf { stroke: #160a03; stroke-width: 2.4; }
 
 /* Carimbo do palco nas telas sem roda (subiu de nível, ciclo novo). */
 .stage-stamp { display: grid; justify-items: center; gap: 10px; padding: 18px 0 10px; }

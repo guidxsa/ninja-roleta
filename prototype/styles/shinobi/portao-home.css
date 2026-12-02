@@ -1,0 +1,128 @@
+/*
+ * Portão (docs/visual.md, "Portão da Vila"; tarefa portao-carrossel). A tela usa a casca das telas de modo (.gate.jhub)
+ * com o modificador .ghome. Até 1023 px: a cena com o letreiro e a aba do perfil por cima, e um pergaminho com os modos
+ * em carrossel. No PC: a grade das telas de modo (painel até a borda direita, três pergaminhos em paisagem embaixo) e a
+ * perfil no selo do pé da barra lateral (perfil-selo.css). O HTML traz os dois conjuntos de capas; cada faixa mostra o seu.
+ */
+
+/* Capas: a mesma do card da História, com a arte inteira e o título na etiqueta de papel padrão dos cards
+   (cards-etiqueta.css). A frase do modo fica só para o leitor de tela. */
+.gate-cover-face { color: var(--cover-ink); }
+.gate-cover-face .art-frame :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--fx, 50%) var(--fy, 50%);
+}
+
+/* Letreiro: o mesmo do Portão, claro e inclinado sobre os telhados. */
+.gate.jhub.ghome .gate-head .logo {
+  font-family: var(--font-display);
+  line-height: .98;
+  color: var(--paper);
+  text-shadow: var(--title-shadow);
+  transform: rotate(-4deg);
+}
+.gate.jhub.ghome .gate-head .logo span { display: block; color: inherit; }
+.gate.jhub.ghome .gate-banner .gate-hero img { object-position: var(--fx) var(--fy); }
+
+/* Aba do perfil: uma etiqueta de papel presa ao alto da cena, com o avatar e o nome. */
+.ghome-tab {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-end: var(--sp-3);
+  display: none;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: min(56%, 260px);
+  min-height: max(44px, var(--tap));
+  padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1);
+  border: 0;
+  border-top: 3px solid var(--primary);
+  background: var(--grain-dark), var(--sh-papel-5);
+  color: var(--paper-ink);
+  box-shadow: 2px 3px 0 var(--shadow-soft);
+  font: inherit;
+  cursor: pointer;
+}
+.ghome-tab-avatar { flex: none; width: 36px; height: 36px; overflow: hidden; border: 1px solid var(--paper-ink); }
+.ghome-tab-avatar :is(.avatar-art, .portrait) { display: block; width: 100%; height: 100%; }
+.ghome-tab-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.ghome-tab-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 700 var(--fs-lg)/1.1 var(--font-hand);
+}
+.ghome-tab:is(:hover, :focus-visible) { border-top-color: var(--gold); }
+.ghome-tab:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Janela da Ficha (aba do perfil). */
+.ghome-profile.modal-body {
+  --profile-paper: var(--sh-papel-5);
+  max-width: min(440px, calc(100vw - 2 * var(--sp-3)));
+  background: var(--grain-dark), var(--profile-paper);
+  color: var(--paper-ink);
+}
+.ghome-profile > * { flex: none; }
+.ghome-profile .modal-head h2 { color: var(--paper-ink); text-shadow: none; font: 700 var(--fs-4xl)/1.1 var(--font-hand); }
+.ghome-profile .desk-profile { margin: 0; padding: 0; background: none; }
+.ghome-profile .desk-profile::before, .ghome-profile .desk-profile::after { content: none; }
+.ghome-profile .desk-profile > h3 { display: none; }
+.ghome-profile.jmodes .ninja-id { grid-template-columns: 96px minmax(0, 1fr); justify-items: stretch; text-align: left; }
+.ghome-profile.jmodes .ninja-id .avatar-btn { width: 100%; }
+.ghome-profile.jmodes :is(.ninja-name, .ninja-record summary) { justify-content: flex-start; }
+.ghome-profile .desk-profile dl { display: grid; grid-template-columns: 1fr auto; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0 0; }
+.ghome-profile .desk-profile dt { color: var(--paper-muted); font-size: var(--fs-sm); }
+.ghome-profile .desk-profile dd { margin: 0; text-align: right; font: 700 var(--fs-md)/1.4 var(--font-hud); }
+
+/* ---------- Celular e tablet: cena, aba e carrossel ---------- */
+@media (max-width: 1023px) {
+  .gate.jhub.ghome {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap-lg);
+    padding-block-start: 0;
+  }
+  .gate.jhub.ghome .gate-main { display: flex; flex-direction: column; gap: var(--gap-lg); }
+  .gate.jhub.ghome .gate-banner {
+    display: block;
+    position: relative;
+    height: clamp(236px, 60vw, 420px);
+    margin-inline: calc(-1 * var(--sp-4));
+    border: 0;
+    background: transparent;
+  }
+  .gate.jhub.ghome .gate-banner .gate-hero { mask: linear-gradient(to bottom, var(--ink) 78%, transparent); }
+  .gate.jhub.ghome .gate-banner .gate-hero :is(img, video) { object-position: var(--fx, 62%) 30%; }
+  .gate.jhub.ghome .gate-head {
+    inset: auto auto var(--sp-5) calc(2 * var(--sp-4));
+    width: auto;
+  }
+  .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(44px, 12vw, 80px); }
+  .gate.jhub.ghome .ghome-tab { display: inline-flex; }
+  .gate.jhub.ghome .gate-cover-single { display: none; }
+  .gate.jhub.ghome .gate-modes { display: block; }
+  .gate-cover-carousel .game-carousel { aspect-ratio: 1; max-block-size: 62svh; }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .gate-cover-carousel .game-carousel { aspect-ratio: 16 / 9; block-size: auto; max-block-size: none; }
+  .gate.jhub.ghome .gate-banner { height: clamp(300px, 46vw, 440px); }
+}
+
+/* ---------- PC: grade das telas de modo; o perfil fica no selo da barra lateral (perfil-selo.css) ---------- */
+@media (min-width: 1024px) {
+  .gate.jhub.ghome {
+    grid-template-areas: 'main';
+    grid-template-columns: minmax(0, 1fr);
+    padding-block-start: 0;
+  }
+  .gate.jhub.ghome :is(.gate-cover-carousel, .ghome-tab) { display: none; }
+  .gate.jhub.ghome .gate-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gate.jhub.ghome .gate-cover-single .game-carousel { aspect-ratio: auto; block-size: 100%; }
+  .gate.jhub.ghome .gate-head { inset: auto auto clamp(var(--sp-4), 9cqh, calc(64 * var(--ui-unit))) clamp(var(--sp-5), 5cqw, calc(70 * var(--ui-unit))); width: auto; }
+  .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(var(--fs-5xl), min(8cqw, 22cqh), calc(124 * var(--ui-unit))); }
+
+}

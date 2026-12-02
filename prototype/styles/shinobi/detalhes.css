@@ -1,67 +1,10 @@
 /* Ajustes da leitura em tamanho real */
-:root {
-  --shinobi-booth-wash: linear-gradient(#13203699, #18232be8);
-  --shinobi-booth-view: url('img/cenas/noite.jpg');
-}
-:is(.rorigin, .rrelic) {
-  background-image:
-    url('img/shinobi/pilar.png'), url('img/shinobi/pilar.png'), url('img/shinobi/balcao.png'), var(--shinobi-booth-wash),
-    var(--shinobi-booth-view);
-}
-:is(.rorigin, .rrelic)::before {
-  background: url('img/shinobi/cortina.png') center top/100% 65% no-repeat;
-}
-:is(.rorigin, .rrelic)::after {
-  content: '';
-  position: absolute;
-  top: 1.7%;
-  right: var(--post);
-  height: clamp(52px, 12vh, 135px);
-  width: clamp(27px, 5.8vh, 72px);
-  z-index: -1;
-  background: url('img/shinobi/lanterna-d.png') center/100% 100% no-repeat;
-  clip-path: polygon(
-    40% 0,
-    56% 0,
-    58% 7%,
-    74% 11%,
-    91% 17%,
-    98% 31%,
-    99% 77%,
-    90% 89%,
-    69% 94%,
-    62% 100%,
-    38% 100%,
-    32% 94%,
-    13% 88%,
-    2% 74%,
-    0 29%,
-    10% 18%,
-    32% 10%
-  );
-}
-:is(.rorigin, .rrelic) .wheel-wrap::after {
-  border-radius: 50%;
-  mask: radial-gradient(circle, #000 64%, transparent 70%);
-}
 .rrelic #results .jrcard::before {
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--sh-papel-1) 14%, transparent) 55%, color-mix(in srgb, var(--sh-terra-8) 50%, transparent) 100%), var(--shinobi-paper);
 }
 .rrelic .jrcard[data-relic='kakashiBell'] .jrcard-ico {
   mask: radial-gradient(ellipse farthest-side at center, #000 69%, transparent 100%);
   background-blend-mode: multiply;
-}
-.rwheel.rrelic:has(.rside .sticky-cta) > .rside {
-  border: 0;
-  box-shadow: none;
-  background: transparent;
-}
-.lineage-wheel .range-name {
-  font:
-    700 10px Georgia,
-    serif;
-  fill: var(--sh-tinta-5);
-  pointer-events: none;
 }
 .gate .gate-banner .gate-head::before,
 .gate .gate-banner .gate-quote,
@@ -78,12 +21,12 @@
 .gate .gate-banner .gate-hero img {
   filter: brightness(1.5) saturate(0.91);
 }
-.gate.jgate .gate-banner .gate-hero {
+.gate.jgate:where(:not(.jhub)) .gate-banner .gate-hero {
   background:
     linear-gradient(90deg, color-mix(in srgb, var(--sh-sumi-4) 33%, transparent), transparent 65%),
     url('img/cenas/noite.jpg') center 48% / cover;
 }
-.gate.jgate .gate-banner .gate-hero > * {
+.gate.jgate:where(:not(.jhub)) .gate-banner .gate-hero > * {
   display: none;
 }
 .ninja-record {
@@ -213,13 +156,7 @@
     height: 27px;
     width: 27px;
   }
-  .rrelic #results .jrcard {
-    padding: 10px;
-    min-height: 0;
-  }
-  .rrelic .jrcard[data-relic='kakashiBell'] .jrcard-ico {
-    height: clamp(93px, 15vh, 149px);
-  }
+
 }
 .branch-pattern {
   left: 0;
@@ -280,38 +217,6 @@
     font: 700 10px/1 var(--font-hud);
     pointer-events: none;
   }
-}
-:is(.rorigin, .rrelic)::before {
-  background-size: 141% 75%;
-}
-:is(.rorigin, .rrelic) .festival-lamp {
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  left: var(--post);
-  top: 2%;
-  height: clamp(51px, 11vh, 128px);
-  width: clamp(26px, 5.6vh, 70px);
-  background: url('img/shinobi/lanterna-e.png') center/100% 100% no-repeat;
-  clip-path: polygon(
-    40% 0,
-    56% 0,
-    58% 7%,
-    75% 11%,
-    91% 19%,
-    98% 32%,
-    99% 77%,
-    90% 89%,
-    69% 94%,
-    62% 100%,
-    38% 100%,
-    32% 94%,
-    13% 88%,
-    2% 74%,
-    0 29%,
-    10% 18%,
-    32% 10%
-  );
 }
 .gate .mode-txt small {
   background: linear-gradient(100deg, color-mix(in srgb, var(--sh-papel-3) 70%, transparent) 45%, transparent);
@@ -476,16 +381,6 @@ body.at-gate main:has(.jmodes) { width: 100%; max-width: var(--shell-max); paddi
 }
 .avatar-gallery h2 { grid-column: 1/-1; color: inherit; text-shadow: none; }
 .avatar-gallery figure { margin: 0; text-align: center; }
-@media (max-width: 1023px) {
-  body.at-gate { padding-left: 0; padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
-  body.at-gate #side-nav { display: none; }
-  body.at-gate #gate-nav { display: grid; max-width: none; background: var(--bg-2); border-color: var(--line-strong); }
-  #gate-nav button { min-height: 52px; color: var(--muted); }
-  #gate-nav button[aria-current] { color: var(--gold-2); }
-  #gate-nav button[aria-current]::before { background: var(--primary); }
-  #gate-nav button .ico { width: 20px; height: 20px; }
-  #gate-nav button:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -3px; }
-}
 @media (min-width: 768px) {
   .gate.jmodes .gate-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gate.jmodes .mode-card .mode-art { height: 100%; min-height: 110px; }
@@ -504,12 +399,24 @@ body.at-gate main:has(.jmodes) { width: 100%; max-width: var(--shell-max); paddi
   .gate.jmodes .gate-head { top: 15%; }
 }
 @media (min-width: 1024px) {
-  body.at-gate { --side-w: clamp(118px, 10vw, 160px); }
-  body.at-gate:has(.jmodes) { height: max(100dvh, var(--floor-h)); }
+  body:has(main > :is(.jmodes, .jhub)) { height: max(100dvh, var(--floor-h)); }
+  main#screen:has(> .jmodes, > .jhub) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-width: var(--shell-max);
+    padding: 0;
+  }
+  :is(.gate.jmodes, .gate.jhub) {
+    --gate-columns: minmax(0, 1fr) clamp(208px, 20vw, 325px);
+    --gate-rows: minmax(215px, 1.12fr) minmax(245px, .88fr);
+    flex: 1 1 0;
+    min-height: 0;
+  }
   .gate.jmodes {
     grid-template-areas: "scene profile" "modes profile";
-    grid-template-columns: minmax(0, 1fr) clamp(208px, 20vw, 325px);
-    grid-template-rows: minmax(215px, 1.12fr) minmax(245px, .88fr);
+    grid-template-columns: var(--gate-columns);
+    grid-template-rows: var(--gate-rows);
   }
   .gate.jmodes .gate-banner { height: 100%; }
   .gate.jmodes .gate-modes { margin-top: -35px; }
@@ -523,20 +430,4 @@ body.at-gate main:has(.jmodes) { width: 100%; max-width: var(--shell-max); paddi
   .jmodes .desk-recent li .ach-ico { grid-row: span 2; align-self: start; }
   .jmodes .desk-recent li time { grid-column: 2; font-size: var(--fs-sm); }
   .jmodes .desk-recent h3 { font-size: clamp(var(--fs-xl), 1.6vw, var(--fs-3xl)); }
-}
-
-/* Em uma janela larga e baixa, a lateral continua acessível e a página pode rolar. */
-@media (min-width: 1024px) and (max-height: 559px) {
-  body.at-gate { padding-left: var(--side-w); padding-bottom: 0; }
-  body.at-gate #gate-nav { display: none; }
-  body.at-gate #side-nav {
-    display: flex; flex-direction: column; gap: var(--sp-1); position: fixed; inset: 0 auto 0 0;
-    width: var(--side-w); overflow: auto; background: var(--bg-2); padding: var(--sp-2);
-  }
-  body.at-gate #side-nav button {
-    display: flex; align-items: center; gap: var(--sp-2); min-height: 44px;
-    font: var(--fs-md)/1.2 var(--font-hud); color: var(--text); background: var(--surface); border: 0;
-  }
-  body.at-gate #side-nav [aria-current] { background: var(--primary); }
-  body.at-gate #side-nav .ico { width: 20px; height: 20px; }
 }

@@ -5,21 +5,57 @@
 // feature/issue-<n>), a CI do PR (CHECK_PR=true) traz em CHECK_ISSUE_ETIQUETAS as etiquetas que o dono pôs na issue: a
 // branch do loop só vale com a `correcao-automatica` dele e o contrato com `issue: <n>` (docs/processo/issues.md).
 // Uso: npm run check:escopo
+import { existsSync, readdirSync } from 'node:fs';
+import { join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { BALANCE_FILE } from './check-regras';
 import { currentBranch, gitChanges, inCi, lockfileOnlyVersion, matchesAny, packageJsonChange, readVersion, report, type Finding } from './harness';
 
 /** Sem contrato (ou sem tema): aviso até esta data, erro a partir dela (o hábito pegar). */
 export const EXIGIR_CONTRATO_A_PARTIR = '2026-12-02';
 /** Etiqueta da issue que o loop corrige sozinho, posta pelo usuário: o que libera a branch feature/issue-<n>. */
 export const ETIQUETA_AUTOMATICA = 'correcao-automatica';
-/** O que a correção automática nunca toca: balanceamento é sempre do usuário (AGENTS.md, "Convenções"). */
-export const NUNCA_AUTOMATICO = ['src/data/balance*'];
+/**
+ * O que a correção automática nunca toca: balanceamento é sempre do usuário (AGENTS.md, "Convenções"). Mesma definição
+ * do check:regras (`BALANCE_FILE`): o `balance.ts` comum e o de cada modo (`src/data/roleta/`, `src/data/jornada/`).
+ */
+export const nuncaAutomatico = (f: string): boolean => BALANCE_FILE.test(f);
 /**
  * Área de cada agente (AGENTS.md, "Dois agentes"): o Codex no visual, o Claude na implementação. Arquivo da área do outro
  * agente, pelo `agente:` do contrato, dá aviso (às vezes um ajuste pequeno do outro lado faz sentido).
  */
 export const AREA_VISUAL = ['prototype/styles/**', 'public/img/**'];
-export const AREA_IMPLEMENTACAO = ['src/core/**', 'src/data/balance*', 'src/data/*/balance*'];
+export const AREA_IMPLEMENTACAO = ['src/core/**'];
+const daImplementacao = (f: string): boolean => matchesAny(f, AREA_IMPLEMENTACAO) || BALANCE_FILE.test(f);
+/**
+ * Contratos visuais de superfície (docs/visual.md, "Contratos de superfície"): o campo `superficie:` do contrato de tarefa
+ * diz qual deles a tarefa segue: nomes a partir de docs/visual/ sem `.md` ("menus", "componentes/roleta"), `base` para o
+ * docs/visual.md, ou `nenhuma` quando a tarefa não mexe em interface. Diff de interface sem superfície dá aviso.
+ */
+export const SUPERFICIE_DIR = 'docs/visual';
+export const SUPERFICIE_BASE = 'base';
+export const SUPERFICIE_NENHUMA = 'nenhuma';
+export const INTERFACE = ['prototype/**', 'public/img/**'];
+const ehInterface = (f: string): boolean => matchesAny(f, INTERFACE) && !f.startsWith('prototype/lab/');
+
+/** Nomes válidos de superfície: os arquivos .md de docs/visual/ (com as subpastas), sem a extensão, mais `base`. */
+export function superficiesDisponiveis(dir = SUPERFICIE_DIR): string[] {
+  if (!existsSync(dir)) return [SUPERFICIE_BASE];
+  const walk = (d: string): string[] =>
+    readdirSync(d, { withFileTypes: true }).flatMap((e) => {
+      const p = join(d, e.name);
+      return e.isDirectory() ? walk(p) : e.name.endsWith('.md') ? [relative(dir, p).replaceAll('\\', '/').slice(0, -3)] : [];
+    });
+  return [SUPERFICIE_BASE, ...walk(dir)];
+}
+
+/** Lista as superfícies do contrato (aceita a lista JSON ou um nome solto). */
+export function superficiesDoContrato(c: Contrato): string[] | null {
+  const v = c.superficie;
+  if (v === undefined || v === '') return null;
+  return (Array.isArray(v) ? v : [v]).map((x) => String(x).trim()).filter(Boolean);
+}
+
 /** Branch da correção automática de uma issue. */
 export const ISSUE_BRANCH = /^feature\/issue-(\d+)$/;
 /**
@@ -88,6 +124,8 @@ export interface EscopoInput {
   lockOnlyVersion?: boolean;
   /** Etiquetas que o dono pôs na issue <n> numa branch feature/issue-<n> (na CI do PR), ou null fora do PR. */
   issueLabels?: string[] | null;
+  /** Nomes válidos de `superficie` (superficiesDisponiveis); sem a lista, a superfície não é conferida. */
+  superficies?: string[] | null;
 }
 
 export function checkEscopo({
@@ -99,6 +137,7 @@ export function checkEscopo({
   packageOnlyVersion = false,
   lockOnlyVersion = false,
   issueLabels = null,
+  superficies = null,
 }: EscopoInput): Finding[] {
   const exigido = hoje >= EXIGIR_CONTRATO_A_PARTIR;
   // staging e master juntam várias tarefas, cada uma conferida no próprio PR (docs/processo/fluxo.md).
@@ -154,7 +193,7 @@ export function checkEscopo({
       rule: 'correcao-automatica',
       message: `A branch feature/issue-${issue} é do loop das issues: precisa da etiqueta "${ETIQUETA_AUTOMATICA}" posta pelo usuário na issue #${issue} e de "issue: ${issue}" em ${path}. Outra tarefa vai numa feature/<tema>.`,
     });
-  const automaticos = issue ? files.filter((f) => matchesAny(f, NUNCA_AUTOMATICO)) : [];
+  const automaticos = issue ? files.filter(nuncaAutomatico) : [];
   if (automaticos.length)
     out.push({
       level: 'erro',
@@ -163,13 +202,33 @@ export function checkEscopo({
       files: automaticos,
     });
   const outraArea =
-    c.agente === 'claude' ? files.filter((f) => matchesAny(f, AREA_VISUAL)) : c.agente === 'codex' ? files.filter((f) => matchesAny(f, AREA_IMPLEMENTACAO)) : [];
+    c.agente === 'claude' ? files.filter((f) => matchesAny(f, AREA_VISUAL)) : c.agente === 'codex' ? files.filter(daImplementacao) : [];
   if (outraArea.length)
     out.push({
       level: 'aviso',
       rule: 'area-do-agente',
       message: `O contrato é do ${c.agente}, e estes arquivos são da área do ${c.agente === 'claude' ? 'Codex (visual)' : 'Claude (implementação)'} (AGENTS.md, "Dois agentes"). Se não for um ajuste pequeno, delegue ao outro agente:`,
       files: outraArea,
+    });
+
+  // Superfície visual (docs/visual/): nome que não existe é erro; interface no diff sem superfície, aviso.
+  const sup = superficiesDoContrato(c);
+  if (sup && superficies) {
+    const invalidas = sup.filter((n) => n !== SUPERFICIE_NENHUMA && !superficies.includes(n));
+    if (invalidas.length)
+      out.push({
+        level: 'erro',
+        rule: 'superficie',
+        message: `"superficie" de ${path} cita contrato visual que não existe em ${SUPERFICIE_DIR}/ (${invalidas.join(', ')}). Válidos: ${superficies.join(', ')} ou ${SUPERFICIE_NENHUMA}.`,
+      });
+  }
+  const interfaceNoDiff = files.filter(ehInterface);
+  if (superficies && interfaceNoDiff.length && (!sup || sup.every((n) => n === SUPERFICIE_NENHUMA)))
+    out.push({
+      level: 'aviso',
+      rule: 'superficie',
+      message: `O diff mexe em interface e ${path} não diz a superfície que segue (campo "superficie:", docs/processo/tarefa-modelo.md):`,
+      files: interfaceNoDiff,
     });
 
   const fora = c.fora ?? [];
@@ -209,7 +268,7 @@ function main(): void {
     process.env.CHECK_PR === 'true' && ISSUE_BRANCH.test(branch) ? (process.env.CHECK_ISSUE_ETIQUETAS ?? '').split(',').map((l) => l.trim()).filter(Boolean) : null;
   const hoje = new Date().toISOString().slice(0, 10);
   findings.push(
-    ...checkEscopo({ branch, files: changes.files, contrato, hoje, env: process.env, packageOnlyVersion, lockOnlyVersion, issueLabels }),
+    ...checkEscopo({ branch, files: changes.files, contrato, hoje, env: process.env, packageOnlyVersion, lockOnlyVersion, issueLabels, superficies: superficiesDisponiveis() }),
   );
   process.exitCode = report(`check:escopo (${branch || '?'}${tema ? `, tema ${tema}` : ''})`, findings);
 }

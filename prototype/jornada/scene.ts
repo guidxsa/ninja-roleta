@@ -13,6 +13,8 @@ const J = S.jornada;
 export interface SceneView {
   /** Local do quadro (`scene-<id>` em styles/scenes.css). */
   place: string;
+  /** Arte opcional do arco, no formato de `arcMedia()`. A cena com pintura própria usa só o local. */
+  arcArt?: string | null;
   /** Quem está em cena (id de personagem ou inimigo). Sem ele, o quadro mostra só o local. */
   face?: string | null;
   /** Retrato a usar no lugar do da ficha (a skin do protagonista). */
@@ -28,9 +30,12 @@ export interface SceneView {
   body: string;
   /** O que vem abaixo do pergaminho (opções, botão de continuar), já em HTML. */
   footer: string;
+  /** Mantém as ações à mão nas composições de celular e tablet. */
+  stickyFooter?: boolean;
   /** Faixa acima do quadro ("O que mudou"), já em HTML. */
   above?: string;
   chapter?: string;
+  chapterSeal?: string;
   /** Classes a mais na tela (as que o TS e o CSS já usam: `jevent`, `jrtreasure`). */
   cls?: string;
 }
@@ -51,13 +56,15 @@ export function sceneScreen(v: SceneView): string {
   const portrait = v.face ? (v.ownFace ? fighterPortrait(v.face, v.faceSpec ?? 'ninja:common', 'lg') : scenePortrait(v.face, v.faceSpec)) : '';
   const cast = portrait || name ? `<span class="jc-cast${portrait ? '' : ' no-face'}">${portrait}${name ? `<b class="jc-name">${esc(name)}</b>` : ''}</span>` : '';
   const seal = v.seal ? `<span class="seal jc-seal${v.seal.gold ? ' gold' : ''}" role="img" aria-label="${esc(v.seal.label)}">${v.seal.kanji}</span>` : '';
-  const chapter = v.chapter ? `<div class="chapter-banner"><span>História</span><b>${esc(v.chapter)}</b></div>` : '';
+  const chapterSeal = v.chapterSeal ? `<span class="seal jtitle-seal" aria-hidden="true">${esc(v.chapterSeal)}</span>` : '';
+  const chapter = v.chapter ? `<div class="chapter-banner">${chapterSeal}<b class="jtitle-name">${esc(v.chapter)}</b></div>` : '';
+  const arc = v.arcArt ? `<span class="jc-arc-art art-frame" aria-hidden="true">${v.arcArt}</span>` : '';
   return `<div class="screen jcene${v.cls ? ` ${v.cls}` : ''}">${chapter}${v.above ?? ''}
     <div class="jc-frame">
-      <figure class="jc-panel jscene scene-${v.place}${portrait ? '' : ' empty'}" aria-hidden="${cast ? 'false' : 'true'}">${cast}</figure>
+      <figure class="jc-panel jscene scene-${v.place}${portrait ? '' : ' empty'}" aria-hidden="${cast ? 'false' : 'true'}">${arc}${cast}</figure>
       <div class="jc-side">
         <section class="parchment jc-paper">${seal}<h2 class="jc-title">${esc(v.title)}</h2>${v.body}</section>
-        <div class="jc-foot">${v.footer}</div>
+        <div class="jc-foot${v.stickyFooter ? ' sticky-cta' : ''}">${v.footer}</div>
       </div>
     </div></div>`;
 }

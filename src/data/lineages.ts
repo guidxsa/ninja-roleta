@@ -127,7 +127,7 @@ export const lineages: LineageDef[] = [
         portrait: 'ninja:taijutsuProdigy',
         // v0.87.1 (pedido do usuário): o Prodígio não tem natureza, nem a silenciosa.
         noNature: true,
-        // v0.65.0 (pedido do usuário: o Prodígio perto de 70% no Médio, de 92%).
+        // v0.65.0 (pedido do usuário: o Prodígio mais perto das outras origens; registro).
         adjust: { hp: -35, offense: { taijutsu: -5 } },
       },
     },
@@ -206,7 +206,7 @@ export const lineages: LineageDef[] = [
     elements: { countWeights: [0, 1] },
     elementalPotential: 'full',
     passive: 'vitalForce',
-    // v0.88.2 (R1, aprovado pelo usuário): sem a Vontade do Fogo extra (Médio 91 → 75%).
+    // v0.88.2 (R1, aprovado pelo usuário): sem a Vontade do Fogo extra (registro, v0.88.2).
     extraRevives: 0,
   },
 ];

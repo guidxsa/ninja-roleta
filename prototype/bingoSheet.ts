@@ -184,7 +184,10 @@ export function bingoPage(body: HTMLElement, start: BingoMode = 'roleta'): void 
       panel.hidden = false;
       lists.querySelectorAll('.bingo-open[aria-current]').forEach((b) => b.removeAttribute('aria-current'));
       from.setAttribute('aria-current', 'true');
-      panel.querySelector<HTMLElement>('[data-close]')!.addEventListener('click', () => {
+      // O Esc fecha só o painel, não a página (back.ts).
+      const close = panel.querySelector<HTMLElement>('[data-close]')!;
+      close.setAttribute('data-esc-close', '');
+      close.addEventListener('click', () => {
         panel.hidden = true;
         from.removeAttribute('aria-current');
         from.focus();

@@ -15,7 +15,7 @@ Aplicar as correções confirmadas na revisão visual do Portão. Este contrato 
 
 ## Contexto
 
-A [direção visual](../visual.md#telas-no-estilo-novo) reserva uma linha para Ficha e Conquistas, seguida pelos três pergaminhos, na faixa de 768 a 1023 px. A partir de 900 px, a casca geral muda o conteúdo para flex e comprime as linhas do Portão. Na Ficha, a altura fixa de 36 px desconsidera o token de toque de 44 px.
+A [direção visual](../visual/menus.md) reserva uma linha para Ficha e Conquistas, seguida pelos três pergaminhos, na faixa de 768 a 1023 px. A partir de 900 px, a casca geral muda o conteúdo para flex e comprime as linhas do Portão. Na Ficha, a altura fixa de 36 px desconsidera o token de toque de 44 px.
 
 ## Plano
 

@@ -40,9 +40,9 @@ Desde a v0.59.0, quem tem ninjutsu começa com o **Bunshin no Jutsu** (fora do m
 - As técnicas novas do Naruto vêm da árvore de talentos ([talentos.md](talentos.md)) e dos marcos da história: Kuchiyose no Jutsu, Rasengan e o chakra da Kyuubi ([historia.md](cronologia.md#cronologia-adaptada)).
 - No mangá, antes do timeskip, a Sakura ainda não é médica: o papel dela é tático (soltar aliado preso, armadilhas).
 - A equipe de resgate entra no estágio 3 da História ([historia.md](historia.md)). O Akamaru luta dentro do kit do Kiba, porque cada lado tem no máximo 3 lutadores.
-- No Caminho Ninja, o protagonista usa o nome do jogador, quando informado ([perfil.md](../base/perfil.md#nome-do-jogador)).
-- Caminho Ninja ([classes.md](classes.md)): o Ninja da Folha (Comum) usa o elemento escolhido ou sorteado e os suportes Comuns, o sorteado; todos ganham a técnica de nível I dele. O prodígio é o Comum sem elemento. O Hyuuga (protagonista e suportes) não tem elemento.
-- Nos suportes do Caminho Ninja, o nome da tabela é o da ficha; na run, cada suporte ganha um nome sorteado da lista da classe ([classes.md](classes.md#suportes-genéricos-versão-suporte)).
+- Na Campanha, o protagonista usa o nome do jogador, quando informado ([perfil.md](../base/perfil.md#nome-do-jogador)).
+- Campanha ([classes.md](classes.md)): o Ninja da Folha (Comum) usa o elemento escolhido ou sorteado e os suportes Comuns, o sorteado; todos ganham a técnica de nível I dele. O prodígio é o Comum sem elemento. O Hyuuga (protagonista e suportes) não tem elemento.
+- Nos suportes da Campanha, o nome da tabela é o da ficha; na run, cada suporte ganha um nome sorteado da lista da classe ([classes.md](classes.md#suportes-genéricos-versão-suporte)).
 
 ## Comportamento
 
@@ -127,7 +127,7 @@ Entre as duas melhores opções, a sorte desempata (30%) quando a segunda vale p
 | Mordida do Akamaru | Taijutsu | — | um inimigo | 11 | 0 | 90% | — |
 | Presa sobre Presa | Taijutsu | — | um inimigo | 10 | 4 | 80% | 2 golpes |
 
-### Linhas elementais (Caminho Ninja)
+### Linhas elementais (Campanha)
 
 Nível I no kit de quem tem o elemento; II e III pela árvore do Comum ([talentos.md](talentos.md)).
 
@@ -148,7 +148,7 @@ Nível I no kit de quem tem o elemento; II e III pela árvore do Comum ([talento
 | Tubarão de água | Ninjutsu | água | um inimigo | 18 | 5 | 90% | — |
 | Cachoeira | Ninjutsu | água | todos os inimigos | 14 | 9 | 90% | — |
 
-### Classes do Caminho Ninja (Comum, prodígio, Uchiha, Hyuuga)
+### Classes da Campanha (Comum, prodígio, Uchiha, Hyuuga)
 
 | Técnica | Tipo | Elemento | Alvo | Dano | Chakra | Precisão | Extra |
 |---|---|---|---|---|---|---|---|

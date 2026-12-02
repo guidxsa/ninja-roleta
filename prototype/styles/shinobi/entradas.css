@@ -39,10 +39,10 @@
   filter: drop-shadow(1px 3px 3px color-mix(in srgb, var(--sh-sumi-4) 60%, transparent));
   text-align: left;
 }
-.gate.jgate .gate-head .logo {
+.gate.jgate:where(:not(.jhub)) .gate-head .logo {
   background: url('img/shinobi/jornada-letreiro.png') left center/contain no-repeat;
 }
-.gate.jgate .gate-head .logo span {
+.gate.jgate:where(:not(.jhub)) .gate-head .logo span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -188,8 +188,7 @@
   font: 700 17px/1 var(--shinobi-serif);
   background: var(--shinobi-lacquer);
 }
-.gate .mode-card:focus-visible .mode-cta,
-.gate .mode-card:hover .mode-cta {
+.gate .mode-card:is(:focus-visible, :hover):where(:not([aria-disabled='true'])) .mode-cta {
   outline: 2px solid var(--sh-ouro-6);
   outline-offset: 2px;
 }

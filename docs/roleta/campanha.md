@@ -1,8 +1,8 @@
-# Campanha
+# Ciclo do Arcade: estrutura e reserva
 
-> **Campanha clássica (reserva)**: desde a v0.46.0, o Roleta usa a run de [run.md](run.md) (ciclo sorteado por categoria, modo infinito, relíquias). A ordem fixa, os blocos, o exame chunin, o guru e a Lição do clã abaixo ficaram guardados ([reserva/README.md](../reserva/README.md)); as seções de Dificuldade, Histórico, Akatsuki, Treino, Jokenpô e Seed continuam valendo.
+> **Ciclo clássico (reserva)**: desde a v0.46.0, o Arcade usa a run de [run.md](run.md) (ciclo sorteado por categoria, modo infinito, relíquias). A ordem fixa, os blocos, o exame chunin, o guru e a Lição do clã abaixo ficaram guardados ([reserva/README.md](../reserva/README.md)); as seções de Dificuldade, Histórico, Akatsuki, Treino, Jokenpô e Seed continuam valendo.
 
-Estrutura de uma run: ordem dos confrontos, eventos entre eles, encontros, invocações, exame chunin, dificuldade e histórico. O combate é o enxuto ([combate.md](combate.md)).
+Estrutura de uma run: ordem dos confrontos, eventos entre eles, encontros, invocações, exame chunin, caminhos e histórico. O combate é o enxuto ([combate.md](combate.md)).
 
 ## Ordem
 
@@ -33,7 +33,7 @@ Antes de cada vilão (uma vez antes de cada bloco) gira uma roleta de eventos. N
 | 20 | Jokenpô com um companheiro | Ver "Jokenpô". |
 | 15 | Achou um item | Gira a roleta de itens ([itens.md](itens.md)). |
 
-- Desde a v0.45.0 (Roleta enxuto) a roleta é direta: o **guru** e a **Lição do clã** saíram (o peso foi para Treino e Achou item) e ficaram descritos abaixo como reserva ([reserva/README.md](../reserva/README.md)). Pesos em `src/data/roleta/index.ts`.
+- Desde a v0.45.0 (Arcade enxuto) a roleta é direta: o **guru** e a **Lição do clã** saíram (o peso foi para Treino e Achou item) e ficaram descritos abaixo como reserva ([reserva/README.md](../reserva/README.md)). Pesos em `src/data/roleta/index.ts`.
 
 - Vantagem e desvantagem de ação substituem a roleta de iniciativa na próxima luta contra vilão (no bloco Haku e Zabuza, só na primeira; o exame não consome).
 - Pesos fixos nesta versão.
@@ -41,7 +41,7 @@ Antes de cada vilão (uma vez antes de cada bloco) gira uma roleta de eventos. N
 ### Treino
 
 1. **+60 de XP, garantido** (é um treino).
-2. *(Só no clássico; no Roleta enxuto o Treino vai direto para o destaque.)* **Escolha**, quando algum elemento do jogador ainda pode crescer: **destaque de status** (a roleta abaixo) ou **foco elemental** num desses elementos. O foco ensina o nível I da linha do elemento (se ainda não tem) ou sobe a linha em +1 nível, dentro do teto do nível do personagem e do potencial da origem ([origens.md](../base/origens.md#natureza-e-ninjutsu-elemental)). Sem elemento que cresça, vai direto para o destaque.
+2. *(Só no clássico; no Arcade enxuto o Treino vai direto para o destaque.)* **Escolha**, quando algum elemento do jogador ainda pode crescer: **destaque de status** (a roleta abaixo) ou **foco elemental** num desses elementos. O foco ensina o nível I da linha do elemento (se ainda não tem) ou sobe a linha em +1 nível, dentro do teto do nível do personagem e do potencial da origem ([origens.md](../base/origens.md#natureza-e-ninjutsu-elemental)). Sem elemento que cresça, vai direto para o destaque.
 3. **Roleta de destaque**: "você se destacou em...". A fatia sorteada ganha **+3** (speed ganha +2).
 
 | Fatia | Peso |
@@ -93,7 +93,7 @@ Configuração: `balance.events.clanLesson`.
 | Jinchuuriki | É caçado: perde 1 Vontade do Fogo | Não é percebido |
 | Não jinchuuriki | Assiste à luta deles de longe: +5% de chance de crítico | Se mete onde não devia: perde 1 Vontade do Fogo |
 
-Nunca causa game over. Sem Vontade do Fogo para perder, perde metade do HP e do chakra que tem (o HP nunca fica abaixo de 1) e entra assim na próxima luta: no Roleta, a cura total vem só depois da vitória ([run.md](run.md)).
+Nunca causa game over. Sem Vontade do Fogo para perder, perde metade do HP e do chakra que tem (o HP nunca fica abaixo de 1) e entra assim na próxima luta: no Arcade, a cura total vem só depois da vitória ([run.md](run.md)).
 
 ### Guru
 
@@ -145,24 +145,22 @@ Regras do veneno em [efeitos.md](../base/efeitos.md#envenenamento). O sapo não 
 
 - Futuro: provas sem combate ligadas a um status de inteligência.
 
-## Dificuldade
+## Caminhos
 
-Escolhida na tela de origem; fica salva como preferência do aparelho e no histórico.
+Dois caminhos no lugar dos níveis de dificuldade ([decisões](../decisoes.md), item 53). Cada card do lobby do Arcade começa um deles ([run.md](run.md#caminhos-e-histórico)); o caminho fica no histórico, não nas preferências.
 
-| Dificuldade | Força dos vilões (HP, ataques e resistências) |
+| Caminho | Força dos vilões (HP, ataques e resistências) |
 |---|---|
-| Fácil | 90% |
-| Médio | 110% |
-| Difícil | 125% |
-| Hardcore | 125% (como o Difícil) + passivas hardcore |
+| Aventureiro | 90% |
+| Ninja Experiente | 125% |
 
-- O hardcore só é liberado depois de uma vitória no difícil (consulta o histórico).
-- A dificuldade também define o ganho por nível ([progressao.md](../base/progressao.md)).
+- O caminho também define o ganho por nível ([progressao.md](../base/progressao.md)).
+- A versão cruel das passivas (`cruelPassive`) não entra em nenhum caminho: fica guardada para os modificadores por ciclo.
 
 ## Histórico de runs
 
-- `localStorage`, chave versionada (`runs_v1`), separada do estado da campanha (que vive só em memória; F5 reseta a run).
-- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), dificuldade, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**.
+- `localStorage`, chave versionada (`runs_v1`), separada do estado da run (que vive só em memória; F5 reseta a run).
+- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), caminho, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**.
 - Ao iniciar a run, grava um registro "em andamento" e atualiza a cada vilão. Ao abrir a página, qualquer registro "em andamento" vira "abandonada".
 - O botão do **Portão da Vila** (torii, no cabeçalho) volta ao menu principal sem recarregar a página. No meio de uma run, pede confirmação e a run vira "abandonada" na hora. Ele some no próprio Portão da Vila; o botão Ficha só aparece quando há uma run em andamento.
 - Re-rolls ficam ocultos por padrão na tela de histórico. Limite: últimas 100 runs.
