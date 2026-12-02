@@ -597,7 +597,7 @@ export function attrRow(key: keyof typeof S.stats, value: number, top: number): 
   return `<li${tip(S.stats[key], S.tips.stats[key])}><span>${S.stats[key]}</span><b>${value}</b><i style="width:${pct}%"></i></li>`;
 }
 
-function sheetAttributes(p: PlayerState, compact = false): string {
+export function sheetAttributes(p: PlayerState, compact = false): string {
   const crit = critChance(p.critBonus, data.balance.crit);
   const top = Math.max(p.offense.taijutsu, p.offense.ninjutsu, p.offense.genjutsu, p.speed, p.resistance.physical, p.resistance.mental);
   return `
@@ -756,7 +756,7 @@ function pilotFullSheet(p: PlayerState): string {
   </div>`;
 }
 
-function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
+export function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
   const key = kind === 'hp' ? 'hp' : 'chakra';
   return `<div class="rpilot-meter rpilot-meter-${kind}" data-bar="${kind}" style="--meter-fill:${barPct(value, max)}%"${tip(S.stats[key], S.tips.stats[key])}>
     <i aria-hidden="true">${icon(kind === 'hp' ? 'heart' : 'water')}</i><span><b>${S.stats[key]}</b> ${value}/${max}</span></div>`;

@@ -1104,3 +1104,194 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   .rpilot-relic.rpilot-rise { animation-name: rpilot-fade; }
   @keyframes rpilot-fade { from { opacity: 0; } to { opacity: 1; } }
 }
+
+/* Fim da run: relatório de missão em chumbo (docs/visual/run-arcade.md#fim-da-run). Uma placa só, com o cabeçalho, os
+   seis quadros das lutas do ciclo e o ninja ao fim; sem barraca, sem arte de fundo e sem a Ficha fixa ao lado. */
+.arcade-stage.arcade-pilot.rreport { align-content: start; gap: var(--gap); padding-block-start: var(--sp-4); }
+.rreport-doc {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--sp-4);
+  width: min(100%, calc(1180 * var(--ui-unit)));
+  padding: var(--sp-4);
+}
+.rreport-doc::before, .rreport-doc::after { content: ''; position: absolute; z-index: -1; pointer-events: none; clip-path: var(--recorte-placa); }
+.rreport-doc::before { inset: 0; background: var(--filete); }
+.rreport-doc::after { inset: 1px; background: var(--grain), var(--chumbo-painel); }
+.rreport-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); align-items: center; padding-block-end: var(--sp-3); border-block-end: 1px solid var(--filete); }
+.rreport-stamp { display: grid; place-items: center; width: clamp(64px, 9vw, 96px); aspect-ratio: 1; font-size: clamp(38px, 5.4vw, 60px); }
+.rreport-title { display: grid; gap: var(--sp-1); min-width: 0; }
+.rreport-title small { color: var(--gold-2); font: 700 var(--fs-sm)/1 var(--font-hud); letter-spacing: .14em; text-transform: uppercase; }
+.rreport-title h2 { margin: 0; color: var(--gold-2); font: 700 var(--fs-5xl)/1.05 var(--font-hud); text-align: start; }
+.rreport.is-lose .rreport-title h2, .rreport.is-left .rreport-title h2 { color: var(--accent-text); }
+.rreport-title p { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; margin: 0; color: var(--muted); font: 600 var(--fs-md)/1.3 var(--font-hud); }
+.rreport-title .rreport-by { color: var(--text); }
+.rreport-title .jrecord { color: var(--chumbo-fundo); background: var(--gold-2); }
+
+/* Os seis quadros: retrato (ou símbolo de perigo), categoria e o que a etapa deu. O losango entre eles é o evento. */
+.rreport-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; counter-reset: rframe; }
+.rframe-cell { position: relative; min-width: 0; }
+.rframe {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+.rframe::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--chumbo-placa); box-shadow: inset 0 0 0 1px var(--filete); }
+.rframe::after { content: ''; position: absolute; inset: auto 0 0; height: var(--sp-1); background: transparent; }
+.rframe.win::before { box-shadow: inset 0 0 0 2px var(--filete); }
+.rframe.win::after { background: var(--gold-2); }
+.rframe.lost::before { box-shadow: inset 0 0 0 2px var(--accent-text); }
+.rframe.lost::after { background: var(--accent-text); }
+.rframe.left::before { box-shadow: inset 0 0 0 2px var(--muted); }
+.rframe.left::after { background: var(--muted); }
+.rframe.todo::before { background: transparent; box-shadow: none; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.rframe:hover::before { box-shadow: inset 0 0 0 2px var(--gold-2); }
+.rframe:focus-visible { outline: none; }
+.rframe:focus-visible::before { box-shadow: inset 0 0 0 3px var(--gold-2); }
+.rframe-art { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; }
+.rframe-art :is(img, .portrait) { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; }
+.rframe-art.rframe-danger { padding: 14%; }
+.rframe-art.rframe-danger :is(img, .ico) { width: 100%; height: 100%; object-fit: contain; color: var(--muted); }
+/* Quem parou a run e as etapas que faltaram ficam acinzentados (pedido do usuário). */
+.rframe:is(.lost, .left, .todo) .rframe-art { filter: grayscale(1) brightness(.72); }
+.rframe.todo .rframe-art { opacity: .55; }
+.rframe-txt { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + var(--sp-1)); min-width: 0; }
+.rframe-txt b { font: 700 var(--fs-lg)/1.1 var(--font-hud); }
+.rframe-txt small { overflow: hidden; color: var(--muted); font: 600 var(--fs-sm)/1.25 var(--font-hud); white-space: nowrap; text-overflow: ellipsis; }
+.rframe-txt small .ico { width: 1em; height: 1em; vertical-align: -.12em; color: var(--gold-2); }
+.rframe.lost .rframe-txt small { color: var(--accent-text); }
+.rframe.todo .rframe-txt { opacity: .7; }
+
+/* O ninja ao fim: uma seção do próprio relatório. No celular, só a identidade; a Ficha abre o resto. */
+.rreport-ninja { display: grid; gap: var(--sp-3); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--filete); }
+.rreport-sub { margin: 0; color: var(--gold-2); font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; }
+.rreport-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; }
+.rreport-id .portrait, .rreport-id .avatar { width: clamp(56px, 8vw, 88px); height: auto; }
+.rreport-id > div { display: grid; gap: 2px; min-width: 0; }
+.rreport-id .sheet-name { font: 700 var(--fs-2xl)/1.1 var(--font-hud); }
+.rreport-id span { color: var(--muted); font: 600 var(--fs-md)/1.2 var(--font-hud); }
+.rreport-sheet { min-height: var(--pilot-target); }
+.rreport-body { display: none; }
+.rreport-note { margin: 0; text-align: center; }
+.rreport .rend-decision { grid-area: auto; justify-self: center; max-width: 72ch; }
+.rreport-actions { width: min(100%, calc(1180 * var(--ui-unit))); justify-content: center; }
+
+@media (min-width: 600px) {
+  .rreport-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .rreport-frames { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* O losango do evento pré-luta entre um quadro e o seguinte. */
+  .rframe-cell:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--sp-2));
+    right: calc(-1 * var(--sp-3) / 2 - var(--sp-1));
+    width: var(--sp-2);
+    aspect-ratio: 1;
+    background: var(--filete);
+    transform: rotate(45deg);
+  }
+  .rreport-sheet { display: none; }
+  .rreport-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr); gap: var(--sp-4); align-items: start; }
+  .rreport-meters { display: grid; gap: var(--sp-2); }
+  .rreport-attrs .attr-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; }
+  .rreport-attrs .attr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; color: var(--muted); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
+  .rreport-attrs .attr-list li b { color: var(--text); font-size: var(--fs-md); }
+  .rreport-attrs .attr-list li i { grid-column: 1 / -1; height: 2px; background: var(--accent-text); }
+  .rreport-attrs .attrs { margin-block-start: var(--sp-2); }
+  .rreport-kit { display: grid; gap: var(--sp-2); }
+  .rreport-kit .techs { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rreport-kit .tech-card { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--filete); background: var(--chumbo-fundo); color: var(--text); }
+  .rreport-kit .rpilot-lines { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+  .rreport-kit .rpilot-lines li { display: inline-flex; gap: var(--sp-1); align-items: center; color: var(--text); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
+  .rreport-kit .rpilot-lines .ico { width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+  .rreport-actions .btn { flex: 0 1 280px; }
+}
+@media (max-width: 1023px) {
+  .rreport-actions { position: sticky; bottom: 0; z-index: 3; padding: var(--sp-2) 0; background: var(--pilot-ground); border-block-start: 1px solid var(--pilot-edge); }
+}
+@media (max-width: 599px) {
+  .rreport-doc { padding: var(--sp-3); gap: var(--sp-3); }
+  .rreport-title h2 { font-size: var(--fs-4xl); }
+  .rreport-id { grid-template-columns: auto minmax(0, 1fr); }
+  .rreport-sheet { grid-column: 1 / -1; }
+}
+
+/* Janela da etapa: a ficha do vilão, o evento pré-luta, o confronto e o que a etapa deu. */
+.rframe-overlay > .rframe-dialog {
+  --frame: var(--filete);
+  --fill: var(--chumbo-painel);
+  width: min(100%, calc(560 * var(--ui-unit)));
+  max-height: calc(100dvh - 2 * var(--sp-4));
+  overflow-y: auto;
+  gap: var(--sp-3);
+  color: var(--text);
+  text-align: start;
+  scrollbar-width: thin;
+}
+.rframe-overlay > .rframe-dialog.lost { --frame: var(--accent-text); }
+.rframe-dialog > h3 { margin: 0; color: var(--gold-2); font: 700 var(--fs-2xl)/1.1 var(--font-hud); text-align: center; }
+.rframe-dialog .villain-card { margin: 0; }
+.rframe-dialog-danger { display: grid; place-items: center; }
+.rframe-dialog-danger img { width: min(50%, 180px); height: auto; filter: grayscale(1) brightness(.8); }
+.rframe-log { display: grid; gap: var(--sp-1); }
+.rframe-log h4 { margin: var(--sp-2) 0 0; padding-block-end: var(--sp-1); border-block-end: 1px solid var(--filete); color: var(--gold-2); font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .1em; text-transform: uppercase; }
+.rframe-log p { margin: 0; }
+.rframe-result.win { color: var(--gold-2); font-family: var(--font-hud); font-weight: 700; }
+.rframe-result.lost { color: var(--accent-text); font-family: var(--font-hud); font-weight: 700; }
+.rframe-items { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.rframe-items li { display: flex; gap: var(--sp-2); align-items: center; }
+.rframe-items .ico { width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+
+/* Baú do chefe: o baú abre e três medalhões sobem em leque; o escolhido ganha o aro vermelho e a placa mostra o efeito. */
+.rbosschest .rpilot-chest-art { width: clamp(180px, min(34dvh, 60vw), 340px); }
+.rbosschest-medals { display: flex; width: 100%; justify-content: center; align-items: end; gap: clamp(var(--sp-3), 3vw, var(--sp-6)); }
+.rbosschest-medal { display: grid; justify-items: center; gap: var(--sp-2); flex: 0 1 calc(168 * var(--ui-unit)); min-width: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.rbosschest-medal:nth-child(2) { transform: translateY(calc(-1 * var(--sp-4))); }
+.rbosschest-medal .rpilot-relic-medal { width: 100%; --tier: var(--gold-2); }
+.rbosschest-medal b { font: 700 var(--fs-md)/1.15 var(--font-hud); text-align: center; }
+.rbosschest-medal.on .rpilot-relic-medal { box-shadow: inset 0 0 0 var(--sp-2) var(--pilot-ground), 0 0 0 var(--sp-1) var(--pilot-ground), 0 0 0 calc(2 * var(--sp-1)) var(--accent-text); }
+.rbosschest-medal.on b { color: var(--gold-2); }
+.rbosschest-medal:focus-visible { outline: none; }
+.rbosschest-medal:focus-visible .rpilot-relic-medal { outline: 3px solid var(--gold-2); outline-offset: var(--sp-1); }
+.rbosschest-plate { position: relative; isolation: isolate; display: grid; justify-items: center; width: min(100%, calc(520 * var(--ui-unit))); min-height: calc(112 * var(--ui-unit)); padding: var(--sp-3) var(--sp-4); text-align: center; }
+.rbosschest-plate::before, .rbosschest-plate::after { content: ''; position: absolute; z-index: -1; clip-path: var(--recorte-chanfro); pointer-events: none; }
+.rbosschest-plate::before { inset: 0; background: var(--filete); }
+.rbosschest-plate::after { inset: 1px; background: var(--chumbo-painel); }
+.rbosschest-plate p { margin: 0; }
+.rbosschest-plate .rpilot-relic b { font-size: var(--fs-2xl); }
+.rbosschest #results { gap: var(--sp-3); }
+.rbosschest .rpilot-notice-core:has(.rpilot-chest[data-stage='aberto']) .rstage-box { margin-block-end: calc(-1 * var(--sp-6)); }
+@media (max-width: 599px) {
+  .rbosschest-medal b { font-size: var(--fs-sm); }
+}
+/* O relatório não é duelo: uma coluna só, centrada, e a página rola se faltar altura. */
+@media (min-width: 1024px) {
+  body:has(main > .rreport) { height: auto; }
+  .arcade-stage.arcade-pilot.rreport {
+    flex: 1 0 auto;
+    grid-template: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: var(--gap);
+    padding-block: var(--sp-4);
+  }
+}
+.rreport-id .sheet-name { color: var(--text); }
+.rreport-attrs .attr-list li span { color: var(--muted); }
+.rreport-attrs .attrs div { border: 1px solid var(--filete); background: var(--chumbo-fundo); color: var(--text); }
+.rreport-attrs .attrs div :is(small, span) { color: var(--muted); }
+.rbosschest-medals { padding-block-start: var(--sp-4); }
+.rframe-dialog .villain-card .name { font-family: var(--font-hud); }

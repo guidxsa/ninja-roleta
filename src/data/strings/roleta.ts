@@ -204,6 +204,23 @@ export const roletaPtBR = {
     fightRow: 'Confronto',
     rewardsTitle: 'O que a etapa deu',
     noRewards: 'Nada além da vitória.',
+    /** Relatório de missão do fim da run (docs/visual/run-arcade.md#fim-da-run). */
+    report: {
+      kicker: 'Relatório de missão',
+      won: 'Missão cumprida',
+      lost: 'Missão falhou',
+      left: 'Missão abandonada',
+      frames: 'As lutas do ciclo',
+      states: { win: 'Vencida', lost: 'Derrota', left: 'Abandonada aqui', todo: 'Não alcançada' } as Record<string, string>,
+      frameLabel: (n: number, cat: string, name: string | null, state: string) => `Etapa ${n}: ${cat}${name ? ` · ${name}` : ''}. ${state}. Abre o detalhe.`,
+      ninja: 'O ninja ao fim',
+      stepTitle: (n: number, cat: string) => `Etapa ${n} · ${cat}`,
+      fight: 'Confronto',
+      reward: 'O que a etapa deu',
+      notReached: 'A run não chegou a esta etapa.',
+      noEvent: 'Sem evento registrado.',
+    },
+    chestPick: 'Escolha uma das três relíquias.',
   },
 
   ui: {
