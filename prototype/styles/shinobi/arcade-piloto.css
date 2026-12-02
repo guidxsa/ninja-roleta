@@ -341,6 +341,8 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .arcade-pilot .wheel-block.settled .slice:not(.dim), .arcade-pilot .wheel-block.settled .rim-inlay { stroke: var(--pilot-reward-mark); stroke-width: 2.5; }
 /* Fatia e legenda se acendem juntas, sem linha entre as duas. */
 .arcade-pilot .slice.lit { stroke: var(--gold-2); stroke-width: 3; }
+/* Com a dica aberta, a fatia mantém só o filete dourado no próprio contorno: o contorno padrão de dica (outline) virava um retângulo em volta do desenho. */
+.arcade-pilot .wheel .slice.tip-on { outline: none; stroke: var(--gold-2); stroke-width: 3; }
 .arcade-pilot .legend li.lit { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 10%, var(--pilot-panel)); }
 .arcade-pilot .lineage-wheel.is-reading .slice.read { stroke: var(--gold-2); stroke-width: 3; }
 .arcade-pilot .wheel-box .legend {
