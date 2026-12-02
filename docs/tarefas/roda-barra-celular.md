@@ -36,7 +36,7 @@ Correções que o usuário notou (02/12/2026), depois dos Menus:
 3. **Barra do alto no celular:**
    - a faixa do alto (52 px) mostra direto as ferramentas: Instantâneo, Animado, Som, Música e Registro, à direita, com alvos de 44 px;
    - saem a alça redonda, a folha escurecida, o Fechar e o botão **Menu** (o do Portão);
-   - nas telas de run, onde não há barra de baixo, fica só o ícone do Portão (sem a palavra "Menu"), à esquerda das ferramentas. Ver Decisões;
+   - o Menu sai em todas as telas, inclusive nas de run (decisão do usuário, abaixo);
    - no PC nada muda.
 4. **Docs:** `docs/visual/componentes/roleta.md` (o toque na roda gira; as dicas só com o mouse, segurando o toque ou pelo teclado) e a linha "Ferramentas" de `docs/visual/menus.md`. Fragmento `changelog.d/roda-barra-celular.md`.
 
@@ -45,6 +45,6 @@ Correções que o usuário notou (02/12/2026), depois dos Menus:
 - A roda da luta e as roletas da História e da Campanha, que não usam `bigWheel`.
 
 ## Decisões para o usuário
-- **Portão nas telas de run do celular:** nas telas de menu, o Menu é redundante com o Início da barra de baixo e sai. Nas telas de run (mapa, trilha, luta, eventos), o celular não tem barra de baixo, e no PC a barra lateral mantém o Início. Sem nenhum botão, o jogador só voltaria ao Portão abandonando a run. Por isso proponho deixar ali só o ícone do Portão, sem a palavra "Menu". Se preferir tirar também nas runs, diga antes de aprovar.
+- **Menu fora de todas as telas** (decisão do usuário, 02/12/2026): "acho que não precisa, pois na barra inferior já possui um atalho para voltar ao início". A barra de baixo aparece no Portão, nas telas de modo, na origem e na tela do nome. Nas telas de run do celular (mapa, trilha, luta, eventos), ela não aparece, e lá a volta ao Portão fica no Abandonar.
 
 ## Achados
