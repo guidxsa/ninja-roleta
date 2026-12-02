@@ -1,6 +1,6 @@
 ---
 objetivo: Corrigir os achados P1 e P2 da revisão de IA da release v0.97.0 antes da publicação, sem decisão de design.
-escopo: ["src/state/runHistory.ts", "src/state/jornadaRuns.ts", "src/state/jornadaSave.ts", "prototype/dom.ts", "prototype/roleta/common.ts", "prototype/gate.ts", "prototype/shell.ts", "tests/runHistory.test.ts", "tests/jornadaRuns.test.ts", "tests/jornadaSave.test.ts", "tests/legacyDifficulty.test.ts", "changelog.d/correcoes-v097.md", "docs/tarefas/correcoes-v097.md"]
+escopo: ["src/state/runHistory.ts", "src/state/jornadaRuns.ts", "src/state/jornadaSave.ts", "prototype/dom.ts", "prototype/roleta/common.ts", "prototype/gate.ts", "prototype/shell.ts", "tests/runHistory.test.ts", "tests/jornadaRuns.test.ts", "tests/jornadaSave.test.ts", "tests/legacyDifficulty.test.ts", "docs/tarefas/correcoes-v097.md"]
 fora: ["src/core/**", "src/data/**", "prototype/styles/**", "public/img/**"]
 pronto: ["npm run check verde", "teste: registros e saves com dificuldade antiga carregam sem quebrar o Registro"]
 agente: claude
@@ -28,3 +28,4 @@ Achados da revisão (`codex exec review --base origin/master`) e a correção de
 - Nenhuma: são correções do comportamento já aprovado.
 
 ## Achados
+- Sem fragmento em changelog.d: os quatro bugs nasceram no lote da v0.97.0 e nunca chegaram à produção.
