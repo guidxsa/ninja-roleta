@@ -15,7 +15,8 @@ Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claud
 - **Frase do painel (A):** vira subtítulo do letreiro, em HUD marfim com sombra dura, sem placa.
 - **Janela (A com C):** o título sai numa aba de pasta no alto, que vem de C, com o selo vermelho da seção e o título em HUD dourado, que vêm de A.
   - Ajuste pedido pelo usuário depois de ver a maquete: "não precisa desse cabeçalho contendo o botão de fechar. Ele pode ficar com a parte do 'Ficha do ninja' um pouco mais esticada e o botão de fechar ao lado".
-  - Ficam então a aba esticada por quase toda a largura e o X ao lado dela, na mesma linha, sem faixa de cabeçalho dentro da janela.
+  - Na segunda volta, ele explicou: "era ele ligeiramente maior com o botão de fechar no mesmo cabeçalho. Como se fosse uma aba do Google".
+  - Fica então uma aba como a de um navegador: um pouco mais larga que o título, com o X dentro dela, à direita, e sem faixa de cabeçalho dentro da janela.
 - O lobby do Arcade entra nesta tarefa, e o Claude faz também o visual, como exceção pedida para o lote.
 
 ## Contexto
@@ -38,8 +39,9 @@ Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claud
 2. **Aba do perfil no celular:** a mesma placa, com o avatar no lugar do carimbo.
 3. **Frase do painel:** a tira sai, e a frase vira um subtítulo logo abaixo do letreiro, em `--font-hud` marfim com sombra dura, em até duas linhas. Isso vale para a frase do Arcade, a citação da História (com o autor numa linha menor) e os estágios da Campanha (a dica dos estágios continua no subtítulo, focável).
 4. **Janela** (perfil, avatar, nome, Registro, perspectiva da História, escolha da classe, classe aleatória):
-   - o título sai numa aba de pasta no alto (`--recorte-aba`, `--chumbo-placa`), esticada por quase toda a largura da janela, com o selo vermelho da seção e o título em `--font-hud` dourado;
-   - o X fica ao lado da aba, na mesma linha e com a mesma altura (alvo de 44 px no toque). Não há faixa de cabeçalho dentro da janela: um filete dourado separa a aba do corpo, que é `--chumbo-painel`;
+   - o título sai numa aba no alto, como a de um navegador (`--recorte-aba`, `--chumbo-placa`), um pouco mais larga que o título;
+   - na aba ficam o selo vermelho da seção, o título em `--font-hud` dourado e, à direita, o X (alvo de 44 px no toque);
+   - não há faixa de cabeçalho dentro da janela: um filete dourado separa a aba do corpo, que é `--chumbo-painel`;
    - no celular, a aba é mais baixa, para não roubar altura;
    - o campo do nome usa o fundo da arena com filete, e o foco é dourado;
    - a ficha da classe selecionada e a faixa da recompensa da classe aleatória viram placas de chumbo; as silhuetas do Ninja Experiente ficam em traço claro sobre chumbo;
