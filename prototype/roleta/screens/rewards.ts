@@ -6,9 +6,10 @@ import { rollRelicReward, gainRoletaRelic, rewardXp } from '../../../src/core/ro
 import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { type RCategory } from '../../../src/data/roleta/villains';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
-import { icon, clanSymbol } from '../../art';
+import { icon, clanSymbol, chestArt } from '../../art';
 import { mood } from '../../audio';
-import { show, h, esc, choose } from '../../dom';
+import { show, h, esc, choose, sleep } from '../../dom';
+import { prefersStill } from '../../layout';
 import { relicIcon } from '../../jornada/relicIcons';
 import { relicName, relicDesc, relicTier } from '../../jornada/relics';
 import { tip } from '../../tooltip';
@@ -147,12 +148,13 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   const root = pilotNotice(RR.relicRewardTitle, '', RR.categories[cat], '', 'rrelic');
   const results = root.querySelector<HTMLElement>('#results')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
+  await openChest(root.querySelector<HTMLElement>('#slot')!, roll.relic ? relicTier(roll.relic) : 'xp');
   if (roll.relic) {
     const id = roll.relic;
     const tier = relicTier(id);
     c.player = gainRoletaRelic(c.player, id, rdata);
     discoverRoletaRelics([id]);
-    results.innerHTML = `<div class="rpilot-relic tier-${tier}">
+    results.innerHTML = `<div class="rpilot-relic tier-${tier} rpilot-rise">
       <span class="rpilot-relic-medal" aria-hidden="true">${relicIcon(id)}</span>
       <small>${S.jornada.relics.tiers[tier] ?? tier}</small>
       <b>${esc(relicName(id))}</b>
@@ -170,6 +172,32 @@ export async function relicRewardScreen(cat: RCategory): Promise<void> {
   void animatePilotStage(results, true);
   await continueNotice(root);
   await levelUps();
+}
+
+/**
+ * O baú da relíquia: fechado no centro, abre com um toque (fechado, abrindo, aberto) e a luz ganha a cor da raridade.
+ * Só depois a relíquia aparece. No modo Instantâneo (ou sem a arte), não há baú; com menos movimento, as etapas trocam
+ * num esmaecer curto.
+ */
+async function openChest(slot: HTMLElement, tier: string): Promise<void> {
+  const frames = (['fechado', 'abrindo', 'aberto'] as const).map((stage) => [stage, chestArt(stage)] as const);
+  if (ses.settings.instant || frames.some(([, src]) => !src)) return;
+  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="fechado">
+      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${S.roleta.run.relicRewardTitle}">
+        ${frames.map(([stage, src]) => `<img class="chest-frame chest-${stage}" src="${src}" alt="" decoding="async">`).join('')}
+        <span class="chest-light" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>
+    </div>`;
+  const chest = slot.querySelector<HTMLElement>('.rpilot-chest')!;
+  await choose(chest);
+  chest.querySelector('.btn')?.remove();
+  chest.querySelector<HTMLButtonElement>('.rpilot-chest-art')!.disabled = true;
+  const beat = prefersStill() ? 120 : 360;
+  chest.dataset.stage = 'abrindo';
+  await sleep(beat);
+  chest.dataset.stage = 'aberto';
+  await sleep(beat);
 }
 
 /** Baú do chefe: 3 relíquias lado a lado; tocar destaca, o botão confirma. */
