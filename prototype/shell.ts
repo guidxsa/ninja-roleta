@@ -105,7 +105,8 @@ function installHeaderGrip(): void {
   const fine = matchMedia('(pointer: fine)');
   top.addEventListener('pointerenter', (e) => { if (fine.matches && e.pointerType === 'mouse') setOpen(true); });
   top.addEventListener('pointerleave', (e) => {
-    if (e.pointerType === 'mouse' && !top.querySelector(':focus-visible')) setOpen(false);
+    // A folha aberta por toque ou clique fica até o Fechar, o Esc ou um toque fora: só a faixa do mouse fecha ao sair.
+    if (e.pointerType === 'mouse' && !document.body.classList.contains('tools-sheet') && !top.querySelector(':focus-visible')) setOpen(false);
   });
   top.addEventListener('focusin', (e) => {
     if ((e.target as HTMLElement).matches(':focus-visible')) setOpen(true);
@@ -120,8 +121,27 @@ function installHeaderGrip(): void {
       setOpen(false);
     }
   });
+  // Com a folha aberta, o Esc só a fecha: a escuta fica na janela, na captura, antes da do voltar da tela (back.ts), que
+  // apertaria o Voltar da tela por baixo.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !document.body.classList.contains('tools-sheet')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    setOpen(false);
+    grip.focus();
+  }, true);
   document.addEventListener('pointerdown', (e) => {
-    if (!top.contains(e.target as Node)) setOpen(false);
+    if (top.contains(e.target as Node)) return;
+    // O toque fora da folha só a fecha: o clique dele não chega ao controle de baixo (o fundo escurecido deixa passar).
+    if (document.body.classList.contains('tools-sheet')) {
+      const swallow = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      window.addEventListener('click', swallow, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', swallow, true), 700);
+    }
+    setOpen(false);
   });
 }
 

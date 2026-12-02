@@ -169,7 +169,7 @@ export function wireProfileCard(root: HTMLElement): void {
 /** Troca o nome da Ficha por um campo no mesmo lugar: Enter ou sair do campo grava, Esc cancela. */
 function editName(button: HTMLButtonElement): void {
   const D = S.ui.desk;
-  const input = h(`<input type="text" class="name-input" data-desk-name maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname" aria-label="${S.ui.playerName.label}" placeholder="${D.namePlaceholder}" value="${esc(ses.profile.playerName ?? '')}">`) as HTMLInputElement;
+  const input = h(`<input type="text" class="name-input" data-desk-name data-esc-own maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname" aria-label="${S.ui.playerName.label}" placeholder="${D.namePlaceholder}" value="${esc(ses.profile.playerName ?? '')}">`) as HTMLInputElement;
   let done = false;
   const finish = (save: boolean) => {
     if (done) return;
