@@ -162,7 +162,11 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     const muted = shadeSlice(s.color);
     shape.style.setProperty('--slice-muted', muted);
     // A ajuda abre na própria fatia e na legenda, sem linha (o detalhe, quando existe, traz a descrição).
-    if (pilot) shape.setAttribute('data-tip', sliceTip(s));
+    // Só com intenção (mouse por cima, toque longo, foco): o clique na roda gira (docs/visual/componentes/roleta.md).
+    if (pilot) {
+      shape.setAttribute('data-tip', sliceTip(s));
+      shape.setAttribute('data-tip-hold', '');
+    }
     faces.appendChild(shape);
     if (!pilot) {
       const grain = shape.cloneNode() as SVGElement;
@@ -253,7 +257,10 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
       btn.setAttribute('aria-label', slice.label);
     }
     // A legenda guarda o detalhe (quando existe) e é o único lugar do nome.
-    if (pilot) (btn ?? item).setAttribute('data-tip', sliceTip(slice));
+    if (pilot) {
+      (btn ?? item).setAttribute('data-tip', sliceTip(slice));
+      (btn ?? item).setAttribute('data-tip-hold', '');
+    }
   });
   // Fatia e legenda se apontam: passar o mouse, tocar ou focar uma acende a outra, sem linha entre as duas.
   if (pilot) {

@@ -244,7 +244,7 @@ export function installTooltips(): void {
     if (e.pointerType === 'mouse') return;
     const el = target(e);
     clearTimeout(pressTimer);
-    if (!el || (isBranch(el) && !isInteractive(el))) return;
+    if (!el || (isBranch(el) && !isInteractive(el) && !el.matches('[data-tip-hold]'))) return;
     pressStart = { x: e.clientX, y: e.clientY };
     pressTimer = window.setTimeout(() => {
       show(el, { x: e.clientX, y: e.clientY });
@@ -278,6 +278,11 @@ export function installTooltips(): void {
         return;
       }
       const el = target(e);
+      // Dica só por intenção (a roda e a legenda): o clique segue o caminho dele (na roda, girar) e não abre a dica.
+      if (el?.matches('[data-tip-hold]')) {
+        if (anchor && anchor !== el && !box.contains(e.target as Node)) hide();
+        return;
+      }
       if (el && isBranch(el)) {
         const pointer = e as MouseEvent;
         const touchAction = pointer.detail > 0 && lastPointer !== 'mouse' && lastPointer !== 'keyboard' && el.matches('[data-branch-action]');

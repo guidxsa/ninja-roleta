@@ -789,11 +789,13 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage'): string
   const category = currentCategory(run, rdata);
   const log = ses.camp?.log ?? {};
   const foe = phase === 'foe' && run.villainId ? run.villainId : null;
-  // Na hora do confronto, o círculo mostra o símbolo de perigo da categoria (o retrato do vilão ficava borrado grande).
-  const danger = foe ? dangerArt(category) : null;
-  const fill = danger
+  // O círculo mostra o símbolo de perigo da categoria, antes e na hora do confronto (pedido do usuário: a arte do
+  // estágio saiu). No celular, com o confronto definido, o retrato do vilão cobre o símbolo: lá não há a ficha ao lado.
+  const danger = dangerArt(category);
+  const fill = (danger
     ? `<div class="rpilot-portal-art rpilot-portal-danger">${danger}</div>`
-    : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art');
+    : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art'))
+    + (foe ? `<div class="rpilot-portal-art rpilot-portal-foe">${foePortrait(foe, 'lg')}</div>` : '');
   const events = rdata.cycle.map((_, i) => {
     const entry = log[stepKey(run.cycle, i)];
     // Na hora do confronto, o evento da etapa atual já passou.
@@ -886,6 +888,12 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
   if (!ses.settings.instant) {
     const btn = h(`<button class="btn primary spin" data-choice="spin">${S.ui.spin}</button>`) as HTMLButtonElement;
     box.insertBefore(btn, wheel.el.nextSibling);
+    // O toque ou clique na roda gira, enquanto o Girar estiver disponível (o teclado segue no botão).
+    const face = wheel.el.firstElementChild as HTMLElement | null;
+    face?.classList.add('spin-face');
+    face?.addEventListener('click', () => {
+      if (!btn.disabled) btn.click();
+    });
     const start = choose(box);
     await animatePilotStage(box, true);
     await start;
