@@ -1,8 +1,8 @@
 ---
-objetivo: Duas correções pedidas pelo usuário - o toque ou clique na roda gira (as dicas da roda e da legenda só abrem passando o mouse, segurando o toque ou pelo foco do teclado) e, no celular, as ferramentas ficam à vista na faixa do alto, sem a alça, a folha nem o botão Menu.
-escopo: ["prototype/wheel.ts", "prototype/tooltip.ts", "prototype/roleta/common.ts", "prototype/shell.ts", "prototype/index.html", "prototype/styles/**", "src/data/strings/ptBR.ts", "docs/visual/componentes/roleta.md", "docs/visual/menus.md", "docs/tarefas/roda-barra-celular.md", "changelog.d/roda-barra-celular.md"]
+objetivo: Correções do Arcade e da barra do alto pedidas pelo usuário - a roda gira no toque e as dicas da roda e da legenda só abrem com intenção; no celular, as ferramentas ficam à vista no alto, sem o Menu; rodas maiores; o símbolo do clã centrado no resultado da origem; e o círculo do mapa com o símbolo de perigo, e o vilão no celular quando o confronto estiver definido.
+escopo: ["prototype/wheel.ts", "prototype/tooltip.ts", "prototype/roleta/common.ts", "prototype/roleta/screens/map.ts", "prototype/roleta/screens/origin.ts", "prototype/art.ts", "prototype/shell.ts", "prototype/index.html", "prototype/styles/**", "src/data/strings/ptBR.ts", "docs/visual/componentes/roleta.md", "docs/visual/menus.md", "docs/visual/run-arcade.md", "docs/tarefas/roda-barra-celular.md", "changelog.d/roda-barra-celular.md"]
 fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "src/data/jornada/**", "prototype/jornada/**", "scripts/**", "tests/**", "package.json", "package-lock.json"]
-pronto: ["npm run check verde", "na origem e nos eventos do Arcade, o toque ou clique na roda aciona o Girar (com o botão ainda disponível); depois do giro, nada acontece", "clique ou toque simples numa fatia ou numa linha da legenda não abre dica; passar o mouse, segurar o toque ou focar pelo teclado abre", "no celular (abaixo de 1024 px), a faixa do alto mostra Instantâneo, Animado, Som, Música e Registro, sem a alça de Konoha, a folha, o Fechar nem o Menu; no PC nada muda", "fotos do UI Lab (gate.home, roleta.lobby, roleta.origin, roleta.event.summon:level, roleta.map, jornada.trail) em 360, 390 e 768 px, sem rolagem horizontal nem erro no console"]
+pronto: ["npm run check verde", "na origem e nos eventos do Arcade, o toque ou clique na roda aciona o Girar (com o botão ainda disponível); depois do giro, nada acontece", "clique ou toque simples numa fatia ou numa linha da legenda não abre dica; passar o mouse, segurar o toque ou focar pelo teclado abre", "no celular (abaixo de 1024 px), a faixa do alto mostra Instantâneo, Animado, Som, Música e Registro, sem a alça de Konoha, a folha, o Fechar nem o Menu; no PC nada muda", "a roda das roletas do Arcade fica maior no celular e no PC, sem passar da altura da tela nem esconder o Girar", "o símbolo do clã fica centrado no medalhão do resultado da origem", "no mapa, o círculo mostra o símbolo de perigo da categoria em vez da arte do estágio, no celular e no PC; no celular, com o confronto definido, mostra o retrato do vilão", "fotos do UI Lab (gate.home, roleta.lobby, roleta.origin, roleta.event.summon:level, roleta.map, roleta.map:fight, jornada.trail) em 360, 390, 768, 1024, 1280 e 1440 px, sem rolagem horizontal nem erro no console"]
 agente: claude
 superficie: ["menus", "componentes/roleta"]
 ---
@@ -13,6 +13,8 @@ superficie: ["menus", "componentes/roleta"]
 Correções que o usuário notou (02/12/2026), depois dos Menus:
 - "Os cliques na roleta giram ela. Para a dica é necessário passar o mouse em cima ou segurar o touch. Os cliques nas legendas ainda habilitam as dicas."
 - "A barra superior no modo telefone não ficou muito boa. Pode deixar os elementos dispostos naquele espaço superior mesmo, removendo as funções redundantes (menu e início), remova o menu na top bar."
+- Com fotos do celular: "As roletas em si parecem pequenas, tanto pro PC quanto pro celular. Esse ícone tá bugado, o que aparece quando sorteia o boneco inicial."
+- "No modo arcade para celular não dá pra ter informações do adversário mais. Substitua essa arte de fundo que tinha de estágio pela do nível de enfrentamento (PC e celular). Quando o confronto estiver definido mostrar o vilão no centro da roleta como era antes (celular)."
 
 ## Contexto
 - **Roda** (`prototype/wheel.ts`, `prototype/tooltip.ts`, `bigWheel` em `prototype/roleta/common.ts`):
@@ -38,11 +40,21 @@ Correções que o usuário notou (02/12/2026), depois dos Menus:
    - saem a alça redonda, a folha escurecida, o Fechar e o botão **Menu** (o do Portão);
    - o Menu sai em todas as telas, inclusive nas de run (decisão do usuário, abaixo);
    - no PC nada muda.
-4. **Docs:** `docs/visual/componentes/roleta.md` (o toque na roda gira; as dicas só com o mouse, segurando o toque ou pelo teclado) e a linha "Ferramentas" de `docs/visual/menus.md`. Fragmento `changelog.d/roda-barra-celular.md`.
+4. **Rodas maiores:** a roda das roletas do Arcade (origem, evento e sub-rodas) cresce.
+   - No celular, ela ocupa quase toda a largura útil (de 59% para cerca de 86% da arena).
+   - No PC, cresce pela altura e pela largura disponíveis, com um teto maior.
+   - O Girar e a legenda continuam à vista sem rolar no PC.
+5. **Símbolo do clã na origem:** o símbolo sorteado fica centrado no medalhão do resultado. Hoje ele sobe para o alto do círculo, como na foto do usuário.
+6. **Círculo do mapa:**
+   - antes do evento pré-luta, o círculo mostra o símbolo de perigo da categoria (`dangerArt`) no lugar da arte do estágio, no celular e no PC;
+   - no celular, quando o confronto está definido, o círculo mostra o retrato do vilão, como era antes. É a informação do adversário que faltava no celular; a ficha com os números continua embaixo do anel;
+   - no PC, a ficha do vilão já fica no painel da direita, e o círculo continua com o símbolo de perigo.
+7. **Docs:** `docs/visual/componentes/roleta.md` (o toque na roda gira; as dicas só com o mouse, segurando o toque ou pelo teclado; a roda maior), a linha "Ferramentas" de `docs/visual/menus.md` e o círculo do mapa em `docs/visual/run-arcade.md`. Fragmento `changelog.d/roda-barra-celular.md`.
 
 ## Fora do escopo
 - A barra lateral e as ferramentas no PC, a barra de baixo e as outras dicas do jogo.
 - A roda da luta e as roletas da História e da Campanha, que não usam `bigWheel`.
+- A ficha do vilão nas telas de evento no celular (o retrato no círculo do mapa e a ficha embaixo do anel cobrem a informação, pelo pedido).
 
 ## Decisões para o usuário
 - **Menu fora de todas as telas** (decisão do usuário, 02/12/2026): "acho que não precisa, pois na barra inferior já possui um atalho para voltar ao início". A barra de baixo aparece no Portão, nas telas de modo, na origem e na tela do nome. Nas telas de run do celular (mapa, trilha, luta, eventos), ela não aparece, e lá a volta ao Portão fica no Abandonar.
