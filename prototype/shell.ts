@@ -67,10 +67,23 @@ function installHeaderGrip(): void {
   const grip = top.querySelector<HTMLButtonElement>('.top-grip')!;
   grip.innerHTML = icon('konoha');
   grip.setAttribute('aria-label', S.ui.gate.tools);
-  const setOpen = (open: boolean) => {
+  // Aberta por toque ou clique, a barra vira uma folha sobre um fundo escurecido, com Fechar: antes ela cobria o topo
+  // da tela (a ficha do Arcade, o título do mapa) sem aviso. Pelo mouse passando, segue como faixa rápida.
+  const tools = top.querySelector<HTMLElement>('#top-tools')!;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn small top-close';
+  close.innerHTML = `${icon('close')} ${S.ui.close}`;
+  tools.appendChild(close);
+  const setOpen = (open: boolean, sheet = false) => {
     top.classList.toggle('open', open);
+    document.body.classList.toggle('tools-sheet', open && sheet);
     grip.setAttribute('aria-expanded', String(open));
   };
+  close.addEventListener('click', () => {
+    setOpen(false);
+    grip.focus();
+  });
   const fine = matchMedia('(pointer: fine)');
   top.addEventListener('pointerenter', (e) => { if (fine.matches && e.pointerType === 'mouse') setOpen(true); });
   top.addEventListener('pointerleave', (e) => {
@@ -82,7 +95,7 @@ function installHeaderGrip(): void {
   top.addEventListener('focusout', (e) => {
     if (!top.contains(e.relatedTarget as Node | null)) setOpen(false);
   });
-  grip.addEventListener('click', () => setOpen(!top.classList.contains('open')));
+  grip.addEventListener('click', () => setOpen(!document.body.classList.contains('tools-sheet'), true));
   top.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       grip.focus();

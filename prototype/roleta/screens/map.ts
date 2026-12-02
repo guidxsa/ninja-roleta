@@ -6,7 +6,7 @@ import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { icon } from '../../art';
 import { show, h, choose } from '../../dom';
 import { tip } from '../../tooltip';
-import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, data, foePortrait, villainName } from '../common';
+import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, data, villainName } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -30,8 +30,8 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
       <div class="rmap-trail" hidden>${stageTrail(run)}</div>
       <div class="rmap-scene">
-        ${pilotArena(run)}
-        <div class="rmap-preview">${foePortrait(id, 'lg')}<b>${villainName(id)}</b></div>
+        ${pilotArena(run, eventDone ? 'foe' : 'stage')}
+        <div class="rmap-preview"><b>${eventDone ? villainName(id) : RR.categories[cat]}</b></div>
         ${pilotFoe(run)}
       </div>
       <div class="rmap-next">

@@ -161,7 +161,6 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     const ink = sliceInk(s.color);
     const muted = shadeSlice(s.color);
     shape.style.setProperty('--slice-muted', muted);
-    if (pilot) shape.setAttribute('data-tip', sliceTip(s));
     faces.appendChild(shape);
     if (!pilot) {
       const grain = shape.cloneNode() as SVGElement;
@@ -251,8 +250,30 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
       btn.prepend(swatch);
       btn.setAttribute('aria-label', slice.label);
     }
-    if (pilot) (btn ?? item).setAttribute('data-tip', sliceTip(slice));
+    // A legenda guarda o detalhe (quando existe) e é o único lugar do nome.
+    if (pilot && slice.detail) (btn ?? item).setAttribute('data-tip', sliceTip(slice));
   });
+  // Fatia e legenda se apontam: passar o mouse, tocar ou focar uma acende a outra, sem linha entre as duas.
+  if (pilot) {
+    const lit = (index: number | null) => {
+      paths.forEach((path, i) => path.classList.toggle('lit', i === index));
+      symbols.forEach(({ icon: symbol, index: i }) => symbol.classList.toggle('lit', i === index));
+      items.forEach((item, i) => item.classList.toggle('lit', i === index));
+    };
+    paths.forEach((path, i) => {
+      if (!(path instanceof SVGPathElement || path instanceof SVGCircleElement)) return;
+      path.addEventListener('pointerenter', () => lit(i));
+      path.addEventListener('pointerleave', () => lit(null));
+      path.addEventListener('pointerdown', () => lit(i));
+    });
+    items.forEach((item, i) => {
+      const target = item.querySelector('button') ?? item;
+      target.addEventListener('pointerenter', () => lit(i));
+      target.addEventListener('pointerleave', () => lit(null));
+      target.addEventListener('focusin', () => lit(i));
+      target.addEventListener('focusout', () => lit(null));
+    });
+  }
   el.append(wrap, legend);
   let rotation = 0;
 

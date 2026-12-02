@@ -86,7 +86,8 @@ export function installTooltips(): void {
     box.classList.toggle('tip-branch', branchMode);
     if (branchMode) {
       content.innerHTML = html;
-      box.replaceChildren(branch, content);
+      // O detalhe abre ao lado do item, sem a linha que ligava os dois (pedido do usuário, 01/12/2026).
+      box.replaceChildren(content);
     } else {
       box.innerHTML = html;
     }

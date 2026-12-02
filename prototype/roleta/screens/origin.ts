@@ -123,9 +123,8 @@ export async function originScreen(): Promise<void> {
       h(`<div class="screen arcade-stage arcade-pilot rwheel rorigin">
         <div class="rpilot-motif" aria-hidden="true"><span class="kanji">忍</span>${icon('sealOutline')}</div>
         <div id="ohud" class="rpilot-hud" hidden></div>
-        <div class="rpilot-origin-face rpilot-board">${icon('ninjaSilhouette')}</div>
-        <div class="rpilot-clan rpilot-board"></div>
         <h2>${S.ui.title}</h2><div class="rpilot-path">${diffChip(ses.path)}</div>
+        <div class="rpilot-clan rpilot-board" hidden></div>
         <div class="rstage-box"><div id="slot"></div></div>
         <div class="rside"><div class="chips-line result-card rpilot-card rpilot-outcome" id="origin-chips" aria-live="polite"></div><div id="after"></div></div></div>`),
     );
@@ -134,14 +133,14 @@ export async function originScreen(): Promise<void> {
     const results: string[] = [];
     const hud = root.querySelector<HTMLElement>('#ohud')!;
     const clan = root.querySelector<HTMLElement>('.rpilot-clan')!;
-    const face = root.querySelector<HTMLElement>('.rpilot-origin-face')!;
     hud.innerHTML = pilotRunBar(player);
     hud.classList.add('rpilot-origin-unfold');
     for (const step of roll.steps) {
       const winner = await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
       if (step.kind === 'lineage') {
-        face.hidden = true;
+        // As fichas só entram quando há o que mostrar: antes do clã sair, a roda tem o palco sozinha.
         hud.hidden = false;
+        clan.hidden = false;
         clan.innerHTML = `<span class="rpilot-clan-seal">${winner.icon ?? clanSymbol(player.origin.lineageId)}</span>
           <b>${esc(originLabel(player.origin))}</b>
           ${passiveTraitEntries(player).map((trait) => `<span class="rpilot-clan-trait"${tip(trait.name, trait.desc)}>${trait.ico}${esc(trait.name)}</span>`).join('')}`;
