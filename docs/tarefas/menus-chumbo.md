@@ -13,7 +13,9 @@ superficie: ["menus", "componentes/livro-bingo"]
 Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claude.ai/artifact/QW5oddB2kNzq1jC5e25mYp) trouxe três decisões, e o usuário respondeu (02/12/2026): "Decisão 1: mistura de A e C. Decisão 2: A. Decisão 3: mistura de A e C." O estudo mostra, na seção "O que você escolheu", como as misturas foram entendidas.
 - **Título dos cards (A com C):** a placa de chumbo inclinada, com filete dourado e sombra dura, vem de A. Dentro dela, o carimbo vermelho na forma do modo e o nome em pincel maior, com a sombra dura vermelha do letreiro, vêm de C.
 - **Frase do painel (A):** vira subtítulo do letreiro, em HUD marfim com sombra dura, sem placa.
-- **Janela (A com C):** o título sai numa aba de pasta no alto, que vem de C. Na aba ficam o selo vermelho da seção e o título em HUD dourado, e o X fica no canto da janela, com um filete dourado separando a capa do corpo; essa capa vem de A.
+- **Janela (A com C):** o título sai numa aba de pasta no alto, que vem de C, com o selo vermelho da seção e o título em HUD dourado, que vêm de A.
+  - Ajuste pedido pelo usuário depois de ver a maquete: "não precisa desse cabeçalho contendo o botão de fechar. Ele pode ficar com a parte do 'Ficha do ninja' um pouco mais esticada e o botão de fechar ao lado".
+  - Ficam então a aba esticada por quase toda a largura e o X ao lado dela, na mesma linha, sem faixa de cabeçalho dentro da janela.
 - O lobby do Arcade entra nesta tarefa, e o Claude faz também o visual, como exceção pedida para o lote.
 
 ## Contexto
@@ -36,8 +38,8 @@ Terceira tarefa do lote "identidade em todas as telas". O [estudo](https://claud
 2. **Aba do perfil no celular:** a mesma placa, com o avatar no lugar do carimbo.
 3. **Frase do painel:** a tira sai, e a frase vira um subtítulo logo abaixo do letreiro, em `--font-hud` marfim com sombra dura, em até duas linhas. Isso vale para a frase do Arcade, a citação da História (com o autor numa linha menor) e os estágios da Campanha (a dica dos estágios continua no subtítulo, focável).
 4. **Janela** (perfil, avatar, nome, Registro, perspectiva da História, escolha da classe, classe aleatória):
-   - o título sai numa aba de pasta no canto de cima (`--recorte-aba`, `--chumbo-placa`), com o selo vermelho da seção e o título em `--font-hud` dourado;
-   - o X fica no canto da janela, e um filete dourado separa a capa do corpo, que é `--chumbo-painel`;
+   - o título sai numa aba de pasta no alto (`--recorte-aba`, `--chumbo-placa`), esticada por quase toda a largura da janela, com o selo vermelho da seção e o título em `--font-hud` dourado;
+   - o X fica ao lado da aba, na mesma linha e com a mesma altura (alvo de 44 px no toque). Não há faixa de cabeçalho dentro da janela: um filete dourado separa a aba do corpo, que é `--chumbo-painel`;
    - no celular, a aba é mais baixa, para não roubar altura;
    - o campo do nome usa o fundo da arena com filete, e o foco é dourado;
    - a ficha da classe selecionada e a faixa da recompensa da classe aleatória viram placas de chumbo; as silhuetas do Ninja Experiente ficam em traço claro sobre chumbo;
