@@ -22,11 +22,11 @@ import { roletaVillainsById as villainsById } from '../../src/data/roleta/villai
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { achievementsFromHistory, saveProfile, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
 import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state/runHistory';
-import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia } from '../art';
+import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
 import { esc, h, openDialog, choose, sleep } from '../dom';
-import { relicName, relicSlot } from '../jornada/relics';
+import { relicName, relicSlot, relicDesc } from '../jornada/relics';
 import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
 import { tip } from '../tooltip';
@@ -733,7 +733,27 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
       ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
+    ${pilotFullSheet(p)}
   </section>`;
+}
+
+/**
+ * O resto da ficha, à vista no PC (sem janela de Ficha nem de Bolsa): passivas com a descrição, técnicas com tipo, dano,
+ * acerto e custo, relíquias com o efeito e a bolsa. No celular, fica na Ficha.
+ */
+function pilotFullSheet(p: PlayerState): string {
+  const passives = passiveEntries(p)
+    .map((e) => `<li>${e.ico}<span><b>${esc(e.name)}</b> ${e.desc}</span></li>`)
+    .join('');
+  const relics = (p.relics ?? [])
+    .map((id) => `<li>${relicSlot(id, 'span')}<span><b>${esc(relicName(id))}</b> ${relicDesc(id, 'roleta')}</span></li>`)
+    .join('');
+  return `<div class="rpilot-full">
+    ${passives ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines">${passives}</ul>` : ''}
+    <h4>${S.ui.techniques}</h4><ul class="techs">${techniqueRows(p)}</ul>
+    ${relics ? `<h4>${S.roleta.run.relicsTitle}</h4><ul class="rpilot-lines">${relics}</ul>` : ''}
+    <h4>${S.ui.bag}</h4>${bagSlots(p)}
+  </div>`;
 }
 
 function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
@@ -747,7 +767,16 @@ export function pilotFoe(run: RRun): string {
   const id = run.villainId;
   // Sem vilão sorteado, não há ficha: um cartão vazio no lugar do adversário confundia mais do que informava.
   if (!id) return '';
-  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, villainFor(run, villainsById, rdata))}</div></div>`;
+  const v = villainFor(run, villainsById, rdata);
+  const category = currentCategory(run, rdata);
+  const RR = S.roleta.run;
+  const passive = v.passive ? S.villainPassives[v.passive.kind === 'cloak' ? v.passive.variant : v.passive.kind] : undefined;
+  // No PC, o card do vilão vai até o fim da coluna: a passiva escrita por inteiro e o que a vitória dá.
+  const more = `<div class="rpilot-full rpilot-foe-more">
+    ${passive ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines"><li>${icon('warning')}<span><b>${esc(passive.name)}</b> ${passive.desc}</span></li></ul>` : ''}
+    <h4>${RR.categories[category]}</h4><ul class="rpilot-lines"><li>${icon(category === 'boss' ? 'bag' : 'sparkle')}<span>${category === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</span></li></ul>
+  </div>`;
+  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, v)}${more}</div></div>`;
 }
 
 /**
@@ -760,8 +789,10 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage'): string
   const category = currentCategory(run, rdata);
   const log = ses.camp?.log ?? {};
   const foe = phase === 'foe' && run.villainId ? run.villainId : null;
-  const fill = foe
-    ? `<div class="rpilot-portal-art rpilot-portal-foe">${foePortrait(foe, 'lg')}</div>`
+  // Na hora do confronto, o círculo mostra o símbolo de perigo da categoria (o retrato do vilão ficava borrado grande).
+  const danger = foe ? dangerArt(category) : null;
+  const fill = danger
+    ? `<div class="rpilot-portal-art rpilot-portal-danger">${danger}</div>`
     : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art');
   const events = rdata.cycle.map((_, i) => {
     const entry = log[stepKey(run.cycle, i)];
@@ -879,10 +910,11 @@ export async function spinRoll<T extends string>(
   label: (id: T) => string,
   iconName?: (id: T) => string,
   onWinner?: (slice: WheelSlice) => void,
+  detail?: (id: T) => string | undefined,
 ): Promise<Roll<T>> {
   const c = ses.camp!;
   let r = roll();
-  let winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName), r.index);
+  let winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName, detail), r.index);
   if (c.player.coins > 0) {
     const pilot = slot.closest('.arcade-pilot');
     await clearPilotWheel(slot);
@@ -896,11 +928,19 @@ export async function spinRoll<T extends string>(
     if (choice === 'reroll') {
       c.player = spendCoin(c.player);
       r = roll();
-      winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName), r.index);
+      winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName, detail), r.index);
     }
   }
   onWinner?.(winner);
   return r;
+}
+
+/** Descrição de cada item da roleta de itens, quando o jogo já tem uma (a dica da fatia e da legenda). */
+function itemDetail(id: string): string | undefined {
+  if (id === 'revive') return S.bag.revive.desc;
+  if (id === 'loadedCoin') return S.bag.coin.desc;
+  if (id === 'trainingWeights') return S.bag.weights.desc.equipped;
+  return (S.consumables as Record<string, { desc?: unknown }>)[id]?.desc as string | undefined;
 }
 
 const ITEM_ICON: Record<string, string> = {
@@ -918,7 +958,7 @@ export async function itemFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice)
     pilot ? (id) => ITEM_ICON[id] ?? 'item' : undefined, (slice) => {
       winner = slice;
       onWinner?.(slice);
-    });
+    }, itemDetail);
   const step = applyItem(c.player, item.value, ses.rng, data);
   if (step.effect.kind !== 'trainingWeights') return step;
   await clearPilotWheel(slot);
@@ -934,12 +974,14 @@ export async function itemFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice)
 
 export function rollSlices<T extends string>(
   roll: Roll<T>, label: (id: T) => string, color?: (id: T, i: number) => string, iconName?: (id: T) => string,
+  detail?: (id: T) => string | undefined,
 ): WheelSlice[] {
   return roll.slices.map((s, i) => ({
     label: label(s.value),
     weight: s.weight,
     color: color ? color(s.value, i) : PALETTE[i % PALETTE.length]!,
     icon: iconName ? icon(iconName(s.value)) : undefined,
+    detail: detail?.(s.value),
   }));
 }
 

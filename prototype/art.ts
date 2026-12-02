@@ -21,6 +21,12 @@ function customImage(folder: string, name: string): string | null {
   return null;
 }
 
+/** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
+export function dangerArt(category: string): string | null {
+  const src = customImage('perigo', category === 'boss' ? 'chefe' : category);
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
 const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true">${body}</svg>`;
 

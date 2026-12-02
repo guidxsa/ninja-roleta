@@ -178,8 +178,8 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   mask-image: radial-gradient(circle closest-side, var(--ink) 99%, transparent 100%);
 }
 /* Na hora do confronto, o retrato do vilão preenche o círculo, enquadrado no rosto. */
-.rpilot-portal-foe .portrait { width: 100%; height: 100%; border: 0; border-radius: 0; background: none; }
-.rpilot-portal-foe .portrait :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+/* Na hora do confronto, o símbolo de perigo da categoria preenche o círculo. */
+.rpilot-portal-danger img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .rpilot-arena.is-foe::before { border-color: var(--accent-text); }
 /* Um ponto por evento pré-luta, entre as lutas (antes da luta de mesmo número). */
 .rpilot-events { list-style: none; margin: 0; padding: 0; }
@@ -1019,3 +1019,41 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   .rorigin .rpilot-clan > b { font: 700 var(--fs-3xl)/1 var(--font-hud); }
 }
 .arcade-pilot .rpilot-clan[hidden] { display: none; }
+
+/* Ficha completa à vista no PC: sem janela de Ficha nem de Bolsa nas telas do Arcade. No celular, fica na Ficha. */
+.rpilot-full { display: none; }
+@media (min-width: 1024px) {
+  .arcade-pilot .rpilot-bar .rpilot-full, .arcade-pilot .rpilot-foe-more { display: grid; gap: var(--sp-2); width: 100%; min-width: 0; }
+  .arcade-pilot .rpilot-bar :is(.rpilot-loadout, .rsheet-open),
+  .arcade-pilot .rpilot-bar .rpilot-tools > :not(.mods),
+  .arcade-pilot :is(#cta, .rpilot-notice-actions) .rsheet-open { display: none; }
+  .rpilot-full h4 {
+    margin: var(--sp-2) 0 0;
+    padding-block-end: var(--sp-1);
+    border-block-end: 1px solid var(--pilot-edge);
+    color: var(--gold-2);
+    font: 700 var(--fs-sm)/1.2 var(--font-hud);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .rpilot-foe-more h4 { color: var(--accent-text); }
+  .rpilot-lines { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+  .rpilot-lines li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+  .rpilot-lines li b { color: var(--text); font-family: var(--font-hud); font-size: var(--fs-md); }
+  .rpilot-lines li > .ico, .rpilot-lines li > .jrslot { flex: none; width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+  .rpilot-full .techs { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rpilot-full .techs .tech-card { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); }
+  .rpilot-full .bag-group { display: grid; gap: var(--sp-1); }
+  .rpilot-full .bag-cat { margin: 0; color: var(--muted); font: 600 var(--fs-xs)/1.2 var(--font-hud); text-transform: uppercase; letter-spacing: .08em; }
+  .rpilot-full .bag { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rpilot-full .bag .slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); background: var(--pilot-ground); color: var(--text); }
+  .rpilot-full .bag .slot i { grid-row: span 2; color: var(--gold-2); }
+  .rpilot-full .bag .slot small { grid-column: 2 / -1; color: var(--muted); font-size: var(--fs-xs); }
+  .rpilot-full .bag .slot em { color: var(--gold-2); font-style: normal; font-family: var(--font-hud); }
+  .arcade-pilot .rmap-foe .foes { display: grid; align-content: start; gap: var(--sp-2); }
+}
+@media (min-width: 1024px) {
+  .rpilot-full .techs .tech-card { background: var(--pilot-ground); color: var(--text); }
+  .rpilot-full .techs .tech-card .tc-txt { display: grid; gap: 2px; }
+  .rpilot-full .techs .tech-card small { color: var(--muted); font-size: var(--fs-xs); }
+}

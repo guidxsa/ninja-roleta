@@ -84,6 +84,24 @@ function installHeaderGrip(): void {
     setOpen(false);
     grip.focus();
   });
+  // No PC, os ajustes (Instantâneo, Animado, Som e Música) moram no pé da barra lateral e a aba de cima some; no celular,
+  // voltam para a folha aberta pelo selo redondo. O mesmo grupo de botões muda de lugar, com os ouvintes junto.
+  const settings = tools.querySelector<HTMLElement>('.tool-group');
+  const home = settings?.parentElement ?? null;
+  const desk = matchMedia('(min-width: 1024px), (min-width: 900px) and (min-height: 560px)');
+  const place = (tries = 0): void => {
+    if (!settings || !home) return;
+    const side = document.querySelector<HTMLElement>('#side-nav .side-tools');
+    if (desk.matches && !side) {
+      if (tries < 30) requestAnimationFrame(() => place(tries + 1));
+      return;
+    }
+    const target = desk.matches ? side! : home;
+    if (settings.parentElement !== target) target.prepend(settings);
+    if (desk.matches) setOpen(false);
+  };
+  place();
+  desk.addEventListener('change', () => place());
   const fine = matchMedia('(pointer: fine)');
   top.addEventListener('pointerenter', (e) => { if (fine.matches && e.pointerType === 'mouse') setOpen(true); });
   top.addEventListener('pointerleave', (e) => {

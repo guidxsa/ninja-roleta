@@ -206,7 +206,7 @@ export function installSideNav(): void {
     nav.setAttribute('aria-label', D.navLabel);
     const main = (['home', ...modes] as const).map(item).join('');
     nav.innerHTML = key === 'side-nav'
-      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}${profileBadge()}`
+      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}<div class="side-tools" role="group" aria-label="${S.ui.gate.tools}"></div>${profileBadge()}`
       : main + item('registry');
     nav.addEventListener('click', (event) => {
       if ((event.target as HTMLElement).closest('[data-profile-badge]')) return openProfileDialog();
