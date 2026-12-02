@@ -47,11 +47,12 @@ Correções que o usuário notou (02/12/2026), depois dos Menus:
 5. **Símbolo do clã na origem:** o símbolo sorteado fica centrado no medalhão do resultado. Hoje ele sobe para o alto do círculo, como na foto do usuário.
 6. **Círculo do mapa:**
    - antes do evento pré-luta, o círculo mostra o símbolo de perigo da categoria (`dangerArt`) no lugar da arte do estágio, no celular e no PC;
-   - no celular, quando o confronto está definido, o círculo mostra o retrato do vilão, como era antes. É a informação do adversário que faltava no celular; a ficha com os números continua embaixo do anel;
+   - no celular, quando o confronto está definido, o círculo mostra o retrato do vilão, como era antes. É a informação do adversário que faltava no celular; a ficha com os números continua embaixo do anel. O usuário confirmou que é o círculo do meio do anel do mapa ("aquela que ficava com a arte no meio do medalhão mesmo");
    - no PC, a ficha do vilão já fica no painel da direita, e o círculo continua com o símbolo de perigo.
 7. **Docs:** `docs/visual/componentes/roleta.md` (o toque na roda gira; as dicas só com o mouse, segurando o toque ou pelo teclado; a roda maior), a linha "Ferramentas" de `docs/visual/menus.md` e o círculo do mapa em `docs/visual/run-arcade.md`. Fragmento `changelog.d/roda-barra-celular.md`.
 
 ## Fora do escopo
+- As ideias novas do usuário para o Arcade (menos passos, os símbolos das estações do anel, a Ficha em duas páginas, a ficha do vilão só quando disponível e o que ocupa a coluna da direita) ficam para um estudo e uma tarefa próprios, depois destas correções.
 - A barra lateral e as ferramentas no PC, a barra de baixo e as outras dicas do jogo.
 - A roda da luta e as roletas da História e da Campanha, que não usam `bigWheel`.
 - A ficha do vilão nas telas de evento no celular (o retrato no círculo do mapa e a ficha embaixo do anel cobrem a informação, pelo pedido).
