@@ -28,4 +28,5 @@ Achados da revisão (`codex exec review --base origin/master`) e a correção de
 - Nenhuma: são correções do comportamento já aprovado.
 
 ## Achados
+- P3 em issues: #168 (desbloqueio do Ninja Experiente), #169 (filtros do Registro), #170 (chave do save na doc do UI Lab).
 - Sem fragmento em changelog.d: os quatro bugs nasceram no lote da v0.97.0 e nunca chegaram à produção.
