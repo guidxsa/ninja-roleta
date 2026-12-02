@@ -137,40 +137,72 @@ export async function noticeScreen(title: string, text: string, kanji = '道'): 
 export const RELIC_TIER_COLORS: Record<string, string> = { common: '#5d6168', uncommon: '#4e8a68', rare: '#3f5f9e' };
 
 /**
- * Relíquia da vitória (docs/roleta/run.md#recompensa): a roleta da raridade, com os pesos da categoria do vilão, e a
- * da relíquia (as que faltam). Sem escolha. Sem nenhuma para sortear, vale o XP de uma recompensa rara.
+ * Espólio (docs/roleta/run.md#recompensa; tarefa arcade-enxuto): a vitória numa tela só. Os níveis ganhos na luta entram
+ * primeiro, na mesma ordem de sempre (a escolha de melhoria, quando houver, continua numa tela própria). Depois, o baú
+ * abre e mostra a relíquia da vitória (com a roleta escondida da raridade e da relíquia, pelos mesmos pesos) junto do XP
+ * e do nível novo. No chefe não há relíquia: o baú do chefe vem depois. `cat` nulo = chefe.
  */
-export async function relicRewardScreen(cat: RCategory): Promise<void> {
+export async function spoilsScreen(cat: RCategory | null): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
-  // O sorteio continua o mesmo (raridade e relíquia), mas acontece escondido: nenhuma roda sobre a coleção.
-  const roll = rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng);
-  const root = pilotNotice(RR.relicRewardTitle, '', RR.categories[cat], '', 'rrelic');
+  // Os níveis primeiro, como antes da relíquia (levelUps também resolve as melhorias, que são escolha do jogador).
+  const levels: Extract<Step['effect'], { kind: 'levelUp' }>[] = [];
+  while (canLevelUp(c.player, data)) {
+    const step = levelUp(c.player, data);
+    applyStep(step);
+    if (step.effect.kind === 'levelUp') levels.push(step.effect);
+  }
+  if (c.player.pendingUpgrades > 0) await levelUps();
+  if (!cat && levels.length === 0) return;
+  const roll = cat ? rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng) : null;
+  const root = pilotNotice(RR.spoilsTitle, '', cat ? RR.categories[cat] : RR.categories.boss, '', 'rrelic rspoils');
   const results = root.querySelector<HTMLElement>('#results')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
-  await openChest(root.querySelector<HTMLElement>('#slot')!, roll.relic ? relicTier(roll.relic) : 'xp');
-  if (roll.relic) {
+  if (cat) await openChest(root.querySelector<HTMLElement>('#slot')!, roll!.relic ? relicTier(roll!.relic) : 'xp');
+  const parts: string[] = [];
+  if (roll?.relic) {
     const id = roll.relic;
     const tier = relicTier(id);
     c.player = gainRoletaRelic(c.player, id, rdata);
     discoverRoletaRelics([id]);
-    results.innerHTML = `<div class="rpilot-relic tier-${tier} rpilot-rise">
+    parts.push(`<div class="rpilot-relic tier-${tier} rpilot-rise">
       <span class="rpilot-relic-medal" aria-hidden="true">${relicIcon(id)}</span>
       <small>${S.jornada.relics.tiers[tier] ?? tier}</small>
       <b>${esc(relicName(id))}</b>
       <p>${relicDesc(id, 'roleta')}</p>
-    </div>`;
+    </div>`);
     stepLog()?.items.push(`${icon('sparkle')} ${relicName(id)}`);
     mood('good');
-  } else {
+  } else if (roll) {
     const step = xpStep(c.player, rewardXp(c.player, 2, rdata), data);
     applyStep(step);
-    showEffect(results, step.effect, noticeLine('advantage', esc(effectText(step.effect))));
+    parts.push(noticeLine('advantage', esc(effectText(step.effect))));
   }
+  const last = levels[levels.length - 1];
+  if (last) {
+    const hp = levels.reduce((n, e) => n + e.hp, 0);
+    const chakra = levels.reduce((n, e) => n + e.chakra, 0);
+    const full = S.effects.levelUp(last.level, hp, chakra);
+    parts.push(`<div class="rspoils-level">
+      <h3>${icon('advantage')} ${RR.spoilsLevel(last.level)}</h3>
+      ${noticeLine('heart', `${S.stats.hp} ${c.player.hp}/${c.player.maxHp} <b>+${hp}</b>`, tip('', full))}
+      ${noticeLine('water', `${S.stats.chakra} ${c.player.chakra}/${c.player.maxChakra} <b>+${chakra}</b>`, tip('', full))}
+      ${levels.flatMap((e) => levelNotes(e)).map((note) => noticeLine(note.icon, esc(note.text))).join('')}
+    </div>`);
+    // Despertar da linhagem nos níveis 4 e 7 (kits completos do clássico, v0.80.0).
+    for (const e of levels) {
+      const awakening = e.level === 4 || e.level === 7 ? S.awakening[c.player.origin.lineageId ?? 'common']?.[e.level] : undefined;
+      if (awakening) parts.push(`<div class="result-card rpilot-card rpilot-awakening"><h3>${clanSymbol(c.player.origin.lineageId)} ${S.ui.awakeningTitle(e.level)}</h3><p>${awakening}</p></div>`);
+    }
+  }
+  results.innerHTML = `<div class="rspoils-items">${parts.join('')}</div>`;
   hud.innerHTML = pilotRunBar(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
   void animatePilotStage(results, true);
-  await continueNotice(root);
+  const cta = root.querySelector<HTMLElement>('#cta')!;
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="ok">${RR.spoilsNext}</button></div>`;
+  await choose(cta);
+  // O XP da recompensa sem relíquia pode subir de nível: aí valem as telas de sempre.
   await levelUps();
 }
 

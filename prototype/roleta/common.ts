@@ -654,12 +654,7 @@ export function sheetHtml(c: Campaign): string {
       ${head}
       <h3 class="sheet-title">${S.ui.attributes}</h3>
       ${attrs}
-      ${relics}
-      ${bag}
-      <h3 class="sheet-title">${S.ui.techniques}</h3>
-      ${techs}
-      <p class="tip-hint">${icon('info')} ${S.tips.hint}</p>
-      ${extra}
+      ${sheetPages(`${extra}<h3 class="sheet-title">${S.ui.techniques}</h3>${techs}<p class="tip-hint">${icon('info')} ${S.tips.hint}</p>`, `${relics}${bag}`)}
     </div>`;
 }
 
@@ -737,29 +732,123 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
   </section>`;
 }
 
+const PAGE_KEY = 'rpilot_page_v1';
+/** A página da Ficha aberta por último (1: passivas e técnicas; 2: relíquias e bolsa), guardada no aparelho. */
+function savedPage(): 1 | 2 {
+  try {
+    return ses.storage.getItem(PAGE_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1;
+  }
+}
+let pagerReady = false;
+/** Vira as páginas de toda Ficha na tela (painel do PC e janela do celular): abas, seta, setas do teclado e arrastar. */
+function installPager(): void {
+  if (pagerReady || typeof document === 'undefined') return;
+  pagerReady = true;
+  const go = (book: HTMLElement, page: 1 | 2) => {
+    book.dataset.page = String(page);
+    book.querySelectorAll<HTMLElement>('[data-page-tab]').forEach((tab) => {
+      const on = tab.dataset.pageTab === String(page);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    book.querySelectorAll<HTMLElement>('[data-page-panel]').forEach((panel) => (panel.hidden = panel.dataset.pagePanel !== String(page)));
+    try {
+      ses.storage.setItem(PAGE_KEY, String(page));
+    } catch {
+      /* sem armazenamento: a página só não fica guardada */
+    }
+  };
+  const other = (book: HTMLElement): 1 | 2 => (book.dataset.page === '2' ? 1 : 2);
+  document.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    const tab = el.closest<HTMLElement>('[data-page-tab]');
+    const turn = el.closest<HTMLElement>('[data-page-turn]');
+    const book = (tab ?? turn)?.closest<HTMLElement>('.rpages');
+    if (!book) return;
+    go(book, tab ? (tab.dataset.pageTab === '2' ? 2 : 1) : other(book));
+  });
+  document.addEventListener('keydown', (e) => {
+    const tab = (e.target as HTMLElement).closest?.<HTMLElement>('[data-page-tab]');
+    if (!tab || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const book = tab.closest<HTMLElement>('.rpages')!;
+    e.preventDefault();
+    go(book, other(book));
+    book.querySelector<HTMLElement>(`[data-page-tab="${book.dataset.page}"]`)?.focus();
+  });
+  let start: { x: number; y: number; book: HTMLElement } | null = null;
+  document.addEventListener('pointerdown', (e) => {
+    const book = (e.target as HTMLElement).closest?.<HTMLElement>('.rpages');
+    start = book && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, book } : null;
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(e.clientY - start.y)) go(start.book, dx < 0 ? 2 : 1);
+    start = null;
+  });
+}
+
+/** As duas páginas da Ficha, com as abas e a seta de virar. O alto da Ficha fica fora, em todas as páginas. */
+function sheetPages(techs: string, bag: string): string {
+  installPager();
+  const RR = S.roleta.run;
+  const page = savedPage();
+  const tab = (n: 1 | 2, label: string) =>
+    `<button type="button" class="rpages-tab" role="tab" data-page-tab="${n}" aria-selected="${page === n}" tabindex="${page === n ? 0 : -1}">${label}</button>`;
+  return `<div class="rpages" data-page="${page}">
+    <div class="rpages-tabs" role="tablist" aria-label="${RR.pages}">${tab(1, RR.pageTechs)}${tab(2, RR.pageBag)}
+      <button type="button" class="rpages-turn" data-page-turn aria-label="${RR.pageTurn}">${icon('chevron')}</button></div>
+    <div class="rpage" role="tabpanel" data-page-panel="1"${page === 1 ? '' : ' hidden'}>${techs}</div>
+    <div class="rpage" role="tabpanel" data-page-panel="2"${page === 2 ? '' : ' hidden'}>${bag}</div>
+  </div>`;
+}
+
 /**
  * O resto da ficha, à vista no PC (sem janela de Ficha nem de Bolsa): passivas com a descrição, técnicas com tipo, dano,
  * acerto e custo, relíquias com o efeito e a bolsa. No celular, fica na Ficha.
  */
 function pilotFullSheet(p: PlayerState): string {
+  // Em janela baixa (até 920 px de altura), a descrição vai para a dica (styles: .rp-desc), para a página 1 caber sem rolar.
   const passives = passiveEntries(p)
-    .map((e) => `<li>${e.ico}<span><b>${esc(e.name)}</b> ${e.desc}</span></li>`)
+    .map((e) => `<li${tip(e.name, e.desc)}>${e.ico}<span><b>${esc(e.name)}</b> <span class="rp-desc">${e.desc}</span></span></li>`)
     .join('');
   const relics = (p.relics ?? [])
     .map((id) => `<li>${relicSlot(id, 'span')}<span><b>${esc(relicName(id))}</b> ${relicDesc(id, 'roleta')}</span></li>`)
     .join('');
-  return `<div class="rpilot-full">
-    ${passives ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines">${passives}</ul>` : ''}
-    <h4>${S.ui.techniques}</h4><ul class="techs">${techniqueRows(p)}</ul>
-    ${relics ? `<h4>${S.roleta.run.relicsTitle}</h4><ul class="rpilot-lines">${relics}</ul>` : ''}
-    <h4>${S.ui.bag}</h4>${bagSlots(p)}
-  </div>`;
+  // Em duas páginas (tarefa arcade-enxuto): 1, passivas e técnicas; 2, relíquias e bolsa. O alto da ficha fica fixo.
+  return `<div class="rpilot-full">${sheetPages(
+    `${passives ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines">${passives}</ul>` : ''}
+    <h4>${S.ui.techniques}</h4><ul class="techs">${techniqueRows(p)}</ul>`,
+    `${relics ? `<h4>${S.roleta.run.relicsTitle}</h4><ul class="rpilot-lines">${relics}</ul>` : ''}
+    <h4>${S.ui.bag}</h4>${bagSlots(p)}`,
+  )}</div>`;
 }
 
 export function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
   const key = kind === 'hp' ? 'hp' : 'chakra';
   return `<div class="rpilot-meter rpilot-meter-${kind}" data-bar="${kind}" style="--meter-fill:${barPct(value, max)}%"${tip(S.stats[key], S.tips.stats[key])}>
     <i aria-hidden="true">${icon(kind === 'hp' ? 'heart' : 'water')}</i><span><b>${S.stats[key]}</b> ${value}/${max}</span></div>`;
+}
+
+let foeDialogReady = false;
+/** A ficha inteira do vilão numa janela, aberta pela faixa do confronto (1024 a 1279 px; tarefa arcade-enxuto). */
+function installFoeDialog(): void {
+  if (foeDialogReady || typeof document === 'undefined') return;
+  foeDialogReady = true;
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-foe-open]');
+    const card = btn?.closest('.rpilot-foe')?.querySelector('.foes');
+    if (!card) return;
+    const overlay = h(`<div class="overlay rframe-overlay" aria-label="${S.ui.sheet}"><div class="rframe-dialog rpilot-foe-dialog">
+      <div class="rpilot-foe">${card.innerHTML}</div>
+      <button class="btn primary" data-close>${S.ui.close}</button></div></div>`);
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay || (ev.target as HTMLElement).closest('[data-close]')) overlay.remove();
+    });
+    openDialog(overlay);
+  });
 }
 
 /** Ficha do adversário, compartilhada pelo mapa, pelo evento e pelos avisos. */
@@ -776,19 +865,21 @@ export function pilotFoe(run: RRun): string {
     ${passive ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines"><li>${icon('warning')}<span><b>${esc(passive.name)}</b> ${passive.desc}</span></li></ul>` : ''}
     <h4>${RR.categories[category]}</h4><ul class="rpilot-lines"><li>${icon(category === 'boss' ? 'bag' : 'sparkle')}<span>${category === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</span></li></ul>
   </div>`;
-  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, v)}${more}</div></div>`;
+  installFoeDialog();
+  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, v)}${more}</div>
+    <button type="button" class="btn small rfoe-open" data-foe-open aria-haspopup="dialog">${icon('dossier')} ${S.ui.openSheet}</button></div>`;
 }
 
 /**
  * Anel do ciclo (o mapa e o aviso de ciclo novo). O círculo conta a etapa: antes do evento pré-luta, a arte do estágio
  * o preenche; na hora do confronto (`phase: 'foe'`), o retrato do vilão. Entre as lutas, um ponto por evento pré-luta.
  */
-export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage'): string {
+export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace = false): string {
   if (!run) return `<div class="rpilot-arena rpilot-origin-arena" aria-hidden="true"></div>`;
   const RR = S.roleta.run;
   const category = currentCategory(run, rdata);
   const log = ses.camp?.log ?? {};
-  const foe = phase === 'foe' && run.villainId ? run.villainId : null;
+  const foe = (phase === 'foe' || foeFace) && run.villainId ? run.villainId : null;
   // O círculo mostra o símbolo de perigo da categoria, antes e na hora do confronto (pedido do usuário: a arte do
   // estágio saiu). No celular, com o confronto definido, o retrato do vilão cobre o símbolo: lá não há a ficha ao lado.
   const danger = dangerArt(category);
@@ -799,7 +890,7 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage'): string
   const events = rdata.cycle.map((_, i) => {
     const entry = log[stepKey(run.cycle, i)];
     // Na hora do confronto, o evento da etapa atual já passou.
-    const state = i < run.step || entry?.event || (foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
+    const state = i < run.step || entry?.event || (phase === 'foe' && foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
     const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
     return `<li class="rpilot-event ${state}"><span class="sr-only">${label}</span></li>`;
   }).join('');
@@ -816,7 +907,8 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage'): string
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
       const event = done || current ? `<span class="tip-line">${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}</span>` : '';
-      const emblem = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' }[cat];
+      // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
+      const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[cat];
       return `<li class="rpilot-stop">
         <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items + event)}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
@@ -874,6 +966,12 @@ export async function revealPilotWinner(slot: HTMLElement, winner: WheelSlice, d
 }
 
 /** Gira uma roleta grande dentro de slot, com botão Girar ou direto no Instantâneo. */
+/** O próximo giro começa sozinho: o toque que abriu a roda já foi o "Girar" (mapa → evento, tarefa arcade-enxuto). */
+let autoSpinNext = false;
+export function armAutoSpin(): void {
+  autoSpinNext = true;
+}
+
 export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<WheelSlice> {
   const pilot = slot.closest('.arcade-pilot');
   const previous = wheelWinners.get(slot);
@@ -885,7 +983,10 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
   const box = h(`<div class="wheel-box">${titleMarkup}</div>`);
   box.appendChild(wheel.el);
   slot.replaceChildren(box);
-  if (!ses.settings.instant) {
+  const auto = autoSpinNext;
+  autoSpinNext = false;
+  if (auto && !ses.settings.instant) await animatePilotStage(box, true);
+  if (!ses.settings.instant && !auto) {
     const btn = h(`<button class="btn primary spin" data-choice="spin">${S.ui.spin}</button>`) as HTMLButtonElement;
     box.insertBefore(btn, wheel.el.nextSibling);
     // O toque ou clique na roda gira, enquanto o Girar estiver disponível (o teclado segue no botão).

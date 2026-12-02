@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { pilotRunBar, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { armAutoSpin, villainName, pilotRunBar, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -27,8 +27,8 @@ const TRAINING_ICON: Record<string, string> = {
 };
 const PREMIUM_ICON = { rasengan: 'ninjutsu', medical: 'medical', focus: 'focus', substitution: 'substitution', shadowClones: 'clones', glimmer: 'sparkle' };
 
-/** Evento pré-luta; no fim, Voltar ao mapa ou Lutar. */
-export async function eventScreen(): Promise<'back' | 'fight'> {
+/** Evento pré-luta: o toque do mapa já gira a roda; no fim, só Lutar (tarefa arcade-enxuto). */
+export async function eventScreen(): Promise<'fight'> {
   const c = ses.camp!;
   const run = getRun();
   const root = show(
@@ -51,6 +51,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
 
   const winners: WheelSlice[] = [];
   const remember = (slice: WheelSlice) => { winners.push(slice); };
+  armAutoSpin();
   const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng),
     (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember, (id) => S.events[id]?.desc);
   const ev = S.events[roll.value]!;
@@ -160,11 +161,11 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="go">${icon('swords')} ${run.villainId ? S.roleta.run.go(villainName(run.villainId)) : S.ui.fight}</button></div>`;
   void animatePilotStage(detail.parentElement!, true);
-  const next = await choose<'back' | 'go'>(cta);
+  await choose<'go'>(cta);
   await levelUps();
-  return next === 'go' ? 'fight' : 'back';
+  return 'fight';
 }
 
 export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {

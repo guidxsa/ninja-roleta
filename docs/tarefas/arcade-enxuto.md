@@ -62,3 +62,6 @@ O usuário propôs (02/12/2026): "Andei pensando que na verdade o Arcade não pr
 - **Espólio e melhoria:** a escolha de melhoria de técnica continua como tela própria, porque é uma decisão do jogador, e não só um resultado.
 
 ## Achados
+- **Ficha sem rolar no PC, decidido na implementação:** a página 1 só cabe sem rolar se a descrição das passivas for para a dica em janelas de até 920 px de altura, e as técnicas ficarem numa linha. Com isso, não rola a partir de 1280 × 800. No piso (1024 × 720), o painel ainda rola uns 70 px por dentro.
+- **Janela da Ficha no celular:** as barras de XP, vida e chakra encolhiam até sumir na janela da Ficha (itens de coluna flex sem `flex-shrink: 0`). Corrigido aqui, porque a Ficha em páginas mexe nessa janela.
+- **A ficha do vilão e a faixa do confronto:** o vilão só existe nas telas do mapa e do evento, então é lá que ela aparece. Na luta, o layout da luta (fora do escopo) segue como está.
