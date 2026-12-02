@@ -5,6 +5,7 @@ fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "src/data/jorna
 pronto: ["npm run check verde", "na origem e nos eventos do Arcade, o toque ou clique na roda aciona o Girar (com o botão ainda disponível); depois do giro, nada acontece", "clique ou toque simples numa fatia ou numa linha da legenda não abre dica; passar o mouse, segurar o toque ou focar pelo teclado abre", "no celular (abaixo de 1024 px), a faixa do alto mostra Instantâneo, Animado, Som, Música e Registro, sem a alça de Konoha, a folha, o Fechar nem o Menu; no PC nada muda", "a roda das roletas do Arcade fica maior no celular e no PC, sem passar da altura da tela nem esconder o Girar", "o símbolo do clã fica centrado no medalhão do resultado da origem", "no mapa, o círculo mostra o símbolo de perigo da categoria em vez da arte do estágio, no celular e no PC; no celular, com o confronto definido, mostra o retrato do vilão", "fotos do UI Lab (gate.home, roleta.lobby, roleta.origin, roleta.event.summon:level, roleta.map, roleta.map:fight, jornada.trail) em 360, 390, 768, 1024, 1280 e 1440 px, sem rolagem horizontal nem erro no console"]
 agente: claude
 superficie: ["menus", "componentes/roleta"]
+aprovado: 2026-12-02
 ---
 
 # Roda que gira no toque e barra do alto no celular

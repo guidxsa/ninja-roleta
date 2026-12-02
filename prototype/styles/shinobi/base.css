@@ -324,4 +324,26 @@ body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var
     background: var(--surface);
   }
   body .top-grip .ico { width: 22px; height: 22px; }
+  /* Ferramentas à vista na faixa do alto, sem alça, folha nem Menu (tarefa roda-barra-celular): a barra de baixo já
+     leva ao Início. Ficam Instantâneo, Animado, Som, Música e Registro, à direita, com alvos de 44 px. */
+  body header.top .top-grip, body header.top .top-close, body header.top #home-btn, body header.top .brand, body header.top .dots { display: none; }
+  body header.top #top-tools {
+    position: static;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 max(var(--sp-3), env(safe-area-inset-right, 0px)) 0 max(var(--sp-3), env(safe-area-inset-left, 0px));
+    border: 0;
+    background: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  body header.top #top-tools { justify-content: flex-end; }
+  body header.top .top-bar { flex: 1; justify-content: flex-end; }
+  body header.top .top-actions { margin-inline-start: auto; }
+  body header.top .top-actions { gap: var(--sp-2); }
+  body header.top .top-actions .btn.small { min-width: 44px; min-height: 44px; justify-content: center; }
+  body header.top .top-actions .tool-label { display: none; }
+  body.tools-sheet::before { content: none; }
 }

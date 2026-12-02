@@ -34,7 +34,7 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 As seis lutas seguem em sentido horário, com a categoria de cada uma. A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
 
-O círculo conta a etapa. Enquanto o próximo passo é o evento pré-luta, a arte do estágio o preenche por inteiro. Na hora do confronto, o símbolo de perigo da categoria o preenche (`public/img/perigo/`): um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
+O círculo mostra o símbolo de perigo da categoria da etapa, antes e na hora do confronto (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo). No celular, com o confronto definido, o retrato do vilão cobre o símbolo, porque lá não há a ficha ao lado. Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
 ### Celular e tablet (abaixo de 1024 px)
 
