@@ -277,18 +277,6 @@ body:has(.rmap, .rwheel, .rend) .sheet-wrap .sheet-fields .lvl { color: var(--pa
   box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 
-/* As peças de leitura cobrem a arte com os próprios materiais. */
-.rmap-cap {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  width: fit-content;
-  padding: var(--sp-1) var(--sp-3) var(--sp-1) var(--sp-1);
-  color: var(--paper-ink);
-  background: var(--shinobi-paper);
-  font: 700 var(--fs-xl)/1.15 var(--font-hand);
-}
-.rmap-cap .seal { --s: var(--sp-5); }
 .rmap-foe { display: grid; justify-items: start; gap: var(--sp-2); }
 .rmap-foe .foes { width: 100%; }
 :is(.rmap, .rend) .rtrail {
