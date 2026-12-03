@@ -14,9 +14,10 @@ import { ses } from '../session';
 
 /**
  * Mapa do ciclo. Antes do evento, o medalhão mostra a categoria e o evento pendente, sem o vilão. `eventDone`: o evento
- * já aconteceu, o medalhão traz o retrato do vilão com os dados embaixo, e o botão vira Lutar (tarefa arcade-medalhao).
+ * já aconteceu: o medalhão continua com a arte da categoria e o botão Revelar oponente troca o fundo pelo retrato do
+ * vilão, com a ficha dele ao lado; só então vem Lutar (tarefa arcade-medalhao). `revealed`: o oponente já foi revelado.
  */
-export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' | 'abandon'> {
+export async function mapScreen(eventDone: boolean, revealed = false): Promise<'event' | 'fight' | 'abandon'> {
   const c = ses.camp!;
   const run = getRun();
   const RR = S.roleta.run;
@@ -27,8 +28,9 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
   const pct = Math.round((cycleMult(run, rdata) - 1) * 100);
   // O título já diz o ciclo: o chip mostra o quanto os vilões ficaram mais fortes (detalhe na dica).
   const cycleChip = run.cycle > 0 ? ` <span class="chip jcycle"${tip(RR.cycle(run.cycle + 1), RR.cycleTip(pct))}>${icon('cycle')} +${pct}%</span>` : '';
+  const fightBtn = `<button class="btn primary big" data-choice="fight">${icon('swords')} ${RR.go(villainName(id))}</button>`;
   const root = show(
-    h(`<div class="screen arcade-stage arcade-pilot rmap">
+    h(`<div class="screen arcade-stage arcade-pilot rmap${eventDone ? (revealed ? ' rmap-revealed' : ' rmap-sealed') : ''}">
       <div class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
       <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'dice')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon('swords')} ${RR.stepFight(RR.categories[cat]!)}</span></p>
@@ -44,9 +46,11 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
           <p>${icon(cat === 'boss' ? 'bag' : 'sparkle')} ${cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</p>
         </div>
         <div class="sticky-cta">${
-          eventDone
-            ? `<button class="btn primary big" data-choice="fight">${icon('swords')} ${RR.go(villainName(id))}</button>`
-            : `<button class="btn primary big" data-choice="event">${icon('dice')} ${RR.toEvent}</button>`
+          !eventDone
+            ? `<button class="btn primary big" data-choice="event">${icon('dice')} ${RR.toEvent}</button>`
+            : revealed
+              ? fightBtn
+              : `<button class="btn primary big" data-choice="reveal">${icon('intent')} ${RR.revealFoe}</button>`
         }</div>
         <div class="rmap-quit">
           ${c.player.trainingWeights === 'equipped' ? `<button class="btn" data-choice="weights">${icon('weights')} ${S.ui.weightsRemove}</button>` : ''}
@@ -57,12 +61,20 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
     </div>`),
   );
   for (;;) {
-    const pick = await choose<'event' | 'fight' | 'weights' | 'abandon'>(root);
+    const pick = await choose<'event' | 'fight' | 'reveal' | 'weights' | 'abandon'>(root);
+    // Revelar: o fundo do medalhão passa da arte da categoria ao retrato do vilão, e a ficha dele entra ao lado.
+    if (pick === 'reveal') {
+      revealed = true;
+      root.classList.replace('rmap-sealed', 'rmap-revealed');
+      root.querySelector('.sticky-cta')!.innerHTML = fightBtn;
+      root.querySelector<HTMLElement>('[data-choice="fight"]')?.focus({ preventScroll: true });
+      continue;
+    }
     // Os pesos só são equipados ou tirados fora de combate.
     if (pick === 'weights') {
       c.player =
         c.player.trainingWeights === 'stored' ? equipTrainingWeights(c.player, data) : removeTrainingWeights(c.player, data);
-      return mapScreen(eventDone);
+      return mapScreen(eventDone, revealed);
     }
     if (pick === 'abandon' && !window.confirm(RR.abandonConfirm)) continue;
     return pick;

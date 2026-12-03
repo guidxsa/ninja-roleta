@@ -139,8 +139,7 @@ export async function originScreen(): Promise<void> {
     for (const step of roll.steps) {
       const winner = await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
       if (step.kind === 'lineage') {
-        // As fichas só entram quando há o que mostrar: antes do clã sair, a roda tem o palco sozinha.
-        hud.hidden = false;
+        // A Ficha só entra depois de todas as roletas (ela entregaria as próximas); o clã fica no medalhão.
         clan.hidden = false;
         clan.innerHTML = `<span class="rpilot-clan-seal">${winner.icon ?? clanSymbol(player.origin.lineageId)}</span>
           <b>${esc(originLabel(player.origin))}</b>
@@ -153,6 +152,8 @@ export async function originScreen(): Promise<void> {
     if (last) await revealPilotWinner(slot, last);
     await clearPilotWheel(slot);
     chips.innerHTML = results.join('');
+    // No fim das roletas, a Ficha aparece no centro como o resumo do que saiu (tarefa arcade-medalhao).
+    hud.hidden = false;
     syncSheetBtn();
     root.classList.add('rolled');
     hud.classList.remove('rpilot-origin-unfold');

@@ -208,6 +208,7 @@ export const roletaPtBR = {
     stepEvent: 'Evento',
     stepFight: (cat: string) => `Luta · ${cat}`,
     beforeEvent: 'Antes: evento pré-luta',
+    revealFoe: 'Revelar oponente',
     backToMap: 'Voltar ao mapa',
     abandon: 'Abandonar run',
     abandonConfirm: 'Abandonar esta run? Ela termina aqui e conta como abandonada no histórico.',

@@ -161,12 +161,7 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     const ink = sliceInk(s.color);
     const muted = shadeSlice(s.color);
     shape.style.setProperty('--slice-muted', muted);
-    // A ajuda abre na própria fatia e na legenda, sem linha (o detalhe, quando existe, traz a descrição).
-    // Só com intenção (mouse por cima, toque longo, foco): o clique na roda gira (docs/visual/componentes/roleta.md).
-    if (pilot) {
-      shape.setAttribute('data-tip', sliceTip(s));
-      shape.setAttribute('data-tip-hold', '');
-    }
+    // A ajuda abre só na legenda: na fatia, dava a impressão de uma escolha (tarefa arcade-medalhao).
     faces.appendChild(shape);
     if (!pilot) {
       const grain = shape.cloneNode() as SVGElement;

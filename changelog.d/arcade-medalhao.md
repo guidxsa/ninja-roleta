@@ -2,3 +2,7 @@
 - Toda roleta termina no medalhão do resultado, inclusive a última da origem.
 - A etapa ficou em três tempos: o mapa mostra a categoria e o evento pendente, sem revelar o vilão; depois do evento, o medalhão volta com o vilão e o botão Lutar.
 - A Ficha do ninja durante a origem fica igual à da run, e a página Bolsa não se espreme mais.
+- Tocar na legenda da roleta não gira mais a roda, e as dicas ficam só na legenda.
+- Todas as telas do Arcade no PC ficam centradas na área útil, com as mesmas proporções.
+- Na origem, a Ficha só aparece depois de todas as roletas, no centro, como resumo.
+- Depois do evento, o botão Revelar oponente troca o fundo do medalhão pelo vilão e mostra a ficha dele ao lado.

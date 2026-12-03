@@ -1395,32 +1395,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   @keyframes rfoe-stamp { from { scale: 1; } to { scale: 1; } }
 }
 
-/* No PC, depois do evento, os dados do vilão viram a faixa do confronto embaixo do medalhão; o toque abre a ficha
-   inteira (tarefa arcade-medalhao). */
-@media (min-width: 1024px) {
-  .arcade-stage.arcade-pilot > .rpilot-foe, .arcade-stage.arcade-pilot .rmap-scene > .rpilot-foe {
-    grid-area: foe;
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3);
-    width: 100%;
-    max-height: none;
-    padding: var(--sp-2);
-    overflow: visible;
-  }
-  .arcade-pilot .rmap-scene { display: contents; }
-  .arcade-pilot .rpilot-foe .foes { display: block; flex: 1; overflow: visible; }
-  .arcade-pilot .rpilot-foe .villain-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); align-items: center; padding: var(--sp-1); }
-  .arcade-pilot .rpilot-foe .foe-head { display: contents; }
-  .arcade-pilot .rpilot-foe .foe-head > .portrait { display: block; grid-row: span 3; width: calc(64 * var(--ui-unit)); height: auto; }
-  .arcade-pilot .rpilot-foe .foe-id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
-  .arcade-pilot .rpilot-foe .foe-id > .name { display: block; }
-  .arcade-pilot .rpilot-foe :is(.rpilot-foe-more, .passive-row) { display: none; }
-  .arcade-pilot .rpilot-foe .kit { display: flex; flex-wrap: wrap; gap: var(--sp-1); grid-template-columns: none; }
-  .rfoe-open { display: inline-flex; flex: none; }
-}
 .rpilot-foe .rfoe-open { display: none; }
-@media (min-width: 1024px) { .rpilot-foe .rfoe-open { display: inline-flex; } }
 /* Página 1 sem rolar no PC: cada técnica numa linha só (nome à esquerda, números à direita). */
 @media (min-width: 1024px) {
   .rpilot-full .rpage .techs .tech-card .tc-txt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-2); }
@@ -1513,21 +1488,79 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   /* O clã sorteado vira o selo da Ficha: sem cartão na margem no PC. */
   .arcade-pilot.rorigin .rpilot-clan:not([hidden]) { display: none; }
 
-  /* Mapa: o medalhão grande ocupa o palco; sem coluna à direita. Depois do evento, a faixa do vilão fica embaixo. */
-  .arcade-stage.arcade-pilot.rmap {
-    --pilot-size: clamp(320px, min(64dvh, 44vw), calc(720 * var(--ui-unit)));
-    grid-template:
-      'ninja title' auto
-      'ninja steps' auto
-      'ninja scene' minmax(0, 1fr)
-      'ninja foe' auto
-      'ninja next' auto
-      / minmax(0, 1fr) minmax(0, 2.65fr);
-  }
-  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(240px, min(44dvh, 36vw), calc(640 * var(--ui-unit))); }
-  .arcade-pilot.rmap > .rmap-steps { grid-area: steps; }
-  .arcade-pilot.rmap .rpilot-foe { justify-self: center; width: min(100%, calc(760 * var(--ui-unit))); }
-  .arcade-pilot.rmap .rpilot-foe .foe-head > .portrait { display: none; }
-  .arcade-pilot.rmap .rpilot-foe .villain-card { grid-template-columns: minmax(0, 1fr); }
   .arcade-pilot.rmap .rmap-intro { margin-block-end: var(--sp-1); }
+}
+
+/* ===== Grade simétrica, Ficha da origem e Revelar oponente (tarefa arcade-medalhao, 2ª rodada) ===== */
+@media (min-width: 1024px) {
+  /* Toda tela do Arcade usa as mesmas proporções: a Ficha e a coluna da direita com a mesma largura, e o centro fica
+     no meio da área útil (fora a barra lateral), da origem ao espólio. */
+  .arcade-stage.arcade-pilot, .arcade-stage.arcade-pilot.rwheel {
+    grid-template:
+      'ninja title aside' auto
+      'ninja center aside' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rorigin, .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'ninja title aside' auto
+      'ninja path aside' auto
+      'ninja center aside' minmax(0, 1fr)
+      'ninja cta aside' auto
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rpilot-notice {
+    grid-template:
+      'ninja . aside' minmax(0, 1fr)
+      'ninja center aside' auto
+      'ninja actions aside' auto
+      'ninja . aside' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rmap {
+    --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit)));
+    grid-template:
+      'ninja title aside' auto
+      'ninja steps aside' auto
+      'ninja scene aside' minmax(0, 1fr)
+      'ninja next aside' auto
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit))); }
+
+  /* Origem: durante as roletas, sem Ficha (ela entregaria as próximas). No fim, a Ficha vira o resumo no centro, com
+     Re-rolar e Começar embaixo; os chips repetiam a Ficha e saem no PC. */
+  .arcade-pilot.rorigin.rolled > .rpilot-hud { grid-area: center; justify-self: center; align-self: center; width: min(100%, calc(480 * var(--ui-unit))); max-height: 100%; }
+  .arcade-pilot.rorigin.rolled > .rstage-box { display: none; }
+  .arcade-pilot.rorigin.rolled > .rside { grid-area: cta; justify-self: center; }
+  .arcade-pilot.rorigin.rolled #origin-chips { display: none; }
+
+  /* A ficha do vilão fica na coluna da direita, depois de revelada. */
+  .arcade-pilot.rmap .rpilot-foe {
+    grid-area: aside;
+    display: grid;
+    align-self: center;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .arcade-pilot.rmap .rpilot-foe .foe-head > .portrait { display: none; }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { transition: translate var(--dur-3) var(--ease); }
+  .arcade-pilot.rmap-revealed .rmap-scene > .rpilot-arena { translate: -6% 0; }
+}
+
+/* Revelar oponente: antes, o medalhão mostra a arte da categoria; o toque troca o fundo pelo retrato do vilão e a ficha
+   dele entra ao lado. */
+.rmap-sealed .rpilot-portal-foe { opacity: 0; visibility: hidden; }
+.arcade-pilot.rmap-sealed :is(.rpilot-foe, .rmap-preview) { display: none; }
+.rmap-sealed .rpilot-arena.is-foe::before { border-color: var(--pilot-edge); }
+.rmap-revealed .rpilot-portal-foe { animation: rreveal-face var(--dur-3) var(--ease) both; }
+.rmap-revealed .rpilot-foe, .rmap-revealed .rmap-preview { animation: rreveal-card var(--dur-3) var(--ease) both; animation-delay: calc(var(--dur-3) / 2); }
+@keyframes rreveal-face { from { opacity: 0; scale: 1.08; filter: blur(4px); } to { opacity: 1; scale: 1; filter: none; } }
+@keyframes rreveal-card { from { opacity: 0; translate: calc(-1 * var(--sp-6)) 0; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rreveal-face { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rreveal-card { from { opacity: 0; } to { opacity: 1; } }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { transition: none; }
 }

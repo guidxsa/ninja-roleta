@@ -255,7 +255,8 @@ export async function installShell(): Promise<void> {
   // ou o "Continuar" da tela. Nada acontece enquanto ela gira; escolhas de verdade (equipar) não entram.
   document.addEventListener('click', (e) => {
     const block = (e.target as HTMLElement).closest<HTMLElement>('.wheel-block');
-    if (!block || block.dataset.spinning) return;
+    // A legenda só informa: tocar nela nunca gira a roda (tarefa arcade-medalhao).
+    if (!block || block.dataset.spinning || (e.target as HTMLElement).closest('.legend')) return;
     const box = block.closest('.wheel-box');
     const scopes = [box, box?.parentElement, document.querySelector('#screen .sticky-cta')];
     const pick = ['spin', 'keep', 'ok', 'go', 'start']
