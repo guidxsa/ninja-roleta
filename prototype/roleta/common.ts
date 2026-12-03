@@ -940,7 +940,9 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
       // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
       const reward = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
-      const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
+      // O resultado do evento também entra nos itens da etapa; na dica ele fica só na linha do evento (tarefa mapa-arcade).
+      const gains = entry?.items.filter((t, k, all) => t !== entry.eventResult || all.indexOf(t) !== k) ?? [];
+      const items = done ? gains.join(' · ') || esc(RR.noRewards) : esc(reward);
       const event = done || current ? `${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}` : '';
       // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
       const emblem = PILOT_EMBLEM[cat] ?? 'swords';

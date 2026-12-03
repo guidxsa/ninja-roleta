@@ -8,10 +8,15 @@ import { createRng } from '../../../src/core/rng';
 import { createRoletaPlayer } from '../../../src/core/roleta/player';
 import { drawVillain, gainRoletaRelic, newRoletaRun, type RRun } from '../../../src/core/roleta/run';
 import { emptyRunStats } from '../../../src/core/runStats';
+import type { ProgressEffect } from '../../../src/core/progression';
 import type { Element } from '../../../src/core/types';
+import { roletaRelics } from '../../../src/data/relics';
 import { roletaData as rdata } from '../../../src/data/roleta/index';
-import { NO_MODS } from '../../roleta/common';
-import { ses, type Campaign } from '../../roleta/session';
+import { icon } from '../../art';
+import { relicName } from '../../jornada/relics';
+import { NO_MODS, effectText, stepKey } from '../../roleta/common';
+import { ptBR as S } from '../../../src/data/strings/ptBR';
+import { ses, type Campaign, type StepLog } from '../../roleta/session';
 
 export interface RoletaFixture {
   lineage?: string;
@@ -29,6 +34,29 @@ export interface RoletaFixture {
   player?: Partial<PlayerState>;
   /** Ajustes finais na run (status, baú do chefe, vitórias). */
   run?: Partial<RRun>;
+  /** O evento pré-luta do passo atual já aconteceu (o mapa depois do evento): o registro do passo ganha o evento. */
+  eventDone?: boolean;
+}
+
+/**
+ * Registro das etapas como o jogo grava (tarefa mapa-arcade): o evento pré-luta e o resultado dele e, nas vencidas, a
+ * relíquia da vitória (o chefe não dá relíquia). Os eventos são treinos, com status variados; dados de exibição só.
+ */
+function labLog(cycle: number, step: number, eventDone: boolean, victory: boolean): Record<string, StepLog> {
+  const stats = ['taijutsu', 'ninjutsu', 'speed', 'genjutsu', 'physical', 'mental'] as const;
+  const log: Record<string, StepLog> = {};
+  const last = victory ? rdata.cycle.length - 1 : eventDone ? step : step - 1;
+  for (let i = 0; i <= last; i++) {
+    const result = effectText({ kind: 'training', stat: stats[i]!, amount: 1 + (i % 2), xp: 20 } satisfies ProgressEffect);
+    const won = i < step || victory;
+    const relic = won && rdata.cycle[i] !== 'boss' ? roletaRelics[(i * 7) % roletaRelics.length] : undefined;
+    log[stepKey(cycle, i)] = {
+      event: S.events.training!.name,
+      eventResult: result,
+      items: [result, ...(relic ? [`${icon('sparkle')} ${relicName(relic.id)}`] : [])],
+    };
+  }
+  return log;
 }
 
 /** Jogador do Roleta da origem e nível pedidos. */
@@ -65,7 +93,7 @@ export function roletaCamp(f: RoletaFixture = {}): Campaign {
     mods: { ...NO_MODS },
     seed: ses.seed,
     trail: [],
-    log: {},
+    log: labLog(run.cycle, step, f.eventDone ?? false, run.status === 'victory'),
     stats: emptyRunStats(),
   };
   ses.camp = camp;

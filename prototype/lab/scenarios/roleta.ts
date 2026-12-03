@@ -78,7 +78,7 @@ export const roleta: Scenario[] = [
   { id: 'roleta.origin:expert', title: 'Origem como Ninja Experiente', group: 'Roleta', profile: profiles.full, mount: () => ((ses.path = 'expert'), originScreen()) },
 
   { id: 'roleta.map', title: 'Mapa do ciclo, antes do evento', group: 'Roleta', mount: () => (roletaCamp(), mapScreen(false)) },
-  { id: 'roleta.map:fight', title: 'Mapa depois do evento (botão Lutar)', group: 'Roleta', mount: () => (roletaCamp({ step: 2, level: 3 }), mapScreen(true)) },
+  { id: 'roleta.map:fight', title: 'Mapa depois do evento (botão Lutar)', group: 'Roleta', mount: () => (roletaCamp({ step: 2, level: 3, eventDone: true }), mapScreen(true)) },
   { id: 'roleta.map:boss', title: 'Mapa no chefe, com etapas vencidas', group: 'Roleta', mount: () => (roletaCamp({ step: 5, level: 6, lineage: 'uchiha' }), mapScreen(false)) },
   { id: 'roleta.map:cycle2', title: 'Mapa no ciclo 2 (chip de ciclo)', group: 'Roleta', mount: () => (roletaCamp({ cycle: 1, step: 1, level: 8, difficulty: 'expert' }), mapScreen(false)) },
   {
