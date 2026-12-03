@@ -18,7 +18,7 @@ const shapes: Record<string, string> = {
     '<path d="M12 19C7.7 14.6 8 9.5 12 3c4.1 6.4 4.2 11.7 0 16Zm-1-.1C5.9 19 2.8 15.9 2.1 10.9c4.3.8 7.2 3.4 8.9 8Zm2 0c5 .1 8.2-3 8.9-8-4.4.8-7.2 3.4-8.9 8Z" fill="currentColor"/><path d="M4 20q8 3.3 16 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 };
 export const clanPaint: Record<string, string> = {
-  common: '#d7bb8a',
+  common: '#6b6358',
   inuzuka: '#b98259',
   akimichi: '#a75e72',
   uchiha: '#a43e37',
@@ -71,9 +71,7 @@ export function enhanceWheel(
       label.textContent = s.label;
       svg.appendChild(label);
     }
-    const title = document.createElementNS(svgNS, 'title');
-    title.textContent = s.label + ' · ' + pct;
-    paths[i]!.appendChild(title);
+    // Sem <title> na fatia: o nome e a chance ficam só na legenda (tarefa arcade-medalhao).
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.origin = id;

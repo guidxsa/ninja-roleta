@@ -22,7 +22,7 @@ import { roletaVillainsById as villainsById } from '../../src/data/roleta/villai
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { achievementsFromHistory, saveProfile, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
 import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state/runHistory';
-import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt } from '../art';
+import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt, eventArt } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
 import { esc, h, openDialog, choose, sleep, inSession } from '../dom';
@@ -31,7 +31,7 @@ import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
 import { tip } from '../tooltip';
 import { type WheelSlice, createWheel } from '../wheel';
-import { RACTIVE_ICONS, villainCard } from './screens/battle';
+import { RACTIVE_ICONS, villainKit, villainStats } from './screens/battle';
 import { elementChips, silentNature } from './screens/origin';
 import { ses, type StepLog, type Campaign } from './session';
 
@@ -689,7 +689,7 @@ export function stageTrail(run: RRun, log: Record<string, StepLog> = ses.camp?.l
       const id = i < done ? run.used[i] : i === done ? run.villainId : null;
       const entry = log[stepKey(run.cycle, i)];
       const faces = id ? `<span class="trail-faces">${foePortrait(id, 'sm')}</span>` : `<span class="trail-ico">${icon(cat === 'boss' ? 'intent' : 'swords')}</span>`;
-      const sub = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+      const sub = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       const ev = `<div class="rrow ev"><span class="rrow-ico">${icon('dice')}</span><div><small class="rtag">${RR.eventRow}</small><span>${entry?.event ?? RR.eventPending}</span></div></div>`;
       const fight = `<div class="rrow fight"><i><span>${i < done ? icon('check') : i + 1}</span></i>${faces}<div><small class="rtag">${RR.fightRow}</small><b><span class="rcat"${categoryTip(cat)}>${RR.categories[cat]}</span>${id ? ` · ${villainName(id)}` : ''}</b><small>${sub}</small></div></div>`;
       if (state === 'done' && entry) {
@@ -860,13 +860,18 @@ export function pilotFoe(run: RRun): string {
   const category = currentCategory(run, rdata);
   const RR = S.roleta.run;
   const passive = v.passive ? S.villainPassives[v.passive.kind === 'cloak' ? v.passive.variant : v.passive.kind] : undefined;
-  // No PC, o card do vilão vai até o fim da coluna: a passiva escrita por inteiro e o que a vitória dá.
-  const more = `<div class="rpilot-full rpilot-foe-more">
-    ${passive ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines"><li>${icon('warning')}<span><b>${esc(passive.name)}</b> ${passive.desc}</span></li></ul>` : ''}
-    <h4>${RR.categories[category]}</h4><ul class="rpilot-lines"><li>${icon(category === 'boss' ? 'bag' : 'sparkle')}<span>${category === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</span></li></ul>
-  </div>`;
+  const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[category];
+  // A ficha do vilão no molde da Ficha do ninja, menor: retrato, nome, vida e chakra, atributos, passiva e técnicas,
+  // tudo dentro do painel (tarefa arcade-medalhao). O retrato fica na ficha, não no medalhão (no PC perdia definição).
   installFoeDialog();
-  return `<div class="rmap-foe rpilot-foe"><div class="foes">${villainCard(id, v)}${more}</div>
+  return `<div class="rmap-foe rpilot-foe rfoe-sheet"><div class="foes"><section class="card villain-card">
+    <div class="rfoe-portrait">${foePortrait(id, 'lg')}</div>
+    <div class="rfoe-id"><b class="sheet-name">${villainName(id)}</b><span>${emblem ? icon(emblem) : ''} ${RR.categories[category]}</span></div>
+    <div class="rpilot-meters">${pilotMeter('hp', v.hp, v.hp)}${pilotMeter('ck', v.chakra, v.chakra)}</div>
+    <div class="rfoe-attrs">${elChip(v.element)}${villainStats(Math.floor(v.resistance.physical), Math.floor(v.resistance.mental), v.speed)}</div>
+    ${passive ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines"><li>${icon('warning')}<span><b>${esc(passive.name)}</b> ${passive.desc}</span></li></ul>` : ''}
+    <h4>${S.ui.techniques}</h4><div class="kit">${villainKit(v)}</div>
+  </section></div>
     <button type="button" class="btn small rfoe-open" data-foe-open aria-haspopup="dialog">${icon('dossier')} ${S.ui.openSheet}</button></div>`;
 }
 
@@ -874,7 +879,7 @@ export function pilotFoe(run: RRun): string {
  * Anel do ciclo (o mapa e o aviso de ciclo novo). O círculo conta a etapa: antes do evento pré-luta, a arte do estágio
  * o preenche; na hora do confronto (`phase: 'foe'`), o retrato do vilão. Entre as lutas, um ponto por evento pré-luta.
  */
-export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace = false): string {
+export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace = false, beforeEvent = false): string {
   if (!run) return `<div class="rpilot-arena rpilot-origin-arena" aria-hidden="true"></div>`;
   const RR = S.roleta.run;
   const category = currentCategory(run, rdata);
@@ -882,8 +887,13 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
   const foe = (phase === 'foe' || foeFace) && run.villainId ? run.villainId : null;
   // O círculo mostra o símbolo de perigo da categoria, antes e na hora do confronto (pedido do usuário: a arte do
   // estágio saiu). No celular, com o confronto definido, o retrato do vilão cobre o símbolo: lá não há a ficha ao lado.
+  // `beforeEvent` (o mapa antes do evento): o círculo mostra o símbolo do evento pré-luta, e a luta da etapa não fica
+  // destacada no anel (tarefa arcade-medalhao).
   const danger = dangerArt(category);
-  const fill = (danger
+  const event = beforeEvent ? eventArt() : null;
+  const fill = beforeEvent
+    ? event ? `<div class="rpilot-portal-art rpilot-portal-danger">${event}</div>` : `<div class="rpilot-portal-art rpilot-portal-event">${icon('preFight')}</div>`
+    : (danger
     ? `<div class="rpilot-portal-art rpilot-portal-danger">${danger}</div>`
     : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art'))
     + (foe ? `<div class="rpilot-portal-art rpilot-portal-foe">${foePortrait(foe, 'lg')}</div>` : '');
@@ -892,18 +902,20 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
     // Na hora do confronto, o evento da etapa atual já passou.
     const state = i < run.step || entry?.event || (phase === 'foe' && foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
     const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
-    return `<li class="rpilot-event ${state}"><span class="sr-only">${label}</span></li>`;
+    // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao).
+    return `<li class="rpilot-event ${state}">${icon('preFight')}<span class="sr-only">${label}</span></li>`;
   }).join('');
   return `<div class="rpilot-arena${foe ? ' is-foe' : ''}">
     <div class="rpilot-portal" aria-hidden="true">${fill}</div>
     <ol class="rpilot-events" aria-label="${RR.eventRow}">${events}</ol>
     <ol class="rpilot-orbit" aria-label="${RR.cycle(run.cycle + 1)}">${rdata.cycle.map((cat, i) => {
       const done = i < run.step;
-      const current = i === run.step;
+      const current = i === run.step && !beforeEvent;
       const entry = log[stepKey(run.cycle, i)];
       const villain = done ? run.used[i] : current ? run.villainId : null;
       const title = `${i + 1}. ${RR.categories[cat]}${villain ? ` · ${villainName(villain)}` : ''}`;
-      const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+      // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
+      const reward = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
       const event = done || current ? `<span class="tip-line">${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}</span>` : '';
@@ -1112,11 +1124,12 @@ export function categoryTip(cat: string): string {
   const RR = S.roleta.run;
   const ids = rdata.categories[cat as keyof typeof rdata.categories] ?? [];
   const known = ids.filter((id) => (ses.profile.villains[id]?.faced ?? 0) > 0);
-  const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+  // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
+  const reward = cat !== 'boss' ? RR.relicRewardTitle : (ses.camp?.run.cycle ?? 0) > 0 ? RR.chestTitle : RR.noRewards;
   const faces = ids
     .map((id) => (known.includes(id) ? `<span class="ctip-v">${foePortrait(id, 'sm')}<small>${villainName(id)}</small></span>` : `<span class="ctip-v unknown"><span class="ctip-q">?</span><small>${RR.catUnknown}</small></span>`))
     .join('');
-  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward)} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
+  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward.replace(/\.$/, ''))} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
 }
 
 /** Cenário desenhado da arena, separado das paisagens da barraca. */

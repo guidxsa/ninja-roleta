@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { armAutoSpin, villainName, pilotRunBar, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { armAutoSpin, pilotRunBar, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -27,15 +27,13 @@ const TRAINING_ICON: Record<string, string> = {
 };
 const PREMIUM_ICON = { rasengan: 'ninjutsu', medical: 'medical', focus: 'focus', substitution: 'substitution', shadowClones: 'clones', glimmer: 'sparkle' };
 
-/** Evento pré-luta: o toque do mapa já gira a roda; no fim, só Lutar (tarefa arcade-enxuto). */
+/** Evento pré-luta: o toque do mapa já gira a roda; no fim, Continuar volta ao medalhão com o vilão (arcade-medalhao). */
 export async function eventScreen(): Promise<'fight'> {
   const c = ses.camp!;
-  const run = getRun();
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
-      <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
+      <div class="rpilot-motif" aria-hidden="true">${icon('preFight')}</div>
       <div id="hud" class="rpilot-hud"></div>
-      ${pilotFoe(run)}
       <h2>${S.roulettes.event}</h2>
       <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>
     </div>`),
@@ -161,7 +159,8 @@ export async function eventScreen(): Promise<'fight'> {
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="go">${icon('swords')} ${run.villainId ? S.roleta.run.go(villainName(run.villainId)) : S.ui.fight}</button></div>`;
+  // O vilão só aparece depois do evento, no medalhão do mapa (tarefa arcade-medalhao).
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="go">${S.ui.continue}</button></div>`;
   void animatePilotStage(detail.parentElement!, true);
   await choose<'go'>(cta);
   await levelUps();

@@ -208,19 +208,21 @@ export async function spoilsScreen(cat: RCategory | null): Promise<void> {
 
 /**
  * O baú da relíquia: fechado no centro, abre com um toque (fechado, abrindo, aberto) e a luz ganha a cor da raridade.
- * Só depois a relíquia aparece. No modo Instantâneo (ou sem a arte), não há baú; com menos movimento, as etapas trocam
- * num esmaecer curto.
+ * Só depois a relíquia aparece. No modo Instantâneo, o baú já aparece aberto, sem o toque (pedido do usuário,
+ * 03/12/2026); sem a arte, não há baú. Com menos movimento, as etapas trocam num esmaecer curto.
  */
 async function openChest(slot: HTMLElement, tier: string, label = S.roleta.run.relicRewardTitle): Promise<void> {
   const frames = (['fechado', 'abrindo', 'aberto'] as const).map((stage) => [stage, chestArt(stage)] as const);
-  if (ses.settings.instant || frames.some(([, src]) => !src)) return;
-  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="fechado">
-      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${label}">
+  if (frames.some(([, src]) => !src)) return;
+  const instant = ses.settings.instant;
+  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="${instant ? 'aberto' : 'fechado'}">
+      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${label}"${instant ? ' disabled' : ''}>
         ${frames.map(([stage, src]) => `<img class="chest-frame chest-${stage}" src="${src}" alt="" decoding="async">`).join('')}
         <span class="chest-light" aria-hidden="true"></span>
       </button>
-      <button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>
+      ${instant ? '' : `<button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>`}
     </div>`;
+  if (instant) return;
   const chest = slot.querySelector<HTMLElement>('.rpilot-chest')!;
   await choose(chest);
   chest.querySelector('.btn')?.remove();

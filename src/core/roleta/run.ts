@@ -323,7 +323,7 @@ export interface RFightOutcome {
 /**
  * Fecha a luta: a vitória recupera HP e chakra por inteiro (v0.61.0: a cura é depois da luta, e o que acontece até a
  * próxima, como a Akatsuki, chega nela), conta os Pesos e o XP (sem subir de nível: a interface mostra uma subida por
- * vez) e avança o passo. Depois do chefe: o baú. Derrota encerra a run.
+ * vez) e avança o passo. Depois do chefe: o baú, só no modo infinito (do 2º ciclo em diante). Derrota encerra a run.
  */
 export function finishRoletaFight(prev: RRun, battle: RBattle, data: RoletaData, rng: Rng): { run: RRun; outcome: RFightOutcome } {
   const won = battle.status === 'won';
@@ -340,7 +340,9 @@ export function finishRoletaFight(prev: RRun, battle: RBattle, data: RoletaData,
   const run: RRun = { ...prev, player: p, wins: prev.wins + 1, used: [...prev.used, prev.villainId!], villainId: null, mods: { villainStartsFirst: false, playerStartsFirst: false } };
   if (boss) {
     run.lastBoss = statsOf(battle.villain.def);
-    const choices = bossChoices(relicPool(run.player, data), run.player.relics ?? [], data.r.run.bossChoices, 0, rng);
+    // O baú do chefe só existe no modo infinito (do 2º ciclo em diante): no 1º, o chefe encerra a run (pedido do
+    // usuário, 03/12/2026).
+    const choices = prev.cycle > 0 ? bossChoices(relicPool(run.player, data), run.player.relics ?? [], data.r.run.bossChoices, 0, rng) : [];
     run.bossChoice = choices.length ? choices : null;
     if (!run.bossChoice) endCycle(run);
   } else run.step++;

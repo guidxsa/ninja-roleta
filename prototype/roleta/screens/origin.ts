@@ -15,7 +15,7 @@ import { show, h, esc, choose } from '../../dom';
 import { ELEMENT_COLORS, ELEMENT_ICON } from '../../tips';
 import { tip } from '../../tooltip';
 import { type WheelSlice } from '../../wheel';
-import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, clearPilotWheel, syncSheetBtn, diffChip, pilotRunBar, animatePilotStage, passiveTraitEntries, originLabel, track, checkAchievements, NO_MODS } from '../common';
+import { elChip, data, TIER_COLORS, progressDots, nextRunSeed, bigWheel, clearPilotWheel, revealPilotWinner, syncSheetBtn, diffChip, pilotRunBar, animatePilotStage, passiveTraitEntries, originLabel, track, checkAchievements, NO_MODS } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -135,20 +135,25 @@ export async function originScreen(): Promise<void> {
     const clan = root.querySelector<HTMLElement>('.rpilot-clan')!;
     hud.innerHTML = pilotRunBar(player);
     hud.classList.add('rpilot-origin-unfold');
+    let last: WheelSlice | null = null;
     for (const step of roll.steps) {
       const winner = await bigWheel(slot, S.roulettes[step.kind], originStepSlices(step), step.index);
       if (step.kind === 'lineage') {
-        // As fichas só entram quando há o que mostrar: antes do clã sair, a roda tem o palco sozinha.
-        hud.hidden = false;
+        // A Ficha só entra depois de todas as roletas (ela entregaria as próximas); o clã fica no medalhão.
         clan.hidden = false;
         clan.innerHTML = `<span class="rpilot-clan-seal">${winner.icon ?? clanSymbol(player.origin.lineageId)}</span>
           <b>${esc(originLabel(player.origin))}</b>
           ${passiveTraitEntries(player).map((trait) => `<span class="rpilot-clan-trait"${tip(trait.name, trait.desc)}>${trait.ico}${esc(trait.name)}</span>`).join('')}`;
       }
+      last = winner;
       results.push(`<span class="chip origin-chip rpilot-winner" style="--c:${winner.color}"><i>${winner.icon ?? ''}</i><b>${stepResultText(step)}</b></span>`);
     }
+    // A última roda também termina no medalhão do resultado (tarefa arcade-medalhao).
+    if (last) await revealPilotWinner(slot, last);
     await clearPilotWheel(slot);
     chips.innerHTML = results.join('');
+    // No fim das roletas, a Ficha aparece no centro como o resumo do que saiu (tarefa arcade-medalhao).
+    hud.hidden = false;
     syncSheetBtn();
     root.classList.add('rolled');
     hud.classList.remove('rpilot-origin-unfold');
