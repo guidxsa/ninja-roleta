@@ -30,7 +30,9 @@ A faixa fica presa no alto do mapa e do evento. Depois dos sorteios da origem, e
 
 ### Mapa do ciclo
 
-As seis lutas seguem em sentido horário. A estação vencida tem filete dourado, rosto do vilão e marca de conclusão. A atual usa laca vermelha. As seguintes têm ícone de categoria sobre chumbo. O chefe é maior. Entre as lutas, o dado mostra o evento daquela etapa na dica. A estação vencida apresenta as recompensas na dica e para o leitor de tela. A trilha textual continua no DOM por compatibilidade.
+As seis lutas seguem em sentido horário. A estação vencida tem filete dourado, rosto do vilão e marca de conclusão. A atual usa laca vermelha. As seguintes têm ícone de categoria sobre chumbo. O chefe é maior. Entre as lutas, um dado marca o evento daquela etapa. Estações e dados não abrem dica: o vilão, as recompensas e o evento de cada etapa vão só para o leitor de tela. A trilha textual continua no DOM por compatibilidade.
+
+**Legenda do anel.** No mapa e no evento pré-luta, logo abaixo da arena, uma fileira de marcas chanfradas em chumbo com filete de ouro: ícone em ouro e nome de cada marca do anel (Genin, Chunin, Jounin, Chefe, Evento e Vencida). É o único lugar que explica o anel: cada marca abre a própria dica com uma frase simples. No celular as marcas quebram em duas linhas; cada uma tem a altura de toque do piloto.
 
 No desktop, a placa do próximo vilão fica no centro do portal. Ela reúne retrato, nome, elemento, vida, chakra, atributos e técnicas. A placa tem ombreiras chanfradas e cada técnica usa uma aba. Em janelas baixas, a placa rola por dentro quando o kit ocupa mais espaço. No celular, o anel cabe na largura e a placa vem logo abaixo. A ação principal é **Seguir: evento pré-luta** antes do evento e **Lutar** depois dele. **Abandonar run** aparece em vermelho abaixo das ações. Quando o ninja tem pesos de treino, a opção de equipar ou tirar também fica nessa faixa.
 

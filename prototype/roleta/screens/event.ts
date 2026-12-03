@@ -9,7 +9,7 @@ import { icon } from '../../art';
 import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
-import { pilotArena, pilotEventMark, pilotRunBar, getRun, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect } from '../common';
+import { pilotArena, pilotEventMark, pilotLegend, pilotRunBar, getRun, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -24,7 +24,7 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
       <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
       <div id="hud" class="rpilot-hud"></div>
       <h2>${S.roulettes.event}</h2>
-      <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail"></div><div id="cta"></div></div>
+      <div class="rstage-box"><div id="slot"></div></div>${pilotLegend()}<div class="rside"><div id="detail"></div><div id="cta"></div></div>
     </div>`),
   );
   const slot = root.querySelector<HTMLElement>('#slot')!;

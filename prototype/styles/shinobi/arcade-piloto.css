@@ -424,6 +424,32 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .arcade-pilot .rabandon { margin: 0; background: var(--pilot-panel); color: var(--accent-text); }
 .arcade-pilot .rabandon:hover { color: var(--accent-ink); }
 
+/* Legenda do anel: marcas em linha, cada uma abre a própria dica. */
+.arcade-pilot .rpilot-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1) var(--sp-2);
+  width: min(100%, 540px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.arcade-pilot .rpilot-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--pilot-target);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--pilot-edge);
+  background: var(--pilot-panel);
+  color: var(--text);
+  font: 700 var(--fs-sm)/1.15 var(--font-hud);
+  cursor: help;
+}
+.arcade-pilot .rpilot-key-item .ico { width: var(--sp-4); height: var(--sp-4); color: var(--gold-2); }
+.arcade-pilot .rpilot-key-item:is(:hover, :focus-visible, .tip-on) { border-color: var(--gold-2); background: var(--pilot-raised); }
+
 /* A Ficha e as dicas abertas sobre o piloto também usam chumbo. */
 body:has(.arcade-pilot) .sheet-wrap .rod { display: none; }
 body:has(.arcade-pilot) .sheet-wrap .scroll-paper {

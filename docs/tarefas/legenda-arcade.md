@@ -5,6 +5,7 @@ fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "prototype/jorn
 pronto: ["npm run check verde", "legenda visível no mapa e no evento pré-luta, no celular e no desktop", "estações e dado do anel sem dica; a dica abre no item da legenda", "nenhuma dica do Arcade com corpo vazio ou só um rótulo"]
 agente: claude
 superficie: ["run-arcade"]
+aprovado: 2026-12-03
 ---
 
 # Legenda do anel e revisão das dicas do Arcade
@@ -43,3 +44,4 @@ Respostas do usuário: o "cinturão" é o anel de seis estações (mapa e evento
 - Itens da legenda: os quatro ícones de categoria, o dado do evento e a marca de vencida.
 
 ## Achados
+Nenhum fora do escopo. O `check:escopo` avisa que o CSS da legenda é da área do Codex: é o CSS mínimo previsto no plano (acabamento fino pode ir ao Codex depois).

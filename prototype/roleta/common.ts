@@ -375,8 +375,9 @@ export function clanSeal(p: PlayerState): string {
   const id = p.origin.lineageId;
   const tier = id ? lineageOf(id, data).tier : 'common';
   const name = id ? S.lineages[id] ?? id : S.origin.common;
-  const tierName = S.lineageTiers[tier] ?? '';
-  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, tierName)}>${clanSymbol(id)}</span>`;
+  const U = S.roleta.ui;
+  const desc = id ? U.clanTip[tier] ?? U.clanTip.clan! : U.noClanTip;
+  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, desc)}>${clanSymbol(id)}</span>`;
 }
 
 /** Ícone da técnica do jogador: elemento, ou o tipo (taijutsu, ninjutsu, genjutsu). */
@@ -720,18 +721,39 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
     <div class="rpilot-tools">
       ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
       ${roletaRelicBar(p)}
-      <button class="btn rpilot-tool" data-sheet aria-label="${S.ui.bag}"${tip(S.ui.bag, '')}>${icon('bag')}</button>
+      <button class="btn rpilot-tool" data-sheet aria-label="${S.ui.bag}"${tip(S.ui.bag, S.roleta.ui.bagTip)}>${icon('bag')}</button>
       ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
   </section>`;
 }
 
-/** Dado entre duas estações, com o estado do evento no texto da dica. */
+/** Dado entre duas estações. Sem dica: a explicação fica na legenda; o evento da etapa vai para o leitor de tela. */
 export function pilotEventMark(name?: string): string {
   const { eventRow, eventPending } = S.roleta.run;
   const event = name ?? eventPending;
-  return `<span class="rpilot-event-mark${name ? ' done' : ''}"${tip(eventRow, esc(event))}>${icon('dice')}<span class="sr-only">${esc(`${eventRow}: ${event}`)}</span></span>`;
+  return `<span class="rpilot-event-mark${name ? ' done' : ''}">${icon('dice')}<span class="sr-only">${esc(`${eventRow}: ${event}`)}</span></span>`;
+}
+
+/** Ícone de cada categoria nas estações do anel (e na legenda). */
+const PILOT_EMBLEM: Record<string, string> = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' };
+
+/**
+ * Legenda do anel, no mapa e no evento pré-luta: ícone e nome de cada marca. A dica com a explicação abre só aqui;
+ * as estações e o dado do anel não têm dica.
+ */
+export function pilotLegend(): string {
+  const RR = S.roleta.run;
+  const T = RR.legendTips;
+  const cats = [...new Set(rdata.cycle)];
+  const items = [
+    ...cats.map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '' })),
+    { ico: 'dice', name: RR.eventRow, desc: T.event! },
+    { ico: 'check', name: RR.legendDone, desc: T.done! },
+  ];
+  return `<ul class="rpilot-key" aria-label="${RR.legendTitle}">${items
+    .map((it) => `<li class="rpilot-key-item"${tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
+    .join('')}</ul>`;
 }
 
 /** O mapa e a roda pré-luta compartilham o mesmo anel e a mesma arte de categoria. */
@@ -751,10 +773,10 @@ export function pilotArena(run?: RRun): string {
       const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
-      const emblem = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' }[cat];
+      const emblem = PILOT_EMBLEM[cat] ?? 'swords';
       return `<li class="rpilot-stop">
         ${pilotEventMark(entry?.event)}
-        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items)}>
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
           <span class="sr-only">${esc(title)}. ${items}</span>
@@ -770,7 +792,7 @@ export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSl
   const wheel = createWheel(slices, Boolean(pilot));
   if (pilot) {
     const arena = h(pilotArena(pilot.classList.contains('revent') ? getRun() : undefined));
-    // As estações abrem dicas. O clique nelas não cai no atalho de girar a roda.
+    // O clique no anel não cai no atalho de girar a roda.
     arena.addEventListener('click', (event) => event.stopPropagation());
     wheel.el.querySelector('.wheel-wrap')!.prepend(arena);
   }
@@ -867,11 +889,10 @@ export function categoryTip(cat: string): string {
   const RR = S.roleta.run;
   const ids = rdata.categories[cat as keyof typeof rdata.categories] ?? [];
   const known = ids.filter((id) => (ses.profile.villains[id]?.faced ?? 0) > 0);
-  const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
   const faces = ids
     .map((id) => (known.includes(id) ? `<span class="ctip-v">${foePortrait(id, 'sm')}<small>${villainName(id)}</small></span>` : `<span class="ctip-v unknown"><span class="ctip-q">?</span><small>${RR.catUnknown}</small></span>`))
     .join('');
-  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward)} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
+  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.legendTips[cat] ?? ''} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
 }
 
 /** Cenário desenhado da arena, separado das paisagens da barraca. */
