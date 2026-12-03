@@ -1564,3 +1564,75 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   @keyframes rreveal-card { from { opacity: 0; } to { opacity: 1; } }
   .arcade-pilot.rmap .rmap-scene > .rpilot-arena { transition: none; }
 }
+
+/* ===== Centro na área útil (tarefa arcade-medalhao, 3ª rodada) ===== */
+/* A roda não aponta a legenda e a ponta do kunai não cobre o título da roda. */
+.arcade-pilot .wheel-box .wheel-wrap { margin-block-start: calc(var(--sp-2) + .07 * min(100%, var(--pilot-disc))); }
+/* Fundo da tela do evento: o pergaminho do evento pré-luta, um pouco mais visível que os outros motivos. */
+.revent .rpilot-motif { color: color-mix(in srgb, var(--pilot-mark) 9%, transparent); }
+.revent .rpilot-motif > .ico { width: clamp(120px, 22vw, 340px); }
+/* Resumo da origem: só a página das técnicas, sem as abas (a Bolsa chega na run). */
+.rorigin .rpages-tabs, .rorigin .rpage[data-page-panel='2'] { display: none; }
+.rorigin .rpage[data-page-panel='1'][hidden] { display: grid; }
+
+@media (min-width: 1024px) {
+  /* A Ficha é fixa à esquerda e a área útil é o resto: tudo se centra no meio dela. A roda ocupa a faixa do meio da
+     área útil e a legenda, a faixa da direita; a da esquerda fica vazia para o centro não fugir. Uma faixa vazia no pé
+     sobe um pouco o que está no centro. */
+  .arcade-stage.arcade-pilot.rwheel {
+    --pilot-side: clamp(var(--sp-2), 1.4vw, var(--sp-5));
+    grid-template:
+      'ninja title title title' auto
+      'ninja center center center' minmax(0, 1fr)
+      'ninja . . .' clamp(var(--sp-3), 7dvh, 96px)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'ninja title title title' auto
+      'ninja path path path' auto
+      'ninja center center center' minmax(0, 1fr)
+      'ninja cta cta cta' auto
+      'ninja . . .' clamp(var(--sp-3), 5dvh, 72px)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rpilot-notice {
+    grid-template:
+      'ninja . . .' minmax(0, 1fr)
+      'ninja center center center' auto
+      'ninja actions actions actions' auto
+      'ninja . . .' minmax(0, 1.25fr)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  /* A roda fica na faixa do meio; o medalhão do resultado também. */
+  .arcade-stage.arcade-pilot.rwheel > .rstage-box, .arcade-stage.arcade-pilot.rwheel > .rpilot-notice-stage { grid-column: 3; justify-self: stretch; }
+  .arcade-pilot.rwheel .wheel-box .legend { width: calc(100% * .6 / 1.6 - var(--pilot-side)); left: calc(100% + var(--pilot-side)); }
+  .arcade-pilot.rwheel .legend li, .arcade-pilot.rwheel .lineage-wheel .legend button { font-size: clamp(var(--fs-sm), 1.1vw, var(--fs-lg)); }
+  /* Resumo da origem: a Ficha (só as técnicas) no centro da área útil. */
+  .arcade-pilot.rorigin.rolled > .rpilot-hud { grid-column: 2 / -1; }
+
+  /* Mapa: o medalhão no centro da área útil; ao revelar, a ficha do vilão entra logo à direita e o medalhão desliza
+     um pouco para a esquerda (a animação está em map.ts). */
+  .arcade-stage.arcade-pilot.rmap {
+    grid-template:
+      'ninja title' auto
+      'ninja steps' auto
+      'ninja scene' minmax(0, 1fr)
+      'ninja next' auto
+      'ninja .' clamp(var(--sp-2), 4dvh, 56px)
+      / minmax(0, 1fr) minmax(0, 2.8fr);
+  }
+  .arcade-pilot.rmap .rmap-scene {
+    --rfoe-w: clamp(240px, 30%, 420px);
+    grid-area: scene;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-5);
+    min-height: 0;
+    container-type: inline-size;
+  }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { flex: none; place-self: auto; translate: none; transition: none; }
+  .arcade-pilot.rmap-revealed .rmap-scene > .rpilot-arena { width: min(var(--pilot-size), calc(100cqi - var(--rfoe-w) - var(--sp-5))); }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-foe { grid-area: auto; flex: none; width: var(--rfoe-w); max-height: 100%; }
+}

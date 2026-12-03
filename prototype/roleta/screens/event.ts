@@ -32,7 +32,7 @@ export async function eventScreen(): Promise<'fight'> {
   const c = ses.camp!;
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
-      <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
+      <div class="rpilot-motif" aria-hidden="true">${icon('preFight')}</div>
       <div id="hud" class="rpilot-hud"></div>
       <h2>${S.roulettes.event}</h2>
       <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>

@@ -6,3 +6,7 @@
 - Todas as telas do Arcade no PC ficam centradas na área útil, com as mesmas proporções.
 - Na origem, a Ficha só aparece depois de todas as roletas, no centro, como resumo.
 - Depois do evento, o botão Revelar oponente troca o fundo do medalhão pelo vilão e mostra a ficha dele ao lado.
+- No PC, tudo se centra no espaço à direita da Ficha, um pouco acima do meio, e o kunai da roleta não cobre mais o título.
+- A roleta não acende mais a legenda ao passar o mouse; a legenda continua apontando a fatia.
+- O evento pré-luta ganhou um símbolo próprio (pergaminho com selo), no botão, na trilha da etapa e no fundo da tela do evento.
+- No resumo da origem, a Ficha mostra só as técnicas.

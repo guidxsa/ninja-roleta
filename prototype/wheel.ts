@@ -257,19 +257,14 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
       (btn ?? item).setAttribute('data-tip-hold', '');
     }
   });
-  // Fatia e legenda se apontam: passar o mouse, tocar ou focar uma acende a outra, sem linha entre as duas.
+  // A legenda aponta a fatia: passar o mouse ou focar um item acende a fatia dele. A roda não acende a legenda (a
+  // fatia não é escolha; tarefa arcade-medalhao).
   if (pilot) {
     const lit = (index: number | null) => {
       paths.forEach((path, i) => path.classList.toggle('lit', i === index));
       symbols.forEach(({ icon: symbol, index: i }) => symbol.classList.toggle('lit', i === index));
       items.forEach((item, i) => item.classList.toggle('lit', i === index));
     };
-    paths.forEach((path, i) => {
-      if (!(path instanceof SVGPathElement || path instanceof SVGCircleElement)) return;
-      path.addEventListener('pointerenter', () => lit(i));
-      path.addEventListener('pointerleave', () => lit(null));
-      path.addEventListener('pointerdown', () => lit(i));
-    });
     items.forEach((item, i) => {
       const target = item.querySelector('button') ?? item;
       target.addEventListener('pointerenter', () => lit(i));

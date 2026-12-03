@@ -71,9 +71,7 @@ export function enhanceWheel(
       label.textContent = s.label;
       svg.appendChild(label);
     }
-    const title = document.createElementNS(svgNS, 'title');
-    title.textContent = s.label + ' · ' + pct;
-    paths[i]!.appendChild(title);
+    // Sem <title> na fatia: o nome e a chance ficam só na legenda (tarefa arcade-medalhao).
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.origin = id;

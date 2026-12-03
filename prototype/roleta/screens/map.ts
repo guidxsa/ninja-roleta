@@ -5,6 +5,7 @@ import { roletaData as rdata } from '../../../src/data/roleta/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { icon } from '../../art';
 import { show, h, choose } from '../../dom';
+import { prefersStill } from '../../layout';
 import { tip } from '../../tooltip';
 import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, data, villainName } from '../common';
 import { ses } from '../session';
@@ -33,7 +34,7 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
     h(`<div class="screen arcade-stage arcade-pilot rmap${eventDone ? (revealed ? ' rmap-revealed' : ' rmap-sealed') : ''}">
       <div class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
-      <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'dice')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon('swords')} ${RR.stepFight(RR.categories[cat]!)}</span></p>
+      <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'preFight')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon('swords')} ${RR.stepFight(RR.categories[cat]!)}</span></p>
       <div class="rmap-trail" hidden>${stageTrail(run)}</div>
       <div class="rmap-scene">
         ${pilotArena(run, eventDone ? 'foe' : 'stage', eventDone)}
@@ -42,12 +43,12 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
       <div class="rmap-next">
         <div class="rmap-intro">
           <span class="rmap-cap"${categoryTip(cat)}>${icon(cat === 'boss' ? 'intent' : 'swords')}${RR.categories[cat]}</span>
-          ${eventDone ? '' : `<p class="rmap-before">${icon('dice')} ${RR.beforeEvent}</p>`}
+          ${eventDone ? '' : `<p class="rmap-before">${icon('preFight')} ${RR.beforeEvent}</p>`}
           <p>${icon(cat === 'boss' ? 'bag' : 'sparkle')} ${cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</p>
         </div>
         <div class="sticky-cta">${
           !eventDone
-            ? `<button class="btn primary big" data-choice="event">${icon('dice')} ${RR.toEvent}</button>`
+            ? `<button class="btn primary big" data-choice="event">${icon('preFight')} ${RR.toEvent}</button>`
             : revealed
               ? fightBtn
               : `<button class="btn primary big" data-choice="reveal">${icon('intent')} ${RR.revealFoe}</button>`
@@ -65,7 +66,18 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
     // Revelar: o fundo do medalhão passa da arte da categoria ao retrato do vilão, e a ficha dele entra ao lado.
     if (pick === 'reveal') {
       revealed = true;
+      // O medalhão desliza do centro para a esquerda (FLIP): mede antes e depois da ficha entrar e anima a diferença.
+      const arena = root.querySelector<HTMLElement>('.rmap-scene > .rpilot-arena');
+      const before = arena?.getBoundingClientRect();
       root.classList.replace('rmap-sealed', 'rmap-revealed');
+      const after = arena?.getBoundingClientRect();
+      if (arena && before && after && after.width > 0 && !prefersStill()) {
+        const dx = before.left + before.width / 2 - (after.left + after.width / 2);
+        arena.animate([{ transform: `translateX(${dx}px) scale(${before.width / after.width})` }, { transform: 'none' }], {
+          duration: 420,
+          easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+        });
+      }
       root.querySelector('.sticky-cta')!.innerHTML = fightBtn;
       root.querySelector<HTMLElement>('[data-choice="fight"]')?.focus({ preventScroll: true });
       continue;
