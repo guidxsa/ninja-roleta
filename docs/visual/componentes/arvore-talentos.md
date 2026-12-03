@@ -2,6 +2,8 @@
 
 Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e da Campanha. As regras dos talentos estão em [talentos.md](../../jornada/talentos.md).
 
+> **A converter neste lote.** A [Base](../../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, a carta pintada da árvore é objeto e fica em papel; o painel do talento e as abas viram chumbo na tarefa dos componentes. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |

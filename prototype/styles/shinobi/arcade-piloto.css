@@ -1,26 +1,29 @@
-/* Origem, evento pré-luta e mapa: piloto do Arcade em chumbo, ouro e laca. */
+/* Origem, evento, mapa e avisos do Arcade em chumbo, ouro e laca. Os tons e recortes vêm dos tokens comuns
+   do chumbo em shinobi/base.css; os --pilot-* só dão o nome local. */
 body:has(.arcade-pilot) {
-  --pilot-ground: var(--sh-sumi-9);
-  --pilot-panel: var(--sh-sumi-7);
-  --pilot-raised: var(--sh-sumi-6);
-  --pilot-edge: var(--sh-ouro-7);
+  --pilot-ground: var(--chumbo-fundo);
+  --pilot-panel: var(--chumbo-painel);
+  --pilot-raised: var(--chumbo-placa);
+  --pilot-edge: var(--filete);
   --pilot-gutter: clamp(var(--sp-3), 2vw, var(--sp-6));
   --pilot-target: max(44px, var(--tap));
   --pilot-grip: 20px;
+  --pilot-pill: calc(999 * var(--ui-unit));
 }
 body:has(main > .arcade-pilot) { height: auto; background: var(--pilot-ground); }
+body main#screen:has(> .arcade-pilot) { max-width: var(--shell-max); padding: 0; }
 body:has(.arcade-pilot) :is(.dots, #sheet-btn) { display: none; }
 body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: var(--pilot-ground); }
 .arcade-stage.arcade-pilot {
-  --pilot-size: min(calc(100vw - 2 * var(--pilot-gutter)), 480px);
-  --pilot-disc: calc(.66 * var(--pilot-size));
+  --pilot-size: min(calc(100vw - 2 * var(--pilot-gutter)), 560px);
+  --pilot-disc: calc(.59 * var(--pilot-size));
   --pilot-mark: var(--accent-text);
   /* Acentos reservados para o baú e o carimbo de nível durante o rollout. */
   --pilot-reward-mark: var(--gold-2);
   --pilot-level-mark: var(--accent-text);
-  --pilot-cut: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  --pilot-cut-plate: polygon(var(--sp-4) 0, calc(100% - var(--sp-4)) 0, 100% var(--sp-4), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--sp-4));
-  --pilot-cut-tab: polygon(0 0, calc(100% - var(--sp-5)) 0, 100% var(--sp-3), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  --pilot-cut: var(--recorte-chanfro);
+  --pilot-cut-plate: var(--recorte-placa);
+  --pilot-cut-tab: var(--recorte-aba);
   display: grid;
   flex: 1 0 auto;
   grid-template: none;
@@ -57,17 +60,16 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   inset: 0;
   display: grid;
   align-items: start;
-  justify-items: center;
-  padding-block-start: clamp(var(--sp-6), 12vh, 120px);
+  justify-items: end;
+  padding: var(--sp-6);
   overflow: hidden;
   pointer-events: none;
-  color: color-mix(in srgb, var(--pilot-mark) 12%, transparent);
+  color: color-mix(in srgb, var(--pilot-mark) 5%, transparent);
 }
-.rpilot-motif > .ico { width: min(85%, 640px); height: auto; rotate: -18deg; }
-.rorigin.arcade-pilot { --pilot-mark: var(--gold-2); --pilot-disc: calc(.86 * var(--pilot-size)); }
-.rorigin .rpilot-motif { display: flex; justify-content: space-around; align-items: start; }
-.rorigin .rpilot-motif > .ico { width: clamp(72px, 20vw, 250px); rotate: 14deg; }
-.rorigin .rpilot-motif .kanji { font-size: clamp(110px, 30vw, 390px); }
+.rpilot-motif > .ico { width: clamp(72px, 14vw, 220px); height: auto; rotate: -12deg; }
+.rorigin.arcade-pilot { --pilot-mark: var(--gold-2); --pilot-disc: calc(.92 * var(--pilot-size)); }
+.rorigin .rpilot-motif { display: flex; justify-content: space-between; align-items: start; }
+.rorigin .rpilot-motif .kanji { font-size: clamp(72px, 14vw, 220px); }
 .rpilot-path { min-width: 0; }
 
 /* A barra ocupa uma faixa própria, logo abaixo da alça da casca. */
@@ -82,6 +84,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   background: var(--pilot-ground);
   border-block-end: 1px solid var(--pilot-edge);
 }
+.arcade-pilot .rpilot-hud[hidden] { display: none; }
 .rpilot-bar {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -105,29 +108,36 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   font: 700 var(--fs-xl)/1.1 var(--font-hud);
 }
 .rpilot-id > span { color: var(--gold-2); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
-.rpilot-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
-.rpilot-meters .bar {
-  display: grid;
-  grid-template-rows: auto var(--sp-1);
+.rpilot-meters { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
+.rpilot-meter {
+  --meter-ink: var(--hp);
+  display: flex;
+  align-items: center;
   gap: var(--sp-1);
-  height: auto;
-  background: none;
-  border: 0;
-  clip-path: none;
-  isolation: isolate;
-}
-.rpilot-meters .bar::after { inset: auto 0 0; z-index: -1; height: var(--sp-1); background: var(--pilot-raised); }
-.rpilot-meters .bar .bar-trail { display: none; }
-.rpilot-meters .bar .fill { grid-area: 2 / 1; }
-.rpilot-meters .bar span {
-  grid-area: 1 / 1;
-  position: static;
-  padding: 0;
+  min-height: var(--pilot-target);
   color: var(--text);
-  font-size: var(--fs-sm);
-  line-height: 1.15;
-  text-shadow: none;
+  font: 600 var(--fs-sm)/1.15 var(--font-hud);
 }
+.rpilot-meter-ck { --meter-ink: var(--ck-2); }
+.rpilot-meter i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--sp-6);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(var(--meter-ink) var(--meter-fill), var(--pilot-raised) 0);
+  color: var(--meter-ink);
+}
+.rpilot-meter i .ico {
+  width: calc(var(--sp-6) - 4px);
+  height: auto;
+  padding: var(--sp-1);
+  border-radius: 50%;
+  background: var(--pilot-ground);
+}
+.rpilot-meter span { font-variant-numeric: tabular-nums; }
+.rpilot-meter b { display: block; }
 .arcade-pilot .rpilot-bar .rsheet-open { display: inline-flex; align-items: center; gap: var(--sp-1); }
 .rpilot-tool {
   display: grid;
@@ -142,7 +152,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 }
 .rpilot-tool svg { width: var(--sp-5); height: var(--sp-5); }
 
-/* Estações e eventos seguem o sentido horário. As áreas de foco têm 44 px mesmo com selos menores. */
+/* As estações seguem o sentido horário. A marca do evento pertence à estação. */
 .rpilot-arena { position: relative; width: var(--pilot-size); max-width: 100%; aspect-ratio: 1; isolation: isolate; }
 .rpilot-arena::before, .rpilot-arena::after {
   content: '';
@@ -153,7 +163,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   pointer-events: none;
 }
 .rpilot-arena::after { inset: 10%; border-style: dashed; opacity: .86; }
-.rpilot-portal { position: absolute; inset: 13%; pointer-events: none; }
+.rpilot-portal { position: absolute; inset: 11%; pointer-events: none; }
 .rpilot-portal::before, .rpilot-portal::after {
   content: '';
   position: absolute;
@@ -167,8 +177,22 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   inset: 0;
   /* A máscara recorta a mídia no círculo do portal. A forma das placas fica nas pseudocamadas. */
   mask-image: radial-gradient(circle closest-side, var(--ink) 99%, transparent 100%);
-  opacity: .82;
 }
+/* Na hora do confronto, o retrato do vilão preenche o círculo, enquadrado no rosto. */
+/* Na hora do confronto, o símbolo de perigo da categoria preenche o círculo. */
+.rpilot-portal-danger img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.rpilot-arena.is-foe::before { border-color: var(--accent-text); }
+/* Um ponto por evento pré-luta, entre as lutas (antes da luta de mesmo número). */
+.rpilot-events { list-style: none; margin: 0; padding: 0; }
+.rpilot-event { position: absolute; z-index: 1; left: var(--x); top: var(--y); width: var(--sp-3); height: var(--sp-3); translate: -50% -50%; border-radius: 50%; background: var(--pilot-ground); border: 2px solid var(--pilot-edge); }
+.rpilot-event:nth-child(1) { --x: 50%; --y: 7%; }
+.rpilot-event:nth-child(2) { --x: 87.2%; --y: 28.5%; }
+.rpilot-event:nth-child(3) { --x: 87.2%; --y: 71.5%; }
+.rpilot-event:nth-child(4) { --x: 50%; --y: 93%; }
+.rpilot-event:nth-child(5) { --x: 12.8%; --y: 71.5%; }
+.rpilot-event:nth-child(6) { --x: 12.8%; --y: 28.5%; }
+.rpilot-event.done { background: var(--gold-2); border-color: var(--gold-2); }
+.rpilot-event.current { width: var(--sp-4); height: var(--sp-4); background: var(--accent-text); border-color: var(--text); }
 .rpilot-portal-art.jscene { background: none; border: 0; }
 .rpilot-portal-art.jscene::before { background-position: center; background-size: cover; }
 .rpilot-portal-art :is(.scene-media, img, video) { display: block; width: 100%; height: 100%; }
@@ -176,13 +200,13 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 .rpilot-origin-arena::before { inset: 2%; border-style: dashed; }
 .rpilot-origin-arena::after { inset: 5%; }
 .rpilot-orbit { list-style: none; margin: 0; padding: 0; }
-.rpilot-stop:nth-child(1) { --x: 50%; --y: 8%; --event-x: 29%; --event-y: 13.6%; }
-.rpilot-stop:nth-child(2) { --x: 86.4%; --y: 29%; --event-x: 71%; --event-y: 13.6%; }
-.rpilot-stop:nth-child(3) { --x: 86.4%; --y: 71%; --event-x: 92%; --event-y: 50%; }
-.rpilot-stop:nth-child(4) { --x: 50%; --y: 92%; --event-x: 71%; --event-y: 86.4%; }
-.rpilot-stop:nth-child(5) { --x: 13.6%; --y: 71%; --event-x: 29%; --event-y: 86.4%; }
-.rpilot-stop:nth-child(6) { --x: 13.6%; --y: 29%; --event-x: 8%; --event-y: 50%; }
-.rpilot-station, .rpilot-event-mark {
+.rpilot-stop:nth-child(1) { --x: 71.5%; --y: 12.8%; }
+.rpilot-stop:nth-child(2) { --x: 93%; --y: 50%; }
+.rpilot-stop:nth-child(3) { --x: 71.5%; --y: 87.2%; }
+.rpilot-stop:nth-child(4) { --x: 28.5%; --y: 87.2%; }
+.rpilot-stop:nth-child(5) { --x: 7%; --y: 50%; }
+.rpilot-stop:nth-child(6) { --x: 28.5%; --y: 12.8%; }
+.rpilot-station {
   position: absolute;
   z-index: 1;
   display: grid;
@@ -232,18 +256,42 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 }
 .rpilot-station.done .rpilot-station-n { background: var(--gold-2); color: var(--pilot-ground); }
 .rpilot-station-n .ico { width: var(--sp-3); height: var(--sp-3); }
-.rpilot-event-mark { left: var(--event-x); top: var(--event-y); color: var(--muted); }
+.rpilot-event-mark {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: var(--sp-4);
+  height: var(--sp-4);
+  color: var(--text);
+  background: var(--station-fill);
+  border: 1px solid var(--station-line);
+}
 .rpilot-event-mark.done { color: var(--gold-2); }
-.rpilot-event-mark > .ico { width: var(--sp-4); height: var(--sp-4); background: var(--pilot-ground); }
+.rpilot-event-mark > .ico { width: var(--sp-3); height: var(--sp-3); }
+.rpilot-station-label {
+  position: absolute;
+  top: calc(100% - var(--sp-1));
+  padding: var(--sp-1);
+  background: var(--pilot-ground);
+  color: var(--muted);
+  font: 700 var(--fs-xs)/1 var(--font-hud);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.rpilot-stop:is(:first-child, :last-child) .rpilot-station-label { top: auto; bottom: calc(100% - var(--sp-1)); }
+.rpilot-station.done .rpilot-station-label { color: var(--gold-2); }
+.rpilot-station.current .rpilot-station-label { color: var(--accent-text); }
 
 /* A largura do disco é independente da legenda, mesmo quando a legenda ocupa a coluna da direita. */
 .arcade-pilot > .rstage-box {
   display: block;
   grid-area: auto;
-  width: min(100%, calc(1080 * var(--ui-unit)));
+  width: 100%;
   padding: 0;
   overflow: visible;
 }
+.arcade-pilot > .rstage-box:has(#slot:empty) { display: none; }
 .arcade-pilot .rstage-box > #slot, .rorigin.arcade-pilot #slot.done { display: block; width: 100%; }
 .arcade-pilot .wheel-box:has(.wheel-block) { display: block; }
 .arcade-pilot .wheel-box h3 {
@@ -270,12 +318,13 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   width: var(--pilot-disc);
   margin: calc((var(--pilot-size) - var(--pilot-disc)) / 2) 0;
 }
-.rpilot-duel { display: grid; align-items: center; justify-items: center; gap: var(--gap); }
-.rpilot-duel > .wheel-box { width: min(100%, 360px); }
+.rpilot-choice { width: min(100%, calc(520 * var(--ui-unit))); margin-inline: auto; }
+.arcade-pilot .rpilot-duel > .wheel-box { padding: 0; border: 0; background: none; box-shadow: none; }
+.rpilot-duel > .wheel-box::before, .rpilot-duel > .wheel-box::after { content: none; }
 .rpilot-duel .hands { margin: 0; }
 .arcade-pilot .wheel-wrap .rpilot-arena {
   position: absolute;
-  z-index: -1;
+  isolation: auto;
   left: 50%;
   top: 50%;
   width: var(--pilot-size);
@@ -283,37 +332,51 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   translate: -50% -50%;
   pointer-events: none;
 }
-.arcade-pilot .wheel-wrap .rpilot-station, .arcade-pilot .wheel-wrap .rpilot-event-mark { z-index: 2; }
+.arcade-pilot .wheel-wrap .rpilot-station { z-index: 2; }
 .arcade-pilot .wheel-wrap::before { background: var(--pilot-ground); box-shadow: 0 var(--sp-1) 0 var(--pilot-ground); }
-.rpilot-disc-clip { overflow: clip; aspect-ratio: 1; }
+.rpilot-disc-clip { position: relative; z-index: 1; overflow: clip; aspect-ratio: 1; }
+.arcade-pilot .wheel-pointer { z-index: 2; }
 .arcade-pilot .wheel .rim { fill: var(--pilot-raised); stroke: var(--pilot-ground); }
 .arcade-pilot .wheel :is(.rim-lining, .hub, .hub-seat) { fill: var(--pilot-ground); }
 .arcade-pilot .wheel .slice.dim { opacity: 1; fill: var(--slice-muted); }
 .arcade-pilot .wheel-block.settled .slice:not(.dim), .arcade-pilot .wheel-block.settled .rim-inlay { stroke: var(--pilot-reward-mark); stroke-width: 2.5; }
-.arcade-pilot .lineage-wheel.is-reading .slice:not(.read) { opacity: .52; }
+/* Fatia e legenda se acendem juntas, sem linha entre as duas. */
+.arcade-pilot .slice.lit { stroke: var(--gold-2); stroke-width: 3; }
+/* Com a dica aberta, a fatia mantém só o filete dourado no próprio contorno: o contorno padrão de dica (outline) virava um retângulo em volta do desenho. */
+.arcade-pilot .wheel .slice.tip-on { outline: none; stroke: var(--gold-2); stroke-width: 3; }
+.arcade-pilot .legend li.lit { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 10%, var(--pilot-panel)); }
 .arcade-pilot .lineage-wheel.is-reading .slice.read { stroke: var(--gold-2); stroke-width: 3; }
-@container wheel (width >= 300px) {
-  .arcade-pilot .wheel-block:not(.lineage-wheel) .slice-label.dim { display: revert; fill: var(--slice-muted-ink); }
-}
-
 .arcade-pilot .wheel-box .legend {
   grid-area: auto;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: min(100%, 480px);
+  width: min(100%, 560px);
   margin: 0;
   padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--pilot-edge);
-  background: var(--pilot-panel);
+  border: 0;
+  background: none;
   color: var(--text);
   box-shadow: none;
 }
 .arcade-pilot .legend li { gap: var(--sp-1); padding-inline: var(--sp-1); min-width: 0; }
+.arcade-pilot .legend li[data-tip] { cursor: help; }
+.arcade-pilot .legend li.zero { opacity: 1; }
+.arcade-pilot .legend i.has-ico, .rpilot-winner i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--sp-5);
+  height: var(--sp-5);
+  border-inline-start: var(--sp-1) solid var(--c);
+  background: color-mix(in srgb, var(--c) 22%, var(--pilot-ground));
+  color: var(--text);
+}
+.arcade-pilot .legend i.has-ico svg, .rpilot-winner i svg { width: var(--sp-4); height: var(--sp-4); }
 .arcade-pilot .legend li.zero, .arcade-pilot .legend li b, .arcade-pilot .lineage-wheel .legend strong { color: var(--muted); }
 .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
 .arcade-pilot .legend li.win :is(b, strong) { color: var(--gold-2); }
 .arcade-pilot .lineage-wheel .legend li { padding: 0; }
 .arcade-pilot .lineage-wheel .legend button {
-  grid-template-columns: var(--sp-5) minmax(0, 1fr) auto;
+  grid-template-columns: var(--sp-5) minmax(0, 1fr);
   gap: var(--sp-1);
   color: var(--text);
   font-size: var(--fs-sm);
@@ -324,7 +387,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 }
 .arcade-pilot .lineage-wheel .legend button[aria-pressed='true'] .origin-seal { color: var(--gold-2); }
 .arcade-pilot .wheel-box > button.spin { grid-area: auto; width: min(100%, 260px); margin-block: var(--sp-2) 0; }
-.arcade-pilot .wheel-box > button.spin.spent { display: none; }
+.arcade-pilot .wheel-box > button.spin.spent { visibility: hidden; }
 
 /* Placas: resultado de canto cortado, adversário com ombreiras, técnica com aba e relíquia em losango. */
 .arcade-pilot .rpilot-card, .arcade-pilot .rmap-foe .villain-card,
@@ -360,21 +423,39 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 }
 .arcade-pilot :is(.rpilot-card, .wheel-box:not(:has(.wheel-block))) { padding: var(--sp-3) var(--sp-4); }
 .arcade-pilot #slot > .rpilot-card { width: min(100%, 540px); margin: var(--sp-2) auto 0; }
+.arcade-pilot #slot > .rpilot-card.rpilot-choice { width: min(100%, calc(520 * var(--ui-unit))); }
 .arcade-pilot .rmap-foe .kit-chip .ico { flex: none; background: transparent; color: var(--gold-2); }
 .arcade-pilot .kit-chip > span { overflow: visible; white-space: normal; text-overflow: clip; overflow-wrap: anywhere; }
 .arcade-pilot .kit-chip { min-height: var(--sp-6); padding-inline: var(--sp-2); }
 .arcade-pilot .rside {
   display: grid;
   grid-area: auto;
-  width: min(100%, 540px);
+  width: min(100%, calc(560 * var(--ui-unit)));
   max-height: none;
   min-height: 0;
   gap: var(--sp-2);
   padding: 0;
   overflow: visible;
 }
-.arcade-pilot.revent #detail .result-card { padding: var(--sp-3) var(--sp-4); }
+.arcade-pilot.revent:has(.wheel-block) > .rside,
+.arcade-pilot.revent:has(#slot > *) > .rside #detail,
+.arcade-pilot.revent > .rside:has(#detail:empty, #detail[hidden]):has(#cta:empty) { display: none; }
+.arcade-pilot .rpilot-outcome { display: grid; gap: var(--sp-3); }
+.arcade-pilot.revent #detail .result-card { padding: var(--sp-4) var(--sp-5); }
+.rpilot-winners { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.rpilot-winner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--pilot-raised);
+  color: var(--text);
+  font: 700 var(--fs-md)/1.2 var(--font-hud);
+  overflow-wrap: anywhere;
+}
 .arcade-pilot.revent #detail :is(.result-card, .effect) { color: var(--text); }
+.arcade-pilot.revent #detail .effect { animation: none; }
 .arcade-pilot.revent #detail .compare .was { color: var(--muted); }
 .arcade-pilot.revent #detail .compare .now { color: var(--gold-2); }
 .arcade-pilot.rorigin #origin-chips {
@@ -392,6 +473,7 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 
 /* Mapa: anel no centro e carta do próximo vilão abaixo quando a largura é curta. */
 .arcade-pilot .rmap-scene { display: grid; justify-items: center; width: 100%; order: 0; }
+.rmap-preview { display: none; }
 .arcade-pilot .rmap-foe { width: min(100%, 410px); justify-items: center; gap: 0; }
 .arcade-pilot .rmap-cap {
   justify-self: center;
@@ -421,34 +503,110 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
   overflow: visible;
 }
 .arcade-pilot .rmap-quit { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
-.arcade-pilot .rabandon { margin: 0; background: var(--pilot-panel); color: var(--accent-text); }
-.arcade-pilot .rabandon:hover { color: var(--accent-ink); }
+.arcade-pilot .rabandon { margin: 0; min-height: var(--pilot-target); border-color: transparent; background: none; color: var(--muted); }
+.arcade-pilot .rabandon:hover { color: var(--accent-text); }
 
-/* Legenda do anel: marcas em linha, cada uma abre a própria dica. */
-.arcade-pilot .rpilot-key {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--sp-1) var(--sp-2);
-  width: min(100%, 540px);
+/* O aviso ocupa o centro entre a barra da run e a ação. No ciclo novo, entra dentro do anel. */
+.arcade-pilot.rpilot-notice { grid-template-rows: auto minmax(min-content, 1fr) auto; }
+.rpilot-notice-stage {
+  display: grid;
+  width: 100%;
+  grid-template: 'notice' auto / minmax(0, 1fr);
+  place-items: center;
+  align-self: stretch;
+  padding-block: var(--sp-3);
+}
+.rpilot-notice-stage > * { grid-area: notice; }
+.rpilot-notice-core {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  width: min(100%, calc(660 * var(--ui-unit)));
+  min-width: 0;
+  gap: var(--sp-2);
+}
+.rpilot-notice-stage:has(.rpilot-arena) .rpilot-notice-core {
+  width: calc(.57 * var(--pilot-size));
+}
+.rpilot-notice-stage .rpilot-portal { opacity: .4; }
+.rpilot-notice-stage .rpilot-portal::before { background: var(--pilot-ground); }
+.rpilot-notice-core h2 {
+  margin: 0;
+  font-size: clamp(var(--fs-3xl), 4vw, var(--fs-6xl));
+  text-shadow: none;
+}
+.rpilot-notice-core .stage-stamp { display: grid; min-height: 0; padding: 0; margin: 0 0 var(--sp-2); }
+.rpilot-stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  width: clamp(66px, 13dvh, calc(126 * var(--ui-unit)));
+  aspect-ratio: 1;
+  color: var(--pilot-level-mark);
+  font-size: clamp(var(--fs-6xl), 8dvh, calc(84 * var(--ui-unit)));
+}
+.rpilot-stamp::before, .rpilot-stamp::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--pilot-cut-plate);
+}
+.rpilot-stamp::before { inset: 0; background: var(--pilot-level-mark); }
+.rpilot-stamp::after { inset: 2px; background: var(--grain), var(--primary-deep); }
+.rpilot-notice-label { color: var(--gold-2); font: 700 var(--fs-xl)/1.2 var(--font-hud); }
+.rpilot-notice-core :is(#slot, #results):empty, .rpilot-notice-actions:empty { display: none; }
+.rpilot-notice-core .rstage-box:has(#slot:empty) { display: none; }
+.rpilot-notice-core .rstage-box { width: 100%; padding: 0; }
+.rpilot-notice-core #results { width: min(100%, calc(440 * var(--ui-unit))); }
+.rpilot-notice-core .effect {
+  display: grid;
+  gap: var(--sp-1);
   margin: 0;
   padding: 0;
-  list-style: none;
+  background: none;
+  border: 0;
+  color: var(--text);
 }
-.arcade-pilot .rpilot-key-item {
-  display: inline-flex;
+.rpilot-notice-line {
+  display: flex;
   align-items: center;
-  gap: var(--sp-1);
-  min-height: var(--pilot-target);
-  padding: 0 var(--sp-2);
-  border: 1px solid var(--pilot-edge);
+  gap: var(--sp-2);
+  margin: 0;
+  padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 1px solid var(--gold-2);
   background: var(--pilot-panel);
   color: var(--text);
-  font: 700 var(--fs-sm)/1.15 var(--font-hud);
+  font: 600 var(--fs-md)/1.3 var(--font-body);
+}
+.rpilot-notice-line > .ico, .rpilot-upgrade-detail > .ico { flex: none; color: var(--gold-2); }
+.rpilot-notice-line b { margin-inline-start: var(--sp-1); color: var(--gold-2); font-family: var(--font-hud); }
+.rpilot-notice-core .compare { justify-content: center; }
+.rpilot-notice-core .compare .now { color: var(--gold-2); }
+.rpilot-awakening h3 { color: var(--gold-2); }
+.rpilot-upgrades { display: grid; gap: var(--sp-2); text-align: center; }
+.rpilot-upgrades > p { margin: 0; }
+.rpilot-upgrades .act-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 172px), 1fr)); margin: 0; }
+.rpilot-upgrades .rpilot-upgrade {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  text-align: start;
+  color: var(--text);
+}
+.rpilot-upgrade:has(:hover, :focus-visible) { --card-fill: var(--pilot-raised); }
+.rpilot-upgrade-detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-2);
+  min-height: var(--pilot-target);
   cursor: help;
 }
-.arcade-pilot .rpilot-key-item .ico { width: var(--sp-4); height: var(--sp-4); color: var(--gold-2); }
-.arcade-pilot .rpilot-key-item:is(:hover, :focus-visible, .tip-on) { border-color: var(--gold-2); background: var(--pilot-raised); }
+.rpilot-upgrade-detail span { grid-column: 2; display: flex; align-items: center; gap: var(--sp-1); color: var(--gold-2); }
+.rpilot-upgrade .btn { justify-content: center; }
+.rpilot-notice-actions { width: min(100%, calc(440 * var(--ui-unit))); }
+.rpilot-notice-actions .sticky-cta { position: static; display: flex; gap: var(--sp-2); }
 
 /* A Ficha e as dicas abertas sobre o piloto também usam chumbo. */
 body:has(.arcade-pilot) .sheet-wrap .rod { display: none; }
@@ -488,76 +646,1073 @@ body:has(.arcade-pilot) #tip-box {
 }
 body:has(.arcade-pilot) #tip-box::after { background: var(--pilot-panel); }
 body:has(.arcade-pilot) #tip-box :is(.tip-title, .ctip-v small) { color: var(--gold-2); }
+body:has(.arcade-pilot) #tip-box.tip-branch {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  pointer-events: auto;
+  animation: none;
+}
+body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
+.tip-branch .tip-content {
+  position: relative;
+  overflow: auto;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1px solid var(--gold-2);
+  border-inline-start-width: var(--sp-1);
+  background: var(--pilot-panel);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.tip-branch .tip-content i { color: var(--muted); }
+.tip-branch-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  stroke: var(--gold-2);
+  stroke-width: 2;
+  fill: none;
+}
 
-@media (max-width: 899px), (max-height: 559px) {
-  .arcade-pilot .wheel-box > button.spin:not(.spent) {
-    position: fixed;
-    z-index: 3;
-    inset: auto var(--pilot-gutter) calc(var(--sp-2) + var(--pilot-nav-offset, 0px) + env(safe-area-inset-bottom, 0px));
-    width: min(420px, calc(100% - 2 * var(--pilot-gutter)));
-    margin: 0 auto;
-  }
-  .arcade-pilot:has(button.spin:not(.spent)) { padding-block-end: calc(var(--pilot-target) + var(--sp-5)); }
-  .arcade-pilot .rside { position: static; }
-  .arcade-pilot .sticky-cta { position: static; display: flex; gap: var(--sp-2); }
-  .arcade-pilot .actions-row .btn { flex: 1 1 0; }
+/* O resultado e cada próxima roda ocupam o mesmo eixo. */
+.rpilot-cycle, .rpilot-loadout, .rpilot-origin-face, .rpilot-clan { display: none; }
+.arcade-pilot:not(.rmap) > .rpilot-foe { display: none; }
+.arcade-pilot .wheel-box > button.spin { display: grid; place-items: center; margin-inline: auto; }
+.rwheel .rpilot-reveal {
+  display: grid;
+  width: min(100%, 420px);
+  min-height: clamp(160px, 34dvh, 290px);
+  margin-inline: auto;
+  align-content: center;
+  justify-items: center;
+  gap: var(--sp-3);
+  text-align: center;
+  color: var(--text);
 }
+.rwheel.arcade-pilot .rpilot-reveal {
+  border: 0;
+  box-shadow: none;
+  background: radial-gradient(circle closest-side, var(--pilot-panel), transparent);
+}
+.rwheel.arcade-pilot .rpilot-reveal::before { content: none; }
+.rpilot-reveal p { max-width: 34ch; margin: 0; }
+.rpilot-reveal .rpilot-winner {
+  flex-direction: column;
+  background: none;
+  gap: var(--sp-3);
+  font-size: var(--fs-2xl);
+}
+.rpilot-reveal .rpilot-winner i, .rpilot-clan-seal {
+  width: clamp(64px, 12dvh, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid var(--gold-2);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 var(--sp-1) var(--pilot-ground);
+}
+.rpilot-reveal .rpilot-winner svg, .rpilot-clan-seal svg { width: 46%; height: 46%; }
+.arcade-pilot .rmap-intro { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; }
+.rmap-intro p { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--muted); }
+.rmap-intro p .ico { color: var(--gold-2); }
+.arcade-pilot .sticky-cta { position: static; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.arcade-pilot .rside:has(#after:empty):has(#origin-chips:empty) { display: none; }
+.arcade-pilot :is(.legend, .rpilot-station, .rpilot-kit, .rpilot-meter, .rpilot-clan) [data-tip] { cursor: help; }
+
 @media (max-width: 1023px) {
-  /* A origem compartilha a navegação inferior das entradas de modo. */
-  .rorigin.arcade-pilot { --pilot-nav-offset: 56px; }
-}
-@media (min-width: 600px) {
-  .rpilot-bar { grid-template-columns: auto minmax(0, .75fr) minmax(132px, 1.15fr) minmax(0, 1fr) auto; }
-  .rpilot-id { display: grid; gap: var(--sp-1); }
-  .rpilot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-  .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; }
+  body:has(main > .arcade-pilot) { height: auto; }
+  .arcade-pilot .rpilot-hud { position: relative; top: auto; }
+  .arcade-pilot .rpilot-origin-unfold { display: none; }
+  .rpilot-bar { gap: var(--sp-1) var(--sp-2); }
+  .rpilot-avatar .portrait, .rmap-preview .portrait, .rpilot-station-face .portrait { border-radius: 50%; }
+  .rpilot-tools { grid-area: 2 / 2 / 3 / -1; }
+  .rpilot-tools:not(:empty), .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
   .rpilot-tools .jrslot { width: var(--pilot-target); height: var(--pilot-target); }
-}
-@media (min-width: 900px) and (min-height: 560px) {
-  .arcade-stage.arcade-pilot { --pilot-size: clamp(350px, min(59dvh, 43vw), calc(566 * var(--ui-unit))); }
-  .arcade-stage.arcade-pilot.rmap { --pilot-size: clamp(400px, 64dvh, calc(600 * var(--ui-unit))); }
-  .arcade-pilot .wheel-box .wheel-block, .rpilot-duel {
-    grid-template-columns: minmax(0, 1fr) var(--pilot-size) minmax(0, 1fr);
-    column-gap: var(--gap);
+  .arcade-pilot :is(.btn, .rpilot-station-n, .rpilot-event-mark, .rpilot-winner, .rmap-cap, .rpilot-notice-line),
+  .arcade-pilot .legend :is(li, button, i.has-ico),
+  .arcade-pilot :is(.rpilot-winner i, .rpilot-tool, .rpilot-station, .rpilot-stamp)::before,
+  .arcade-pilot :is(.rpilot-tool, .rpilot-station, .rpilot-stamp)::after {
+    border-radius: var(--pilot-pill);
   }
-  .arcade-pilot .wheel-box .wheel-wrap, .rpilot-duel > .rpilot-arena { grid-column: 2; grid-row: 1; }
-  .arcade-pilot .wheel-box .legend, .rpilot-duel > .wheel-box { grid-column: 3; grid-row: 1; }
-  .arcade-pilot .wheel-box .legend { grid-template-columns: minmax(0, 1fr); }
-  .arcade-pilot .lineage-wheel .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .arcade-pilot .lineage-wheel .legend button { grid-template-columns: var(--sp-4) minmax(0, 1fr) auto; }
-  .arcade-pilot .lineage-wheel .legend button svg { width: var(--sp-4); height: var(--sp-4); }
+  .arcade-pilot .btn.primary { clip-path: none; }
+  .rpilot-tools > .rpilot-tool:not(button) { border-radius: 50%; }
+  .rpilot-avatar .avatar-lg .clan-seal { inset: auto 0 -2px auto; width: var(--sp-4); height: var(--sp-4); border-radius: 50%; transform: none; }
+  .rpilot-avatar .avatar-lg .clan-seal .ico { width: var(--sp-3); height: var(--sp-3); transform: none; }
+  .rwheel.arcade-pilot .rpilot-reveal { min-height: min(var(--pilot-size), 390px); }
+  .arcade-pilot.revent > .rside:has(#cta:not(:empty)), .arcade-pilot.rorigin.rolled > .rside {
+    min-height: min(var(--pilot-size), 390px);
+    align-content: center;
+  }
+  .arcade-pilot .btn :where(.ico) { flex-shrink: 0; }
+  .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::before,
+  .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::after { clip-path: none; border-radius: var(--pilot-pill); }
+  .arcade-pilot .rpilot-station-label { border-radius: var(--pilot-pill); }
+  .arcade-pilot .legend li { background: var(--pilot-panel); border: 1px solid var(--pilot-edge); padding: 0; }
+  .arcade-pilot .legend li:not(:has(button)), .arcade-pilot .legend button { min-height: var(--pilot-target); padding: var(--sp-1) var(--sp-2); }
+  .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
+  .arcade-pilot :is(.legend i.has-ico, .rpilot-winner i) { border: 1px solid var(--c); border-radius: 50%; }
+  .arcade-pilot .legend i.has-ico { width: var(--sp-6); height: var(--sp-6); }
+  .arcade-pilot .lineage-wheel .legend button { grid-template-columns: var(--sp-6) minmax(0, 1fr); }
+  .arcade-pilot .rpilot-outcome {
+    --card-shape: inset(0 round var(--sp-6));
+    text-align: center;
+  }
+  .arcade-pilot .rpilot-winners { justify-content: center; }
+  .arcade-pilot .rpilot-outcome .rpilot-winner i { width: var(--sp-6); height: var(--sp-6); }
+  .arcade-pilot .rpilot-winner i { border-color: var(--c); }
+  .arcade-pilot .actions-row .btn { flex: 1 1 0; }
+  .arcade-pilot .rmap-scene {
+    grid-template: 'arena' auto 'foe' auto / minmax(0, 1fr);
+    row-gap: var(--sp-3);
+    align-items: center;
+  }
+  .rmap-scene > .rpilot-arena, .rmap-preview { grid-area: arena; }
+  .rmap-preview {
+    z-index: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--sp-2);
+    width: calc(.55 * var(--pilot-size));
+    text-align: center;
+  }
+  .rmap-preview .portrait { width: clamp(76px, 23vw, 142px); height: auto; }
+  .rmap-preview b {
+    padding: var(--sp-2) var(--sp-3);
+    border-radius: var(--pilot-pill);
+    background: var(--pilot-ground);
+    border: 1px solid var(--pilot-edge);
+    color: var(--text);
+    font: 700 var(--fs-xl)/1.15 var(--font-hud);
+  }
+  .arcade-pilot .rmap-foe { grid-area: foe; }
+  .rmap-foe :is(.foe-head > .portrait, .foe-id > .name) { display: none; }
+  .rpilot-notice-stage:has(.rpilot-arena) .rpilot-stamp { width: clamp(54px, 20vw, 100px); font-size: clamp(var(--fs-6xl), 14vw, 70px); }
+  .rpilot-notice-line { border: 1px solid var(--pilot-edge); }
+}
+@media (min-width: 600px) and (max-width: 1023px) {
+  .rpilot-bar { grid-template-columns: auto minmax(0, .75fr) minmax(140px, 1.15fr) minmax(0, 1fr) auto; }
+  .rpilot-id { display: grid; gap: var(--sp-1); }
+  .rpilot-bar .rpilot-tools { grid-area: auto; }
+  .arcade-pilot .wheel-box .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  body:has(main > .arcade-pilot) { height: max(100dvh, var(--floor-h)); }
+  .arcade-stage.arcade-pilot {
+    --duel-portrait: clamp(112px, min(28dvh, 16vw), 256px);
+    --pilot-disc: clamp(220px, min(52dvh, 30vw), calc(520 * var(--ui-unit)));
+    --pilot-size: clamp(300px, min(66dvh, 34vw), calc(640 * var(--ui-unit)));
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    align-content: stretch;
+    /* Sem a faixa de etapas no alto: o ciclo é o anel do mapa, no centro. */
+    grid-template:
+      'ninja title foe' auto
+      'ninja center foe' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: var(--sp-2) clamp(var(--sp-2), 1.4vw, var(--sp-5));
+    padding-block: var(--sp-1) var(--sp-3);
+    background: var(--grain), radial-gradient(ellipse at 50% 40%, var(--pilot-panel), var(--pilot-ground) 74%);
+  }
+  .arcade-stage.arcade-pilot.rorigin {
+    --pilot-disc: clamp(156px, min(35dvh, 25vw), calc(400 * var(--ui-unit)));
+    grid-template:
+      'ninja title foe' auto
+      'ninja path foe' auto
+      'ninja center foe' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rmap {
+    grid-template:
+      'ninja title foe' auto
+      'ninja scene foe' minmax(0, 1fr)
+      'ninja next foe' auto
+      / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
+  }
+  /* Avisos e relíquia: só a ficha do ninja e o aviso, que ganha o resto da largura. */
+  .arcade-stage.arcade-pilot.rpilot-notice {
+    grid-template:
+      'ninja .' minmax(0, 1fr)
+      'ninja center' auto
+      'ninja actions' auto
+      'ninja .' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-pilot.rpilot-notice .rpilot-notice-actions { width: min(100%, calc(440 * var(--ui-unit))); justify-self: center; }
+  .arcade-pilot.rmap > .rmap-next { grid-area: next; }
+  .arcade-pilot.rmap .rmap-scene { display: contents; }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { grid-area: scene; place-self: center; }
+  .arcade-pilot .rmap-preview, .arcade-pilot .wheel-wrap .rpilot-arena { display: none; }
+  .arcade-pilot > h2 { grid-area: title; margin: var(--sp-1) 0 0; font-size: clamp(var(--fs-2xl), 3.2vw, var(--fs-5xl)); }
+  .arcade-pilot .rpilot-path { grid-area: path; }
+  .arcade-pilot > :is(.rstage-box, .rside, .rmap-next, .rpilot-notice-stage) { grid-area: center; align-self: center; }
+  .arcade-pilot.rorigin:not(.rolled) > .rstage-box { grid-column: 2; }
+  .arcade-pilot > .rside { gap: var(--sp-3); }
+  .arcade-pilot > :is(.rstage-box, .rside, .rpilot-notice-stage) { max-height: 100%; }
+  .arcade-pilot .rpilot-notice-actions { grid-area: actions; }
+  .arcade-pilot .wheel-box .wheel-wrap { width: min(100%, var(--pilot-disc)); margin-block: var(--sp-2) var(--sp-1); }
+  .arcade-pilot .wheel-box .legend { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); padding: var(--sp-1) 0; }
+  .arcade-pilot .legend li { border: 1px solid var(--pilot-edge); background: var(--pilot-ground); }
+  .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
+  .arcade-pilot .lineage-wheel .legend button { min-height: calc(var(--sp-6) + var(--sp-2)); }
+  .arcade-pilot .wheel-box > button.spin { margin-block: var(--sp-1) 0; }
+  .arcade-pilot .rmap-next { align-content: center; gap: var(--sp-3); }
+  .arcade-pilot .rmap-cap { border: 0; background: none; font-size: var(--fs-4xl); letter-spacing: .045em; }
+  .arcade-pilot .rmap-intro { margin-block-end: var(--sp-3); }
+  .rmap-cap .ico { width: var(--sp-5); height: var(--sp-5); }
+  .arcade-pilot.rmap .rmap-quit { margin-block-start: var(--sp-2); }
+  .rpilot-notice-core { width: 100%; }
+  .rpilot-notice-core h2 { font-size: clamp(var(--fs-3xl), 3vw, var(--fs-5xl)); }
+  .arcade-pilot .rpilot-stamp { width: clamp(64px, 12dvh, 112px); }
+  .arcade-pilot .rpilot-hud { grid-area: ninja; position: static; margin: 0; z-index: auto; background: none; border: 0; }
+  .arcade-pilot .rpilot-hud:not([hidden]) { display: grid; }
+  .arcade-pilot .rpilot-bar, .arcade-pilot .rmap-foe .villain-card, .rpilot-board {
+    --board-ink: var(--gold-2);
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: var(--sp-3) clamp(var(--sp-2), 1.2vw, var(--sp-4));
+    align-content: start;
+    justify-items: start;
+    text-align: start;
+    gap: var(--sp-2);
+    background: none;
+    border: 0;
+  }
+  .arcade-pilot .rmap-foe .villain-card { --board-ink: var(--accent-text); --card-shape: var(--pilot-cut-plate); }
+  .arcade-pilot .rpilot-bar::before, .rpilot-board::before,
+  .arcade-pilot .rmap-foe .villain-card::before,
+  .arcade-pilot .rpilot-bar::after, .rpilot-board::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: '';
+    clip-path: var(--pilot-cut-plate);
+    background: var(--board-ink);
+    pointer-events: none;
+  }
+  .arcade-pilot .rpilot-bar::after, .rpilot-board::after, .arcade-pilot .rmap-foe .villain-card::after {
+    inset: 1px;
+    background: var(--grain), linear-gradient(168deg, var(--pilot-raised), var(--pilot-ground) 78%);
+  }
+  .arcade-pilot .rpilot-bar { grid-template-columns: minmax(0, 1fr); }
+  .rpilot-avatar { width: 100%; min-width: 0; display: grid; justify-items: center; }
+  .rpilot-avatar .avatar { width: min(100%, var(--duel-portrait)); }
+  .rpilot-bar .rpilot-avatar .portrait { width: 100%; }
+  .rpilot-foe-pending { display: grid; align-content: center; justify-items: center; color: var(--accent-text); }
+  .rpilot-foe-pending .ico { width: min(100%, var(--duel-portrait)); height: auto; opacity: .65; }
+  .rpilot-foe-pending b { color: var(--text); font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .rpilot-bar .avatar .portrait, .arcade-pilot .rmap-foe .villain-card .portrait {
+    display: block;
+    width: min(100%, var(--duel-portrait));
+    height: auto;
+    max-width: 100%;
+    border: 1px solid var(--board-ink);
+    border-radius: var(--radius);
+  }
+  .rpilot-id, .rpilot-loadout, .rpilot-kit, .rpilot-traits { display: grid; gap: var(--sp-1); width: 100%; min-width: 0; }
+  .rpilot-id .sheet-name, .arcade-pilot .rmap-foe .villain-card .name { font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .rpilot-meter { min-height: var(--sp-6); }
+  .rpilot-meter span { display: flex; gap: var(--sp-1); flex-wrap: wrap; }
+  .rpilot-traits > span, .rpilot-clan-trait { display: flex; align-items: center; gap: var(--sp-2); color: var(--gold-2); }
+  .rpilot-traits .ico, .rpilot-clan-trait .ico { flex: none; }
+  .rpilot-kit { margin: 0; padding: 0; list-style: none; }
+  .rpilot-kit .tech-card { min-width: 0; min-height: var(--sp-6); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); }
+  .rpilot-kit .tc-txt { min-width: 0; overflow-wrap: anywhere; }
+  .rpilot-bar .rpilot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+  .rpilot-tools > .rpilot-tool:not(button) { display: none; }
+  .rpilot-tools .jrbar { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+  .rpilot-bar :is(.rpilot-tool, .rsheet-open) { min-height: calc(var(--sp-6) + var(--sp-2)); }
+  .arcade-pilot .rpilot-foe, .arcade-pilot:not(.rmap) > .rpilot-foe {
+    display: grid;
+    grid-area: foe;
+    width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    align-self: stretch;
+  }
+  .arcade-pilot .rmap-foe .foe-head { display: grid; width: 100%; gap: var(--sp-2); justify-items: center; }
+  .arcade-pilot .rmap-foe .foe-id { display: grid; gap: var(--sp-2); width: 100%; }
+  .arcade-pilot .rmap-foe :is(.stat-pills, .kit, .passive-row, .chips-left) { flex-wrap: wrap; }
+  .arcade-pilot .rmap-foe .stat-pill { padding-inline: var(--sp-1); }
+  .arcade-pilot .rmap-foe .kit { display: grid; gap: var(--sp-1); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-pilot .rmap-foe .foes, .arcade-pilot .rpilot-hud { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--pilot-edge) transparent; }
+  .rpilot-origin-face:not([hidden]), .rpilot-clan { display: grid; align-content: center; justify-items: center; text-align: center; }
+  .rpilot-origin-face { grid-area: ninja; color: var(--pilot-edge); }
+  .rpilot-origin-face .ico { width: min(100%, var(--duel-portrait)); height: auto; }
+  .rpilot-clan { grid-area: foe; }
+  .rpilot-clan-seal { display: grid; place-items: center; color: var(--gold-2); background: var(--pilot-ground); }
+  .rpilot-clan > b { font: 700 var(--fs-3xl)/1 var(--font-hud); }
+  .arcade-pilot .rpilot-outcome .effect, .rpilot-notice-core .effect { position: relative; }
   .arcade-pilot .rpilot-duel .btn.hand { min-width: 0; min-height: var(--pilot-target); padding-inline: var(--sp-1); }
   .arcade-pilot .rpilot-duel .btn.hand .ico { width: var(--sp-5); }
-  .arcade-pilot .rmap-scene { grid-template: 'arena' auto / minmax(0, 1fr); align-items: center; }
-  .arcade-pilot .rmap-scene > * { grid-area: arena; }
-  .arcade-pilot .rmap-foe {
-    width: calc(.56 * var(--pilot-size));
-    max-height: calc(.61 * var(--pilot-size));
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-  .arcade-pilot .rmap-foe .foes { min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--pilot-edge) transparent; }
-  .arcade-pilot .rmap-foe .foe-head { gap: var(--sp-2); }
-  .arcade-pilot .rmap-foe .villain-card .portrait { width: clamp(54px, calc(.17 * var(--pilot-size)), calc(96 * var(--ui-unit))); }
-}
-@media (min-width: 900px) and (min-height: 560px) and (max-height: 760px) {
-  .arcade-stage.arcade-pilot { --pilot-size: clamp(340px, 54dvh, 416px); }
-  .arcade-stage.arcade-pilot.rmap { --pilot-size: clamp(380px, 60dvh, 450px); }
-  .arcade-pilot .rmap-foe .villain-card { padding: var(--sp-2); }
-  .arcade-pilot .rmap-foe .villain-card .portrait { width: clamp(54px, calc(.15 * var(--pilot-size)), 68px); }
-  .arcade-pilot .rmap-foe .foe-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--sp-1) var(--sp-2);
-  }
-  .arcade-pilot .rmap-foe .foe-id { display: contents; }
-  .arcade-pilot .rmap-foe .foe-head .portrait { grid-row: span 2; }
-  .arcade-pilot .rmap-foe .stat-pills { grid-column: 1 / -1; }
-  .arcade-pilot .rmap-foe .stat-pill { padding-inline: var(--sp-1); }
-  .arcade-pilot .rmap-foe .stat-pill .ico { display: none; }
-  .arcade-pilot .rmap-foe .villain-card :is(.kit, .passive-row):not(:empty) { margin-block-start: var(--sp-1); }
-  .arcade-pilot .rmap-foe .kit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .arcade-pilot .rmap-foe .kit-chip { min-height: var(--sp-5); padding-inline: var(--sp-1); }
 }
 @media (pointer: coarse) {
-  .arcade-pilot :is(.rmap-foe .kit-chip, .rmap-cap, .rpilot-bar .bar) { min-height: var(--pilot-target); }
+  .arcade-pilot :is(.rmap-foe .kit-chip, .rmap-cap, .rpilot-meter, .rpilot-notice-line[data-tip]) { min-height: var(--pilot-target); }
+  .arcade-pilot .legend :is(li[data-tip], button) { min-height: var(--pilot-target); }
 }
+
+/* Relíquia da vitória: sorteio escondido, revelação num medalhão de chumbo e ouro, com a raridade no aro. */
+.rpilot-relic { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; color: var(--text); }
+.rpilot-relic-medal {
+  --tier: var(--pilot-edge);
+  display: grid;
+  place-items: center;
+  width: clamp(120px, 24dvh, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--sp-1) solid var(--tier);
+  box-shadow: inset 0 0 0 var(--sp-2) var(--pilot-ground), 0 var(--sp-1) 0 var(--pilot-ground);
+  background: radial-gradient(circle, var(--pilot-raised), var(--pilot-ground));
+  color: var(--gold-2);
+}
+.rpilot-relic.tier-uncommon .rpilot-relic-medal { --tier: var(--gold-2); }
+.rpilot-relic.tier-rare .rpilot-relic-medal { --tier: var(--accent-text); }
+.rpilot-relic-medal > :is(svg, .ico, span) { width: 52%; height: 52%; }
+.rpilot-relic small { color: var(--gold-2); font: 700 var(--fs-sm)/1 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; }
+.rpilot-relic b { font: 700 var(--fs-4xl)/1.1 var(--font-hud); }
+.rpilot-relic p { max-width: 36ch; margin: 0; color: var(--muted); }
+.rpilot-tool-label { display: none; }
+
+@media (max-width: 1023px) {
+  /* O botão principal fica numa faixa própria no pé da tela e nunca some atrás de nada. */
+  .arcade-pilot.rmap .rmap-next > .sticky-cta, .arcade-pilot .rpilot-notice-actions .sticky-cta {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    padding: var(--sp-2) 0;
+    background: var(--pilot-ground);
+    border-block-start: 1px solid var(--pilot-edge);
+  }
+  .rmap-preview .portrait { display: none; }
+}
+
+/* Ficha do ninja no PC: XP e atributos à vista; no celular, ficam na Ficha. */
+.rpilot-xp, .rpilot-attrs { display: none; }
+@media (min-width: 1024px) {
+  .arcade-pilot .rpilot-bar .rpilot-xp, .arcade-pilot .rpilot-bar .rpilot-attrs { display: block; width: 100%; }
+  .rpilot-attrs .attr-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; }
+  .rpilot-attrs .attr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--sp-1); align-items: baseline; font: 600 var(--fs-sm)/1.2 var(--font-hud); color: var(--muted); }
+  .rpilot-attrs .attr-list li b { color: var(--text); font-size: var(--fs-md); }
+  .rpilot-attrs .attr-list li i { grid-column: 1 / -1; height: 2px; background: var(--accent-text); }
+  .rpilot-attrs .attrs { display: none; }
+  .rpilot-tools .rpilot-tool { display: inline-flex; gap: var(--sp-1); }
+  .rpilot-tool-label { display: inline; font: 600 var(--fs-sm)/1 var(--font-hud); color: var(--text); }
+}
+
+/* Resultado e avisos centrados, sem o traço solto ao lado (apontava para um lado que não existe mais). */
+.rpilot-notice-core #results, .arcade-pilot.revent #detail { display: grid; justify-items: center; }
+.rpilot-notice-line { width: fit-content; max-width: 100%; }
+@media (min-width: 1024px) {
+  .rpilot-attrs .attr-list li span { color: var(--muted); }
+}
+@media (max-width: 1023px) {
+  .rmap-preview { align-self: end; margin-block-end: 16%; }
+  /* Na origem, o clã sorteado vira o medalhão do resultado. */
+  .arcade-pilot.rorigin.rolled .rpilot-clan:not([hidden]) { display: grid; justify-items: center; gap: var(--sp-2); text-align: center; }
+  .rorigin .rpilot-clan > b { font: 700 var(--fs-3xl)/1 var(--font-hud); }
+}
+.arcade-pilot .rpilot-clan[hidden] { display: none; }
+
+/* Ficha completa à vista no PC: sem janela de Ficha nem de Bolsa nas telas do Arcade. No celular, fica na Ficha. */
+.rpilot-full { display: none; }
+@media (min-width: 1024px) {
+  .arcade-pilot .rpilot-bar .rpilot-full, .arcade-pilot .rpilot-foe-more { display: grid; gap: var(--sp-2); width: 100%; min-width: 0; }
+  .arcade-pilot .rpilot-bar :is(.rpilot-loadout, .rsheet-open),
+  .arcade-pilot .rpilot-bar .rpilot-tools > :not(.mods),
+  .arcade-pilot :is(#cta, .rpilot-notice-actions) .rsheet-open { display: none; }
+  .rpilot-full h4 {
+    margin: var(--sp-2) 0 0;
+    padding-block-end: var(--sp-1);
+    border-block-end: 1px solid var(--pilot-edge);
+    color: var(--gold-2);
+    font: 700 var(--fs-sm)/1.2 var(--font-hud);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .rpilot-foe-more h4 { color: var(--accent-text); }
+  .rpilot-lines { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+  .rpilot-lines li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+  .rpilot-lines li b { color: var(--text); font-family: var(--font-hud); font-size: var(--fs-md); }
+  .rpilot-lines li > .ico, .rpilot-lines li > .jrslot { flex: none; width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+  .rpilot-full .techs { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rpilot-full .techs .tech-card { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); }
+  .rpilot-full .bag-group { display: grid; gap: var(--sp-1); }
+  .rpilot-full .bag-cat { margin: 0; color: var(--muted); font: 600 var(--fs-xs)/1.2 var(--font-hud); text-transform: uppercase; letter-spacing: .08em; }
+  .rpilot-full .bag { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rpilot-full .bag .slot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--sp-2); align-items: center; padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); background: var(--pilot-ground); color: var(--text); }
+  .rpilot-full .bag .slot i { grid-row: span 2; color: var(--gold-2); }
+  .rpilot-full .bag .slot small { grid-column: 2 / -1; color: var(--muted); font-size: var(--fs-xs); }
+  .rpilot-full .bag .slot em { color: var(--gold-2); font-style: normal; font-family: var(--font-hud); }
+  .arcade-pilot .rmap-foe .foes { display: grid; align-content: start; gap: var(--sp-2); }
+}
+@media (min-width: 1024px) {
+  .rpilot-full .techs .tech-card { background: var(--pilot-ground); color: var(--text); }
+  .rpilot-full .techs .tech-card .tc-txt { display: grid; gap: 2px; }
+  .rpilot-full .techs .tech-card small { color: var(--muted); font-size: var(--fs-xs); }
+}
+
+/* Baú da relíquia: os três quadros no mesmo lugar, trocados por data-stage; a luz ganha a cor da raridade. */
+.rpilot-chest { --chest-glow: var(--gold-2); display: grid; justify-items: center; gap: var(--sp-3); }
+.rpilot-chest.tier-uncommon { --chest-glow: var(--leaf); }
+.rpilot-chest.tier-rare { --chest-glow: var(--accent-text); }
+.rpilot-chest-art {
+  position: relative;
+  display: grid;
+  width: clamp(220px, min(46dvh, 76vw), 440px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rpilot-chest-art:disabled { cursor: default; }
+.rpilot-chest-art:focus-visible { outline: 2px solid var(--gold-2); outline-offset: var(--sp-1); }
+.chest-frame { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity var(--dur-2) var(--ease); }
+.rpilot-chest[data-stage='fechado'] .chest-fechado,
+.rpilot-chest[data-stage='abrindo'] .chest-abrindo,
+.rpilot-chest[data-stage='aberto'] .chest-aberto { opacity: 1; }
+.chest-light {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  width: 34%;
+  height: 72%;
+  margin-block-end: 12%;
+  background: radial-gradient(ellipse at 50% 80%, color-mix(in srgb, var(--chest-glow) 70%, transparent), transparent 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease);
+  pointer-events: none;
+}
+.rpilot-chest[data-stage='abrindo'] .chest-light { opacity: .45; }
+.rpilot-chest[data-stage='aberto'] .chest-light { opacity: 1; }
+/* A relíquia sobe de dentro do baú. */
+.rpilot-relic.rpilot-rise { animation: rpilot-rise var(--dur-3) var(--ease) both; }
+@keyframes rpilot-rise { from { opacity: 0; transform: translateY(var(--sp-6)) scale(.7); } to { opacity: 1; transform: none; } }
+.rrelic .rpilot-notice-core:has(.rpilot-chest[data-stage='aberto']) .rstage-box { margin-block-end: calc(-1 * var(--sp-6)); }
+@media (prefers-reduced-motion: reduce) {
+  .rpilot-relic.rpilot-rise { animation-name: rpilot-fade; }
+  @keyframes rpilot-fade { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Fim da run: relatório de missão em chumbo (docs/visual/run-arcade.md#fim-da-run). Uma placa só, com o cabeçalho, os
+   seis quadros das lutas do ciclo e o ninja ao fim; sem barraca, sem arte de fundo e sem a Ficha fixa ao lado. */
+.arcade-stage.arcade-pilot.rreport { align-content: start; gap: var(--gap); padding-block-start: var(--sp-4); }
+.rreport-doc {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--sp-4);
+  width: min(100%, calc(1180 * var(--ui-unit)));
+  padding: var(--sp-4);
+}
+.rreport-doc::before, .rreport-doc::after { content: ''; position: absolute; z-index: -1; pointer-events: none; clip-path: var(--recorte-placa); }
+.rreport-doc::before { inset: 0; background: var(--filete); }
+.rreport-doc::after { inset: 1px; background: var(--grain), var(--chumbo-painel); }
+.rreport-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3) var(--sp-4); align-items: center; padding-block-end: var(--sp-3); border-block-end: 1px solid var(--filete); }
+.rreport-stamp { display: grid; place-items: center; width: clamp(64px, 9vw, 96px); aspect-ratio: 1; font-size: clamp(38px, 5.4vw, 60px); }
+.rreport-title { display: grid; gap: var(--sp-1); min-width: 0; }
+.rreport-title small { color: var(--gold-2); font: 700 var(--fs-sm)/1 var(--font-hud); letter-spacing: .14em; text-transform: uppercase; }
+.rreport-title h2 { margin: 0; color: var(--gold-2); font: 700 var(--fs-5xl)/1.05 var(--font-hud); text-align: start; }
+.rreport.is-lose .rreport-title h2, .rreport.is-left .rreport-title h2 { color: var(--accent-text); }
+.rreport-title p { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); align-items: center; margin: 0; color: var(--muted); font: 600 var(--fs-md)/1.3 var(--font-hud); }
+.rreport-title .rreport-by { color: var(--text); }
+.rreport-title .jrecord { color: var(--chumbo-fundo); background: var(--gold-2); }
+
+/* Os seis quadros: retrato (ou símbolo de perigo), categoria e o que a etapa deu. O losango entre eles é o evento. */
+.rreport-frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; padding: 0; list-style: none; counter-reset: rframe; }
+.rframe-cell { position: relative; min-width: 0; }
+.rframe {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: center;
+  cursor: pointer;
+}
+.rframe::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--chumbo-placa); box-shadow: inset 0 0 0 1px var(--filete); }
+.rframe::after { content: ''; position: absolute; inset: auto 0 0; height: var(--sp-1); background: transparent; }
+.rframe.win::before { box-shadow: inset 0 0 0 2px var(--filete); }
+.rframe.win::after { background: var(--gold-2); }
+.rframe.lost::before { box-shadow: inset 0 0 0 2px var(--accent-text); }
+.rframe.lost::after { background: var(--accent-text); }
+.rframe.left::before { box-shadow: inset 0 0 0 2px var(--muted); }
+.rframe.left::after { background: var(--muted); }
+.rframe.todo::before { background: transparent; box-shadow: none; outline: 1px dashed var(--muted); outline-offset: -1px; }
+.rframe:hover::before { box-shadow: inset 0 0 0 2px var(--gold-2); }
+.rframe:focus-visible { outline: none; }
+.rframe:focus-visible::before { box-shadow: inset 0 0 0 3px var(--gold-2); }
+.rframe-art { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; }
+.rframe-art :is(img, .portrait) { width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; }
+.rframe-art.rframe-danger { padding: 14%; }
+.rframe-art.rframe-danger :is(img, .ico) { width: 100%; height: 100%; object-fit: contain; color: var(--muted); }
+/* Quem parou a run e as etapas que faltaram ficam acinzentados (pedido do usuário). */
+.rframe:is(.lost, .left, .todo) .rframe-art { filter: grayscale(1) brightness(.72); }
+.rframe.todo .rframe-art { opacity: .55; }
+.rframe-txt { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + var(--sp-1)); min-width: 0; }
+.rframe-txt b { font: 700 var(--fs-lg)/1.1 var(--font-hud); }
+.rframe-txt small { overflow: hidden; color: var(--muted); font: 600 var(--fs-sm)/1.25 var(--font-hud); white-space: nowrap; text-overflow: ellipsis; }
+.rframe-txt small .ico { width: 1em; height: 1em; vertical-align: -.12em; color: var(--gold-2); }
+.rframe.lost .rframe-txt small { color: var(--accent-text); }
+.rframe.todo .rframe-txt { opacity: .7; }
+
+/* O ninja ao fim: uma seção do próprio relatório. No celular, só a identidade; a Ficha abre o resto. */
+.rreport-ninja { display: grid; gap: var(--sp-3); padding-block-start: var(--sp-3); border-block-start: 1px solid var(--filete); }
+.rreport-sub { margin: 0; color: var(--gold-2); font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; }
+.rreport-id { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; }
+.rreport-id .portrait, .rreport-id .avatar { width: clamp(56px, 8vw, 88px); height: auto; }
+.rreport-id > div { display: grid; gap: 2px; min-width: 0; }
+.rreport-id .sheet-name { font: 700 var(--fs-2xl)/1.1 var(--font-hud); }
+.rreport-id span { color: var(--muted); font: 600 var(--fs-md)/1.2 var(--font-hud); }
+.rreport-sheet { min-height: var(--pilot-target); }
+.rreport-body { display: none; }
+.rreport-note { margin: 0; text-align: center; }
+.rreport .rend-decision { grid-area: auto; justify-self: center; max-width: 72ch; }
+.rreport-actions { width: min(100%, calc(1180 * var(--ui-unit))); justify-content: center; }
+
+@media (min-width: 600px) {
+  .rreport-frames { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .rreport-frames { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  /* O losango do evento pré-luta entre um quadro e o seguinte. */
+  .rframe-cell:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: calc(-1 * var(--sp-2));
+    right: calc(-1 * var(--sp-3) / 2 - var(--sp-1));
+    width: var(--sp-2);
+    aspect-ratio: 1;
+    background: var(--filete);
+    transform: rotate(45deg);
+  }
+  .rreport-sheet { display: none; }
+  .rreport-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.3fr); gap: var(--sp-4); align-items: start; }
+  .rreport-meters { display: grid; gap: var(--sp-2); }
+  .rreport-attrs .attr-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; }
+  .rreport-attrs .attr-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; color: var(--muted); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
+  .rreport-attrs .attr-list li b { color: var(--text); font-size: var(--fs-md); }
+  .rreport-attrs .attr-list li i { grid-column: 1 / -1; height: 2px; background: var(--accent-text); }
+  .rreport-attrs .attrs { margin-block-start: var(--sp-2); }
+  .rreport-kit { display: grid; gap: var(--sp-2); }
+  .rreport-kit .techs { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+  .rreport-kit .tech-card { padding: var(--sp-1) var(--sp-2); border: 1px solid var(--filete); background: var(--chumbo-fundo); color: var(--text); }
+  .rreport-kit .rpilot-lines { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+  .rreport-kit .rpilot-lines li { display: inline-flex; gap: var(--sp-1); align-items: center; color: var(--text); font: 600 var(--fs-sm)/1.2 var(--font-hud); }
+  .rreport-kit .rpilot-lines .ico { width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+  .rreport-actions .btn { flex: 0 1 280px; }
+}
+@media (max-width: 1023px) {
+  .rreport-actions { position: sticky; bottom: 0; z-index: 3; padding: var(--sp-2) 0; background: var(--pilot-ground); border-block-start: 1px solid var(--pilot-edge); }
+}
+@media (max-width: 599px) {
+  .rreport-doc { padding: var(--sp-3); gap: var(--sp-3); }
+  .rreport-title h2 { font-size: var(--fs-4xl); }
+  .rreport-id { grid-template-columns: auto minmax(0, 1fr); }
+  .rreport-sheet { grid-column: 1 / -1; }
+}
+
+/* Janela da etapa: a ficha do vilão, o evento pré-luta, o confronto e o que a etapa deu. */
+.rframe-overlay > .rframe-dialog {
+  --frame: var(--filete);
+  --fill: var(--chumbo-painel);
+  width: min(100%, calc(560 * var(--ui-unit)));
+  max-height: calc(100dvh - 2 * var(--sp-4));
+  overflow-y: auto;
+  gap: var(--sp-3);
+  color: var(--text);
+  text-align: start;
+  scrollbar-width: thin;
+}
+.rframe-overlay > .rframe-dialog.lost { --frame: var(--accent-text); }
+.rframe-dialog > h3 { margin: 0; color: var(--gold-2); font: 700 var(--fs-2xl)/1.1 var(--font-hud); text-align: center; }
+.rframe-dialog .villain-card { margin: 0; }
+.rframe-dialog-danger { display: grid; place-items: center; }
+.rframe-dialog-danger img { width: min(50%, 180px); height: auto; filter: grayscale(1) brightness(.8); }
+.rframe-log { display: grid; gap: var(--sp-1); }
+.rframe-log h4 { margin: var(--sp-2) 0 0; padding-block-end: var(--sp-1); border-block-end: 1px solid var(--filete); color: var(--gold-2); font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .1em; text-transform: uppercase; }
+.rframe-log p { margin: 0; }
+.rframe-result.win { color: var(--gold-2); font-family: var(--font-hud); font-weight: 700; }
+.rframe-result.lost { color: var(--accent-text); font-family: var(--font-hud); font-weight: 700; }
+.rframe-items { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.rframe-items li { display: flex; gap: var(--sp-2); align-items: center; }
+.rframe-items .ico { width: var(--sp-5); height: var(--sp-5); color: var(--gold-2); }
+
+/* Baú do chefe: o baú abre e três medalhões sobem em leque; o escolhido ganha o aro vermelho e a placa mostra o efeito. */
+.rbosschest .rpilot-chest-art { width: clamp(180px, min(34dvh, 60vw), 340px); }
+.rbosschest-medals { display: flex; width: 100%; justify-content: center; align-items: end; gap: clamp(var(--sp-3), 3vw, var(--sp-6)); }
+.rbosschest-medal { display: grid; justify-items: center; gap: var(--sp-2); flex: 0 1 calc(168 * var(--ui-unit)); min-width: 0; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.rbosschest-medal:nth-child(2) { transform: translateY(calc(-1 * var(--sp-4))); }
+.rbosschest-medal .rpilot-relic-medal { width: 100%; --tier: var(--gold-2); }
+.rbosschest-medal b { font: 700 var(--fs-md)/1.15 var(--font-hud); text-align: center; }
+.rbosschest-medal.on .rpilot-relic-medal { box-shadow: inset 0 0 0 var(--sp-2) var(--pilot-ground), 0 0 0 var(--sp-1) var(--pilot-ground), 0 0 0 calc(2 * var(--sp-1)) var(--accent-text); }
+.rbosschest-medal.on b { color: var(--gold-2); }
+.rbosschest-medal:focus-visible { outline: none; }
+.rbosschest-medal:focus-visible .rpilot-relic-medal { outline: 3px solid var(--gold-2); outline-offset: var(--sp-1); }
+.rbosschest-plate { position: relative; isolation: isolate; display: grid; justify-items: center; width: min(100%, calc(520 * var(--ui-unit))); min-height: calc(112 * var(--ui-unit)); padding: var(--sp-3) var(--sp-4); text-align: center; }
+.rbosschest-plate::before, .rbosschest-plate::after { content: ''; position: absolute; z-index: -1; clip-path: var(--recorte-chanfro); pointer-events: none; }
+.rbosschest-plate::before { inset: 0; background: var(--filete); }
+.rbosschest-plate::after { inset: 1px; background: var(--chumbo-painel); }
+.rbosschest-plate p { margin: 0; }
+.rbosschest-plate .rpilot-relic b { font-size: var(--fs-2xl); }
+.rbosschest #results { gap: var(--sp-3); }
+.rbosschest .rpilot-notice-core:has(.rpilot-chest[data-stage='aberto']) .rstage-box { margin-block-end: calc(-1 * var(--sp-6)); }
+@media (max-width: 599px) {
+  .rbosschest-medal b { font-size: var(--fs-sm); }
+}
+/* O relatório não é duelo: uma coluna só, centrada, e a página rola se faltar altura. */
+@media (min-width: 1024px) {
+  body:has(main > .rreport) { height: auto; }
+  .arcade-stage.arcade-pilot.rreport {
+    flex: 1 0 auto;
+    grid-template: none;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    gap: var(--gap);
+    padding-block: var(--sp-4);
+  }
+}
+.rreport-id .sheet-name { color: var(--text); }
+.rreport-attrs .attr-list li span { color: var(--muted); }
+.rreport-attrs .attrs div { border: 1px solid var(--filete); background: var(--chumbo-fundo); color: var(--text); }
+.rreport-attrs .attrs div :is(small, span) { color: var(--muted); }
+.rbosschest-medals { padding-block-start: var(--sp-4); }
+.rframe-dialog .villain-card .name { font-family: var(--font-hud); }
+/* A roda gira no toque enquanto o Girar estiver disponível (tarefa roda-barra-celular). */
+.wheel-box .spin-face { cursor: pointer; }
+.wheel-box:has(.spin:disabled) .spin-face { cursor: default; }
+
+/* Correções do usuário (tarefa roda-barra-celular). */
+/* Com o confronto definido (depois do evento), o retrato do vilão cobre o símbolo de perigo no medalhão do mapa, no
+   celular e no PC (tarefa arcade-medalhao). */
+.rpilot-portal-foe .portrait, .rpilot-portal-foe img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border: 0; border-radius: 0; }
+/* O símbolo do clã sorteado fica centrado no medalhão do resultado da origem. */
+.rpilot-clan-seal { display: grid; place-items: center; }
+.rpilot-clan-seal > :is(svg, .ico, img) { display: block; width: 46%; height: 46%; margin: 0; }
+/* Rodas maiores: no celular, quase toda a largura da arena; no PC, pela altura e pela largura disponíveis. */
+.arcade-stage.arcade-pilot { --pilot-disc: calc(.86 * var(--pilot-size)); }
+@media (min-width: 1024px) {
+  .arcade-stage.arcade-pilot { --pilot-disc: clamp(260px, min(56dvh, 34vw), calc(640 * var(--ui-unit))); }
+}
+
+/* ===== Arcade enxuto (tarefa arcade-enxuto) ===== */
+
+/* Ficha em duas páginas: o alto fica fixo; embaixo, as abas, a seta e a página aberta. */
+.rpages { display: grid; gap: var(--sp-2); width: 100%; min-width: 0; }
+.rpages-tabs { display: flex; align-items: stretch; gap: var(--sp-1); padding-block-start: var(--sp-2); border-block-start: 1px solid var(--pilot-edge); }
+.rpages-tab {
+  flex: 1;
+  min-height: max(36px, var(--tap));
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  background: var(--pilot-ground);
+  color: var(--muted);
+  font: 700 var(--fs-sm) / 1.1 var(--font-hud);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.rpages-tab[aria-selected='true'] { border-color: var(--gold-2); background: var(--pilot-raised); color: var(--gold-2); }
+.rpages-tab:focus-visible, .rpages-turn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.rpages-turn {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: max(40px, var(--tap));
+  border: 0;
+  background: none;
+  color: var(--shinobi-bone);
+  cursor: pointer;
+}
+.rpages-turn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent); clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%); }
+.rpages[data-page='2'] .rpages-turn { rotate: 180deg; }
+.rpages-turn .ico { width: var(--sp-5); height: var(--sp-5); }
+.rpage { display: grid; align-content: start; gap: var(--sp-2); min-width: 0; }
+.rpage[hidden] { display: none; }
+.rpage > h4:first-child, .rpage > .sheet-title:first-child { margin-block-start: 0; }
+
+/* Espólio: a relíquia, o XP e o nível numa tela só. */
+.rspoils-items { display: grid; justify-items: center; gap: var(--sp-3); }
+.rspoils-level { display: grid; justify-items: center; gap: var(--sp-2); }
+.rspoils-level h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--gold-2); font: 700 var(--fs-2xl) / 1.1 var(--font-hud); }
+.rspoils-level h3 .ico { width: var(--sp-5); height: var(--sp-5); }
+
+/* Os símbolos de perigo nas estações do anel, um pouco maiores que os ícones genéricos de antes. */
+.rpilot-station-face > .ico { width: 64%; height: 64%; }
+
+/* Ficha do vilão: janela ao toque na faixa do confronto (1024 a 1279 px). */
+.rfoe-open { display: none; }
+
+@media (min-width: 1024px) {
+  /* Palco sem terceira coluna: a Ficha à esquerda e o palco no resto; a roda fica centrada no palco e não se move. */
+  .arcade-stage.arcade-pilot {
+    position: relative;
+    grid-template:
+      'ninja title' auto
+      'ninja foe' auto
+      'ninja center' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-stage.arcade-pilot.rorigin {
+    grid-template:
+      'ninja title' auto
+      'ninja path' auto
+      'ninja foe' auto
+      'ninja center' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-stage.arcade-pilot.rmap {
+    grid-template:
+      'ninja title' auto
+      'ninja foe' auto
+      'ninja scene' minmax(0, 1fr)
+      'ninja next' auto
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-pilot .rpilot-hud { grid-area: ninja; }
+}
+
+/* O carimbo do rosto no medalhão quando a ficha sai. */
+@media (min-width: 1280px) {
+  .arcade-pilot.rmap .rpilot-portal { animation: rfoe-stamp var(--dur-3) var(--ease) both; }
+}
+@keyframes rfoe-stamp { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rfoe-stamp { from { scale: 1; } to { scale: 1; } }
+}
+
+.rpilot-foe .rfoe-open { display: none; }
+/* Página 1 sem rolar no PC: cada técnica numa linha só (nome à esquerda, números à direita). */
+@media (min-width: 1024px) {
+  .rpilot-full .rpage .techs .tech-card .tc-txt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-2); }
+}
+/* A janela da Ficha rola por dentro: nada no alto fixo encolhe (as barras de XP, vida e chakra sumiam). */
+.sheet-wrap .scroll-paper > * { flex-shrink: 0; }
+/* Janela baixa no PC: a descrição das passivas vai para a dica (passar o mouse ou focar), e a página 1 cabe sem rolar. */
+@media (min-width: 1024px) and (max-height: 920px) {
+  .rpilot-full .rp-desc { display: none; }
+}
+
+/* ===== Roda no centro e medalhão (tarefa arcade-medalhao) ===== */
+
+/* Ícones das fatias numa cor só, com contorno escuro: a cor do ícone não muda mais com a fatia. */
+.arcade-pilot .wheel .rpilot-slice-icon {
+  color: var(--shinobi-bone);
+  filter: drop-shadow(0 0 .7px var(--sh-sumi-9)) drop-shadow(0 0 .7px var(--sh-sumi-9)) drop-shadow(0 1px 1px var(--sh-sumi-9));
+}
+.arcade-pilot .wheel .rpilot-slice-icon.dim { color: color-mix(in srgb, var(--shinobi-bone) 55%, transparent); }
+.arcade-pilot .wheel .rpilot-slice-icon.lit { color: var(--gold-2); }
+
+/* Medalhão do resultado: ao fim de toda roda, o ícone grande na cor da fatia, com o aro dourado. */
+.rwheel.arcade-pilot .rpilot-reveal { background: none; min-height: min(var(--pilot-size), 520px); }
+.rwheel.arcade-pilot .rpilot-reveal .rpilot-winner { gap: var(--sp-4); }
+.rwheel.arcade-pilot .rpilot-reveal .rpilot-winner i {
+  width: clamp(132px, min(30dvh, 56vw), 260px);
+  border: 0;
+  color: var(--shinobi-bone);
+  background: radial-gradient(circle at 40% 34%, var(--c), var(--pilot-ground) 125%);
+  box-shadow: 0 0 0 4px var(--gold-deep), 0 0 0 8px var(--gold-2), 0 0 0 12px var(--pilot-ground), 0 0 56px color-mix(in srgb, var(--gold-2) 30%, transparent);
+  animation: rmedal-in var(--dur-3) var(--ease) both;
+}
+.rwheel.arcade-pilot .rpilot-reveal .rpilot-winner i svg { width: 50%; height: 50%; filter: drop-shadow(0 2px 3px var(--sh-sumi-9)); }
+.rwheel.arcade-pilot .rpilot-reveal .rpilot-winner b { font: 400 clamp(var(--fs-3xl), 3vw, var(--fs-6xl)) / 1.1 var(--font-display); color: var(--text); }
+@keyframes rmedal-in { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+@media (prefers-reduced-motion: reduce) { @keyframes rmedal-in { from { opacity: 0; } to { opacity: 1; } } }
+
+/* Mapa: a ordem da etapa (evento, depois a luta) e o evento pendente marcado no anel. */
+.rmap-steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-2); margin: 0; font: 700 var(--fs-md) / 1 var(--font-hud); letter-spacing: .08em; text-transform: uppercase; }
+.rmap-steps > .ico { width: var(--sp-4); height: var(--sp-4); color: var(--line-strong); }
+.rmap-step { display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--pilot-edge); color: var(--muted); }
+.rmap-step .ico { width: var(--sp-4); height: var(--sp-4); }
+.rmap-step.on { border-color: var(--accent); color: var(--accent-text); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.rmap-step.done { border-color: var(--gold-deep); color: var(--gold-2); }
+.rmap-intro .rmap-before { color: var(--accent-text); font: 700 var(--fs-lg) / 1.2 var(--font-hud); letter-spacing: .06em; text-transform: uppercase; }
+.rmap-intro .rmap-before .ico { color: var(--accent-text); }
+.rmap .rpilot-event.current { width: var(--sp-5); height: var(--sp-5); border-radius: 2px; rotate: 45deg; background: var(--accent); border-color: var(--accent-text); animation: revent-pulse 1.6s ease-in-out infinite; }
+@keyframes revent-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); }
+  50% { box-shadow: 0 0 0 var(--sp-3) transparent; }
+}
+@media (prefers-reduced-motion: reduce) { .rmap .rpilot-event.current { animation: none; } }
+
+@media (min-width: 1024px) {
+  /* Roda da origem e do evento no centro: Ficha e legenda em colunas iguais, a roda maior entre elas. */
+  .arcade-stage.arcade-pilot.rwheel {
+    --pilot-size: clamp(320px, min(70dvh, 38vw), calc(680 * var(--ui-unit)));
+    --pilot-disc: clamp(280px, min(60dvh, 34vw), calc(620 * var(--ui-unit)));
+    grid-template:
+      'ninja title legend' auto
+      'ninja center legend' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'ninja title legend' auto
+      'ninja path legend' auto
+      'ninja center legend' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-pilot.rwheel > .rstage-box, .arcade-pilot.rorigin:not(.rolled) > .rstage-box { grid-area: center; }
+  .arcade-pilot.rwheel .wheel-box .wheel-block { position: relative; }
+  /* A legenda sai da roda para a coluna da direita, numa lista vertical. */
+  .arcade-pilot.rwheel .wheel-box .legend {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + clamp(var(--sp-2), 1.4vw, var(--sp-5)));
+    translate: 0 -50%;
+    width: calc(100% / 1.8 - clamp(var(--sp-2), 1.4vw, var(--sp-5)));
+    max-height: 100%;
+    overflow-y: auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+    padding: 0;
+    scrollbar-width: thin;
+  }
+  .arcade-pilot.rwheel .legend li, .arcade-pilot.rwheel .lineage-wheel .legend button { min-height: calc(var(--sp-6) + var(--sp-3)); font-size: var(--fs-lg); }
+  .arcade-pilot.rwheel .legend li:not(:has(button)) { padding: var(--sp-1) var(--sp-2); }
+  .arcade-pilot.rwheel .legend i.has-ico { width: var(--sp-6); height: var(--sp-6); }
+  /* O clã sorteado vira o selo da Ficha: sem cartão na margem no PC. */
+  .arcade-pilot.rorigin .rpilot-clan:not([hidden]) { display: none; }
+
+  .arcade-pilot.rmap .rmap-intro { margin-block-end: var(--sp-1); }
+}
+
+/* ===== Grade simétrica, Ficha da origem e Revelar oponente (tarefa arcade-medalhao, 2ª rodada) ===== */
+@media (min-width: 1024px) {
+  /* Toda tela do Arcade usa as mesmas proporções: a Ficha e a coluna da direita com a mesma largura, e o centro fica
+     no meio da área útil (fora a barra lateral), da origem ao espólio. */
+  .arcade-stage.arcade-pilot, .arcade-stage.arcade-pilot.rwheel {
+    grid-template:
+      'ninja title aside' auto
+      'ninja center aside' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rorigin, .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'ninja title aside' auto
+      'ninja path aside' auto
+      'ninja center aside' minmax(0, 1fr)
+      'ninja cta aside' auto
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rpilot-notice {
+    grid-template:
+      'ninja . aside' minmax(0, 1fr)
+      'ninja center aside' auto
+      'ninja actions aside' auto
+      'ninja . aside' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rmap {
+    --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit)));
+    grid-template:
+      'ninja title aside' auto
+      'ninja steps aside' auto
+      'ninja scene aside' minmax(0, 1fr)
+      'ninja next aside' auto
+      / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit))); }
+
+  /* Origem: durante as roletas, sem Ficha (ela entregaria as próximas). No fim, a Ficha vira o resumo no centro, com
+     Re-rolar e Começar embaixo; os chips repetiam a Ficha e saem no PC. */
+  .arcade-pilot.rorigin.rolled > .rpilot-hud { grid-area: center; justify-self: center; align-self: center; width: min(100%, calc(480 * var(--ui-unit))); max-height: 100%; }
+  .arcade-pilot.rorigin.rolled > .rstage-box { display: none; }
+  .arcade-pilot.rorigin.rolled > .rside { grid-area: cta; justify-self: center; }
+  .arcade-pilot.rorigin.rolled #origin-chips { display: none; }
+
+  /* A ficha do vilão fica na coluna da direita, depois de revelada. */
+  .arcade-pilot.rmap .rpilot-foe {
+    grid-area: aside;
+    display: grid;
+    align-self: center;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .arcade-pilot.rmap .rpilot-foe .foe-head > .portrait { display: none; }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { transition: translate var(--dur-3) var(--ease); }
+  .arcade-pilot.rmap-revealed .rmap-scene > .rpilot-arena { translate: -6% 0; }
+}
+
+/* Revelar oponente: antes, o medalhão mostra a arte da categoria; o toque troca o fundo pelo retrato do vilão e a ficha
+   dele entra ao lado. */
+.rmap-sealed .rpilot-portal-foe { opacity: 0; visibility: hidden; }
+.arcade-pilot.rmap-sealed :is(.rpilot-foe, .rmap-preview) { display: none; }
+.rmap-sealed .rpilot-arena.is-foe::before { border-color: var(--pilot-edge); }
+.rmap-revealed .rpilot-portal-foe { animation: rreveal-face var(--dur-3) var(--ease) both; }
+.rmap-revealed .rpilot-foe, .rmap-revealed .rmap-preview { animation: rreveal-card var(--dur-3) var(--ease) both; animation-delay: calc(var(--dur-3) / 2); }
+@keyframes rreveal-face { from { opacity: 0; scale: 1.08; filter: blur(4px); } to { opacity: 1; scale: 1; filter: none; } }
+@keyframes rreveal-card { from { opacity: 0; translate: calc(-1 * var(--sp-6)) 0; } to { opacity: 1; translate: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rreveal-face { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rreveal-card { from { opacity: 0; } to { opacity: 1; } }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { transition: none; }
+}
+
+/* ===== Centro na área útil (tarefa arcade-medalhao, 3ª rodada) ===== */
+/* A roda não aponta a legenda e a ponta do kunai não cobre o título da roda. */
+.arcade-pilot .wheel-box .wheel-wrap { margin-block-start: calc(var(--sp-2) + .07 * min(100%, var(--pilot-disc))); }
+/* Fundo da tela do evento: o pergaminho do evento pré-luta, um pouco mais visível que os outros motivos. */
+.revent .rpilot-motif { color: color-mix(in srgb, var(--pilot-mark) 9%, transparent); }
+.revent .rpilot-motif > .ico { width: clamp(120px, 22vw, 340px); }
+/* Resumo da origem: só a página das técnicas, sem as abas (a Bolsa chega na run). */
+.rorigin .rpages-tabs, .rorigin .rpage[data-page-panel='2'] { display: none; }
+.rorigin .rpage[data-page-panel='1'][hidden] { display: grid; }
+
+@media (min-width: 1024px) {
+  /* A Ficha é fixa à esquerda e a área útil é o resto: tudo se centra no meio dela. A roda ocupa a faixa do meio da
+     área útil e a legenda, a faixa da direita; a da esquerda fica vazia para o centro não fugir. Uma faixa vazia no pé
+     sobe um pouco o que está no centro. */
+  .arcade-stage.arcade-pilot.rwheel {
+    --pilot-side: clamp(var(--sp-2), 1.4vw, var(--sp-5));
+    grid-template:
+      'ninja title title title' auto
+      'ninja center center center' minmax(0, 1fr)
+      'ninja . . .' clamp(var(--sp-3), 7dvh, 96px)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'ninja title title title' auto
+      'ninja path path path' auto
+      'ninja center center center' minmax(0, 1fr)
+      'ninja cta cta cta' auto
+      'ninja . . .' clamp(var(--sp-3), 5dvh, 72px)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rpilot-notice {
+    grid-template:
+      'ninja . . .' minmax(0, 1fr)
+      'ninja center center center' auto
+      'ninja actions actions actions' auto
+      'ninja . . .' minmax(0, 1.25fr)
+      / minmax(0, 1fr) minmax(0, .6fr) minmax(0, 1.6fr) minmax(0, .6fr);
+  }
+  /* A roda fica na faixa do meio; o medalhão do resultado também. */
+  .arcade-stage.arcade-pilot.rwheel > .rstage-box, .arcade-stage.arcade-pilot.rwheel > .rpilot-notice-stage { grid-column: 3; justify-self: stretch; }
+  .arcade-pilot.rwheel .wheel-box .legend { width: calc(100% * .6 / 1.6 - var(--pilot-side)); left: calc(100% + var(--pilot-side)); }
+  .arcade-pilot.rwheel .legend li, .arcade-pilot.rwheel .lineage-wheel .legend button { font-size: clamp(var(--fs-sm), 1.1vw, var(--fs-lg)); }
+  /* Resumo da origem: a Ficha (só as técnicas) no centro da área útil. */
+  .arcade-pilot.rorigin.rolled > .rpilot-hud { grid-column: 2 / -1; }
+
+  /* Mapa: o medalhão no centro da área útil; ao revelar, a ficha do vilão entra logo à direita e o medalhão desliza
+     um pouco para a esquerda (a animação está em map.ts). */
+  .arcade-stage.arcade-pilot.rmap {
+    grid-template:
+      'ninja title' auto
+      'ninja steps' auto
+      'ninja scene' minmax(0, 1fr)
+      'ninja next' auto
+      'ninja .' clamp(var(--sp-2), 4dvh, 56px)
+      / minmax(0, 1fr) minmax(0, 2.8fr);
+  }
+  .arcade-pilot.rmap .rmap-scene {
+    --rfoe-w: clamp(240px, 30%, 420px);
+    grid-area: scene;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-5);
+    min-height: 0;
+    container-type: inline-size;
+  }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-arena { flex: none; place-self: auto; translate: none; transition: none; }
+  .arcade-pilot.rmap-revealed .rmap-scene > .rpilot-arena { width: min(var(--pilot-size), calc(100cqi - var(--rfoe-w) - var(--sp-5))); }
+  .arcade-pilot.rmap .rmap-scene > .rpilot-foe { grid-area: auto; flex: none; width: var(--rfoe-w); max-height: 100%; }
+}
+
+/* ===== Origem na tela toda, medalhão do evento e ficha do vilão (tarefa arcade-medalhao, 4ª rodada) ===== */
+/* Antes do evento, o medalhão do mapa mostra o símbolo do evento pré-luta. */
+.rpilot-portal-event {
+  display: grid;
+  place-items: center;
+  color: var(--shinobi-bone);
+  background: radial-gradient(circle at 42% 36%, color-mix(in srgb, var(--accent) 42%, var(--pilot-panel)), var(--pilot-ground) 78%);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 calc(var(--sp-1) + 2px) var(--gold-deep), inset 0 0 0 calc(var(--sp-2) + 2px) var(--gold-2), inset 0 0 0 calc(var(--sp-3) + 2px) var(--pilot-ground);
+}
+.rpilot-portal-event > .ico { width: 46%; height: 46%; filter: drop-shadow(0 3px 4px var(--sh-sumi-9)); }
+.rmap-intro .rmap-before { font-size: var(--fs-xl); }
+
+/* Ficha do vilão: o molde da Ficha do ninja, menor, com tudo dentro do painel. */
+.rfoe-sheet .villain-card { display: grid; gap: var(--sp-2); min-width: 0; padding: var(--sp-3); border: 1px solid var(--pilot-edge); background: var(--pilot-panel); }
+.rfoe-portrait { display: none; }
+.rfoe-id { display: grid; gap: var(--sp-1); }
+.rfoe-id .sheet-name { color: var(--text); font: 700 var(--fs-xl) / 1.1 var(--font-hud); overflow-wrap: anywhere; }
+.rfoe-id > span { display: inline-flex; align-items: center; gap: var(--sp-1); color: var(--accent-text); font: 700 var(--fs-sm) / 1.2 var(--font-hud); letter-spacing: .08em; text-transform: uppercase; }
+.rfoe-id > span .ico { width: var(--sp-4); height: var(--sp-4); }
+.rfoe-sheet .rpilot-meters { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.rfoe-attrs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); }
+.rfoe-attrs .stat-pills { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.rfoe-sheet h4 {
+  margin: var(--sp-1) 0 0;
+  padding-block-end: var(--sp-1);
+  border-block-end: 1px solid var(--pilot-edge);
+  color: var(--accent-text);
+  font: 700 var(--fs-sm) / 1.2 var(--font-hud);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.rfoe-sheet .rpilot-lines { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.rfoe-sheet .rpilot-lines li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; color: var(--muted); font-size: var(--fs-sm); line-height: 1.4; }
+.rfoe-sheet .rpilot-lines li b { color: var(--text); font-family: var(--font-hud); }
+.rfoe-sheet .rpilot-lines li > .ico { width: var(--sp-5); height: var(--sp-5); color: var(--accent-text); }
+.rfoe-sheet .kit { display: grid; gap: var(--sp-1); grid-template-columns: minmax(0, 1fr); }
+
+@media (min-width: 1024px) {
+  /* Origem: antes da run não há Ficha, então a roda se centra na tela toda (fora a barra lateral). */
+  .arcade-stage.arcade-pilot.rwheel.rorigin {
+    grid-template:
+      'title title title' auto
+      'path path path' auto
+      '. center .' minmax(0, 1fr)
+      'cta cta cta' auto
+      '. . .' clamp(var(--sp-3), 5dvh, 72px)
+      / minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  .arcade-stage.arcade-pilot.rwheel.rorigin > .rstage-box { grid-column: 2; }
+  .arcade-pilot.rorigin .wheel-box .legend { width: calc(100% / 1.6 - var(--pilot-side)); }
+  .arcade-pilot.rorigin.rolled > .rpilot-hud { grid-area: center; grid-column: 1 / -1; }
+
+  /* Revelar no PC: o medalhão mantém a arte da categoria; o retrato fica na ficha ao lado. */
+  .arcade-pilot.rmap .rpilot-portal-foe { display: none; }
+  .arcade-pilot.rmap .rfoe-sheet .rfoe-portrait { display: block; justify-self: center; width: min(100%, calc(150 * var(--ui-unit))); aspect-ratio: 1; overflow: hidden; border: 1px solid var(--gold-deep); }
+  .arcade-pilot.rmap .rfoe-sheet .rfoe-portrait :is(.portrait, img) { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; border: 0; border-radius: 0; }
+  .arcade-pilot.rmap .rfoe-sheet .foes { overflow-y: auto; max-height: 100%; scrollbar-width: thin; }
+}
+
+/* Os eventos no anel: o símbolo do evento pré-luta no lugar das bolinhas (dourado quando aconteceu, vermelho quando é o
+   próximo, apagado quando vem depois). */
+.rpilot-arena .rpilot-event, .rmap .rpilot-arena .rpilot-event.current {
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 7.5%, 40px);
+  height: auto;
+  aspect-ratio: 1;
+  rotate: none;
+  border-radius: 50%;
+  border: 1px solid var(--pilot-edge);
+  background: var(--pilot-ground);
+  color: var(--line-strong);
+}
+.rpilot-arena .rpilot-event > .ico { width: 64%; height: 64%; }
+.rpilot-arena .rpilot-event.done { border-color: var(--gold-deep); background: var(--pilot-ground); color: var(--gold-2); }
+.rpilot-arena .rpilot-event.current, .rmap .rpilot-arena .rpilot-event.current { border-color: var(--accent-text); background: var(--accent); color: var(--shinobi-bone); }
+/* Aviso de ciclo novo: só o anel reiniciado em volta do aviso, sem o medalhão no fundo (pedido do usuário, 03/12/2026). */
+.rpilot-cycle-notice .rpilot-portal { display: none; }

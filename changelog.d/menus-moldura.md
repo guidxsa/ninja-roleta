@@ -1,1 +1,0 @@
-**Menus com moldura nova.** Nos menus, os cards trocaram o pergaminho com rolos de madeira por uma placa escura, com filete dourado e um canto cortado, e o painel ficou sem moldura. As etiquetas de papel e o selo do perfil continuam. Na barra lateral, a tela atual aparece numa fita vermelha.

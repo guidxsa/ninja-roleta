@@ -113,6 +113,20 @@
   --sh-sumi-8: #191b1f;
   --sh-sumi-9: #121417;
   --sh-ouro-7: #8d7345;
+  /* Identidade em chumbo (docs/visual.md, Materiais): fundo, painel e placa, o filete dourado e os recortes
+     comuns. Toda superfície convertida lê daqui; o --pilot-* do Arcade aponta para estes. */
+  --chumbo-fundo: var(--sh-sumi-9);
+  --chumbo-painel: var(--sh-sumi-7);
+  --chumbo-placa: var(--sh-sumi-6);
+  --filete: var(--sh-ouro-7);
+  --recorte-chanfro: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --recorte-placa: polygon(var(--sp-4) 0, calc(100% - var(--sp-4)) 0, 100% var(--sp-4), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--sp-4));
+  --recorte-aba: polygon(0 0, calc(100% - var(--sp-5)) 0, 100% var(--sp-3), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  /* Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História,
+     losango de carta na Campanha. Usadas em clip-path, sempre em ::before/::after. */
+  --forma-arcade: circle(50%);
+  --forma-historia: polygon(0 0, 100% 0, 100% calc(100% - var(--sp-4)), 0 100%);
+  --forma-campanha: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 body {
   background: var(--shinobi-ground);
@@ -268,4 +282,68 @@ body header.top {
 }
 @media (prefers-reduced-motion: reduce) {
   #top-tools { transition: none; transform: none; }
+}
+
+/* Barra de ferramentas aberta por toque ou clique: folha sobre um fundo escurecido, com Fechar (docs/visual/menus.md). */
+.top-close { display: none; }
+body.tools-sheet .top-close { display: inline-flex; align-items: center; gap: var(--sp-1); margin-inline-start: auto; }
+body.tools-sheet::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 64%, transparent);
+  /* A mesma camada serve de fundo à janela do Registro, que a deixa invisível por padrão. */
+  opacity: 1;
+}
+body.tools-sheet header.top { z-index: 41; }
+body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var(--sp-1) 0 var(--bg); }
+
+/* Ajustes do jogo: no PC, no pé da barra lateral (a aba de cima some); no celular, um selo redondo no canto. */
+.side-tools { display: none; }
+@media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
+  body header.top .top-grip, body header.top #top-tools { display: none; }
+  body header.top { --grip-h: 0px; height: 0; min-height: 0; overflow: visible; }
+  html body:has(.arcade-pilot) { --pilot-grip: 0px; }
+  .side-nav .side-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-block-start: auto; padding-block: var(--sp-2); border-block-start: 1px solid var(--shinobi-line); }
+  .side-nav .side-tools .btn { min-width: var(--tap); min-height: var(--tap); padding: var(--sp-1); }
+  .side-nav .side-tools .tool-group { display: contents; }
+}
+@media (max-width: 1023px) and (max-width: 899px), (max-width: 1023px) and (max-height: 559px) {
+  body header.top { --grip-h: 52px; }
+  html body:has(.arcade-pilot) { --pilot-grip: 52px; }
+  body .top-grip {
+    left: auto;
+    right: max(var(--sp-3), env(safe-area-inset-right, 0px));
+    top: var(--sp-1);
+    translate: none;
+    width: var(--tap-touch, 44px);
+    height: var(--tap-touch, 44px);
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    background: var(--surface);
+  }
+  body .top-grip .ico { width: 22px; height: 22px; }
+  /* Ferramentas à vista na faixa do alto, sem alça, folha nem Menu (tarefa roda-barra-celular): a barra de baixo já
+     leva ao Início. Ficam Instantâneo, Animado, Som, Música e Registro, à direita, com alvos de 44 px. */
+  body header.top .top-grip, body header.top .top-close, body header.top #home-btn, body header.top .brand, body header.top .dots { display: none; }
+  body header.top #top-tools {
+    position: static;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 max(var(--sp-3), env(safe-area-inset-right, 0px)) 0 max(var(--sp-3), env(safe-area-inset-left, 0px));
+    border: 0;
+    background: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  body header.top #top-tools { justify-content: flex-end; }
+  body header.top .top-bar { flex: 1; justify-content: flex-end; }
+  body header.top .top-actions { margin-inline-start: auto; }
+  body header.top .top-actions { gap: var(--sp-2); }
+  body header.top .top-actions .btn.small { min-width: 44px; min-height: 44px; justify-content: center; }
+  body header.top .top-actions .tool-label { display: none; }
+  body.tools-sheet::before { content: none; }
 }

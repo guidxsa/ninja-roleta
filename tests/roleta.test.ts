@@ -306,7 +306,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     expect(data.categories.genin).toContain(run.villainId);
   });
 
-  it('vitória avança o passo; o chefe abre o baú; o 1º ciclo vencido (no caminho do infinito) segue mais forte', () => {
+  it('vitória avança o passo; o 1º chefe encerra a run sem baú; o 1º ciclo vencido (no caminho do infinito) segue mais forte', () => {
     let run = { ...newRoletaRun(p0(), 'expert'), villainId: 'mizuki' };
     const win = (r: typeof run) => {
       const b = startRoletaBattle(r.player, villainFor(r, villainsById, data), {}, data, fixed(0.5));
@@ -318,11 +318,10 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     run = { ...res.run, step: 5, villainId: 'orochimaru' };
     res = finishRoletaFight(run, win(run), data, fixed(0.3));
     expect(res.outcome.boss).toBe(true);
-    expect(res.run.bossChoice?.length).toBe(3);
+    expect(res.run.bossChoice).toBeNull();
     expect(res.run.player.hp).toBe(res.run.player.maxHp);
-    const after = chooseChest(res.run, res.run.bossChoice![0]!, data);
+    const after = res.run;
     expect(after.status).toBe('victory');
-    expect(after.player.relics).toContain(res.run.bossChoice![0]);
     const next = continueRoletaCycle(after, data);
     expect([next.cycle, next.step, next.used, next.status]).toEqual([1, 0, [], 'inProgress']);
     expect(cycleMult(next, data)).toBeCloseTo(1 + data.r.infinite.perCycle);
@@ -345,7 +344,7 @@ describe('run do Roleta enxuto e relíquias (v0.46.0)', () => {
     const boss = villainFor(run, villainsById, data);
     const b = { ...startRoletaBattle(run.player, boss, {}, data, fixed(0.5)), status: 'won' as const };
     const res = finishRoletaFight(run, b, data, fixed(0.3));
-    run = continueRoletaCycle(chooseChest(res.run, res.run.bossChoice![0]!, data), data);
+    run = continueRoletaCycle(res.run, data);
     const genin = villainFor({ ...run, villainId: data.categories.genin[0]! }, villainsById, data);
     expect(genin.hp).toBeGreaterThan(boss.hp);
     expect(genin.speed).toBeGreaterThan(boss.speed);
@@ -636,5 +635,18 @@ describe('Portões (src/core/gates.ts, v0.59.0)', () => {
     // Nunca abaixo de 1.
     const low = playRoletaRound(battle(origin('taijutsuProdigy'), 'mizuki', { hp: 1 }), 'guard', data, fixed(0.99));
     expect(low.player.hp).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('baú do chefe só no modo infinito', () => {
+  it('o chefe do 2º ciclo em diante abre o baú; escolher a relíquia emenda o ciclo seguinte', () => {
+    const p0 = () => createRoletaPlayer(origin(null, ['fire']), data);
+    const run = { ...newRoletaRun(p0(), 'expert'), cycle: 1, step: 5, villainId: 'orochimaru' };
+    const b = { ...startRoletaBattle(run.player, villainFor(run, villainsById, data), {}, data, fixed(0.5)), status: 'won' as const };
+    const res = finishRoletaFight(run, b, data, fixed(0.3));
+    expect(res.run.bossChoice?.length).toBe(3);
+    const after = chooseChest(res.run, res.run.bossChoice![0]!, data);
+    expect(after.player.relics).toContain(res.run.bossChoice![0]);
+    expect([after.cycle, after.step, after.status]).toEqual([2, 0, 'inProgress']);
   });
 });

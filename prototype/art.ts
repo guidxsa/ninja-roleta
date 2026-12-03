@@ -21,6 +21,32 @@ function customImage(folder: string, name: string): string | null {
   return null;
 }
 
+/** Quadro da arte do baú da relíquia (`public/img/bau/`): `fechado`, `abrindo` ou `aberto`. */
+export function chestArt(stage: 'fechado' | 'abrindo' | 'aberto'): string | null {
+  return customImage('bau', stage);
+}
+
+/** Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História, losango na Campanha. */
+export type ModeForm = 'arcade' | 'historia' | 'campanha';
+const MODE_KANJI: Record<ModeForm, string> = { arcade: '運', historia: '話', campanha: '道' };
+
+/** Carimbo vermelho na forma do modo, com o kanji dele (título dos cards dos menus). Decorativo: o nome vem do texto ao lado. */
+export function modeStamp(form: ModeForm): string {
+  return `<span class="mode-stamp mode-stamp--${form}" aria-hidden="true"><span>${MODE_KANJI[form]}</span></span>`;
+}
+
+/** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
+export function dangerArt(category: string): string | null {
+  const src = customImage('perigo', category === 'boss' ? 'chefe' : category);
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
+/** Arte do evento pré-luta no medalhão do mapa (`public/img/evento/pre-luta.webp`, direção A da tarefa arte-evento). */
+export function eventArt(): string | null {
+  const src = customImage('evento', 'pre-luta');
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
 const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true">${body}</svg>`;
 
@@ -28,6 +54,7 @@ const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
 // Ícones (24×24). `currentColor` herda a cor do componente.
 
 const ICONS: Record<string, string> = {
+  akatsuki: '<path d="M7 17a4 4 0 0 1-.7-8 5.8 5.8 0 0 1 11.1.2A4 4 0 0 1 17 17h-4.5c-2.4 0-2.8-3.4-.6-3.9 1.2-.3 2 .5 2 1.3M7 17h1.5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   house: '<path d="M3 11 12 3l9 8M5 10v11h5v-6h4v6h5V10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   fortuneWheel: '<path d="M12 2a10 10 0 1 0 .01 0M12 2v20M2 12h20M5 5l14 14M5 19 19 5" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
   navScroll: '<path d="M7 3h12a2 2 0 0 1 0 4h-2M17 5v13a3 3 0 0 1-3 3H5a2 2 0 0 1 0-4h9M7 17V5a2 2 0 0 1 2-2m1 5h4m-4 4h4" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -93,6 +120,7 @@ const ICONS: Record<string, string> = {
   dodge: '<path d="M14 4h6M11 9h10M14 14h6M3 19h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="6" cy="9" r="3" fill="currentColor"/>',
   clones: '<circle cx="8" cy="7" r="3.2" fill="currentColor"/><circle cx="16" cy="7" r="3.2" fill="currentColor" opacity=".6"/><path d="M2 21c0-5 2.7-8 6-8s6 3 6 8zM10 21c0-5 2.7-8 6-8s6 3 6 8z" fill="currentColor"/>',
   // Um shinobi de pé, com a bandana (minijogo do clone verdadeiro, v0.91.0).
+  ninjaSilhouette: '<path fill="currentColor" d="M12 2 9 4 5 3l1 4-2 3 2 2v2l3 3-1 2-4 1-2 3h20l-2-3-4-1-1-2 3-3v-2l2-2-2-3 1-4-4 1-3-2Z"/><path d="M6 10h12" stroke="var(--pilot-ground)" stroke-width="2"/>',
   shinobi: '<circle cx="12" cy="6" r="3.4" fill="currentColor"/><path d="M8.4 5h7.2" stroke="#0008" stroke-width="1.4"/><path d="M15.4 5.2l3 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M6 22l1.6-8.5c.4-2 2.2-3.5 4.4-3.5s4 1.5 4.4 3.5L18 22h-3.4l-1-5h-3.2l-1 5z" fill="currentColor"/>',
   armor: '<path d="M12 2 4 5v6c0 5 3.4 9.2 8 11 4.6-1.8 8-6 8-11V5z" fill="currentColor"/><path d="M13 6 8.5 13h3l-1 5 4.5-7h-3z" fill="#0008"/>',
   willOfFire: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.6-4.6 3-6 .2 2 1 3 2.2 3.6C10.6 8.8 11 5.4 12 2z" fill="currentColor"/><path d="M12 21s-3.5-2.4-3.5-5a1.9 1.9 0 0 1 3.5-1 1.9 1.9 0 0 1 3.5 1c0 2.6-3.5 5-3.5 5z" fill="#fff8"/>',
@@ -138,6 +166,12 @@ const ICONS: Record<string, string> = {
   // Interface (traçado de check, x, cadeado e seta baseado no Lucide, licença ISC: https://lucide.dev)
   // Kunai (ornamento: prende pergaminhos na casca do PC).
   kunai: '<path d="M3 3l8.2 3.4 3.6 3.6-4.8 4.8-3.6-3.6z" fill="currentColor"/><path d="M12.6 12.6l5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13.8 15.6l1.8-1.8M15.4 17.2l1.8-1.8" stroke="currentColor" stroke-width="1" stroke-opacity=".55"/><circle cx="19.6" cy="19.6" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  // Símbolos de perigo do anel do Arcade, em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
+  dangerGenin: '<path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  dangerChunin: '<g transform="translate(0 1)"><path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></g><g transform="matrix(-1 0 0 1 24 1)"><path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></g>',
+  dangerJounin: '<path d="M13 4.5l1.6 6.9 6.9 1.6-6.9 1.6L13 21.5l-1.6-6.9L4.5 13l6.9-1.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 7.5l1.6 .2-.2-1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  dangerBoss: '<path d="M13 4.5l1.6 6.9 6.9 1.6-6.9 1.6L13 21.5l-1.6-6.9L4.5 13l6.9-1.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.6 7.6l-1.4 3.6 1.8.9-1.4 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 10c-2-1.8-1.6-4.4.2-6 .1 1.8 1.6 2.4 1.8 4.2M21.6 10c2-1.8 1.6-4.4-.2-6-.1 1.8-1.6 2.4-1.8 4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  preFight: '<path d="M4 3.25h16a1.75 1.75 0 0 1 0 3.5H4a1.75 1.75 0 0 1 0-3.5Zm0 14h16a1.75 1.75 0 0 1 0 3.5H4a1.75 1.75 0 0 1 0-3.5ZM6 6.75v10.5m12-10.5v10.5M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
   check: '<path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   close: '<path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   pencil: '<path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 3L8.2 18.4 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.6 7l3 3" stroke="currentColor" stroke-width="2"/>',

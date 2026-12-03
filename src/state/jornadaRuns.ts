@@ -1,7 +1,7 @@
 import type { Difficulty } from '../core/difficulty';
 import type { JRun } from '../core/jornada/run';
 import type { Element } from '../core/types';
-import { backupUnreadable, type KeyValueStorage } from './runHistory';
+import { backupUnreadable, knownDifficulty, type KeyValueStorage } from './runHistory';
 
 // Histórico das runs da Jornada (docs/base/perfil.md#histórico-da-jornada): separado do `runs_v1` do Arcade, para não
 // entrar nos recordes por origem, no melhor ciclo nem no desempenho por dificuldade.
@@ -47,7 +47,8 @@ export function loadJornadaRuns(storage: KeyValueStorage): JornadaRunRecord[] {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) throw new Error('histórico não é uma lista');
     if (raw && !parsed.every(isRecord)) backupUnreadable(storage, JORNADA_RUNS_KEY, raw);
-    return parsed.filter(isRecord);
+    // Dificuldade antiga (antes dos dois caminhos): o campo é obrigatório aqui, então vira Aventureiro.
+    return parsed.filter(isRecord).map((r) => (knownDifficulty(r.difficulty) ? r : { ...r, difficulty: 'adventurer' as const }));
   } catch {
     if (raw) backupUnreadable(storage, JORNADA_RUNS_KEY, raw);
     return [];

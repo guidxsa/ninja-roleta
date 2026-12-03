@@ -1,1 +1,0 @@
-**Paradas da História e da Campanha mais bonitas e claras.** O descanso, o tesouro e a entrega de relíquias mostram ao fundo a arte do arco em que você está. No descanso, Descansar e Treinar viraram tiras de papel, acima da equipe. Na trilha, a arte do arco ganhou espaço e a loja começa minimizada na primeira visita. Na loja, o preço aparece num chip ao lado de cada item.

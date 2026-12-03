@@ -2,7 +2,7 @@
 // só o título no centro, no pincel dos letreiros; a frase do modo fica para o leitor de tela) com o painel da tela de cada modo. Até 1023 px, um pergaminho só com os três modos em carrossel
 // (o `carousel.cjs` da História); no PC, um pergaminho por modo, lado a lado. `data-gate-mode` é contrato com o gate.ts.
 import { ptBR as S } from '../src/data/strings/ptBR';
-import { sceneMedia } from './art';
+import { sceneMedia, modeStamp, type ModeForm } from './art';
 import { mountCarousel } from './carousel.cjs';
 import { esc, h } from './dom';
 
@@ -12,13 +12,14 @@ export type GateCoverMode = 'roleta' | 'story' | 'path';
 export const GATE_PANEL_ART: Record<GateCoverMode, string> = { roleta: 'arcade', story: 'capa-historia', path: 'capa-campanha' };
 
 const MODES: readonly GateCoverMode[] = ['roleta', 'story', 'path'];
+const FORM: Record<GateCoverMode, ModeForm> = { roleta: 'arcade', story: 'historia', path: 'campanha' };
 
 function face(mode: GateCoverMode, where: 'carousel' | 'card'): string {
   const M = S.jornada.modes[mode];
   const id = `gate-cover-${where}-${mode}`;
   return `<button type="button" class="mode-cover-face story-cover-face gate-cover-face" data-gate-mode="${mode}" aria-labelledby="${id}" aria-describedby="${id}-desc">
       <span class="art-frame" aria-hidden="true" data-panel="${GATE_PANEL_ART[mode]}">${sceneMedia(GATE_PANEL_ART[mode]) ?? ''}</span>
-      <span class="mode-cover-caption" id="${id}">${esc(M.name)}</span>
+      <span class="mode-cover-caption" id="${id}">${modeStamp(FORM[mode])}<span class="mode-cover-name">${esc(M.name)}</span></span>
       <span class="sr-only" id="${id}-desc">${esc(M.desc)}</span>
     </button>`;
 }

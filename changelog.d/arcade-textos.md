@@ -1,1 +1,0 @@
-**Eventos do Arcade com textos mais enxutos.** A tela do evento mostra o nome do evento que saiu, as descrições contam a cena em vez de dar instrução e os resultados ficaram curtos, sem exclamação a cada linha.

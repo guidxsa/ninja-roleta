@@ -1,7 +1,8 @@
 /* Acabamento usado por todas as rodas de festival do Arcade. */
 .rorigin:not(.arcade-pilot) > h2,
 .rwheel:not(.arcade-pilot) #hud,
-.rrelic:has(#results .jrcard) .legend { display: none; }
+.rrelic:has(#slot:empty) > .rstage-box { display: none; }
+.rrelic:has(#slot:empty) > .rside { grid-column: 1 / -1; justify-self: center; }
 
 .rwheel .wheel-box:has(.wheel-block) {
   padding: 0;

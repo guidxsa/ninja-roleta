@@ -33,14 +33,16 @@
 .wheel .slice-grain.light { mix-blend-mode: screen; }
 .wheel .slice.dim + .slice-grain,
 .lineage-wheel.is-reading .slice:not(.read) + .slice-grain { opacity: 0; }
-.wheel .slice-label {
-  fill: var(--slice-ink); font-weight: 700; font-family: var(--font-body); dominant-baseline: central;
-}
-.wheel-wrap { container: wheel / inline-size; }
-.wheel .slice-label.dim, .lineage-wheel .range-name { display: none; }
-@container wheel (width < 300px) {
-  .wheel .slice-label { display: none; }
-}
+.wheel .rpilot-slice-icon { color: var(--slice-ink); }
+/* Ícone com cor própria (o redemoinho do jinchuuriki) usa a tinta de contraste da fatia, com um contorno escuro fino. */
+.wheel .rpilot-slice-icon [stroke]:not([stroke='none']) { stroke: currentColor; }
+.wheel .rpilot-slice-icon [fill]:not([fill='none']) { fill: currentColor; }
+.wheel .rpilot-slice-icon { filter: drop-shadow(0 0 .6px var(--sh-sumi-9)) drop-shadow(0 0 .6px var(--sh-sumi-9)); }
+.wheel .rpilot-slice-icon.lit { color: var(--gold-2); }
+.wheel .rpilot-slice-icon.dim { color: var(--slice-muted-ink); }
+.wheel-block.settled .wheel .slice.dim { opacity: 1; fill: var(--slice-muted); }
+.wheel-block.settled .wheel :is(.slice:not(.dim), .rim-inlay) { stroke: var(--gold-2); stroke-width: 2.5; }
+.wheel-block[data-spinning] [data-tip] { pointer-events: none; }
 .wheel .hub-seat { fill: var(--paper-ink); }
 .wheel .hub { fill: var(--wood); stroke: var(--gold-2); stroke-width: 2; }
 .wheel .hub-inlay { stroke: var(--gold); stroke-width: 1; }
@@ -107,15 +109,6 @@
 }
 @media (max-width: 380px) {
   .legend { grid-template-columns: 1fr; }
-}
-
-/* Carimbo do resultado por cima da roda (só depois do giro; não bloqueia o toque). */
-.wheel-stamp {
-  position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; pointer-events: none;
-  max-width: 86%; width: max-content; padding: 7px 14px; text-align: center;
-  background: var(--grain-dark), var(--paper); color: var(--seal); border: 4px double var(--seal);
-  font: 700 clamp(19px, 6vw, 24px)/1.1 var(--font-hud); letter-spacing: .05em; text-transform: uppercase; overflow-wrap: anywhere;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, .6); animation: stamp .25s var(--ease) both;
 }
 
 /* Carimbo do palco nas telas sem roda (subiu de nível, ciclo novo). */

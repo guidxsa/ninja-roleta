@@ -2,6 +2,8 @@
 
 Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-e-mapa).
 
+> **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: o pergaminho da cena, as opções em tira, a tira do nome de quem está em cena, a tira do capítulo, os painéis da trilha e o descanso. Na conversão, a História ganha a forma do requadro de mangá. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |
@@ -9,7 +11,7 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 | **Finalidade** | Viver a história do Naruto: cada parada é um momento da obra, com quem estava lá |
 | **Modo (Impeccable)** | *Experience* nas cenas; *Operate* na trilha |
 | **Identidade** | O requadro de mangá em nanquim, o pergaminho com o selo do momento e a arte de cada arco |
-| **Herda da Base** | Materiais (a cena é papel sobre noite), tipografia, movimento (carimbo, pincelada, faixa "O que mudou"), faixas de tela |
+| **Herda da Base** | Materiais (hoje a cena ainda é papel sobre noite; vira chumbo neste lote), tipografia, movimento (carimbo, pincelada, faixa "O que mudou"), faixas de tela |
 | **Pode quebrar** | Os picos usam o carimbo grande e o título em letreiro |
 | **Código** | `prototype/jornada/scene.ts`, `prototype/jornada/index.ts` (trilha e paradas), `prototype/art.ts` (`arcMedia`, `hasOwnPortrait`); estilos `jornada-scene.css`, `jornada.css`, `scenes.css`, `shinobi/jornada-cena.css`, `shinobi/jornada-titulo.css` |
 | **Cenários** | `jornada.trail`, `jornada.event`, `jornada.rest`, `jornada.treasure`, `jornada.story-relic*`, `jornada.notice`, `jornada.end` |

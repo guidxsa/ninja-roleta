@@ -1,1 +1,0 @@
-**Cenas da Jornada mais claras.** Os eventos e os relatórios de missão ganham a arte do arco ao fundo. As escolhas dos eventos têm filete de laca, os selos da trilha ficam maiores no relatório e as ações do fim da run ficam à mão no celular. O telhado do Time 7 ganhou uma pintura contínua do pôr do sol.

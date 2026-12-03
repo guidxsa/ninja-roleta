@@ -37,7 +37,7 @@ A roleta visual como identidade e como motor das regras (inspiração: pokemon-r
 
 ## Brand Commitments
 
-A folha de Konoha identifica Ninshu Roots. O tema único grafite e as superfícies de papel seguem `docs/visual.md`.
+A folha de Konoha identifica Ninshu Roots. O tema único escuro, com a interface em chumbo e o papel só nos objetos do mundo, segue `docs/visual.md`.
 
 ## Evidence on Hand
 

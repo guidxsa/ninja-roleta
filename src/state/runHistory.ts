@@ -72,6 +72,13 @@ export function backupUnreadable(storage: KeyValueStorage, key: string, raw: str
 const isRecord = (r: unknown): r is RunRecord =>
   typeof r === 'object' && r !== null && typeof (r as RunRecord).id === 'string' && typeof (r as RunRecord).origin === 'object' && (r as RunRecord).origin !== null;
 
+/** Os dois caminhos, Aventureiro e Ninja Experiente. As quatro dificuldades antigas (`easy`, `normal`, `hard`, `hardcore`) saíram. */
+const KNOWN_DIFFICULTIES: readonly Difficulty[] = ['adventurer', 'expert'];
+
+/** A dificuldade salva, se ainda existe; uma das antigas (ou um valor estragado) volta `undefined`. */
+export const knownDifficulty = (d: unknown): Difficulty | undefined =>
+  KNOWN_DIFFICULTIES.includes(d as Difficulty) ? (d as Difficulty) : undefined;
+
 export function loadRuns(storage: KeyValueStorage): RunRecord[] {
   let raw: string | null = null;
   try {
@@ -79,7 +86,7 @@ export function loadRuns(storage: KeyValueStorage): RunRecord[] {
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(parsed)) throw new Error('histórico não é uma lista');
     if (raw && !parsed.every(isRecord)) backupUnreadable(storage, RUNS_STORAGE_KEY, raw);
-    return parsed.filter(isRecord).map(migrateOrigin);
+    return parsed.filter(isRecord).map(migrateOrigin).map(migrateDifficulty);
   } catch {
     if (raw) backupUnreadable(storage, RUNS_STORAGE_KEY, raw);
     return [];
@@ -92,6 +99,16 @@ function migrateOrigin(run: RunRecord): RunRecord {
   if (Array.isArray(o.elements)) return run;
   const { affinity, ...rest } = o;
   return { ...run, origin: { ...rest, elements: affinity ? [affinity] : [] } };
+}
+
+/**
+ * Registros de antes dos dois caminhos guardam uma das quatro dificuldades antigas: ela sai, como nos registros de antes
+ * da escolha de dificuldade (sem chip no Registro e fora do desempenho por caminho).
+ */
+function migrateDifficulty(run: RunRecord): RunRecord {
+  if (run.difficulty === undefined || knownDifficulty(run.difficulty)) return run;
+  const { difficulty: _old, ...rest } = run;
+  return rest;
 }
 
 function saveRuns(storage: KeyValueStorage, runs: RunRecord[], maxRuns: number): void {

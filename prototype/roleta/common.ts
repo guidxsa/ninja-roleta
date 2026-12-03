@@ -9,7 +9,7 @@ import { type ProgressEffect, type NextFightMods, type Step, type Roll, spendCoi
 import { createRng } from '../../src/core/rng';
 import { type RBattle, techBase, kitOf, kitActives } from '../../src/core/roleta/battle';
 import { playerTechniques } from '../../src/core/roleta/player';
-import { type RRun, currentCategory } from '../../src/core/roleta/run';
+import { type RRun, currentCategory, villainFor } from '../../src/core/roleta/run';
 import { summarizeRoletaFight } from '../../src/core/roleta/stats';
 import { addFight } from '../../src/core/runStats';
 import { type LineageTier, type Element, type Origin, type SummonAnimal, type ConsumableId } from '../../src/core/types';
@@ -22,16 +22,16 @@ import { roletaVillainsById as villainsById } from '../../src/data/roleta/villai
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { achievementsFromHistory, saveProfile, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
 import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state/runHistory';
-import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia } from '../art';
+import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt, eventArt } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
-import { esc, h, openDialog, choose } from '../dom';
-import { relicName, relicSlot } from '../jornada/relics';
+import { esc, h, openDialog, choose, sleep, inSession } from '../dom';
+import { relicName, relicSlot, relicDesc } from '../jornada/relics';
 import { prefersStill } from '../layout';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
 import { tip } from '../tooltip';
 import { type WheelSlice, createWheel } from '../wheel';
-import { RACTIVE_ICONS } from './screens/battle';
+import { RACTIVE_ICONS, villainKit, villainStats } from './screens/battle';
 import { elementChips, silentNature } from './screens/origin';
 import { ses, type StepLog, type Campaign } from './session';
 
@@ -57,16 +57,12 @@ export function nextRunSeed(): number | null {
   return seed;
 }
 
-/**
- * Ritmo das animações. Com menos movimento pedido pelo aparelho, as roletas param direto no resultado: o CSS já zera a
- * transição, e esperar o giro deixaria a tela parada 3 s.
- */
+/** As faixas de combate mantêm seu ritmo. As rodas grandes só pulam no Instantâneo. */
 export const pace = {
-  wheel: () => (ses.settings.instant || prefersStill() ? 0 : 3000),
+  wheel: () => (ses.settings.instant ? 0 : prefersStill() ? 720 : 3000),
   strip: () => (ses.settings.instant || prefersStill() ? 0 : 600),
   beat: () => (ses.settings.instant ? 140 : 480),
 };
-
 
 // ---------------------------------------------------------------------------
 // Textos e cores
@@ -126,10 +122,10 @@ export function effectMood(e: ProgressEffect): Mood {
 }
 
 /** Mostra o efeito de um passo no fim de `container`, com o som do resultado. */
-export function showEffect(container: HTMLElement, e: ProgressEffect) {
-  container.insertAdjacentHTML('beforeend', `<div class="effect pop">${effectText(e)}${effectCompare(e)}</div>`);
+export function showEffect(container: HTMLElement, e: ProgressEffect, text = effectText(e)) {
+  container.insertAdjacentHTML('beforeend', `<div class="effect pop">${text}${effectCompare(e)}</div>`);
   mood(effectMood(e));
-  revealAboveCta(container);
+  if (!container.closest('.arcade-pilot')) revealAboveCta(container);
 }
 
 /**
@@ -239,19 +235,24 @@ export function effectText(e: ProgressEffect): string {
       return E.guruPremium(name, e.techniqueId ? roman(e.level) : '');
     }
     case 'levelUp': {
-      const lines = [E.levelUp(e.level, e.hp, e.chakra)];
-      if (e.learned.length) lines.push(E.learnedAtLevel(e.learned.map(techName).join(', ')));
-      if (e.upgrades > 0) lines.push(E.levelUpgrade);
-      const stages = data.balance.dojutsu.sharingan.stages;
-      const evolved = stages.findIndex((st) => st.minLevel === e.level);
-      if (ses.camp?.player.dojutsu === 'sharingan' && evolved > 0) lines.push(E.sharinganEvolved(evolved + 1));
-      return lines.join(' ');
+      return [E.levelUp(e.level, e.hp, e.chakra), ...levelNotes(e).map((note) => note.text)].join(' ');
     }
     case 'summonLearned':
       return E.summonLearned(S.summons[e.animal]!.name);
     case 'summonLevel':
       return E.summonLevel(S.summons[e.animal]!.name, e.level);
   }
+}
+
+export function levelNotes(e: Extract<ProgressEffect, { kind: 'levelUp' }>): { icon: string; text: string }[] {
+  const notes: { icon: string; text: string }[] = [];
+  if (e.learned.length) notes.push({ icon: 'scroll', text: S.effects.learnedAtLevel(e.learned.map(techName).join(', ')) });
+  if (e.upgrades > 0) notes.push({ icon: 'advantage', text: S.effects.levelUpgrade });
+  const evolved = data.balance.dojutsu.sharingan.stages.findIndex((stage) => stage.minLevel === e.level);
+  if (ses.camp?.player.dojutsu === 'sharingan' && evolved > 0) {
+    notes.push({ icon: 'sharingan', text: S.effects.sharinganEvolved(evolved + 1) });
+  }
+  return notes;
 }
 
 // ---------------------------------------------------------------------------
@@ -375,9 +376,8 @@ export function clanSeal(p: PlayerState): string {
   const id = p.origin.lineageId;
   const tier = id ? lineageOf(id, data).tier : 'common';
   const name = id ? S.lineages[id] ?? id : S.origin.common;
-  const U = S.roleta.ui;
-  const desc = id ? U.clanTip[tier] ?? U.clanTip.clan! : U.noClanTip;
-  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, desc)}>${clanSymbol(id)}</span>`;
+  const tierName = S.lineageTiers[tier] ?? '';
+  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, tierName)}>${clanSymbol(id)}</span>`;
 }
 
 /** Ícone da técnica do jogador: elemento, ou o tipo (taijutsu, ninjutsu, genjutsu). */
@@ -543,10 +543,11 @@ export function playerPanel(p: PlayerState, mods: NextFightMods = NO_MODS): stri
 export const SUMMON_ICONS: Record<SummonAnimal, string> = { toad: 'toad', snake: 'snake', slug: 'slug' };
 
 /** Bolsa ninja agrupada por categoria (só agrupa o que já existe): equipamento, consumíveis, pergaminhos e moedas. */
-export function bagSlots(p: PlayerState): string {
+export function bagSlots(p: PlayerState, compact = false): string {
   const B = S.bag;
   const slot = (ico: string, name: string, desc: string, qty: string) =>
-    `<li class="slot slot-${ico}"${tip(name, desc)}><i>${icon(ico)}</i><b>${name}</b>${qty ? `<em>${qty}</em>` : ''}<small>${desc}</small></li>`;
+    compact ? `<span class="tip-line">${name}${qty ? ` · ${qty}` : ''}</span>`
+      : `<li class="slot slot-${ico}"${tip(name, desc)}><i>${icon(ico)}</i><b>${name}</b>${qty ? `<em>${qty}</em>` : ''}<small>${desc}</small></li>`;
   const gear: string[] = [];
   const consumables: string[] = [];
   const scrolls: string[] = [];
@@ -580,6 +581,7 @@ export function bagSlots(p: PlayerState): string {
     { kanji: '巻', name: C.scrolls, items: scrolls },
     { kanji: '金', name: C.coins, items: coins },
   ].filter((g) => g.items.length);
+  if (compact) return groups.flatMap((group) => group.items).join('') || S.ui.bagEmpty;
   if (!groups.length) return `<ul class="bag"><li class="slot empty"><span>${S.ui.bagEmpty}</span></li></ul>`;
   return groups
     .map((g) => `<div class="bag-group"><h4 class="bag-cat"><span class="kanji" aria-hidden="true">${g.kanji}</span>${g.name}<small>${g.items.length}</small></h4><ul class="bag">${g.items.join('')}</ul></div>`)
@@ -595,7 +597,7 @@ export function attrRow(key: keyof typeof S.stats, value: number, top: number): 
   return `<li${tip(S.stats[key], S.tips.stats[key])}><span>${S.stats[key]}</span><b>${value}</b><i style="width:${pct}%"></i></li>`;
 }
 
-function sheetAttributes(p: PlayerState, compact = false): string {
+export function sheetAttributes(p: PlayerState, compact = false): string {
   const crit = critChance(p.critBonus, data.balance.crit);
   const top = Math.max(p.offense.taijutsu, p.offense.ninjutsu, p.offense.genjutsu, p.speed, p.resistance.physical, p.resistance.mental);
   return `
@@ -652,12 +654,7 @@ export function sheetHtml(c: Campaign): string {
       ${head}
       <h3 class="sheet-title">${S.ui.attributes}</h3>
       ${attrs}
-      ${relics}
-      ${bag}
-      <h3 class="sheet-title">${S.ui.techniques}</h3>
-      ${techs}
-      <p class="tip-hint">${icon('info')} ${S.tips.hint}</p>
-      ${extra}
+      ${sheetPages(`${extra}<h3 class="sheet-title">${S.ui.techniques}</h3>${techs}<p class="tip-hint">${icon('info')} ${S.tips.hint}</p>`, `${relics}${bag}`)}
     </div>`;
 }
 
@@ -666,7 +663,7 @@ export function openSheet() {
   if (document.querySelector('.sheet-wrap')) return;
   if (ses.jornadaSheet) return ses.jornadaSheet();
   if (!ses.camp) return;
-  const overlay = h(`<div class="sheet-wrap" role="dialog" aria-label="${S.ui.sheet}">
+  const overlay = h(`<div class="sheet-wrap${document.querySelector('#screen > .arcade-pilot') ? ' rpilot-sheet' : ''}" role="dialog" aria-label="${S.ui.sheet}">
     <div class="scroll">
       <div class="rod"></div>
       ${sheetHtml(ses.camp)}
@@ -692,7 +689,7 @@ export function stageTrail(run: RRun, log: Record<string, StepLog> = ses.camp?.l
       const id = i < done ? run.used[i] : i === done ? run.villainId : null;
       const entry = log[stepKey(run.cycle, i)];
       const faces = id ? `<span class="trail-faces">${foePortrait(id, 'sm')}</span>` : `<span class="trail-ico">${icon(cat === 'boss' ? 'intent' : 'swords')}</span>`;
-      const sub = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+      const sub = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       const ev = `<div class="rrow ev"><span class="rrow-ico">${icon('dice')}</span><div><small class="rtag">${RR.eventRow}</small><span>${entry?.event ?? RR.eventPending}</span></div></div>`;
       const fight = `<div class="rrow fight"><i><span>${i < done ? icon('check') : i + 1}</span></i>${faces}<div><small class="rtag">${RR.fightRow}</small><b><span class="rcat"${categoryTip(cat)}>${RR.categories[cat]}</span>${id ? ` · ${villainName(id)}` : ''}</b><small>${sub}</small></div></div>`;
       if (state === 'done' && entry) {
@@ -715,107 +712,313 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
   const name = esc(ses.profile.playerName || originLabel(p.origin));
   const traits = passiveTraitEntries(p);
   return `<section class="rpilot-bar" aria-label="${S.ui.sheet}">
-    ${avatar(p)}
+    <div class="rpilot-avatar">${avatar(p, 'lg')}</div>
     <div class="rpilot-id"><b class="sheet-name">${name}</b><span>${S.ui.levelLabel(p.level)}</span></div>
-    <div class="rpilot-meters">${bar('hp', p.hp, p.maxHp)}${bar('ck', p.chakra, p.maxChakra)}</div>
+    <div class="rpilot-meters">${pilotMeter('hp', p.hp, p.maxHp)}${pilotMeter('ck', p.chakra, p.maxChakra)}</div>
+    <div class="rpilot-xp">${xpBar(p)}</div>
+    <div class="rpilot-attrs">${sheetAttributes(p, true)}</div>
+    <div class="rpilot-loadout">
+      <div class="rpilot-traits">${traits.map((trait) => `<span${tip(trait.name, trait.desc)}>${trait.ico}<b>${esc(trait.name)}</b></span>`).join('')}</div>
+      <ul class="rpilot-kit">${techniqueRows(p, true)}</ul>
+    </div>
     <div class="rpilot-tools">
       ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
       ${roletaRelicBar(p)}
-      <button class="btn rpilot-tool" data-sheet aria-label="${S.ui.bag}"${tip(S.ui.bag, S.roleta.ui.bagTip)}>${icon('bag')}</button>
+      <button class="btn rpilot-tool" data-sheet data-branch-action aria-label="${S.ui.bag}"${tip(S.ui.bag, bagSlots(p, true))}>${icon('bag')}<span class="rpilot-tool-label">${S.ui.bag}</span></button>
       ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>
+    ${pilotFullSheet(p)}
   </section>`;
 }
 
-/** Dado entre duas estações. Sem dica: a explicação fica na legenda; o evento da etapa vai para o leitor de tela. */
-export function pilotEventMark(name?: string): string {
-  const { eventRow, eventPending } = S.roleta.run;
-  const event = name ?? eventPending;
-  return `<span class="rpilot-event-mark${name ? ' done' : ''}">${icon('dice')}<span class="sr-only">${esc(`${eventRow}: ${event}`)}</span></span>`;
+const PAGE_KEY = 'rpilot_page_v1';
+/** A página da Ficha aberta por último (1: passivas e técnicas; 2: relíquias e bolsa), guardada no aparelho. */
+function savedPage(): 1 | 2 {
+  try {
+    return ses.storage.getItem(PAGE_KEY) === '2' ? 2 : 1;
+  } catch {
+    return 1;
+  }
+}
+let pagerReady = false;
+/** Vira as páginas de toda Ficha na tela (painel do PC e janela do celular): abas, seta, setas do teclado e arrastar. */
+function installPager(): void {
+  if (pagerReady || typeof document === 'undefined') return;
+  pagerReady = true;
+  const go = (book: HTMLElement, page: 1 | 2) => {
+    book.dataset.page = String(page);
+    book.querySelectorAll<HTMLElement>('[data-page-tab]').forEach((tab) => {
+      const on = tab.dataset.pageTab === String(page);
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+    });
+    book.querySelectorAll<HTMLElement>('[data-page-panel]').forEach((panel) => (panel.hidden = panel.dataset.pagePanel !== String(page)));
+    try {
+      ses.storage.setItem(PAGE_KEY, String(page));
+    } catch {
+      /* sem armazenamento: a página só não fica guardada */
+    }
+  };
+  const other = (book: HTMLElement): 1 | 2 => (book.dataset.page === '2' ? 1 : 2);
+  document.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    const tab = el.closest<HTMLElement>('[data-page-tab]');
+    const turn = el.closest<HTMLElement>('[data-page-turn]');
+    const book = (tab ?? turn)?.closest<HTMLElement>('.rpages');
+    if (!book) return;
+    go(book, tab ? (tab.dataset.pageTab === '2' ? 2 : 1) : other(book));
+  });
+  document.addEventListener('keydown', (e) => {
+    const tab = (e.target as HTMLElement).closest?.<HTMLElement>('[data-page-tab]');
+    if (!tab || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    const book = tab.closest<HTMLElement>('.rpages')!;
+    e.preventDefault();
+    go(book, other(book));
+    book.querySelector<HTMLElement>(`[data-page-tab="${book.dataset.page}"]`)?.focus();
+  });
+  let start: { x: number; y: number; book: HTMLElement } | null = null;
+  document.addEventListener('pointerdown', (e) => {
+    const book = (e.target as HTMLElement).closest?.<HTMLElement>('.rpages');
+    start = book && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, book } : null;
+  });
+  document.addEventListener('pointerup', (e) => {
+    if (!start) return;
+    const dx = e.clientX - start.x;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(e.clientY - start.y)) go(start.book, dx < 0 ? 2 : 1);
+    start = null;
+  });
 }
 
-/** Ícone de cada categoria nas estações do anel (e na legenda). */
-const PILOT_EMBLEM: Record<string, string> = { genin: 'kunai', chunin: 'swords', jounin: 'dodge', boss: 'intent' };
+/** As duas páginas da Ficha, com as abas e a seta de virar. O alto da Ficha fica fora, em todas as páginas. */
+function sheetPages(techs: string, bag: string): string {
+  installPager();
+  const RR = S.roleta.run;
+  const page = savedPage();
+  const tab = (n: 1 | 2, label: string) =>
+    `<button type="button" class="rpages-tab" role="tab" data-page-tab="${n}" aria-selected="${page === n}" tabindex="${page === n ? 0 : -1}">${label}</button>`;
+  return `<div class="rpages" data-page="${page}">
+    <div class="rpages-tabs" role="tablist" aria-label="${RR.pages}">${tab(1, RR.pageTechs)}${tab(2, RR.pageBag)}
+      <button type="button" class="rpages-turn" data-page-turn aria-label="${RR.pageTurn}">${icon('chevron')}</button></div>
+    <div class="rpage" role="tabpanel" data-page-panel="1"${page === 1 ? '' : ' hidden'}>${techs}</div>
+    <div class="rpage" role="tabpanel" data-page-panel="2"${page === 2 ? '' : ' hidden'}>${bag}</div>
+  </div>`;
+}
 
 /**
- * Legenda do anel, no mapa e no evento pré-luta: ícone e nome de cada marca. A dica com a explicação abre só aqui;
- * as estações e o dado do anel não têm dica.
+ * O resto da ficha, à vista no PC (sem janela de Ficha nem de Bolsa): passivas com a descrição, técnicas com tipo, dano,
+ * acerto e custo, relíquias com o efeito e a bolsa. No celular, fica na Ficha.
  */
-export function pilotLegend(): string {
-  const RR = S.roleta.run;
-  const T = RR.legendTips;
-  const cats = [...new Set(rdata.cycle)];
-  const items = [
-    ...cats.map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '' })),
-    { ico: 'dice', name: RR.eventRow, desc: T.event! },
-    { ico: 'check', name: RR.legendDone, desc: T.done! },
-  ];
-  return `<ul class="rpilot-key" aria-label="${RR.legendTitle}">${items
-    .map((it) => `<li class="rpilot-key-item"${tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
-    .join('')}</ul>`;
+function pilotFullSheet(p: PlayerState): string {
+  // Em janela baixa (até 920 px de altura), a descrição vai para a dica (styles: .rp-desc), para a página 1 caber sem rolar.
+  const passives = passiveEntries(p)
+    .map((e) => `<li${tip(e.name, e.desc)}>${e.ico}<span><b>${esc(e.name)}</b> <span class="rp-desc">${e.desc}</span></span></li>`)
+    .join('');
+  const relics = (p.relics ?? [])
+    .map((id) => `<li>${relicSlot(id, 'span')}<span><b>${esc(relicName(id))}</b> ${relicDesc(id, 'roleta')}</span></li>`)
+    .join('');
+  // Em duas páginas (tarefa arcade-enxuto): 1, passivas e técnicas; 2, relíquias e bolsa. O alto da ficha fica fixo.
+  return `<div class="rpilot-full">${sheetPages(
+    `${passives ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines">${passives}</ul>` : ''}
+    <h4>${S.ui.techniques}</h4><ul class="techs">${techniqueRows(p)}</ul>`,
+    `${relics ? `<h4>${S.roleta.run.relicsTitle}</h4><ul class="rpilot-lines">${relics}</ul>` : ''}
+    <h4>${S.ui.bag}</h4>${bagSlots(p)}`,
+  )}</div>`;
 }
 
-/** O mapa e a roda pré-luta compartilham o mesmo anel e a mesma arte de categoria. */
-export function pilotArena(run?: RRun): string {
+export function pilotMeter(kind: 'hp' | 'ck', value: number, max: number): string {
+  const key = kind === 'hp' ? 'hp' : 'chakra';
+  return `<div class="rpilot-meter rpilot-meter-${kind}" data-bar="${kind}" style="--meter-fill:${barPct(value, max)}%"${tip(S.stats[key], S.tips.stats[key])}>
+    <i aria-hidden="true">${icon(kind === 'hp' ? 'heart' : 'water')}</i><span><b>${S.stats[key]}</b> ${value}/${max}</span></div>`;
+}
+
+let foeDialogReady = false;
+/** A ficha inteira do vilão numa janela, aberta pela faixa do confronto (1024 a 1279 px; tarefa arcade-enxuto). */
+function installFoeDialog(): void {
+  if (foeDialogReady || typeof document === 'undefined') return;
+  foeDialogReady = true;
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-foe-open]');
+    const card = btn?.closest('.rpilot-foe')?.querySelector('.foes');
+    if (!card) return;
+    const overlay = h(`<div class="overlay rframe-overlay" aria-label="${S.ui.sheet}"><div class="rframe-dialog rpilot-foe-dialog">
+      <div class="rpilot-foe">${card.innerHTML}</div>
+      <button class="btn primary" data-close>${S.ui.close}</button></div></div>`);
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay || (ev.target as HTMLElement).closest('[data-close]')) overlay.remove();
+    });
+    openDialog(overlay);
+  });
+}
+
+/** Ficha do adversário, compartilhada pelo mapa, pelo evento e pelos avisos. */
+export function pilotFoe(run: RRun): string {
+  const id = run.villainId;
+  // Sem vilão sorteado, não há ficha: um cartão vazio no lugar do adversário confundia mais do que informava.
+  if (!id) return '';
+  const v = villainFor(run, villainsById, rdata);
+  const category = currentCategory(run, rdata);
+  const RR = S.roleta.run;
+  const passive = v.passive ? S.villainPassives[v.passive.kind === 'cloak' ? v.passive.variant : v.passive.kind] : undefined;
+  const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[category];
+  // A ficha do vilão no molde da Ficha do ninja, menor: retrato, nome, vida e chakra, atributos, passiva e técnicas,
+  // tudo dentro do painel (tarefa arcade-medalhao). O retrato fica na ficha, não no medalhão (no PC perdia definição).
+  installFoeDialog();
+  return `<div class="rmap-foe rpilot-foe rfoe-sheet"><div class="foes"><section class="card villain-card">
+    <div class="rfoe-portrait">${foePortrait(id, 'lg')}</div>
+    <div class="rfoe-id"><b class="sheet-name">${villainName(id)}</b><span>${emblem ? icon(emblem) : ''} ${RR.categories[category]}</span></div>
+    <div class="rpilot-meters">${pilotMeter('hp', v.hp, v.hp)}${pilotMeter('ck', v.chakra, v.chakra)}</div>
+    <div class="rfoe-attrs">${elChip(v.element)}${villainStats(Math.floor(v.resistance.physical), Math.floor(v.resistance.mental), v.speed)}</div>
+    ${passive ? `<h4>${S.ui.passives}</h4><ul class="rpilot-lines"><li>${icon('warning')}<span><b>${esc(passive.name)}</b> ${passive.desc}</span></li></ul>` : ''}
+    <h4>${S.ui.techniques}</h4><div class="kit">${villainKit(v)}</div>
+  </section></div>
+    <button type="button" class="btn small rfoe-open" data-foe-open aria-haspopup="dialog">${icon('dossier')} ${S.ui.openSheet}</button></div>`;
+}
+
+/**
+ * Anel do ciclo (o mapa e o aviso de ciclo novo). O círculo conta a etapa: antes do evento pré-luta, a arte do estágio
+ * o preenche; na hora do confronto (`phase: 'foe'`), o retrato do vilão. Entre as lutas, um ponto por evento pré-luta.
+ */
+export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace = false, beforeEvent = false): string {
   if (!run) return `<div class="rpilot-arena rpilot-origin-arena" aria-hidden="true"></div>`;
   const RR = S.roleta.run;
   const category = currentCategory(run, rdata);
   const log = ses.camp?.log ?? {};
-  return `<div class="rpilot-arena">
-    <div class="rpilot-portal" aria-hidden="true">${roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art')}</div>
+  const foe = (phase === 'foe' || foeFace) && run.villainId ? run.villainId : null;
+  // O círculo mostra o símbolo de perigo da categoria, antes e na hora do confronto (pedido do usuário: a arte do
+  // estágio saiu). No celular, com o confronto definido, o retrato do vilão cobre o símbolo: lá não há a ficha ao lado.
+  // `beforeEvent` (o mapa antes do evento): o círculo mostra o símbolo do evento pré-luta, e a luta da etapa não fica
+  // destacada no anel (tarefa arcade-medalhao).
+  const danger = dangerArt(category);
+  const event = beforeEvent ? eventArt() : null;
+  const fill = beforeEvent
+    ? event ? `<div class="rpilot-portal-art rpilot-portal-danger">${event}</div>` : `<div class="rpilot-portal-art rpilot-portal-event">${icon('preFight')}</div>`
+    : (danger
+    ? `<div class="rpilot-portal-art rpilot-portal-danger">${danger}</div>`
+    : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art'))
+    + (foe ? `<div class="rpilot-portal-art rpilot-portal-foe">${foePortrait(foe, 'lg')}</div>` : '');
+  const events = rdata.cycle.map((_, i) => {
+    const entry = log[stepKey(run.cycle, i)];
+    // Na hora do confronto, o evento da etapa atual já passou.
+    const state = i < run.step || entry?.event || (phase === 'foe' && foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
+    const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
+    // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao).
+    return `<li class="rpilot-event ${state}">${icon('preFight')}<span class="sr-only">${label}</span></li>`;
+  }).join('');
+  return `<div class="rpilot-arena${foe ? ' is-foe' : ''}">
+    <div class="rpilot-portal" aria-hidden="true">${fill}</div>
+    <ol class="rpilot-events" aria-label="${RR.eventRow}">${events}</ol>
     <ol class="rpilot-orbit" aria-label="${RR.cycle(run.cycle + 1)}">${rdata.cycle.map((cat, i) => {
       const done = i < run.step;
-      const current = i === run.step;
+      const current = i === run.step && !beforeEvent;
       const entry = log[stepKey(run.cycle, i)];
       const villain = done ? run.used[i] : current ? run.villainId : null;
       const title = `${i + 1}. ${RR.categories[cat]}${villain ? ` · ${villainName(villain)}` : ''}`;
-      const reward = cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle;
+      // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
+      const reward = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
-      const emblem = PILOT_EMBLEM[cat] ?? 'swords';
+      const event = done || current ? `<span class="tip-line">${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}</span>` : '';
+      // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
+      const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[cat];
       return `<li class="rpilot-stop">
-        ${pilotEventMark(entry?.event)}
-        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}>
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items + event)}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
-          <span class="sr-only">${esc(title)}. ${items}</span>
+          <span class="rpilot-station-label" aria-hidden="true">${RR.categories[cat]}</span>
+          <span class="sr-only">${esc(title)}</span>
         </span>
       </li>`;
     }).join('')}</ol>
   </div>`;
 }
 
-/** Gira uma roleta grande dentro de `slot`: botão "Girar" (ou automático no modo instantâneo). */
-export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<void> {
+/** As trocas usam um esmaecer sem deslocamento com menos movimento. */
+export async function animatePilotStage(element: HTMLElement, entering: boolean): Promise<void> {
+  if (ses.settings.instant || !element.isConnected) return;
+  const still = prefersStill();
+  const frame = (opacity: number, transform: string): Keyframe => still ? { opacity } : { opacity, transform };
+  const visible = frame(1, 'none');
+  const faded = frame(0, 'translateY(4px)');
+  const duration = parseFloat(getComputedStyle(element).getPropertyValue(still ? '--dur-1' : '--dur-2'));
+  await inSession(element.animate(entering ? [faded, visible] : [visible, faded], {
+    duration, easing: 'ease-out', fill: entering ? 'none' : 'forwards',
+  }).finished.catch(() => {}));
+}
+
+const wheelWinners = new WeakMap<HTMLElement, WheelSlice>();
+
+/** A próxima peça só entra depois que a atual saiu por completo. */
+export async function clearPilotWheel(slot: HTMLElement): Promise<void> {
+  const box = slot.querySelector<HTMLElement>(':scope > .wheel-box:has(.wheel-block), :scope > .rpilot-reveal');
+  if (!box) return;
+  box.inert = true;
+  await animatePilotStage(box, false);
+  box.remove();
+  wheelWinners.delete(slot);
+}
+
+export function pilotWinner(slice: WheelSlice): string {
+  return `<span class="rpilot-winner" style="--c:${slice.color}"><i>${slice.icon ?? icon('dice')}</i><b>${esc(slice.label)}</b></span>`;
+}
+
+/**
+ * O que saiu fica no centro até o toque em Continuar: trocar de roda sozinho, depois de meio segundo, fazia o jogador
+ * perder o resultado. Só o modo Instantâneo pula.
+ */
+export async function revealPilotWinner(slot: HTMLElement, winner: WheelSlice, description = ''): Promise<void> {
+  await clearPilotWheel(slot);
+  if (ses.settings.instant) return;
+  const result = h(`<div class="result-card rpilot-reveal" role="status">${pilotWinner(winner)}${description ? `<p>${description}</p>` : ''}
+    <button class="btn primary" data-choice="next">${S.ui.continue}</button></div>`);
+  slot.replaceChildren(result);
+  const next = choose(result);
+  await animatePilotStage(result, true);
+  await next;
+}
+
+/** Gira uma roleta grande dentro de slot, com botão Girar ou direto no Instantâneo. */
+/** O próximo giro começa sozinho: o toque que abriu a roda já foi o "Girar" (mapa → evento, tarefa arcade-enxuto). */
+let autoSpinNext = false;
+export function armAutoSpin(): void {
+  autoSpinNext = true;
+}
+
+export async function bigWheel(slot: HTMLElement, title: string, slices: WheelSlice[], index: number): Promise<WheelSlice> {
   const pilot = slot.closest('.arcade-pilot');
+  const previous = wheelWinners.get(slot);
+  if (previous && !ses.settings.instant) await revealPilotWinner(slot, previous);
+  await clearPilotWheel(slot);
+  // A roda fica sozinha: o anel do ciclo é do mapa, não das roletas.
   const wheel = createWheel(slices, Boolean(pilot));
-  if (pilot) {
-    const arena = h(pilotArena(pilot.classList.contains('revent') ? getRun() : undefined));
-    // O clique no anel não cai no atalho de girar a roda.
-    arena.addEventListener('click', (event) => event.stopPropagation());
-    wheel.el.querySelector('.wheel-wrap')!.prepend(arena);
-  }
-  const box = h(`<div class="wheel-box"><h3>${title}</h3></div>`);
+  const titleMarkup = pilot?.classList.contains('revent') && title === S.roulettes.event ? '' : `<h3>${title}</h3>`;
+  const box = h(`<div class="wheel-box">${titleMarkup}</div>`);
   box.appendChild(wheel.el);
   slot.replaceChildren(box);
-  if (!ses.settings.instant) {
+  const auto = autoSpinNext;
+  autoSpinNext = false;
+  if (auto && !ses.settings.instant) await animatePilotStage(box, true);
+  if (!ses.settings.instant && !auto) {
     const btn = h(`<button class="btn primary spin" data-choice="spin">${S.ui.spin}</button>`) as HTMLButtonElement;
     box.insertBefore(btn, wheel.el.nextSibling);
-    await choose(box);
-    // Some sem tirar o espaço: com a caixa encolhendo, a roda (centrada no palco) mudava de lugar ao girar.
+    // O toque ou clique na roda gira, enquanto o Girar estiver disponível (o teclado segue no botão).
+    const face = wheel.el.firstElementChild as HTMLElement | null;
+    face?.classList.add('spin-face');
+    face?.addEventListener('click', () => {
+      if (!btn.disabled) btn.click();
+    });
+    const start = choose(box);
+    await animatePilotStage(box, true);
+    await start;
     btn.disabled = true;
     btn.classList.add('spent');
   }
-  await wheel.spinTo(index, pace.wheel());
-  // Carimbo do resultado por cima da roda; não muda o tempo do giro e não bloqueia o toque.
-  if (!pilot && !ses.settings.instant) {
-    const stamp = document.createElement('span');
-    stamp.className = 'wheel-stamp';
-    stamp.setAttribute('aria-hidden', 'true');
-    stamp.textContent = slices[index]!.label;
-    wheel.el.querySelector('.wheel-wrap')!.appendChild(stamp);
-  }
+  // A espera do giro respeita a sessão: quem voltou ao Portão no meio deixa este fluxo parado (não mexe na run nova).
+  await inSession(wheel.spinTo(index, pace.wheel(), prefersStill()));
+  const winner = slices[index]!;
+  wheelWinners.set(slot, winner);
+  if (!ses.settings.instant) await sleep(pace.beat());
+  return winner;
 }
 
 /**
@@ -827,48 +1030,80 @@ export async function spinRoll<T extends string>(
   title: string,
   roll: () => Roll<T>,
   label: (id: T) => string,
+  iconName?: (id: T) => string,
+  onWinner?: (slice: WheelSlice) => void,
+  detail?: (id: T) => string | undefined,
 ): Promise<Roll<T>> {
   const c = ses.camp!;
   let r = roll();
-  await bigWheel(slot, title, rollSlices(r, label), r.index);
+  let winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName, detail), r.index);
   if (c.player.coins > 0) {
-    const material = slot.closest('.arcade-pilot') ? 'rpilot-card' : 'parchment';
-    const box = h(`<div class="result-card ${material}"><p class="center"><b>${esc(label(r.value))}</b></p><div class="actions-row">
+    const pilot = slot.closest('.arcade-pilot');
+    await clearPilotWheel(slot);
+    const box = h(`<div class="result-card ${pilot ? 'rpilot-card rpilot-choice' : 'parchment'}"><p class="center">${pilot ? pilotWinner(winner) : `<b>${esc(label(r.value))}</b>`}</p><div class="actions-row">
       <button class="btn" data-choice="reroll">${icon('coin')} ${S.ui.coinReroll(c.player.coins)}</button>
       <button class="btn primary" data-choice="keep">${S.ui.keepResult}</button></div></div>`);
-    slot.appendChild(box);
+    slot.replaceChildren(box);
+    if (pilot) void animatePilotStage(box, true);
     const choice = await choose<'reroll' | 'keep'>(box);
     box.remove();
     if (choice === 'reroll') {
       c.player = spendCoin(c.player);
       r = roll();
-      await bigWheel(slot, title, rollSlices(r, label), r.index);
+      winner = await bigWheel(slot, title, rollSlices(r, label, undefined, iconName, detail), r.index);
     }
   }
+  onWinner?.(winner);
   return r;
 }
 
+/** Descrição de cada item da roleta de itens, quando o jogo já tem uma (a dica da fatia e da legenda). */
+function itemDetail(id: string): string | undefined {
+  if (id === 'revive') return S.bag.revive.desc;
+  if (id === 'loadedCoin') return S.bag.coin.desc;
+  if (id === 'trainingWeights') return S.bag.weights.desc.equipped;
+  return (S.consumables as Record<string, { desc?: unknown }>)[id]?.desc as string | undefined;
+}
+
+const ITEM_ICON: Record<string, string> = {
+  revive: 'willOfFire', ninjaTool: 'kunai', techniqueScroll: 'scroll', resistanceItem: 'barrier',
+  speedItem: 'dodge', xpScroll: 'navScroll', soldierPill: 'pill', medKit: 'kit', explosiveTag: 'tag',
+  smokeBomb: 'smoke', loadedCoin: 'coin', trainingWeights: 'weights',
+};
+
 /** Item da roleta de itens; os Pesos de treino perguntam se equipa. */
-export async function itemFlow(slot: HTMLElement): Promise<Step> {
+export async function itemFlow(slot: HTMLElement, onWinner?: (slice: WheelSlice) => void): Promise<Step> {
   const c = ses.camp!;
-  const item = await spinRoll(slot, S.roulettes.item, () => rollItem(c.player, ses.rng, data), (id) => S.items[id]!);
+  const pilot = Boolean(slot.closest('.arcade-pilot'));
+  let winner: WheelSlice | undefined;
+  const item = await spinRoll(slot, S.roulettes.item, () => rollItem(c.player, ses.rng, data), (id) => S.items[id]!,
+    pilot ? (id) => ITEM_ICON[id] ?? 'item' : undefined, (slice) => {
+      winner = slice;
+      onWinner?.(slice);
+    }, itemDetail);
   const step = applyItem(c.player, item.value, ses.rng, data);
   if (step.effect.kind !== 'trainingWeights') return step;
-  const material = slot.closest('.arcade-pilot') ? ' rpilot-card' : '';
-  const box = h(`<div class="result-card${material}"><p>${S.ui.weightsAsk}</p><div class="actions-row">
+  await clearPilotWheel(slot);
+  const box = h(`<div class="result-card${pilot ? ' rpilot-card rpilot-choice' : ''}">${pilot && winner ? pilotWinner(winner) : ''}<p>${S.ui.weightsAsk}</p><div class="actions-row">
     <button class="btn" data-choice="keep">${S.ui.weightsKeep}</button>
     <button class="btn primary" data-choice="equip">${S.ui.weightsEquip}</button></div></div>`);
-  slot.appendChild(box);
+  slot.replaceChildren(box);
+  if (pilot) void animatePilotStage(box, true);
   const choice = await choose<'keep' | 'equip'>(box);
   box.remove();
   return choice === 'equip' ? { ...step, player: equipTrainingWeights(step.player, data) } : step;
 }
 
-export function rollSlices<T extends string>(roll: Roll<T>, label: (id: T) => string, color?: (id: T, i: number) => string) {
+export function rollSlices<T extends string>(
+  roll: Roll<T>, label: (id: T) => string, color?: (id: T, i: number) => string, iconName?: (id: T) => string,
+  detail?: (id: T) => string | undefined,
+): WheelSlice[] {
   return roll.slices.map((s, i) => ({
     label: label(s.value),
     weight: s.weight,
     color: color ? color(s.value, i) : PALETTE[i % PALETTE.length]!,
+    icon: iconName ? icon(iconName(s.value)) : undefined,
+    detail: detail?.(s.value),
   }));
 }
 
@@ -889,10 +1124,12 @@ export function categoryTip(cat: string): string {
   const RR = S.roleta.run;
   const ids = rdata.categories[cat as keyof typeof rdata.categories] ?? [];
   const known = ids.filter((id) => (ses.profile.villains[id]?.faced ?? 0) > 0);
+  // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
+  const reward = cat !== 'boss' ? RR.relicRewardTitle : (ses.camp?.run.cycle ?? 0) > 0 ? RR.chestTitle : RR.noRewards;
   const faces = ids
     .map((id) => (known.includes(id) ? `<span class="ctip-v">${foePortrait(id, 'sm')}<small>${villainName(id)}</small></span>` : `<span class="ctip-v unknown"><span class="ctip-q">?</span><small>${RR.catUnknown}</small></span>`))
     .join('');
-  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.legendTips[cat] ?? ''} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
+  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward.replace(/\.$/, ''))} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
 }
 
 /** Cenário desenhado da arena, separado das paisagens da barraca. */

@@ -15,6 +15,12 @@ export const sleep = (ms: number) => {
   return new Promise<void>((r) => setTimeout(() => s === session && r(), ms));
 };
 
+/** Espera `p` (uma animação, por exemplo). Como o `sleep`: se o jogador voltar ao menu no meio, nunca resolve. */
+export const inSession = <T>(p: Promise<T>): Promise<T> => {
+  const s = session;
+  return p.then((v) => new Promise<T>((r) => s === session && r(v)));
+};
+
 /** Espera o fluxo terminar ou o jogador voltar ao menu, o que vier primeiro. */
 export async function untilHome<T>(p: Promise<T>): Promise<T | typeof HOME> {
   let done!: () => void;
@@ -136,6 +142,8 @@ export function openDialog(overlay: HTMLElement): void {
     if (e.key === 'Escape') {
       // Com uma dica aberta, o Escape fecha só a dica.
       if (document.querySelector('.tip:not([hidden])')) return;
+      // Campo que trata o próprio Esc (o nome na Ficha): o Esc só cancela a edição, a janela fica.
+      if ((e.target as HTMLElement | null)?.closest?.('[data-esc-own]')) return;
       e.preventDefault();
       // Painel aberto dentro da janela (a ficha do Livro Bingo ao lado da lista, no PC): fecha só o painel.
       const panel = [...overlay.querySelectorAll<HTMLElement>('[data-esc-close]')].find((b) => b.offsetParent !== null);

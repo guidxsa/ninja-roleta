@@ -1,1 +1,0 @@
-**Acabamento do Registro.** A janela ganhou capa de pergaminho, abas de laca e um botão de fechar que fica visível enquanto você lê. No PC, a lista e a ficha do Livro Bingo rolam separadamente dentro da janela.

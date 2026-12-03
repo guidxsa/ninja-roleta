@@ -146,7 +146,7 @@ function syncProfileBadge(): void {
 export function openProfileDialog(): void {
   const D = S.ui.desk;
   const overlay = h(`<div class="modal ghome-profile-modal" aria-label="${D.profileTitle}"><div class="modal-body ghome-profile jmodes">
-    <div class="modal-head"><h2>${D.profileTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">忍</span><h2>${D.profileTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     ${profileCard()}
   </div></div>`);
   overlay.querySelector<HTMLDetailsElement>('.ninja-record')!.open = true;
@@ -169,7 +169,7 @@ export function wireProfileCard(root: HTMLElement): void {
 /** Troca o nome da Ficha por um campo no mesmo lugar: Enter ou sair do campo grava, Esc cancela. */
 function editName(button: HTMLButtonElement): void {
   const D = S.ui.desk;
-  const input = h(`<input type="text" class="name-input" data-desk-name maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname" aria-label="${S.ui.playerName.label}" placeholder="${D.namePlaceholder}" value="${esc(ses.profile.playerName ?? '')}">`) as HTMLInputElement;
+  const input = h(`<input type="text" class="name-input" data-desk-name data-esc-own maxlength="${PLAYER_NAME_MAX}" autocomplete="nickname" aria-label="${S.ui.playerName.label}" placeholder="${D.namePlaceholder}" value="${esc(ses.profile.playerName ?? '')}">`) as HTMLInputElement;
   let done = false;
   const finish = (save: boolean) => {
     if (done) return;
@@ -206,7 +206,7 @@ export function installSideNav(): void {
     nav.setAttribute('aria-label', D.navLabel);
     const main = (['home', ...modes] as const).map(item).join('');
     nav.innerHTML = key === 'side-nav'
-      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}${profileBadge()}`
+      ? `<span class="side-brand seal brand-seal" aria-hidden="true">${icon('konoha')}</span>${main}<hr>${registryPages.map(item).join('')}<div class="side-tools" role="group" aria-label="${S.ui.gate.tools}"></div>${profileBadge()}`
       : main + item('registry');
     nav.addEventListener('click', (event) => {
       if ((event.target as HTMLElement).closest('[data-profile-badge]')) return openProfileDialog();
@@ -292,8 +292,8 @@ export function openAvatarPicker(): void {
     return `<section class="avatar-group"><h3 class="ach-cat">${D.avatarGroups[group]} <small class="muted">${S.achievements.progress(got, list.length)}</small></h3>
       <div class="avatar-grid">${list.map(option).join('')}</div></section>`;
   }).join('');
-  const overlay = h(`<div class="modal" aria-label="${D.avatarPick}"><div class="modal-body avatar-pick">
-    <div class="modal-head"><h2>${D.avatarPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+  const overlay = h(`<div class="modal avatar-modal" aria-label="${D.avatarPick}"><div class="modal-body avatar-pick">
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">忍</span><h2>${D.avatarPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     ${groups}</div></div>`);
   overlay.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;

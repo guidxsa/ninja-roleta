@@ -62,8 +62,8 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
   let filter = opts.filter ?? 'general';
   let achMode: AchievementFilter = ctx === 'roleta' ? 'roleta' : 'jornada';
   const root = h(`<div class="modal registry-window" aria-label="${D.nav.registry}"><section class="modal-body registry profile">
-    <header class="registry-head"><span class="seal" aria-hidden="true"></span><h1></h1>
-      <button type="button" class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>
+    <header class="registry-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true"></span><h1></h1>
+      <button type="button" class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></header>
     <nav class="registry-tabs" aria-label="${D.nav.registry}">${registryPages.map(id =>
       `<button type="button" class="btn" data-page="${id}">${D.nav[id]}</button>`).join('')}</nav>
     <div class="registry-filters"></div>

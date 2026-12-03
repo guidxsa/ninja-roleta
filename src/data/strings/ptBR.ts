@@ -415,10 +415,10 @@ export const ptBR = {
   } as Record<string, string>,
   /** Consumíveis na luta (ação "Usar item"). */
   consumables: {
-    soldierPill: { name: 'Pílula de soldado', desc: 'Devolve bastante chakra.' },
-    medKit: { name: 'Kit médico', desc: 'Limpa os efeitos negativos.' },
-    explosiveTag: { name: 'Selo explosivo', desc: 'Explode e ignora a resistência.' },
-    smokeBomb: { name: 'Bomba de fumaça', desc: 'O próximo ataque do vilão erra.' },
+    soldierPill: { name: 'Pílula de soldado', desc: 'devolve bastante chakra' },
+    medKit: { name: 'Kit médico', desc: 'limpa os efeitos negativos' },
+    explosiveTag: { name: 'Selo explosivo', desc: 'explode e ignora a resistência' },
+    smokeBomb: { name: 'Bomba de fumaça', desc: 'o próximo ataque erra' },
   } as Record<string, { name: string; desc: string }>,
   akatsuki: {
     hunted: 'Caçado',
