@@ -13,15 +13,15 @@ Um ciclo tem 6 lutas: **2 genin → 2 chunin → 1 jounin → 1 chefe**. Cada lu
 | Genin | Mizuki, Genin da Areia, Genin do Som, Genin da Folha, Bandido, Capanga do Gatō, Renegado da Névoa, Ninja da Grama, Ninja da Chuva | Roleta de relíquia (pesos Genin) |
 | Chunin | Haku, Jirobo, Kidomaru, Tayuya, Sakon, Irmãos Demônio, Dosu, Zaku, Kin | Roleta de relíquia (pesos Chunin) |
 | Jounin | Zabuza, Gaara, Kabuto, Kimimaro, Neji | Roleta de relíquia (pesos Jounin) |
-| Chefe | Orochimaru | Baú do chefe |
+| Chefe | Orochimaru | Baú do chefe (só no modo infinito) |
 
-- Antes de **cada** luta gira a roleta de eventos; depois de cada vitória, o XP do vilão e a roleta de relíquia (o chefe abre o baú).
+- Antes de **cada** luta gira a roleta de eventos; depois de cada vitória, o XP do vilão e a roleta de relíquia (o chefe abre o baú no modo infinito).
 - **Etapa em três tempos** fora da luta (tarefas arcade-enxuto, 02/12/2026, e arcade-medalhao, 03/12/2026; só a apresentação, as regras não mudam): o mapa mostra a categoria e o evento pendente, sem o vilão; **Girar o evento** já gira a roleta de eventos; o resultado termina em **Continuar**, que volta ao mapa com o vilão revelado no medalhão e **Lutar**; depois da vitória, o **espólio** reúne numa tela só os níveis da luta e, fora o chefe, a relíquia da vitória (o baú abre com um toque) e termina em **Seguir**. A escolha de melhoria de técnica, quando houver, continua numa tela própria, e o chefe abre o baú do chefe.
 - **Abandonar run** (no mapa e na luta, com confirmação): a run termina, conta como abandonada no histórico e vai para a tela de fim.
 - **A vitória recupera HP e chakra por inteiro** (v0.61.0; na v0.59.0 a cura vinha no começo da luta). O que acontece entre as lutas chega na seguinte: a Akatsuki que tira metade do HP e do chakra faz o jogador entrar ferido. A run começa cheia.
 - **Força dos vilões por categoria** (`villainPower`, × HP e ataques, calibrado pela simulação): Genin, Chunin e Jounin ×1, Chefe ×0,9. Por cima, a **força do caminho** do Arcade (`difficultyPower`, v0.92.0: Aventureiro 1,43, Ninja Experiente 1,06; [combate.md](combate.md#chakra-e-itens)). Por cima, a **forma do chefe** (`villainShape`, v0.81.0): HP ×0,85 e ataques ×1,1, para a luta ficar mais curta e mais perigosa (no total, HP ×0,765 e ataques ×0,99).
 - **Bolsa inicial** (`startBag`, v0.81.0): a run começa com 1 Kit médico e 1 Pílula de soldado.
-- **Chefe**: vencer abre o **baú**: escolher 1 entre 3 relíquias de chefe.
+- **Chefe**: do 2º ciclo em diante (modo infinito, só no Ninja Experiente), vencer abre o **baú**: escolher 1 entre 3 relíquias de chefe. O chefe do 1º ciclo encerra a run sem baú (pedido do usuário, 03/12/2026).
 - O Orochimaru do Arcade volta da derrota no máximo **1 vez** (`villains.insaneRevivesCap`), nos dois caminhos, porque o ciclo é curto.
 
 ### Vilões vindos da Jornada
@@ -78,7 +78,7 @@ Desde a v0.59.0, a roleta de recompensa (status, XP, itens, jackpot) saiu. Depoi
 
 2. **Relíquia**: uma das que o jogador ainda não tem, naquela raridade, com peso igual. Raridade esgotada sai da roleta; com as duas esgotadas, cai para a raridade vizinha que ainda tem relíquia; sem nenhuma para sortear, vale XP (`rewards.xpPct`).
 
-O **chefe** continua com o **baú** (escolher 1 entre 3 relíquias de chefe). Status e itens agora vêm dos eventos pré-luta e dos níveis.
+O **chefe** continua com o **baú** (escolher 1 entre 3 relíquias de chefe), só no modo infinito. Status e itens agora vêm dos eventos pré-luta e dos níveis.
 
 ## Itens
 
@@ -95,7 +95,7 @@ Bolsa: até 3 de cada consumível (o excedente vira 30 de XP). A Ferramenta ninj
 
 ## Relíquias
 
-O catálogo é o mesmo da Jornada, e cada relíquia diz em que modo sai ([reliquias.md](../jornada/reliquias.md#modos)). No Arcade, elas saem da **roleta de relíquia** depois da vitória e do **baú do chefe**, e não há relíquia inicial.
+O catálogo é o mesmo da Jornada, e cada relíquia diz em que modo sai ([reliquias.md](../jornada/reliquias.md#modos)). No Arcade, elas saem da **roleta de relíquia** depois da vitória e do **baú do chefe** (só no modo infinito), e não há relíquia inicial.
 
 - Os efeitos no Arcade têm números próprios (menos lutas, um lutador só); as de equipe, ryō, clones, talento e mercador ficam só na Jornada.
 - Exclusivas do Arcade: Ferramenta ninja, Amuleto de velocidade, Amuleto de resistência e os Contratos das cobras e das lesmas.

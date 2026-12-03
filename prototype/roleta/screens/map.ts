@@ -29,22 +29,26 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
   const pct = Math.round((cycleMult(run, rdata) - 1) * 100);
   // O título já diz o ciclo: o chip mostra o quanto os vilões ficaram mais fortes (detalhe na dica).
   const cycleChip = run.cycle > 0 ? ` <span class="chip jcycle"${tip(RR.cycle(run.cycle + 1), RR.cycleTip(pct))}>${icon('cycle')} +${pct}%</span>` : '';
+  const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[cat] ?? 'swords';
+  // O baú do chefe só existe no modo infinito (do 2º ciclo em diante): no 1º, o chefe não promete recompensa.
+  const reward = cat !== 'boss' ? `<p>${icon('sparkle')} ${RR.relicRewardTitle}</p>` : run.cycle > 0 ? `<p>${icon('bag')} ${RR.chestTitle}</p>` : '';
   const fightBtn = `<button class="btn primary big" data-choice="fight">${icon('swords')} ${RR.go(villainName(id))}</button>`;
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rmap${eventDone ? (revealed ? ' rmap-revealed' : ' rmap-sealed') : ''}">
       <div class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
-      <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'preFight')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon('swords')} ${RR.stepFight(RR.categories[cat]!)}</span></p>
+      <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'preFight')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon(emblem)} ${RR.stepFight(RR.categories[cat]!)}</span></p>
       <div class="rmap-trail" hidden>${stageTrail(run)}</div>
       <div class="rmap-scene">
-        ${pilotArena(run, eventDone ? 'foe' : 'stage', eventDone)}
+        ${pilotArena(run, eventDone ? 'foe' : 'stage', eventDone, !eventDone)}
         ${eventDone ? `<div class="rmap-preview"><b>${villainName(id)}</b></div>${pilotFoe(run)}` : ''}
       </div>
       <div class="rmap-next">
         <div class="rmap-intro">
-          <span class="rmap-cap"${categoryTip(cat)}>${icon(cat === 'boss' ? 'intent' : 'swords')}${RR.categories[cat]}</span>
-          ${eventDone ? '' : `<p class="rmap-before">${icon('preFight')} ${RR.beforeEvent}</p>`}
-          <p>${icon(cat === 'boss' ? 'bag' : 'sparkle')} ${cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</p>
+          ${eventDone
+            ? `<span class="rmap-cap"${categoryTip(cat)}>${icon(emblem)}${RR.categories[cat]}</span>`
+            : `<p class="rmap-before">${icon('preFight')} ${RR.beforeEvent}</p>`}
+          ${reward}
         </div>
         <div class="sticky-cta">${
           !eventDone

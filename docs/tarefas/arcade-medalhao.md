@@ -1,7 +1,7 @@
 ---
 objetivo: Arcade no PC com a roda no centro e a legenda à direita, o medalhão do resultado ao fim de toda roda, a Ficha igual durante a origem e a etapa em três tempos (medalhão da categoria → roleta do evento → medalhão com o vilão).
-escopo: ["prototype/roleta/**", "prototype/wheel.ts", "prototype/shell.ts", "prototype/art.ts", "prototype/lineageEmblems.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "prototype/lab/scenarios/roleta.ts", "tests/uilab.test.ts", "docs/roleta/run.md", "docs/visual/run-arcade.md", "docs/visual/componentes/roleta.md", "docs/tarefas/arcade-medalhao.md", "changelog.d/arcade-medalhao.md"]
-fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "prototype/roleta/screens/battle.ts", "prototype/roleta/screens/end.ts", "prototype/jornada/**", "scripts/**", "package.json", "package-lock.json"]
+escopo: ["prototype/roleta/**", "prototype/wheel.ts", "prototype/shell.ts", "prototype/art.ts", "prototype/lineageEmblems.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "src/core/roleta/run.ts", "tests/roleta.test.ts", "prototype/lab/scenarios/roleta.ts", "tests/uilab.test.ts", "docs/roleta/run.md", "docs/visual/run-arcade.md", "docs/visual/componentes/roleta.md", "docs/tarefas/arcade-medalhao.md", "changelog.d/arcade-medalhao.md"]
+fora: ["src/data/balance*", "src/data/roleta/**", "prototype/roleta/screens/battle.ts", "prototype/roleta/screens/end.ts", "prototype/jornada/**", "scripts/**", "package.json", "package-lock.json"]
 pronto: ["npm run check verde", "regras, sorteios e recompensas iguais (mesma seed, mesmo resultado)", "no PC, a roda da origem e a do evento ficam no centro da área do jogo, com a legenda numa coluna à direita", "os ícones das fatias têm uma cor só", "toda roda termina no medalhão do resultado com Continuar, inclusive a última da origem", "a Ficha da origem tem o mesmo alto da Ficha da run, e a página Bolsa não se espreme", "no mapa, antes do evento: medalhão grande da categoria, sem ficha do vilão nem coluna à direita, com o evento pendente marcado", "depois do evento: o medalhão volta com o retrato do vilão e os dados dele embaixo, e o botão Lutar", "fotos do UI Lab (roleta.origin, roleta.map, roleta.map:fight, roleta.event.*) em 390, 1024, 1280 e 1440 px sem rolagem horizontal nem erro no console"]
 agente: claude
 superficie: ["run-arcade", "componentes/roleta"]
@@ -33,9 +33,13 @@ Na [maquete](https://claude.ai/artifact/B2dwf7z6dkYZ8AG5EPtXmC) ele pediu, para 
 5. **Ficha da origem** com o mesmo alto da run (vida, chakra e alinhamento).
 6. Docs: `docs/roleta/run.md` (o fluxo da etapa) e `docs/visual/run-arcade.md`, `docs/visual/componentes/roleta.md`. Fragmento `changelog.d/arcade-medalhao.md`.
 
+## Rodadas seguintes (03/12/2026)
+- Pedidos do usuário ao testar: centro na área útil (a Ficha fixa; na origem, a tela toda), kunai sem cobrir o título, a roda não acende a legenda, resumo da origem só com técnicas, o ícone `preFight` do Codex, medalhão do evento antes do evento, ficha do vilão no molde da Ficha do ninja, baú aberto no Instantâneo.
+- **Regra** pedida pelo usuário: o baú do chefe só no modo infinito (do 2º ciclo em diante). A meta de vitória mede até o fim do 1º ciclo, então ela não muda; o infinito do Ninja Experiente perde a relíquia de chefe do 1º ciclo.
+
 ## Fora do escopo
 - A luta, o espólio, o fim da run, a História e a Campanha.
-- Regras, números, sorteios e recompensas.
+- Números, sorteios e recompensas, fora o baú do chefe (acima).
 
 ## Decisões para o usuário
 - A tarefa mexe em layout e CSS, área do Codex. O Claude fez tudo para o usuário ver o resultado local antes de aprovar; o acabamento pode ir ao Codex depois.

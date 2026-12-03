@@ -10,3 +10,8 @@
 - A roleta não acende mais a legenda ao passar o mouse; a legenda continua apontando a fatia.
 - O evento pré-luta ganhou um símbolo próprio (pergaminho com selo), no botão, na trilha da etapa e no fundo da tela do evento.
 - No resumo da origem, a Ficha mostra só as técnicas.
+- Na origem, a roleta volta ao centro da tela, já que ainda não há Ficha.
+- Antes do evento, o medalhão do mapa mostra o símbolo do evento e a luta da etapa não fica destacada; a categoria usa os símbolos de perigo novos.
+- No PC, Revelar oponente mantém a arte do medalhão e mostra o vilão numa ficha no molde da Ficha do ninja, com retrato, passiva e técnicas.
+- No modo Instantâneo, a relíquia da vitória aparece com o baú já aberto.
+- O baú do chefe só aparece no modo infinito: o chefe do 1º ciclo encerra a run sem baú.
