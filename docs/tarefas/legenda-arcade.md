@@ -37,6 +37,8 @@ Respostas do usuário: o "cinturão" é o anel de seis estações; a dica sai do
 6. Teste `tests/roletaLegenda.test.ts`: todo item da legenda tem nome e frase terminada em ponto; consumíveis, selo do clã, Concentrar e contrato começam em maiúscula e terminam em ponto.
 7. `docs/visual/run-arcade.md` (legenda, dica só na legenda) e fragmento `changelog.d/legenda-arcade.md`.
 
+8. Terceira rodada, pedido do usuário ("parecem ter alguns conceitos desatualizados com o código do jogo", exemplo do Insano): cada texto conferido com `src/core/roleta/battle.ts`, `src/data/roleta/balance.ts` e `docs/roleta/combate.md`. Corrigidos: Insano (sem prazo de rodadas; revive uma vez), Enganador (perde a vez seguinte), Jinchuuriki (sem armadura de areia), Bisturi (sem sangramento), despertares do Comum 7, Akimichi, Inuzuka 7, Prodígio, Hyuuga e Uzumaki 7; técnica do vilão sem "Aprisionado" (o genjutsu sem dano dá Medo), sem golpe carregado e sem sangramento da lâmina; sai o selo de golpe carregado da ficha do vilão. A versão cruel das passivas volta ao texto original (não aparece em nenhum caminho).
+
 ## Fora do escopo
 - Dicas da História, da Campanha, do Portão e do Registro.
 - Textos comuns com a História e a Campanha (`S.tips.stats`, dica de elemento): ficam como estão, ver Achados.
@@ -50,4 +52,5 @@ Respostas do usuário: o "cinturão" é o anel de seis estações; a dica sai do
 - Itens da legenda: os quatro símbolos de perigo, o símbolo do evento e a marca de vencida.
 
 ## Achados
-- As dicas de HP ("o fim do exame restaura tudo"), Res. física ("mais ao Resistir") e elemento ("disputas, escudos e estados elementais") vêm de textos comuns com a História e a Campanha (`src/data/strings/ptBR.ts`, `tips.stats` e `tips.element`) e citam mecânicas que o Arcade não tem. A abertura da issue foi negada nesta sessão; fica para o usuário abrir ou autorizar. O `check:escopo` avisa que o CSS da legenda é da área do Codex: é o CSS mínimo previsto no plano (acabamento fino pode ir ao Codex depois).
+- As dicas de HP ("o fim do exame restaura tudo"), Res. física ("mais ao Resistir") e elemento ("disputas, escudos e estados elementais") vêm de textos comuns com a História e a Campanha (`src/data/strings/ptBR.ts`, `tips.stats` e `tips.element`) e citam mecânicas que o Arcade não tem. A abertura da issue foi negada nesta sessão; fica para o usuário abrir ou autorizar.
+- Rotação do Hyuuga: `docs/roleta/combate.md` diz uma vez por luta no nível 4 e duas no 7, mas `autoRotation` (`src/core/roleta/battle.ts:808`) usa o nível do despertar do Byakugan (4) para liberar as duas, então são duas já no nível 4. O texto segue o doc; o código fica para decisão do usuário (issue não aberta pelo mesmo motivo). O `check:escopo` avisa que o CSS da legenda é da área do Codex: é o CSS mínimo previsto no plano (acabamento fino pode ir ao Codex depois).

@@ -50,10 +50,8 @@ describe('passivas do Arcade sem números', () => {
   it('despertares', () => {
     for (const [k, aw] of Object.entries(S.awakening)) for (const [lv, t] of Object.entries(aw)) noDigits(`${k} ${lv}`, t);
   });
+  // Só a `desc` aparece no Arcade: a versão cruel não entra em nenhum caminho (src/core/difficulty.ts).
   it('passivas dos vilões', () => {
-    for (const [k, p] of Object.entries(S.villainPassives)) {
-      noDigits(k, p.desc);
-      noDigits(`${k} cruel`, p.cruel);
-    }
+    for (const [k, p] of Object.entries(S.villainPassives)) noDigits(k, p.desc);
   });
 });

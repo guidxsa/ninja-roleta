@@ -338,54 +338,54 @@ export const ptBR = {
   } as Record<string, { title: string; bonus: string }>,
   /** Despertar (origens.md#despertar): o que cada linhagem ganha nos níveis 4 e 7. */
   awakening: {
-    common: { 4: 'Nunca desistir: na primeira vez que fica com pouco HP na luta, recupera parte dele.', 7: 'Esforço supremo: o Esforço fica mais forte e dura mais.' },
+    common: { 4: 'Nunca desistir: na primeira vez que fica com pouco HP na luta, recupera parte dele.', 7: 'Esforço supremo: o Esforço fica mais forte, dura mais e volta uma vez quando a luta aperta.' },
     nara: { 4: 'A Imitação de Sombra fica mais forte.', 7: 'O Enforcamento por Sombra aperta mais.' },
-    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado e o Rolo Colossal rendem mais.', 7: 'Pílulas do clã liberadas, e a Expansão não deixa mais lento.' },
+    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado rende mais, e libera o Rolo Colossal.', 7: 'Quase caindo, come a Pílula do clã e bate mais forte; a Expansão não deixa mais lento.' },
     yamanaka: { 4: 'Leitura mental mais forte: o vilão erra ainda mais, e a Transmissão ganha um uso.', 7: 'Na Possessão, o vilão se fere mais, e a Transmissão ganha outro uso.' },
     aburame: { 4: 'O Devorar causa mais dano por inseto.', 7: 'O Devorar fica ainda mais forte, e a Praga ganha um uso.' },
-    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera fica mais barata, dura mais e ganha um uso.' },
-    taijutsuProdigy: { 4: 'Os Portões abrem com mais facilidade; libera a Lótus Primária e o Punho Bêbado.', 7: 'Os Portões podem abrir mais vezes por luta; libera a Lótus Oculta.' },
+    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera dura mais, e o cão segue ajudando mais depois dela.' },
+    taijutsuProdigy: { 4: 'Abre mais um portão quando a luta aperta, e libera a Lótus Primária.', 7: 'Abre o último portão quando a luta aperta, e libera a Lótus Oculta.' },
     uchiha: { 4: 'Sharingan de 2 tomoe: mais forte e copia com mais facilidade.', 7: 'Sharingan de 3 tomoe: copia ainda mais fácil, e libera o Tsukuyomi.' },
-    hyuuga: { 4: 'O Byakugan e a Rotação duram mais.', 7: '64 Palmas: uma rajada de golpes que fecha os pontos de chakra.' },
-    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'O Selamento dura mais e ganha um uso; a Vitalidade devolve mais chakra.' },
+    hyuuga: { 4: 'Rotação: corta os golpes mais pesados e devolve parte ao vilão.', 7: 'A Rotação funciona mais uma vez por luta, e libera as 64 Palmas.' },
+    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'O Selamento dura mais, e a Vitalidade recupera mais.' },
     senju: { 4: 'A Força vital cura mais e devolve chakra.', 7: 'A Força vital pode despertar mais de uma vez por luta.' },
   } as Record<string, Record<number, string>>,
   /** Passivas únicas dos vilões (o manto usa a variante: beast ou curseMark). */
   villainPassives: {
     trickster: {
       name: 'Enganador',
-      desc: 'Sobrevive ao primeiro golpe fatal por um fio e continua lutando.',
+      desc: 'Sobrevive ao primeiro golpe fatal por um fio, mas perde a vez seguinte.',
       cruel: 'Sobrevive ao primeiro golpe fatal e revida com crítico garantido.',
     },
     mirrors: {
       name: 'Espelhos',
       desc: 'Cada ataque vira uma rajada de golpes mais fracos.',
-      cruel: 'Cada ataque vira uma rajada de golpes com o dano completo.',
+      cruel: 'Cada ataque vale por 2 golpes com o dano completo, numa roleta só.',
     },
     mist: {
       name: 'Demônio da névoa oculta',
       desc: 'Começa a luta na névoa: bem mais difícil de acertar por algumas rodadas.',
-      cruel: 'Começa na névoa. Ao cair, Haku se sacrifica: Zabuza volta mais forte e fazendo sangrar.',
+      cruel: 'Névoa no início. Ao cair, Haku se sacrifica: volta com metade do HP, mais forte e fazendo sangrar.',
     },
     beast: {
       name: 'Jinchuuriki',
-      desc: 'Armadura de areia: o raio a perfura. Com pouco HP, o manto desperta: fica mais forte e regenera. Imune a genjutsu.',
-      cruel: 'Derrotado pela primeira vez, volta como Shukaku, com golpes mais fortes e menos precisos. Imune a genjutsu.',
+      desc: 'Com pouco HP, o manto desperta: fica mais forte e mais resistente, e regenera por algumas rodadas. Imune a genjutsu.',
+      cruel: 'Monstro: derrotado pela 1ª vez, volta como Shukaku com metade do HP, golpes de monstro (mais dano, menos precisão) e os efeitos do manto até morrer. Imune a genjutsu.',
     },
     curseMark: {
       name: 'Marca da maldição',
-      desc: 'Com pouco HP, a marca desperta: fica mais forte e regenera.',
+      desc: 'Com pouco HP, a marca desperta: fica mais forte e mais resistente, e regenera por algumas rodadas.',
       cruel: 'A marca já começa ativa.',
     },
     scalpel: {
       name: 'Bisturi',
-      desc: 'Mais chance de crítico, e os críticos fazem sangrar.',
+      desc: 'Mais chance de crítico.',
       cruel: 'Mais chance de crítico; todos os golpes fazem sangrar e furam parte da resistência.',
     },
     insane: {
       name: 'Insano',
-      desc: 'Acertos envenenam. Com pouco HP, derrote-o rápido ou ele troca de pele e revive.',
-      cruel: 'Veneno mais forte. Com pouco HP, derrote-o ainda mais rápido ou ele revive, quantas vezes for. Não sofre crítico.',
+      desc: 'Acertos envenenam. Na primeira vez que cai, troca de pele e revive.',
+      cruel: 'Veneno mais forte. Com menos de metade do HP, derrote-o em 4 rodadas ou ele revive com metade do HP, sem limite. Não sofre crítico.',
     },
   } as Record<string, { name: string; desc: string; cruel: string }>,
   events: {
@@ -1118,6 +1118,8 @@ export const ptBR = {
       sword: 'Espada: o crítico faz sangrar.',
       cutting: 'Cortante: mais dano em quem sangra.',
     } as Record<string, string>,
+    /** Genjutsu sem dano do vilão no Arcade: só o efeito. */
+    fearOnly: (effect: string) => `Se acertar: ${effect}.`,
     mental: (effect: string, strength: number) =>
       `Se acertar: ${effect}. A cada turno o alvo tenta se livrar, com mais chance a cada tentativa${strength > 1 ? ' (este prende com mais força)' : ''}.`,
     mentalNames: {

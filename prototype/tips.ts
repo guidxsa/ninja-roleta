@@ -128,21 +128,22 @@ export function villainTechElement(def: VillainDef, t: VillainTechnique): Elemen
   return t.type === 'taijutsu' ? null : t.element === undefined ? def.element : t.element;
 }
 
+/**
+ * Ficha da técnica do vilão no Arcade, pelo que o motor dele faz (src/core/roleta/battle.ts): genjutsu com dano fere
+ * como as outras; sem dano, só dá Medo. O Arcade não tem golpe carregado nem sangramento da lâmina, e a linha do
+ * elemento fica no chip de elemento do vilão.
+ */
 export function villainTechTip(def: VillainDef, t: VillainTechnique): string {
   const el = villainTechElement(def, t);
-  const deals = t.baseDamage > 0 && t.type !== 'genjutsu' && t.healPct === undefined && t.barrier === undefined;
-  const charged = def.behavior?.charged === t.id;
+  const deals = t.baseDamage > 0 && t.healPct === undefined && t.barrier === undefined;
   const body = lines([
     `<i>${kindLine(t.type, t.healPct !== undefined ? 'medical' : t.type, el)}</i>`,
     deals && T.damage(t.baseDamage, t.hits ?? 1),
     deals && T.accuracy(pct(t.accuracy ?? B.hit.defaultAccuracy)),
-    t.type === 'genjutsu' && T.mental(T.mentalNames.prison!, t.mentalStrength ?? 1),
-    t.blade && T.blade[t.blade],
+    t.type === 'genjutsu' && t.baseDamage <= 0 && T.fearOnly(S.roleta.effects.fear!.name),
     t.barrier !== undefined && T.barrier(t.barrier),
     t.healPct !== undefined && T.villainHeal,
     t.useBelowHpPct !== undefined && T.useBelow,
-    charged && T.charged,
-    // Sem a linha do elemento: o chip de elemento do vilão já diz o que ele vence e o efeito do crítico.
     T.cost(t.chakraCost),
   ]);
   return tip(S.techniques[t.id] ?? S.roleta.techniques[t.id] ?? t.id, body);
