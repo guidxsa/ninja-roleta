@@ -12,13 +12,15 @@ O Arcade é o piloto da identidade em chumbo, dourado e vermelho. Origem, mapa d
 | **Herda da Base** | Tipografia, tokens, foco, alvos de toque, menos movimento e faixas de tela |
 | **Pode quebrar** | No piloto, a placa chancela também os resultados. A arte de cena aparece só no portal redondo |
 | **Código** | `prototype/roleta/` (`session.ts`, `common.ts`, `screens/`, o relatório em `screens/end.ts`), `prototype/wheel.ts`; estilos `shinobi/arcade-piloto.css` e `shinobi/arcade-run.css` |
-| **Cenários** | `roleta.origin`, `roleta.map`, `roleta.event.*`, `roleta.chest`, `roleta.relic`, `roleta.levelup`, `roleta.upgrade`, `roleta.notice`, `roleta.end`, `meta.sheet.roleta` |
+| **Cenários** | `roleta.origin`, `roleta.map`, `roleta.event.*`, `roleta.chest`, `roleta.relic` (espólio), `roleta.relic:level`, `roleta.levelup`, `roleta.upgrade`, `roleta.notice`, `roleta.end`, `meta.sheet.roleta` |
 
 **Peças que são contrato com o código**: `.rwheel`, `.rmap`, `.rb-desk`, `data-choice` das ações, o botão Girar e as classes que o `wheel.ts` consulta.
 
 ## Barra da run
 
 No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os medidores de vida e chakra em anel e o acesso à **Ficha**. Os selos levam às passivas, relíquias e bolsa. A **Ficha** abre os detalhes em uma janela escura.
+
+**A Ficha em duas páginas** (decisão do usuário, 02/12/2026): o alto fica fixo em todas as páginas (retrato, nome, nível, vida, chakra, XP e atributos). Embaixo, as abas **1 · Técnicas** (passivas com a descrição e técnicas) e **2 · Bolsa** (relíquias com o efeito e a bolsa) e uma seta vermelha que vira a página. No celular, o arrastar para o lado também vira; no teclado, as setas. A página aberta fica guardada no aparelho. Vale no painel do PC e na janela da Ficha.
 
 ## Composição
 
@@ -28,25 +30,27 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 - **Nada avança sozinho.** Depois de cada giro, o que saiu fica no centro com **Continuar**. A próxima roda, escolha ou tela só entra com o toque. Só o modo Instantâneo pula.
 - **Sem cartão fantasma.** Uma ficha só aparece quando tem conteúdo. Na origem, a do ninja entra quando o clã sai. Sem vilão sorteado, não há ficha à direita. Nos avisos e na relíquia, a ficha do vilão não entra.
 - **Roda e legenda se apontam.** Mouse, toque ou foco numa fatia acende a linha da legenda, e o contrário. Não há linha entre as duas.
-- **Barra de ferramentas.** A alça de Konoha aberta por toque ou clique vira uma folha sobre um fundo escurecido, com Fechar ([Menus](menus.md)).
+- **Barra de ferramentas.** No celular, as ferramentas ficam à vista na faixa do alto ([Menus](menus.md)).
+- **Três toques por etapa.** No mapa, **Girar o evento** já gira a roda do evento; o resultado leva a **Lutar**; a vitória termina no **espólio** ([run.md](../roleta/run.md)).
 
 ### O anel do mapa
 
-As seis lutas seguem em sentido horário, com a categoria de cada uma. A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
+As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
 
 O círculo mostra o símbolo de perigo da categoria da etapa, antes e na hora do confronto (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo). No celular, com o confronto definido, o retrato do vilão cobre o símbolo, porque lá não há a ficha ao lado. Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
 ### Celular e tablet (abaixo de 1024 px)
 
 - **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
-- **Mapa.** O anel com o círculo da etapa e o nome do vilão ou da categoria no pé do círculo. A ficha do vilão vem abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
+- **Mapa.** O anel com o círculo da etapa (o retrato do vilão) e o nome do vilão no pé do círculo. A ficha do vilão vem abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
 - **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso.
 
 ### Desktop (a partir de 1024 px)
 
-- **Duelo.** O ninja ocupa o painel da esquerda com a ficha inteira: retrato, nome, nível e XP, vida e chakra, atributos, passivas com a descrição, técnicas com tipo, dano, acerto e custo, relíquias com o efeito e a bolsa, rolando por dentro se faltar altura. O adversário ocupa o painel da direita: retrato, elemento, vida e chakra, resistências, passiva e técnicas, mais a passiva escrita por inteiro e o que a vitória dá. Não há botões de abrir a Ficha ou a Bolsa no PC, nem faixa de etapas no alto.
-- **Centro.** Na origem e no evento, a roda fica entre os dois painéis com a legenda abaixo. No mapa, o anel ocupa o centro, com a categoria, a recompensa, **Seguir: evento pré-luta** ou **Lutar** e **Abandonar run** embaixo.
-- **Avisos e relíquia.** Só a ficha do ninja e o aviso, centrado na largura que sobra, com **Continuar** logo abaixo.
+- **Palco sem terceira coluna** (layout F, decisão do usuário, 02/12/2026). A tela da run tem duas zonas: a Ficha do ninja à esquerda (em duas páginas) e o palco no resto da largura. A Ficha não rola a partir de 1280 × 800; até 920 px de altura, a descrição das passivas fica na dica, e só no piso (1024 × 720) o painel ainda rola um pouco por dentro. A roda, o anel e os avisos ficam centrados no palco e não se movem.
+- **A ficha do vilão sai do medalhão** (proposta G). O vilão é sorteado no começo da etapa: ao abrir o mapa, o medalhão bate o carimbo e a ficha do vilão desliza de dentro dele até a margem direita do palco, em uma batida, sem linha entre os dois. Ela fica no mapa e no evento, até a luta. Com menos movimento, só esmaece; no Instantâneo, já está lá. Na origem, a mesma margem recebe o clã sorteado. No espólio e nos avisos, não há ficha à direita.
+- **De 1024 a 1279 px**, a margem não comporta a ficha: ela vira a **faixa do confronto** no alto do palco (retrato, nome, elemento, vida, chakra e técnicas), e o botão **Ficha** abre a ficha inteira numa janela.
+- **Centro.** No mapa, o anel com a categoria, a recompensa, **Girar o evento** e **Abandonar run** embaixo. Na origem e no evento, a roda com a legenda abaixo.
 
 ### Trocas de estado
 
@@ -58,7 +62,7 @@ Os detalhes da barra de run e das estações do mapa abrem num cartão de chumbo
 
 ## Demais paradas do Arcade
 
-- **Relíquia.** O sorteio (raridade e relíquia) acontece escondido, pela mesma regra. A relíquia sai de um baú laqueado com o selo 封 (`public/img/bau/`): fechado no centro, ele abre com um toque (fechado, abrindo, aberto), e a coluna de luz ganha a cor da raridade (ouro para comum, verde para incomum, vermelho para rara). A relíquia sobe de dentro do baú num medalhão de chumbo e ouro, com a raridade no aro, o nome e o efeito, e só então entra **Continuar**. Sem relíquia para sortear, o baú abre e mostra o XP. No modo Instantâneo, não há baú; com menos movimento, as etapas trocam num esmaecer curto. A outra direção de baú fica em `public/reserva/bau-opcoes/`. Não há roda nem fundo de cena.
+- **Espólio** (a relíquia da vitória e o nível numa tela só; tarefa arcade-enxuto). Os níveis ganhos na luta aparecem junto da relíquia, com a vida e o chakra novos e o despertar da linhagem, e **Seguir** leva à etapa seguinte. O sorteio (raridade e relíquia) acontece escondido, pela mesma regra. A relíquia sai de um baú laqueado com o selo 封 (`public/img/bau/`): fechado no centro, ele abre com um toque (fechado, abrindo, aberto), e a coluna de luz ganha a cor da raridade (ouro para comum, verde para incomum, vermelho para rara). A relíquia sobe de dentro do baú num medalhão de chumbo e ouro, com a raridade no aro, o nome e o efeito, e só então entra **Continuar**. Sem relíquia para sortear, o baú abre e mostra o XP. No modo Instantâneo, não há baú; com menos movimento, as etapas trocam num esmaecer curto. A outra direção de baú fica em `public/reserva/bau-opcoes/`. Não há roda nem fundo de cena.
 - **Baú do chefe.** O mesmo baú laqueado da relíquia da vitória, no centro, sem a vista do Vale do Fim. Ele abre com um toque, e três medalhões de chumbo e ouro sobem em leque, o do meio um pouco mais alto. O toque num medalhão o marca com o aro vermelho e mostra a raridade, o nome e o efeito numa placa chanfrada embaixo; só então o **Pegar** acende, com o nome da relíquia. No modo Instantâneo, os medalhões aparecem direto. No celular, os medalhões ficam em fila e o Pegar, preso no pé.
 - **Fim da run: relatório de missão.** Uma placa de chumbo só, centrada, sem barraca, sem arte de fundo e sem a Ficha fixa ao lado (decisão do usuário, 02/12/2026, mistura dos caminhos D e E do [estudo](https://claude.ai/artifact/WKe1zkciF7a9NPVeWizXUY)).
   - **Cabeçalho:** o carimbo (勝 vitória, 敗 derrota, 報 abandono ou queda no infinito), o status ("Missão cumprida", "Missão falhou", "Missão abandonada" ou "Fim do modo infinito"), o ciclo, as lutas vencidas, o caminho, o recorde e, na derrota, quem venceu.

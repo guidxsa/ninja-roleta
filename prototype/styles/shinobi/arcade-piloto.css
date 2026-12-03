@@ -1312,3 +1312,162 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 @media (min-width: 1024px) {
   .arcade-stage.arcade-pilot { --pilot-disc: clamp(260px, min(56dvh, 34vw), calc(640 * var(--ui-unit))); }
 }
+
+/* ===== Arcade enxuto (tarefa arcade-enxuto) ===== */
+
+/* Ficha em duas páginas: o alto fica fixo; embaixo, as abas, a seta e a página aberta. */
+.rpages { display: grid; gap: var(--sp-2); width: 100%; min-width: 0; }
+.rpages-tabs { display: flex; align-items: stretch; gap: var(--sp-1); padding-block-start: var(--sp-2); border-block-start: 1px solid var(--pilot-edge); }
+.rpages-tab {
+  flex: 1;
+  min-height: max(36px, var(--tap));
+  padding: var(--sp-1) var(--sp-2);
+  border: 1px solid var(--line);
+  background: var(--pilot-ground);
+  color: var(--muted);
+  font: 700 var(--fs-sm) / 1.1 var(--font-hud);
+  letter-spacing: .04em;
+  cursor: pointer;
+}
+.rpages-tab[aria-selected='true'] { border-color: var(--gold-2); background: var(--pilot-raised); color: var(--gold-2); }
+.rpages-tab:focus-visible, .rpages-turn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.rpages-turn {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: max(40px, var(--tap));
+  border: 0;
+  background: none;
+  color: var(--shinobi-bone);
+  cursor: pointer;
+}
+.rpages-turn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent); clip-path: polygon(0 0, 70% 0, 100% 50%, 70% 100%, 0 100%); }
+.rpages[data-page='2'] .rpages-turn { rotate: 180deg; }
+.rpages-turn .ico { width: var(--sp-5); height: var(--sp-5); }
+.rpage { display: grid; align-content: start; gap: var(--sp-2); min-width: 0; }
+.rpage[hidden] { display: none; }
+.rpage > h4:first-child, .rpage > .sheet-title:first-child { margin-block-start: 0; }
+
+/* Espólio: a relíquia, o XP e o nível numa tela só. */
+.rspoils-items { display: grid; justify-items: center; gap: var(--sp-3); }
+.rspoils-level { display: grid; justify-items: center; gap: var(--sp-2); }
+.rspoils-level h3 { display: flex; align-items: center; gap: var(--sp-2); margin: 0; color: var(--gold-2); font: 700 var(--fs-2xl) / 1.1 var(--font-hud); }
+.rspoils-level h3 .ico { width: var(--sp-5); height: var(--sp-5); }
+
+/* Os símbolos de perigo nas estações do anel, um pouco maiores que os ícones genéricos de antes. */
+.rpilot-station-face > .ico { width: 64%; height: 64%; }
+
+/* Ficha do vilão: janela ao toque na faixa do confronto (1024 a 1279 px). */
+.rfoe-open { display: none; }
+
+@media (min-width: 1024px) {
+  /* Palco sem terceira coluna: a Ficha à esquerda e o palco no resto; a roda fica centrada no palco e não se move. */
+  .arcade-stage.arcade-pilot {
+    position: relative;
+    grid-template:
+      'ninja title' auto
+      'ninja foe' auto
+      'ninja center' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-stage.arcade-pilot.rorigin {
+    grid-template:
+      'ninja title' auto
+      'ninja path' auto
+      'ninja foe' auto
+      'ninja center' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-stage.arcade-pilot.rmap {
+    grid-template:
+      'ninja title' auto
+      'ninja foe' auto
+      'ninja scene' minmax(0, 1fr)
+      'ninja next' auto
+      / minmax(0, 1fr) minmax(0, 2.65fr);
+  }
+  .arcade-pilot .rpilot-hud { grid-area: ninja; }
+}
+
+/* 1280 px ou mais: a ficha do vilão (e, na origem, o clã sorteado) fica na margem direita do palco e sai do medalhão. */
+@media (min-width: 1280px) {
+  .arcade-stage.arcade-pilot > .rpilot-foe, .arcade-stage.arcade-pilot .rmap-scene > .rpilot-foe, .arcade-stage.arcade-pilot.rorigin .rpilot-clan:not([hidden]) {
+    display: grid;
+    position: absolute;
+    z-index: 2;
+    inset-block: calc(var(--sp-6) + var(--sp-4)) auto;
+    inset-inline: auto var(--pilot-gutter);
+    width: clamp(180px, 14vw, 300px);
+    max-height: calc(100dvh - 4 * var(--sp-6));
+    overflow-y: auto;
+    scrollbar-width: thin;
+    transform-origin: 0 50%;
+    animation: rfoe-out var(--dur-3) var(--ease) both;
+  }
+  .arcade-pilot .rmap-scene { display: contents; }
+  .arcade-pilot .rpilot-foe { grid-template-rows: auto; height: auto; }
+  .arcade-pilot .rpilot-foe .foes { min-height: auto; max-height: none; overflow: visible; }
+}
+@keyframes rfoe-out {
+  from { opacity: 0; translate: calc(-1 * clamp(160px, 18vw, 320px)) 0; scale: .35; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+/* O carimbo do rosto no medalhão quando a ficha sai. */
+@media (min-width: 1280px) {
+  .arcade-pilot.rmap .rpilot-portal { animation: rfoe-stamp var(--dur-3) var(--ease) both; }
+}
+@keyframes rfoe-stamp { 0% { scale: 1; } 40% { scale: 1.06; } 100% { scale: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  @keyframes rfoe-out { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rfoe-stamp { from { scale: 1; } to { scale: 1; } }
+}
+
+/* 1024 a 1279 px: a ficha do vilão vira a faixa do confronto no alto do palco; o toque abre a ficha inteira. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .arcade-stage.arcade-pilot > .rpilot-foe, .arcade-stage.arcade-pilot .rmap-scene > .rpilot-foe, .arcade-stage.arcade-pilot.rorigin .rpilot-clan:not([hidden]) {
+    grid-area: foe;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+    max-height: none;
+    padding: var(--sp-2);
+    overflow: visible;
+  }
+  .arcade-pilot .rmap-scene { display: contents; }
+  .arcade-pilot .rpilot-foe .foes { display: block; flex: 1; overflow: visible; }
+  .arcade-pilot .rpilot-foe .villain-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); align-items: center; padding: var(--sp-1); }
+  .arcade-pilot .rpilot-foe .foe-head { display: contents; }
+  .arcade-pilot .rpilot-foe .foe-head > .portrait { display: block; grid-row: span 3; width: calc(64 * var(--ui-unit)); height: auto; }
+  .arcade-pilot .rpilot-foe .foe-id { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); }
+  .arcade-pilot .rpilot-foe .foe-id > .name { display: block; }
+  .arcade-pilot .rpilot-foe :is(.rpilot-foe-more, .passive-row) { display: none; }
+  .arcade-pilot .rpilot-foe .kit { display: flex; flex-wrap: wrap; gap: var(--sp-1); grid-template-columns: none; }
+  .rfoe-open { display: inline-flex; flex: none; }
+}
+.rpilot-foe .rfoe-open { display: none; }
+@media (min-width: 1024px) and (max-width: 1279px) { .rpilot-foe .rfoe-open { display: inline-flex; } }
+/* Página 1 sem rolar no PC: cada técnica numa linha só (nome à esquerda, números à direita). */
+@media (min-width: 1024px) {
+  .rpilot-full .rpage .techs .tech-card .tc-txt { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-2); }
+}
+/* Com a ficha do vilão na margem do palco, a roda e o anel cabem entre a margem esquerda e a ficha. */
+@media (min-width: 1280px) {
+  .arcade-stage.arcade-pilot {
+    --pilot-disc: clamp(260px, min(56dvh, 29vw), calc(640 * var(--ui-unit)));
+    --pilot-size: clamp(300px, min(66dvh, 28vw), calc(640 * var(--ui-unit)));
+  }
+}
+/* A janela da Ficha rola por dentro: nada no alto fixo encolhe (as barras de XP, vida e chakra sumiam). */
+.sheet-wrap .scroll-paper > * { flex-shrink: 0; }
+/* 1024 a 1279 px: com a faixa do confronto no alto, o anel e a roda descem de tamanho para caber sem encostar. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .arcade-stage.arcade-pilot {
+    --pilot-size: clamp(240px, min(40dvh, 30vw), calc(520 * var(--ui-unit)));
+    --pilot-disc: clamp(220px, min(42dvh, 30vw), calc(520 * var(--ui-unit)));
+  }
+}
+/* Janela baixa no PC: a descrição das passivas vai para a dica (passar o mouse ou focar), e a página 1 cabe sem rolar. */
+@media (min-width: 1024px) and (max-height: 920px) {
+  .rpilot-full .rp-desc { display: none; }
+}

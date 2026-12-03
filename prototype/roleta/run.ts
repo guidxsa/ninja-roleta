@@ -15,7 +15,7 @@ import { eventScreen } from './screens/event';
 import { arcadeLobby } from './screens/lobby';
 import { mapScreen } from './screens/map';
 import { originScreen } from './screens/origin';
-import { levelUps, relicRewardScreen, chestScreen, noticeScreen } from './screens/rewards';
+import { spoilsScreen, chestScreen, noticeScreen } from './screens/rewards';
 import { saveSettings, ses } from './session';
 
 // ---------------------------------------------------------------------------
@@ -51,18 +51,9 @@ export async function runCampaign(): Promise<void> {
     track({ furthestStage: run.step, cycle: run.cycle, fights: run.wins });
     const entry: TrailEntry = { name: villainName(id), exam: false, results: [] };
     c.trail.push(entry);
-    // Mapa → evento pré-luta (uma vez) → luta. Do evento dá para voltar ao mapa; aí o botão vira Lutar.
-    let eventDone = false;
-    let go: 'event' | 'fight' | 'abandon';
-    for (;;) {
-      go = await mapScreen(eventDone);
-      if (go !== 'event') break;
-      eventDone = true;
-      if ((await eventScreen()) === 'fight') {
-        go = 'fight';
-        break;
-      }
-    }
+    // Mapa → evento pré-luta → luta (tarefa arcade-enxuto): o botão do mapa já gira o evento, e o resultado leva à luta.
+    let go = await mapScreen(false);
+    if (go === 'event') go = await eventScreen();
     if (go === 'abandon') return abandonRun();
     const fightCat = currentCategory(getRun(), rdata);
     const cat = RR.categories[fightCat]!;
@@ -90,9 +81,8 @@ export async function runCampaign(): Promise<void> {
       await endScreen(false, villainName(id), record);
       return;
     }
-    await levelUps();
-    // Depois da luta (fora o chefe): a roleta de relíquia, com a raridade pela categoria do vilão.
-    if (!outcome.boss) await relicRewardScreen(fightCat);
+    // Espólio: os níveis da luta e, fora o chefe, a relíquia da vitória numa tela só (tarefa arcade-enxuto).
+    await spoilsScreen(outcome.boss ? null : fightCat);
     if (c.run.bossChoice) {
       const relic = await chestScreen(c.run.bossChoice);
       setRun(chooseChest(getRun(), relic, rdata));

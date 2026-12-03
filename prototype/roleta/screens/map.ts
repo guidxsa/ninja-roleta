@@ -30,8 +30,8 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
       <div class="rmap-trail" hidden>${stageTrail(run)}</div>
       <div class="rmap-scene">
-        ${pilotArena(run, eventDone ? 'foe' : 'stage')}
-        <div class="rmap-preview"><b>${eventDone ? villainName(id) : RR.categories[cat]}</b></div>
+        ${pilotArena(run, eventDone ? 'foe' : 'stage', true)}
+        <div class="rmap-preview"><b>${villainName(id)}</b></div>
         ${pilotFoe(run)}
       </div>
       <div class="rmap-next">
