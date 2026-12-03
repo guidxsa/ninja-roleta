@@ -7,7 +7,7 @@ import { icon } from '../../art';
 import { show, h, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { tip } from '../../tooltip';
-import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, data, villainName } from '../common';
+import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, pilotLegend, data, villainName } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -43,6 +43,7 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
         ${pilotArena(run, eventDone ? 'foe' : 'stage', eventDone, !eventDone)}
         ${eventDone ? `<div class="rmap-preview"><b>${villainName(id)}</b></div>${pilotFoe(run)}` : ''}
       </div>
+      ${pilotLegend()}
       <div class="rmap-next">
         <div class="rmap-intro">
           ${eventDone

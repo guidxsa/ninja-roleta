@@ -376,8 +376,9 @@ export function clanSeal(p: PlayerState): string {
   const id = p.origin.lineageId;
   const tier = id ? lineageOf(id, data).tier : 'common';
   const name = id ? S.lineages[id] ?? id : S.origin.common;
-  const tierName = S.lineageTiers[tier] ?? '';
-  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, tierName)}>${clanSymbol(id)}</span>`;
+  const U = S.roleta.ui;
+  const desc = id ? U.clanTip[tier] ?? U.clanTip.clan! : U.noClanTip;
+  return `<span class="clan-seal clan-${id ?? 'common'}"${tip(name, desc)}>${clanSymbol(id)}</span>`;
 }
 
 /** Ícone da técnica do jogador: elemento, ou o tipo (taijutsu, ninjutsu, genjutsu). */
@@ -875,6 +876,26 @@ export function pilotFoe(run: RRun): string {
     <button type="button" class="btn small rfoe-open" data-foe-open aria-haspopup="dialog">${icon('dossier')} ${S.ui.openSheet}</button></div>`;
 }
 
+/** Símbolo de perigo de cada categoria, nas estações do anel e na legenda (artes de public/img/perigo/). */
+const PILOT_EMBLEM: Record<string, string> = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' };
+
+/**
+ * Legenda do anel no mapa: ícone e nome de cada marca. A dica com a explicação abre só aqui; as estações e os pontos
+ * de evento do anel não têm dica.
+ */
+export function pilotLegend(): string {
+  const RR = S.roleta.run;
+  const T = RR.legendTips;
+  const items = [
+    ...[...new Set(rdata.cycle)].map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '' })),
+    { ico: 'preFight', name: RR.eventRow, desc: T.event! },
+    { ico: 'check', name: RR.legendDone, desc: T.done! },
+  ];
+  return `<ul class="rpilot-key" aria-label="${RR.legendTitle}">${items
+    .map((it) => `<li class="rpilot-key-item"${tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
+    .join('')}</ul>`;
+}
+
 /**
  * Anel do ciclo (o mapa e o aviso de ciclo novo). O círculo conta a etapa: antes do evento pré-luta, a arte do estágio
  * o preenche; na hora do confronto (`phase: 'foe'`), o retrato do vilão. Entre as lutas, um ponto por evento pré-luta.
@@ -918,15 +939,16 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
       const reward = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
       const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
-      const event = done || current ? `<span class="tip-line">${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}</span>` : '';
+      const event = done || current ? `${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}` : '';
       // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
-      const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[cat];
+      const emblem = PILOT_EMBLEM[cat] ?? 'swords';
+      // Sem dica na estação (a explicação fica na legenda do mapa): vilão, recompensa e evento vão para o leitor de tela.
       return `<li class="rpilot-stop">
-        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${tip(esc(title), items + event)}>
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
           <span class="rpilot-station-label" aria-hidden="true">${RR.categories[cat]}</span>
-          <span class="sr-only">${esc(title)}</span>
+          <span class="sr-only">${esc(title)}. ${items}${event ? `. ${event}` : ''}</span>
         </span>
       </li>`;
     }).join('')}</ol>
@@ -1124,12 +1146,10 @@ export function categoryTip(cat: string): string {
   const RR = S.roleta.run;
   const ids = rdata.categories[cat as keyof typeof rdata.categories] ?? [];
   const known = ids.filter((id) => (ses.profile.villains[id]?.faced ?? 0) > 0);
-  // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
-  const reward = cat !== 'boss' ? RR.relicRewardTitle : (ses.camp?.run.cycle ?? 0) > 0 ? RR.chestTitle : RR.noRewards;
   const faces = ids
     .map((id) => (known.includes(id) ? `<span class="ctip-v">${foePortrait(id, 'sm')}<small>${villainName(id)}</small></span>` : `<span class="ctip-v unknown"><span class="ctip-q">?</span><small>${RR.catUnknown}</small></span>`))
     .join('');
-  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.catTipBody(reward.replace(/\.$/, ''))} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
+  return tip(RR.categories[cat] ?? cat, `<p class="ctip-sum">${RR.legendTips[cat] ?? ''} ${RR.catKnown(known.length, ids.length)}</p><div class="ctip-grid">${faces}</div>`);
 }
 
 /** Cenário desenhado da arena, separado das paisagens da barraca. */

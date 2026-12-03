@@ -29,12 +29,12 @@ describe('dicas revisadas do Arcade', () => {
   it('consumíveis com frase em maiúscula e ponto', () => {
     for (const c of Object.values(S.consumables)) sentence(c.desc);
   });
-  it('selo do clã, bolsa e Concentrar não ficam vazios', () => {
+  it('selo do clã, Concentrar e contrato não ficam vazios', () => {
     const U = S.roleta.ui;
     for (const tier of Object.keys(S.lineageTiers).filter((t) => t !== 'common')) sentence(U.clanTip[tier]);
     sentence(U.noClanTip);
-    sentence(U.bagTip);
     sentence(U.restTip(0));
     sentence(U.restTip(5));
+    for (const f of Object.values(S.summonEffects)) sentence(f(2));
   });
 });
