@@ -215,7 +215,6 @@ export const roletaPtBR = {
     toEvent: 'Girar o evento',
     stepEvent: 'Evento',
     stepFight: (cat: string) => `Luta · ${cat}`,
-    beforeEvent: 'Evento',
     revealFoe: 'Revelar oponente',
     backToMap: 'Voltar ao mapa',
     abandon: 'Abandonar run',

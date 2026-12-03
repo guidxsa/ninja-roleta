@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { armAutoSpin, pilotRunBar, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { armAutoSpin, pilotRunBar, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, effectText, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -144,6 +144,8 @@ export async function eventScreen(): Promise<'fight'> {
       break;
   }
   applyStep(step);
+  // O resultado fica no registro da etapa: a dica do evento no anel do mapa o mostra (tarefa mapa-arcade).
+  if (slog) slog.eventResult = effectText(step.effect);
   c.stats = addEffect(addPreEvent(c.stats, roll.value), step.effect);
   if ('result' in step) c.stats = addJokenpo(c.stats, (step as { result: 'win' | 'draw' | 'loss' }).result);
   checkAchievements('inProgress', null);

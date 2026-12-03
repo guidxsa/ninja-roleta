@@ -1730,5 +1730,5 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 .rmap .rpilot-portal-go:hover::after { box-shadow: inset 0 0 0 1px var(--gold-2), inset 0 0 0 var(--sp-1) color-mix(in srgb, var(--gold-2) 24%, transparent); }
 @media (min-width: 1024px) {
   /* No PC, a legenda é uma fileira na faixa própria logo abaixo do anel, acima da linha da etapa (pedido do usuário). */
-  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; margin-block-start: var(--sp-2); }
+  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; margin-block: var(--sp-2) var(--sp-4); }
 }

@@ -55,6 +55,8 @@ export interface Campaign {
 
 export interface StepLog {
   event?: string;
+  /** O que o evento pré-luta mudou, para a dica do evento no anel do mapa (tarefa mapa-arcade). */
+  eventResult?: string;
   items: string[];
 }
 

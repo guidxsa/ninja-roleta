@@ -887,11 +887,12 @@ export function pilotLegend(): string {
   const RR = S.roleta.run;
   const T = RR.legendTips;
   const items = [
-    ...[...new Set(rdata.cycle)].map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '' })),
-    { ico: 'preFight', name: RR.eventRow, desc: T.event! },
+    // As categorias mostram também os vilões delas: os já encontrados (Livro Bingo) e os que faltam (tarefa mapa-arcade).
+    ...[...new Set(rdata.cycle)].map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '', cat })),
+    { ico: 'preFight', name: RR.eventRow, desc: T.event!, cat: '' },
   ];
   return `<ul class="rpilot-key" aria-label="${RR.legendTitle}">${items
-    .map((it) => `<li class="rpilot-key-item"${tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
+    .map((it) => `<li class="rpilot-key-item"${it.cat ? categoryTip(it.cat) : tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
     .join('')}</ul>`;
 }
 
@@ -924,7 +925,7 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
     const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
     // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao). O evento que já aconteceu
     // abre a dica com o que saiu (tarefa mapa-arcade).
-    const detail = entry?.event ? tip(`${RR.eventRow} ${i + 1}`, `<p>${esc(entry.event)}</p>`) : '';
+    const detail = entry?.event ? tip(`${RR.eventRow} ${i + 1} · ${esc(entry.event)}`, entry.eventResult ? `<p>${entry.eventResult}</p>` : '') : '';
     return `<li class="rpilot-event ${state}"${detail}>${icon('preFight')}<span class="sr-only">${label}</span></li>`;
   }).join('');
   return `<div class="rpilot-arena${foe ? ' is-foe' : ''}">
@@ -945,7 +946,7 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
       const emblem = PILOT_EMBLEM[cat] ?? 'swords';
       // O nome da categoria fica na legenda, não no anel. Só a estação vencida abre dica, com o vilão, o que a etapa
       // deu e o evento (tarefa mapa-arcade); as outras levam o detalhe só para o leitor de tela.
-      const detail = done ? tip(esc(title), `<p>${items}</p>${entry?.event ? `<p>${icon('preFight')} ${esc(entry.event)}</p>` : ''}`) : '';
+      const detail = done ? tip(esc(title), `<p>${items}</p>${entry?.event ? `<p>${icon('preFight')} ${esc(entry.event)}${entry.eventResult ? `: ${entry.eventResult}` : ''}</p>` : ''}`) : '';
       return `<li class="rpilot-stop">
         <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${detail}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
