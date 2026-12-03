@@ -831,6 +831,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja title foe' auto
       'ninja scene foe' minmax(0, 1fr)
       'ninja next foe' auto
+      'ninja key foe' auto
       / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
   }
   /* Avisos e relíquia: só a ficha do ninja e o aviso, que ganha o resto da largura. */
@@ -1716,3 +1717,24 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 .rpilot-arena .rpilot-event.current, .rmap .rpilot-arena .rpilot-event.current { border-color: var(--accent-text); background: var(--accent); color: var(--shinobi-bone); }
 /* Aviso de ciclo novo: só o anel reiniciado em volta do aviso, sem o medalhão no fundo (pedido do usuário, 03/12/2026). */
 .rpilot-cycle-notice .rpilot-portal { display: none; }
+
+/* Legenda do anel no mapa: marcas em linha, no molde das etapas do topo; cada uma abre a própria dica (tarefa legenda-arcade). */
+.rpilot-key { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-2); width: min(100%, 560px); margin: 0; padding: 0; list-style: none; }
+.rpilot-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: var(--pilot-target);
+  padding: 0 var(--sp-2);
+  border: 1px solid var(--pilot-edge);
+  color: var(--muted);
+  font: 700 var(--fs-sm) / 1 var(--font-hud);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: help;
+}
+.rpilot-key-item .ico { width: var(--sp-4); height: var(--sp-4); color: var(--gold-2); }
+.rpilot-key-item:is(:hover, :focus-visible, .tip-on) { border-color: var(--gold-2); color: var(--text); }
+@media (min-width: 1024px) {
+  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; }
+}

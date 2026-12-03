@@ -65,11 +65,7 @@ export function villainPassiveChips(v: VillainDefT): string {
       out.push(`<span class="chip passive-chip"${tip(g.name, g.desc)}>${icon('genjutsuImmune')}${S.ui.genjutsuImmune}</span>`);
     }
   }
-  if (v.behavior?.charged) {
-    const c = S.tips.status.charging;
-    const name = esc(techName(v.behavior.charged));
-    out.push(`<span class="chip passive-chip"${tip(`${c.name}: ${name}`, S.tips.charged)}>${icon('warning')}${name}</span>`);
-  }
+  // Sem selo de golpe carregado: o motor do Arcade não carrega golpes (a ficha da base guarda o dado para o clássico).
   return out.join('');
 }
 

@@ -42,6 +42,8 @@ O símbolo padrão do evento pré-luta é o pergaminho de missão com um selo em
 
 Antes do evento, o círculo mostra a arte do evento pré-luta, o pergaminho de missão com lacre vermelho em losango pintado na série das artes de perigo (`public/img/evento/pre-luta.webp`; direção A escolhida pelo usuário, 03/12/2026; as outras ficam em `public/reserva/evento-opcoes/`), a luta da etapa não fica destacada no anel e embaixo só se lê "Evento" e a recompensa (tarefa arcade-medalhao, 03/12/2026). Depois do evento, o círculo mostra o símbolo de perigo da categoria (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo), e a categoria embaixo usa o mesmo símbolo de perigo. Depois de **Revelar oponente**, o retrato do vilão cobre o símbolo só no celular; no PC o retrato fica na ficha ao lado, porque como fundo do medalhão perdia definição. Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
+**Legenda do anel** (tarefa legenda-arcade, pedido do usuário, 03/12/2026). No mapa, abaixo do anel, uma fileira de marcas de chumbo com filete de ouro, no molde da trilha Evento → Luta: o ícone em ouro e o nome de cada marca do anel (Genin, Chunin, Jounin, Chefe, Evento e Vencida). É o único lugar que explica o anel: cada marca abre a própria dica com uma frase simples. As estações e os eventos do anel não abrem dica; o vilão, a recompensa e o evento de cada etapa vão só para o leitor de tela. No celular, a legenda fica entre o anel e a linha da etapa e quebra em duas linhas; no desktop, ocupa a última faixa da coluna do palco, abaixo de **Abandonar run**. O aviso de ciclo novo mostra o anel sem a legenda.
+
 ### Celular e tablet (abaixo de 1024 px)
 
 - **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
@@ -61,7 +63,7 @@ A roda, a legenda e o botão saem juntos. Antes de uma sub-roda, o centro mostra
 
 ### Detalhes
 
-Os detalhes da barra de run e das estações do mapa abrem num cartão de chumbo ao lado do item, sem linha. Abrem por mouse, toque ou foco visível, e fecham com Esc, toque fora ou um segundo toque. A descrição se liga ao item por `aria-describedby`.
+Os detalhes da barra de run e das marcas da legenda do anel abrem num cartão de chumbo ao lado do item, sem linha. Abrem por mouse, toque ou foco visível, e fecham com Esc, toque fora ou um segundo toque. A descrição se liga ao item por `aria-describedby`.
 
 ## Demais paradas do Arcade
 
