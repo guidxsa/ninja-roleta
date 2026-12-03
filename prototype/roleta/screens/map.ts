@@ -66,6 +66,11 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
       </div>
     </div>`),
   );
+  // O centro do anel faz o mesmo que o botão da faixa (Girar o evento, Revelar oponente ou Lutar), como o centro da
+  // roda; o teclado segue no botão (tarefa mapa-arcade).
+  const portal = root.querySelector<HTMLElement>('.rmap-scene .rpilot-portal');
+  portal?.classList.add('rpilot-portal-go');
+  portal?.addEventListener('click', () => root.querySelector<HTMLButtonElement>('.sticky-cta [data-choice]')?.click());
   for (;;) {
     const pick = await choose<'event' | 'fight' | 'reveal' | 'weights' | 'abandon'>(root);
     // Revelar: o fundo do medalhão passa da arte da categoria ao retrato do vilão, e a ficha dele entra ao lado.

@@ -36,13 +36,17 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 ### O anel do mapa
 
-As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, o símbolo do evento pré-luta (`preFight`) num pequeno círculo marca cada evento: dourado quando aconteceu, vermelho quando é o próximo e apagado quando vem depois (pedido do usuário, 03/12/2026). Sob o título, a ordem da etapa: **Evento**, depois **Luta · categoria**, com a parte atual acesa.
+As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). As estações não levam o nome da categoria (a legenda diz o que cada símbolo é; tarefa mapa-arcade). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, o símbolo do evento pré-luta (`preFight`) num pequeno círculo marca cada evento: dourado quando aconteceu, vermelho quando é o próximo e apagado quando vem depois (pedido do usuário, 03/12/2026). Sob o título, a ordem da etapa: **Evento**, depois **Luta · categoria**, com a parte atual acesa.
 
 O símbolo padrão do evento pré-luta é o pergaminho de missão com um selo em losango (`preFight` no `ICONS`, desenhado pelo Codex). Usa a mesma linguagem de traço dos símbolos de perigo, em 24 × 24 e `currentColor`, e aparece no botão **Girar o evento**, na trilha Evento → Luta, na linha "Evento" do mapa, nos eventos do anel e no fundo da tela do evento.
 
 Antes do evento, o círculo mostra a arte do evento pré-luta, o pergaminho de missão com lacre vermelho em losango pintado na série das artes de perigo (`public/img/evento/pre-luta.webp`; direção A escolhida pelo usuário, 03/12/2026; as outras ficam em `public/reserva/evento-opcoes/`), a luta da etapa não fica destacada no anel e embaixo só se lê "Evento" e a recompensa (tarefa arcade-medalhao, 03/12/2026). Depois do evento, o círculo mostra o símbolo de perigo da categoria (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo), e a categoria embaixo usa o mesmo símbolo de perigo. Depois de **Revelar oponente**, o retrato do vilão cobre o símbolo só no celular; no PC o retrato fica na ficha ao lado, porque como fundo do medalhão perdia definição. Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
-**Legenda do anel** (tarefa legenda-arcade, pedido do usuário, 03/12/2026). No mapa, abaixo do anel, uma fileira de marcas de chumbo com filete de ouro, no molde da trilha Evento → Luta: o ícone em ouro e o nome de cada marca do anel (Genin, Chunin, Jounin, Chefe, Evento e Vencida). É o único lugar que explica o anel: cada marca abre a própria dica com uma frase simples. As estações e os eventos do anel não abrem dica; o vilão, a recompensa e o evento de cada etapa vão só para o leitor de tela. No celular, a legenda fica entre o anel e a linha da etapa e quebra em duas linhas; no desktop, ocupa a última faixa da coluna do palco, abaixo de **Abandonar run**. O aviso de ciclo novo mostra o anel sem a legenda.
+**Legenda do anel** (tarefas legenda-arcade e mapa-arcade, pedidos do usuário, 03/12/2026). No mapa, marcas de chumbo com filete de ouro, no molde da trilha Evento → Luta: o ícone em ouro e o nome de cada símbolo do anel (Genin, Chunin, Jounin, Chefe e Evento). É o único lugar que explica o que cada símbolo é: cada marca abre a própria dica com uma frase simples. No celular e no tablet, a legenda fica entre o anel e a linha da etapa e quebra em linhas; no desktop, é uma lista vertical logo à direita do anel, como a legenda das roletas, e sai depois de **Revelar oponente**, quando a ficha do vilão toma esse lado. O aviso de ciclo novo mostra o anel sem a legenda.
+
+**Etapas que já passaram** (tarefa mapa-arcade). A estação vencida e o evento que já aconteceu abrem uma dica com o detalhe da etapa: o vilão, o que a etapa deu e o evento sorteado. As estações e os eventos que ainda não chegaram não abrem dica; o detalhe deles vai só para o leitor de tela.
+
+**Centro do anel** (tarefa mapa-arcade). O toque ou clique no medalhão faz o mesmo que o botão da faixa (**Girar o evento**, **Revelar oponente** ou **Lutar**), como o centro da roda nas roletas. O teclado segue no botão.
 
 ### Celular e tablet (abaixo de 1024 px)
 
@@ -63,7 +67,7 @@ A roda, a legenda e o botão saem juntos. Antes de uma sub-roda, o centro mostra
 
 ### Detalhes
 
-Os detalhes da barra de run e das marcas da legenda do anel abrem num cartão de chumbo ao lado do item, sem linha. Abrem por mouse, toque ou foco visível, e fecham com Esc, toque fora ou um segundo toque. A descrição se liga ao item por `aria-describedby`.
+Os detalhes da barra de run, das marcas da legenda do anel e das etapas que já passaram abrem num cartão de chumbo ao lado do item, sem linha. Abrem por mouse, toque ou foco visível, e fecham com Esc, toque fora ou um segundo toque. A descrição se liga ao item por `aria-describedby`.
 
 ## Demais paradas do Arcade
 

@@ -880,8 +880,8 @@ export function pilotFoe(run: RRun): string {
 const PILOT_EMBLEM: Record<string, string> = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' };
 
 /**
- * Legenda do anel no mapa: ícone e nome de cada marca. A dica com a explicação abre só aqui; as estações e os pontos
- * de evento do anel não têm dica.
+ * Legenda do anel no mapa: ícone e nome de cada marca, com a explicação na dica. No anel, só as etapas que já passaram
+ * abrem dica, com o detalhe delas (tarefa mapa-arcade).
  */
 export function pilotLegend(): string {
   const RR = S.roleta.run;
@@ -889,7 +889,6 @@ export function pilotLegend(): string {
   const items = [
     ...[...new Set(rdata.cycle)].map((cat) => ({ ico: PILOT_EMBLEM[cat] ?? 'swords', name: RR.categories[cat] ?? cat, desc: T[cat] ?? '' })),
     { ico: 'preFight', name: RR.eventRow, desc: T.event! },
-    { ico: 'check', name: RR.legendDone, desc: T.done! },
   ];
   return `<ul class="rpilot-key" aria-label="${RR.legendTitle}">${items
     .map((it) => `<li class="rpilot-key-item"${tip(it.name, it.desc)}>${icon(it.ico)}<span>${it.name}</span></li>`)
@@ -923,8 +922,10 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
     // Na hora do confronto, o evento da etapa atual já passou.
     const state = i < run.step || entry?.event || (phase === 'foe' && foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
     const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
-    // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao).
-    return `<li class="rpilot-event ${state}">${icon('preFight')}<span class="sr-only">${label}</span></li>`;
+    // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao). O evento que já aconteceu
+    // abre a dica com o que saiu (tarefa mapa-arcade).
+    const detail = entry?.event ? tip(`${RR.eventRow} ${i + 1}`, `<p>${esc(entry.event)}</p>`) : '';
+    return `<li class="rpilot-event ${state}"${detail}>${icon('preFight')}<span class="sr-only">${label}</span></li>`;
   }).join('');
   return `<div class="rpilot-arena${foe ? ' is-foe' : ''}">
     <div class="rpilot-portal" aria-hidden="true">${fill}</div>
@@ -942,12 +943,13 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
       const event = done || current ? `${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}` : '';
       // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
       const emblem = PILOT_EMBLEM[cat] ?? 'swords';
-      // Sem dica na estação (a explicação fica na legenda do mapa): vilão, recompensa e evento vão para o leitor de tela.
+      // O nome da categoria fica na legenda, não no anel. Só a estação vencida abre dica, com o vilão, o que a etapa
+      // deu e o evento (tarefa mapa-arcade); as outras levam o detalhe só para o leitor de tela.
+      const detail = done ? tip(esc(title), `<p>${items}</p>${entry?.event ? `<p>${icon('preFight')} ${esc(entry.event)}</p>` : ''}`) : '';
       return `<li class="rpilot-stop">
-        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}>
+        <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${detail}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
-          <span class="rpilot-station-label" aria-hidden="true">${RR.categories[cat]}</span>
           <span class="sr-only">${esc(title)}. ${items}${event ? `. ${event}` : ''}</span>
         </span>
       </li>`;
