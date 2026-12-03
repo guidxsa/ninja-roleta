@@ -1503,8 +1503,9 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja . aside' minmax(0, 1fr)
       / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
   }
+  /* O anel desconta a faixa da legenda, que fica logo abaixo dele (tarefa mapa-arcade). */
   .arcade-stage.arcade-pilot.rmap {
-    --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit)));
+    --pilot-size: clamp(320px, min(calc(62dvh - 2 * var(--pilot-target)), 40vw), calc(720 * var(--ui-unit)));
     grid-template:
       'ninja title aside' auto
       'ninja steps aside' auto
@@ -1512,7 +1513,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja next aside' auto
       / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
   }
-  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit))); }
+  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(calc(62dvh - 2 * var(--pilot-target)), 40vw), calc(720 * var(--ui-unit))); }
 
   /* Origem: durante as roletas, sem Ficha (ela entregaria as próximas). No fim, a Ficha vira o resumo no centro, com
      Re-rolar e Começar embaixo; os chips repetiam a Ficha e saem no PC. */
@@ -1604,6 +1605,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja title' auto
       'ninja steps' auto
       'ninja scene' minmax(0, 1fr)
+      'ninja key' auto
       'ninja next' auto
       'ninja .' clamp(var(--sp-2), 4dvh, 56px)
       / minmax(0, 1fr) minmax(0, 2.8fr);
@@ -1727,18 +1729,6 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 .rmap .rpilot-portal-go::after { transition: box-shadow var(--dur-1) var(--ease); }
 .rmap .rpilot-portal-go:hover::after { box-shadow: inset 0 0 0 1px var(--gold-2), inset 0 0 0 var(--sp-1) color-mix(in srgb, var(--gold-2) 24%, transparent); }
 @media (min-width: 1024px) {
-  /* No PC, a legenda é uma lista vertical logo à direita do anel, na faixa livre entre ele e a borda, como a legenda das
-     roletas. Depois de Revelar oponente, a ficha do vilão toma esse lado e a legenda sai (pedido do usuário). */
-  .arcade-pilot.rmap > .rpilot-key {
-    grid-area: scene;
-    justify-self: end;
-    align-self: center;
-    z-index: 1;
-    display: grid;
-    grid-template-columns: minmax(0, max-content);
-    align-content: center;
-    width: calc((100% - var(--pilot-size)) / 2 - var(--sp-4));
-  }
-  .arcade-pilot.rmap > .rpilot-key .rpilot-key-item { max-width: 100%; }
-  .arcade-pilot.rmap-revealed > .rpilot-key { display: none; }
+  /* No PC, a legenda é uma fileira na faixa própria logo abaixo do anel, acima da linha da etapa (pedido do usuário). */
+  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; margin-block-start: var(--sp-2); }
 }
