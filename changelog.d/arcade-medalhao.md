@@ -15,3 +15,5 @@
 - No PC, Revelar oponente mantém a arte do medalhão e mostra o vilão numa ficha no molde da Ficha do ninja, com retrato, passiva e técnicas.
 - No modo Instantâneo, a relíquia da vitória aparece com o baú já aberto.
 - O baú do chefe só aparece no modo infinito: o chefe do 1º ciclo encerra a run sem baú.
+- No anel do mapa, os eventos aparecem com o símbolo do evento no lugar das bolinhas.
+- O aviso de ciclo novo mostra só o anel, sem o medalhão no fundo.

@@ -36,7 +36,7 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 ### O anel do mapa
 
-As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, apagado quando vem depois. O próximo vira um losango vermelho que pulsa (parado com menos movimento). Sob o título, a ordem da etapa: **Evento**, depois **Luta · categoria**, com a parte atual acesa.
+As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, o símbolo do evento pré-luta (`preFight`) num pequeno círculo marca cada evento: dourado quando aconteceu, vermelho quando é o próximo e apagado quando vem depois (pedido do usuário, 03/12/2026). Sob o título, a ordem da etapa: **Evento**, depois **Luta · categoria**, com a parte atual acesa.
 
 O símbolo padrão do evento pré-luta é o pergaminho de missão com um selo em losango (`preFight` no `ICONS`, desenhado pelo Codex). Usa a mesma linguagem de traço dos símbolos de perigo, em 24 × 24 e `currentColor`, e aparece no botão **Girar o evento**, na trilha Evento → Luta, na linha "Evento" do mapa, no medalhão do mapa antes do evento e no fundo da tela do evento.
 
@@ -46,7 +46,7 @@ Antes do evento, o círculo mostra o símbolo do evento pré-luta sobre laca ver
 
 - **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
 - **Mapa.** O anel com o círculo da etapa. Depois do evento, o retrato do vilão no círculo, o nome no pé e a ficha do vilão abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
-- **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso.
+- **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso e sem o medalhão no fundo.
 
 ### Desktop (a partir de 1024 px)
 

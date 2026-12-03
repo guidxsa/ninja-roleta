@@ -899,7 +899,8 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
     // Na hora do confronto, o evento da etapa atual já passou.
     const state = i < run.step || entry?.event || (phase === 'foe' && foe && i === run.step) ? 'done' : i === run.step ? 'current' : 'todo';
     const label = `${RR.eventRow} ${i + 1}${entry?.event ? ` · ${esc(entry.event)}` : ''}`;
-    return `<li class="rpilot-event ${state}"><span class="sr-only">${label}</span></li>`;
+    // O ponto de cada evento no anel é o símbolo do evento pré-luta (tarefa arcade-medalhao).
+    return `<li class="rpilot-event ${state}">${icon('preFight')}<span class="sr-only">${label}</span></li>`;
   }).join('');
   return `<div class="rpilot-arena${foe ? ' is-foe' : ''}">
     <div class="rpilot-portal" aria-hidden="true">${fill}</div>
