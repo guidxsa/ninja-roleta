@@ -1,0 +1,4 @@
+- Arcade no PC: a roleta fica no centro e maior, com a legenda numa coluna à direita, e os ícones das fatias têm uma cor só.
+- Toda roleta termina no medalhão do resultado, inclusive a última da origem.
+- A etapa ficou em três tempos: o mapa mostra a categoria e o evento pendente, sem revelar o vilão; depois do evento, o medalhão volta com o vilão e o botão Lutar.
+- A Ficha do ninja durante a origem fica igual à da run, e a página Bolsa não se espreme mais.

@@ -12,7 +12,10 @@ import { ses } from '../session';
 // ---------------------------------------------------------------------------
 // Tela: mapa da campanha
 
-/** Mapa do ciclo. `eventDone`: o evento pré-luta desta etapa já aconteceu (o botão vira Lutar). */
+/**
+ * Mapa do ciclo. Antes do evento, o medalhão mostra a categoria e o evento pendente, sem o vilão. `eventDone`: o evento
+ * já aconteceu, o medalhão traz o retrato do vilão com os dados embaixo, e o botão vira Lutar (tarefa arcade-medalhao).
+ */
 export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' | 'abandon'> {
   const c = ses.camp!;
   const run = getRun();
@@ -28,15 +31,16 @@ export async function mapScreen(eventDone: boolean): Promise<'event' | 'fight' |
     h(`<div class="screen arcade-stage arcade-pilot rmap">
       <div class="rpilot-hud">${pilotRunBar(c.player, c.mods)}</div>
       <h2>${RR.title} ${run.cycle + 1}${cycleChip}</h2>
+      <p class="rmap-steps"><span class="rmap-step ${eventDone ? 'done' : 'on'}">${icon(eventDone ? 'check' : 'dice')} ${RR.stepEvent}</span>${icon('chevron')}<span class="rmap-step${eventDone ? ' on' : ''}">${icon('swords')} ${RR.stepFight(RR.categories[cat]!)}</span></p>
       <div class="rmap-trail" hidden>${stageTrail(run)}</div>
       <div class="rmap-scene">
-        ${pilotArena(run, eventDone ? 'foe' : 'stage', true)}
-        <div class="rmap-preview"><b>${villainName(id)}</b></div>
-        ${pilotFoe(run)}
+        ${pilotArena(run, eventDone ? 'foe' : 'stage', eventDone)}
+        ${eventDone ? `<div class="rmap-preview"><b>${villainName(id)}</b></div>${pilotFoe(run)}` : ''}
       </div>
       <div class="rmap-next">
         <div class="rmap-intro">
           <span class="rmap-cap"${categoryTip(cat)}>${icon(cat === 'boss' ? 'intent' : 'swords')}${RR.categories[cat]}</span>
+          ${eventDone ? '' : `<p class="rmap-before">${icon('dice')} ${RR.beforeEvent}</p>`}
           <p>${icon(cat === 'boss' ? 'bag' : 'sparkle')} ${cat === 'boss' ? RR.chestTitle : RR.relicRewardTitle}</p>
         </div>
         <div class="sticky-cta">${

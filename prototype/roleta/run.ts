@@ -51,9 +51,13 @@ export async function runCampaign(): Promise<void> {
     track({ furthestStage: run.step, cycle: run.cycle, fights: run.wins });
     const entry: TrailEntry = { name: villainName(id), exam: false, results: [] };
     c.trail.push(entry);
-    // Mapa → evento pré-luta → luta (tarefa arcade-enxuto): o botão do mapa já gira o evento, e o resultado leva à luta.
+    // Etapa em três tempos (tarefa arcade-medalhao): o medalhão da categoria, a roleta do evento e o medalhão com o
+    // vilão, que leva à luta.
     let go = await mapScreen(false);
-    if (go === 'event') go = await eventScreen();
+    if (go === 'event') {
+      await eventScreen();
+      go = await mapScreen(true);
+    }
     if (go === 'abandon') return abandonRun();
     const fightCat = currentCategory(getRun(), rdata);
     const cat = RR.categories[fightCat]!;

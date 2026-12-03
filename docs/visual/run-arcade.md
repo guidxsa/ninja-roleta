@@ -28,29 +28,29 @@ No celular e no tablet, a barra da run reúne o retrato redondo do ninja, os med
 
 - **Roleta sozinha.** Nas telas de roleta (origem, evento e sub-rodas), só a roda e a legenda ocupam o centro. O anel das seis lutas fica no mapa e no aviso de ciclo novo.
 - **Nada avança sozinho.** Depois de cada giro, o que saiu fica no centro com **Continuar**. A próxima roda, escolha ou tela só entra com o toque. Só o modo Instantâneo pula.
-- **Sem cartão fantasma.** Uma ficha só aparece quando tem conteúdo. Na origem, a do ninja entra quando o clã sai. Sem vilão sorteado, não há ficha à direita. Nos avisos e na relíquia, a ficha do vilão não entra.
+- **Sem cartão fantasma.** Uma ficha só aparece quando tem conteúdo. Na origem, a do ninja entra quando o clã sai, já igual à da run (vida, chakra e as duas páginas). O vilão só aparece depois do evento pré-luta. Nos avisos e na relíquia, a ficha do vilão não entra.
 - **Roda e legenda se apontam.** Mouse, toque ou foco numa fatia acende a linha da legenda, e o contrário. Não há linha entre as duas.
 - **Barra de ferramentas.** No celular, as ferramentas ficam à vista na faixa do alto ([Menus](menus.md)).
-- **Três toques por etapa.** No mapa, **Girar o evento** já gira a roda do evento; o resultado leva a **Lutar**; a vitória termina no **espólio** ([run.md](../roleta/run.md)).
+- **Etapa em três tempos** (tarefa arcade-medalhao, 03/12/2026). O mapa abre com o medalhão da categoria e o evento pendente marcado; **Girar o evento** já gira a roda do evento; o resultado termina em **Continuar**, que volta ao mapa com o retrato do vilão no medalhão e **Lutar**; a vitória termina no **espólio** ([run.md](../roleta/run.md)).
+- **Medalhão ao fim de toda roda.** O que saiu aparece num medalhão grande, na cor da fatia e com o aro dourado, inclusive na última roda da origem.
 
 ### O anel do mapa
 
-As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, vermelho quando é o próximo, apagado quando vem depois.
+As seis lutas seguem em sentido horário, com a categoria de cada uma num **símbolo de perigo em traço** (`dangerGenin`, `dangerChunin`, `dangerJounin`, `dangerBoss` no `ICONS`, desenhados a partir das artes de perigo; decisão do usuário, 02/12/2026). A vencida tem filete dourado, retrato e marca de conclusão. A atual usa laca vermelha, e o chefe é maior. Entre as lutas, um ponto marca cada evento pré-luta: dourado quando aconteceu, apagado quando vem depois. O próximo vira um losango vermelho que pulsa (parado com menos movimento). Sob o título, a ordem da etapa: **Evento**, depois **Luta · categoria**, com a parte atual acesa.
 
-O círculo mostra o símbolo de perigo da categoria da etapa, antes e na hora do confronto (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo). No celular, com o confronto definido, o retrato do vilão cobre o símbolo, porque lá não há a ficha ao lado. Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
+O círculo mostra o símbolo de perigo da categoria da etapa antes do evento, com "Antes: evento pré-luta" embaixo (pedido do usuário, 02/12/2026; a arte do estágio saiu do círculo). Depois do evento, o retrato do vilão cobre o símbolo, no celular e no PC (tarefa arcade-medalhao). Os símbolos ficam em `public/img/perigo/`: um kunai (genin), dois kunai cruzados (chunin), shuriken com kunai (jounin) e shuriken rachado em chamas (chefe). As outras direções que o usuário viu ficam em `public/reserva/perigo-opcoes/`.
 
 ### Celular e tablet (abaixo de 1024 px)
 
 - **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
-- **Mapa.** O anel com o círculo da etapa (o retrato do vilão) e o nome do vilão no pé do círculo. A ficha do vilão vem abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
+- **Mapa.** O anel com o círculo da etapa. Depois do evento, o retrato do vilão no círculo, o nome no pé e a ficha do vilão abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
 - **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso.
 
 ### Desktop (a partir de 1024 px)
 
 - **Palco sem terceira coluna** (layout F, decisão do usuário, 02/12/2026). A tela da run tem duas zonas: a Ficha do ninja à esquerda (em duas páginas) e o palco no resto da largura. A Ficha não rola a partir de 1280 × 800; até 920 px de altura, a descrição das passivas fica na dica, e só no piso (1024 × 720) o painel ainda rola um pouco por dentro. A roda, o anel e os avisos ficam centrados no palco e não se movem.
-- **A ficha do vilão sai do medalhão** (proposta G). O vilão é sorteado no começo da etapa: ao abrir o mapa, o medalhão bate o carimbo e a ficha do vilão desliza de dentro dele até a margem direita do palco, em uma batida, sem linha entre os dois. Ela fica no mapa e no evento, até a luta. Com menos movimento, só esmaece; no Instantâneo, já está lá. Na origem, a mesma margem recebe o clã sorteado. No espólio e nos avisos, não há ficha à direita.
-- **De 1024 a 1279 px**, a margem não comporta a ficha: ela vira a **faixa do confronto** no alto do palco (retrato, nome, elemento, vida, chakra e técnicas), e o botão **Ficha** abre a ficha inteira numa janela.
-- **Centro.** No mapa, o anel com a categoria, a recompensa, **Girar o evento** e **Abandonar run** embaixo. Na origem e no evento, a roda com a legenda abaixo.
+- **Mapa sem coluna à direita** (tarefa arcade-medalhao, 03/12/2026; substitui a proposta G). Antes do evento, o medalhão grande da categoria ocupa o palco, sem ficha do vilão. Depois do evento, o medalhão traz o retrato do vilão com o aro vermelho, e embaixo dele fica a **faixa do confronto** (nome, elemento, vida, chakra e técnicas); o botão **Ficha** abre a ficha inteira numa janela. Embaixo, a categoria, a recompensa, o botão principal e **Abandonar run**.
+- **Roda no centro, legenda à direita** (origem, evento e sub-rodas). Três colunas, com a Ficha e a legenda em larguras iguais: a roda fica no centro da área do jogo e não anda quando a Ficha entra. A legenda é uma lista vertical. O clã sorteado vira o selo do retrato na Ficha, sem cartão na margem.
 
 ### Trocas de estado
 
