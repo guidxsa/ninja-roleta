@@ -7,7 +7,7 @@ import { icon } from '../../art';
 import { show, h, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { tip } from '../../tooltip';
-import { getRun, progressDots, stageTrail, pilotArena, categoryTip, pilotRunBar, pilotFoe, pilotLegend, data, villainName } from '../common';
+import { getRun, progressDots, stageTrail, pilotArena, pilotRunBar, pilotFoe, pilotLegend, data, villainName } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -30,8 +30,8 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
   // O título já diz o ciclo: o chip mostra o quanto os vilões ficaram mais fortes (detalhe na dica).
   const cycleChip = run.cycle > 0 ? ` <span class="chip jcycle"${tip(RR.cycle(run.cycle + 1), RR.cycleTip(pct))}>${icon('cycle')} +${pct}%</span>` : '';
   const emblem = { genin: 'dangerGenin', chunin: 'dangerChunin', jounin: 'dangerJounin', boss: 'dangerBoss' }[cat] ?? 'swords';
-  // O baú do chefe só existe no modo infinito (do 2º ciclo em diante): no 1º, o chefe não promete recompensa.
-  const reward = cat !== 'boss' ? `<p>${icon('sparkle')} ${RR.relicRewardTitle}</p>` : run.cycle > 0 ? `<p>${icon('bag')} ${RR.chestTitle}</p>` : '';
+  // Sem a categoria e a recompensa embaixo do anel: a trilha do alto diz a etapa, e a legenda, os vilões e a
+  // recompensa de cada categoria (tarefa mapa-arcade).
   const fightBtn = `<button class="btn primary big" data-choice="fight">${icon('swords')} ${RR.go(villainName(id))}</button>`;
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rmap${eventDone ? (revealed ? ' rmap-revealed' : ' rmap-sealed') : ''}">
@@ -45,12 +45,6 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
       </div>
       ${pilotLegend()}
       <div class="rmap-next">
-        <div class="rmap-intro">
-          ${eventDone
-            ? `<span class="rmap-cap"${categoryTip(cat)}>${icon(emblem)}${RR.categories[cat]}</span>`
-            : `<p class="rmap-before">${icon('preFight')} ${RR.beforeEvent}</p>`}
-          ${reward}
-        </div>
         <div class="sticky-cta">${
           !eventDone
             ? `<button class="btn primary big" data-choice="event">${icon('preFight')} ${RR.toEvent}</button>`
@@ -66,6 +60,11 @@ export async function mapScreen(eventDone: boolean, revealed = false): Promise<'
       </div>
     </div>`),
   );
+  // O centro do anel faz o mesmo que o botão da faixa (Girar o evento, Revelar oponente ou Lutar), como o centro da
+  // roda; o teclado segue no botão (tarefa mapa-arcade).
+  const portal = root.querySelector<HTMLElement>('.rmap-scene .rpilot-portal');
+  portal?.classList.add('rpilot-portal-go');
+  portal?.addEventListener('click', () => root.querySelector<HTMLButtonElement>('.sticky-cta [data-choice]')?.click());
   for (;;) {
     const pick = await choose<'event' | 'fight' | 'reveal' | 'weights' | 'abandon'>(root);
     // Revelar: o fundo do medalhão passa da arte da categoria ao retrato do vilão, e a ficha dele entra ao lado.

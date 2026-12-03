@@ -55,6 +55,9 @@ export interface Campaign {
 
 export interface StepLog {
   event?: string;
+  /** O que o evento pré-luta mudou (o efeito e os níveis do XP dele), para a dica do evento e o relatório (tarefa mapa-arcade). */
+  eventResult?: string;
+  /** O que a etapa deu depois da luta (relíquia, XP do baú, níveis). */
   items: string[];
 }
 

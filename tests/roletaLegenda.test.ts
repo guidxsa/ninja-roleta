@@ -17,11 +17,10 @@ describe('legenda do anel do Arcade', () => {
       sentence(RR.legendTips[cat]);
     }
   });
-  it('evento e luta vencida têm nome e frase', () => {
+  it('evento tem nome e frase, e a legenda não tem o item Vencida', () => {
     expect(RR.eventRow).toBeTruthy();
-    expect(RR.legendDone).toBeTruthy();
     sentence(RR.legendTips.event);
-    sentence(RR.legendTips.done);
+    expect(RR.legendTips.done).toBeUndefined();
   });
 });
 

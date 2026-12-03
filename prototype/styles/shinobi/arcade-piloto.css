@@ -269,19 +269,6 @@ body:has(.arcade-pilot) header.top { --grip-h: var(--pilot-grip); background: va
 }
 .rpilot-event-mark.done { color: var(--gold-2); }
 .rpilot-event-mark > .ico { width: var(--sp-3); height: var(--sp-3); }
-.rpilot-station-label {
-  position: absolute;
-  top: calc(100% - var(--sp-1));
-  padding: var(--sp-1);
-  background: var(--pilot-ground);
-  color: var(--muted);
-  font: 700 var(--fs-xs)/1 var(--font-hud);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.rpilot-stop:is(:first-child, :last-child) .rpilot-station-label { top: auto; bottom: calc(100% - var(--sp-1)); }
-.rpilot-station.done .rpilot-station-label { color: var(--gold-2); }
-.rpilot-station.current .rpilot-station-label { color: var(--accent-text); }
 
 /* A largura do disco é independente da legenda, mesmo quando a legenda ocupa a coluna da direita. */
 .arcade-pilot > .rstage-box {
@@ -749,7 +736,6 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   .arcade-pilot .btn :where(.ico) { flex-shrink: 0; }
   .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::before,
   .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::after { clip-path: none; border-radius: var(--pilot-pill); }
-  .arcade-pilot .rpilot-station-label { border-radius: var(--pilot-pill); }
   .arcade-pilot .legend li { background: var(--pilot-panel); border: 1px solid var(--pilot-edge); padding: 0; }
   .arcade-pilot .legend li:not(:has(button)), .arcade-pilot .legend button { min-height: var(--pilot-target); padding: var(--sp-1) var(--sp-2); }
   .arcade-pilot .legend li.win { border-color: var(--gold-2); background: color-mix(in srgb, var(--gold-2) 14%, var(--pilot-panel)); }
@@ -831,7 +817,6 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja title foe' auto
       'ninja scene foe' minmax(0, 1fr)
       'ninja next foe' auto
-      'ninja key foe' auto
       / minmax(0, 1fr) minmax(0, 1.65fr) minmax(0, 1fr);
   }
   /* Avisos e relíquia: só a ficha do ninja e o aviso, que ganha o resto da largura. */
@@ -1518,8 +1503,9 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja . aside' minmax(0, 1fr)
       / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
   }
+  /* O anel desconta a faixa da legenda, que fica logo abaixo dele (tarefa mapa-arcade). */
   .arcade-stage.arcade-pilot.rmap {
-    --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit)));
+    --pilot-size: clamp(320px, min(calc(62dvh - 2 * var(--pilot-target)), 40vw), calc(720 * var(--ui-unit)));
     grid-template:
       'ninja title aside' auto
       'ninja steps aside' auto
@@ -1527,7 +1513,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja next aside' auto
       / minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
   }
-  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(62dvh, 40vw), calc(720 * var(--ui-unit))); }
+  .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) { --pilot-size: clamp(320px, min(calc(62dvh - 2 * var(--pilot-target)), 40vw), calc(720 * var(--ui-unit))); }
 
   /* Origem: durante as roletas, sem Ficha (ela entregaria as próximas). No fim, a Ficha vira o resumo no centro, com
      Re-rolar e Começar embaixo; os chips repetiam a Ficha e saem no PC. */
@@ -1619,6 +1605,7 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja title' auto
       'ninja steps' auto
       'ninja scene' minmax(0, 1fr)
+      'ninja key' auto
       'ninja next' auto
       'ninja .' clamp(var(--sp-2), 4dvh, 56px)
       / minmax(0, 1fr) minmax(0, 2.8fr);
@@ -1735,6 +1722,13 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 }
 .rpilot-key-item .ico { width: var(--sp-4); height: var(--sp-4); color: var(--gold-2); }
 .rpilot-key-item:is(:hover, :focus-visible, .tip-on) { border-color: var(--gold-2); color: var(--text); }
+/* Estação e evento já passados abrem a dica com o detalhe da etapa (tarefa mapa-arcade). */
+.rpilot-arena :is(.rpilot-station.done, .rpilot-event.done)[data-tip] { cursor: help; }
+/* O centro do anel no mapa faz o mesmo que o botão da faixa, como o centro da roda (tarefa mapa-arcade). */
+.rmap .rpilot-portal.rpilot-portal-go { z-index: 1; pointer-events: auto; cursor: pointer; }
+.rmap .rpilot-portal-go::after { transition: box-shadow var(--dur-1) var(--ease); }
+.rmap .rpilot-portal-go:hover::after { box-shadow: inset 0 0 0 1px var(--gold-2), inset 0 0 0 var(--sp-1) color-mix(in srgb, var(--gold-2) 24%, transparent); }
 @media (min-width: 1024px) {
-  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; }
+  /* No PC, a legenda é uma fileira na faixa própria logo abaixo do anel, acima da linha da etapa (pedido do usuário). */
+  .arcade-pilot.rmap > .rpilot-key { grid-area: key; justify-self: center; margin-block: var(--sp-2) var(--sp-4); }
 }
