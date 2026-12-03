@@ -38,3 +38,22 @@ describe('dicas revisadas do Arcade', () => {
     for (const f of Object.values(S.summonEffects)) sentence(f(2));
   });
 });
+
+// Passivas no estilo das habilidades de Pokémon: diretas e sem números (os números ficam nos docs).
+describe('passivas do Arcade sem números', () => {
+  // Números que são parte de um nome próprio ("Sharingan de 2 tomoe", "64 Palmas") não contam.
+  const NAMES = /\d+ (tomoe|Palmas)/g;
+  const noDigits = (where: string, t: string) => expect(t.replace(NAMES, ''), where).not.toMatch(/\d/);
+  it('passivas das origens', () => {
+    for (const [k, p] of Object.entries(S.roleta.passives)) noDigits(k, p.desc);
+  });
+  it('despertares', () => {
+    for (const [k, aw] of Object.entries(S.awakening)) for (const [lv, t] of Object.entries(aw)) noDigits(`${k} ${lv}`, t);
+  });
+  it('passivas dos vilões', () => {
+    for (const [k, p] of Object.entries(S.villainPassives)) {
+      noDigits(k, p.desc);
+      noDigits(`${k} cruel`, p.cruel);
+    }
+  });
+});

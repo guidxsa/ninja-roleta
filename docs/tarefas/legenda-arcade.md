@@ -1,8 +1,8 @@
 ---
 objetivo: O anel de estações do mapa do Arcade ganha uma legenda com o nome de cada ícone, a dica passa a abrir só na legenda, e toda dica do Arcade tem título e uma frase simples.
-escopo: ["prototype/roleta/common.ts", "prototype/roleta/screens/map.ts", "prototype/roleta/screens/battle.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "src/data/strings/ptBR.ts", "tests/roletaLegenda.test.ts", "docs/visual/run-arcade.md", "docs/tarefas/legenda-arcade.md", "changelog.d/legenda-arcade.md"]
+escopo: ["prototype/roleta/common.ts", "prototype/roleta/screens/map.ts", "prototype/roleta/screens/battle.ts", "prototype/tips.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "src/data/strings/ptBR.ts", "tests/roletaLegenda.test.ts", "docs/visual/run-arcade.md", "docs/tarefas/legenda-arcade.md", "changelog.d/legenda-arcade.md"]
 fora: ["src/core/**", "src/data/balance*", "src/data/roleta/**", "prototype/jornada/**", "prototype/lab/**"]
-pronto: ["npm run check verde", "legenda visível no mapa, no celular e no desktop", "estações e eventos do anel sem dica; a dica abre no item da legenda", "nenhuma dica do Arcade com corpo vazio ou só um rótulo"]
+pronto: ["npm run check verde", "legenda visível no mapa, no celular e no desktop", "estações e eventos do anel sem dica; a dica abre no item da legenda", "nenhuma dica do Arcade com corpo vazio ou só um rótulo", "passivas, despertares e passivas de vilão diretas e sem números"]
 agente: claude
 superficie: ["run-arcade"]
 aprovado: 2026-12-03
@@ -26,17 +26,21 @@ Respostas do usuário: o "cinturão" é o anel de seis estações; a dica sai do
   - Categoria no mapa e no fim da run: o corpo é só "Relíquia da vitória.", "Baú do chefe." ou "Nada além da vitória.".
   - Estações do anel: título com o vilão e corpo só com a recompensa e o evento (saem, pelo pedido).
 
+- Segunda rodada, pedido do usuário: "Excesso de informação em algumas descrições também pode ser considerado um problema" e "Gosto dos textos escritos principalmente de passivas escritas de forma direta e sem números explícitos. Lembrando de como funcionam os textos de passivas de pokemon". Textos longos achados: passivas das origens (repetem os níveis 4 e 7 que a linha do Despertar já mostra), despertares com números, passivas de vilão com números e limites por caminho, selo dos Portões e das pílulas, escudo da Muralha, genjutsu de prisão, linha do elemento em cada técnica do vilão, botão do ciclo novo e natureza silenciosa.
+
 ## Plano
 1. Strings (`src/data/strings/roleta.ts`): legenda com nome e frase de cada ícone (Genin, Chunin, Jounin, Chefe, Evento, Vencida) e o título dela.
 2. `prototype/roleta/common.ts`: `pilotLegend()`, uma lista de itens com ícone e nome, cada item com a dica; tirar `data-tip` das estações (o vilão, a recompensa e o evento vão para o texto do leitor de tela).
 3. Mapa: a legenda logo abaixo do anel (no desktop, na última faixa da coluna do palco). CSS mínimo em `prototype/styles/`, só com tokens, no molde da trilha Evento → Luta.
 4. Revisão das dicas listadas acima: textos novos nas strings e o ajuste de chamada no TS; a dica da categoria usa a mesma frase da legenda.
-5. Teste `tests/roletaLegenda.test.ts`: todo item da legenda tem nome e frase terminada em ponto; consumíveis, selo do clã, Concentrar e contrato começam em maiúscula e terminam em ponto.
-6. `docs/visual/run-arcade.md` (legenda, dica só na legenda) e fragmento `changelog.d/legenda-arcade.md`.
+5. Segunda rodada: passivas das origens sem os níveis e sem números; despertares e passivas de vilão sem números; selos de Portões e pílulas, escudo, prisão, ciclo novo e natureza silenciosa encurtados; a técnica do vilão perde a linha do elemento (o chip do elemento já diz); a Bolsa ganha uma frase antes da lista e os pesos guardados dizem o que fazem.
+6. Teste `tests/roletaLegenda.test.ts`: todo item da legenda tem nome e frase terminada em ponto; consumíveis, selo do clã, Concentrar e contrato começam em maiúscula e terminam em ponto.
+7. `docs/visual/run-arcade.md` (legenda, dica só na legenda) e fragmento `changelog.d/legenda-arcade.md`.
 
 ## Fora do escopo
 - Dicas da História, da Campanha, do Portão e do Registro.
-- Textos que já têm título e frase (técnicas, passivas, atributos, relíquias, elementos, ciclo, caminhos, bolsa).
+- Textos comuns com a História e a Campanha (`S.tips.stats`, dica de elemento): ficam como estão, ver Achados.
+- Números de dano, precisão e custo das técnicas do jogador e dos vilões (são o que se decide na luta).
 - Legenda no aviso de ciclo novo (o anel aparece lá de passagem, sem legenda).
 - Acabamento visual fino da legenda (fica para o Codex, se o usuário quiser, depois do merge).
 - Qualquer regra ou número.
@@ -46,4 +50,4 @@ Respostas do usuário: o "cinturão" é o anel de seis estações; a dica sai do
 - Itens da legenda: os quatro símbolos de perigo, o símbolo do evento e a marca de vencida.
 
 ## Achados
-Nenhum fora do escopo. O `check:escopo` avisa que o CSS da legenda é da área do Codex: é o CSS mínimo previsto no plano (acabamento fino pode ir ao Codex depois).
+- As dicas de HP ("o fim do exame restaura tudo"), Res. física ("mais ao Resistir") e elemento ("disputas, escudos e estados elementais") vêm de textos comuns com a História e a Campanha (`src/data/strings/ptBR.ts`, `tips.stats` e `tips.element`) e citam mecânicas que o Arcade não tem. A abertura da issue foi negada nesta sessão; fica para o usuário abrir ou autorizar. O `check:escopo` avisa que o CSS da legenda é da área do Codex: é o CSS mínimo previsto no plano (acabamento fino pode ir ao Codex depois).

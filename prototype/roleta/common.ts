@@ -725,7 +725,7 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
     <div class="rpilot-tools">
       ${traits.map((trait) => `<span class="rpilot-tool"${tip(trait.name, trait.desc)} aria-label="${esc(trait.name)}">${trait.ico}</span>`).join('')}
       ${roletaRelicBar(p)}
-      <button class="btn rpilot-tool" data-sheet data-branch-action aria-label="${S.ui.bag}"${tip(S.ui.bag, bagSlots(p, true))}>${icon('bag')}<span class="rpilot-tool-label">${S.ui.bag}</span></button>
+      <button class="btn rpilot-tool" data-sheet data-branch-action aria-label="${S.ui.bag}"${tip(S.ui.bag, `<span class="tip-line">${S.roleta.ui.bagTip}</span>${bagSlots(p, true)}`)}>${icon('bag')}<span class="rpilot-tool-label">${S.ui.bag}</span></button>
       ${mods.villainStartsFirst || mods.playerStartsFirst ? `<div class="mods">${modChips(mods)}</div>` : ''}
     </div>
     <button class="btn sheet-btn rsheet-open" data-sheet>${icon('dossier')} ${S.ui.openSheet}</button>

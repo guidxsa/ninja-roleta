@@ -142,7 +142,7 @@ export function villainTechTip(def: VillainDef, t: VillainTechnique): string {
     t.healPct !== undefined && T.villainHeal,
     t.useBelowHpPct !== undefined && T.useBelow,
     charged && T.charged,
-    elementLine(el, deals),
+    // Sem a linha do elemento: o chip de elemento do vilão já diz o que ele vence e o efeito do crítico.
     T.cost(t.chakraCost),
   ]);
   return tip(S.techniques[t.id] ?? S.roleta.techniques[t.id] ?? t.id, body);
