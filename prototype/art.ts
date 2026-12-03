@@ -41,6 +41,12 @@ export function dangerArt(category: string): string | null {
   return src ? `<img src="${src}" alt="" decoding="async">` : null;
 }
 
+/** Arte do evento pré-luta no medalhão do mapa (`public/img/evento/pre-luta.webp`, direção A da tarefa arte-evento). */
+export function eventArt(): string | null {
+  const src = customImage('evento', 'pre-luta');
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
 const svg = (body: string, viewBox = '0 0 24 24', cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true">${body}</svg>`;
 

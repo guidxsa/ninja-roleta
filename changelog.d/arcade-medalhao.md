@@ -17,3 +17,4 @@
 - O baú do chefe só aparece no modo infinito: o chefe do 1º ciclo encerra a run sem baú.
 - No anel do mapa, os eventos aparecem com o símbolo do evento no lugar das bolinhas.
 - O aviso de ciclo novo mostra só o anel, sem o medalhão no fundo.
+- O medalhão do mapa antes do evento ganhou uma arte pintada própria: o pergaminho de missão com lacre vermelho.

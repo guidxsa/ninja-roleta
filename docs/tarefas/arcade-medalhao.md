@@ -1,10 +1,11 @@
 ---
 objetivo: Arcade no PC com a roda no centro e a legenda à direita, o medalhão do resultado ao fim de toda roda, a Ficha igual durante a origem e a etapa em três tempos (medalhão da categoria → roleta do evento → medalhão com o vilão).
-escopo: ["prototype/roleta/**", "prototype/wheel.ts", "prototype/shell.ts", "prototype/art.ts", "prototype/lineageEmblems.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "src/core/roleta/run.ts", "tests/roleta.test.ts", "prototype/lab/scenarios/roleta.ts", "tests/uilab.test.ts", "docs/roleta/run.md", "docs/visual/run-arcade.md", "docs/visual/componentes/roleta.md", "docs/tarefas/arcade-medalhao.md", "changelog.d/arcade-medalhao.md"]
+escopo: ["prototype/roleta/**", "prototype/wheel.ts", "prototype/shell.ts", "prototype/art.ts", "prototype/lineageEmblems.ts", "prototype/styles/**", "src/data/strings/roleta.ts", "src/core/roleta/run.ts", "tests/roleta.test.ts", "public/img/evento/**", "public/reserva/evento-opcoes/**", "prototype/lab/scenarios/roleta.ts", "tests/uilab.test.ts", "docs/roleta/run.md", "docs/visual/run-arcade.md", "docs/visual/componentes/roleta.md", "docs/tarefas/arcade-medalhao.md", "changelog.d/arcade-medalhao.md"]
 fora: ["src/data/balance*", "src/data/roleta/**", "prototype/roleta/screens/battle.ts", "prototype/roleta/screens/end.ts", "prototype/jornada/**", "scripts/**", "package.json", "package-lock.json"]
 pronto: ["npm run check verde", "regras, sorteios e recompensas iguais (mesma seed, mesmo resultado)", "no PC, a roda da origem e a do evento ficam no centro da área do jogo, com a legenda numa coluna à direita", "os ícones das fatias têm uma cor só", "toda roda termina no medalhão do resultado com Continuar, inclusive a última da origem", "a Ficha da origem tem o mesmo alto da Ficha da run, e a página Bolsa não se espreme", "no mapa, antes do evento: medalhão grande da categoria, sem ficha do vilão nem coluna à direita, com o evento pendente marcado", "depois do evento: o medalhão volta com o retrato do vilão e os dados dele embaixo, e o botão Lutar", "fotos do UI Lab (roleta.origin, roleta.map, roleta.map:fight, roleta.event.*) em 390, 1024, 1280 e 1440 px sem rolagem horizontal nem erro no console"]
 agente: claude
 superficie: ["run-arcade", "componentes/roleta"]
+aprovado: 2026-12-03
 ---
 
 # Arcade: roda no centro, medalhão e etapa em três tempos

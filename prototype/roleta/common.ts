@@ -22,7 +22,7 @@ import { roletaVillainsById as villainsById } from '../../src/data/roleta/villai
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { achievementsFromHistory, saveProfile, recordFight, killedByCounts, unlockAchievements, discoverRelics } from '../../src/state/profile';
 import { loadRuns, runDetails, type RunStatus, updateRun } from '../../src/state/runHistory';
-import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt } from '../art';
+import { fighterPortrait, villainPortrait, icon, clanSymbol, ninjaPortrait, sceneMedia, dangerArt, eventArt } from '../art';
 import { type Mood, mood } from '../audio';
 import { barPct, barTone, barLayers, patchBar } from '../bars';
 import { esc, h, openDialog, choose, sleep, inSession } from '../dom';
@@ -890,7 +890,10 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
   // `beforeEvent` (o mapa antes do evento): o círculo mostra o símbolo do evento pré-luta, e a luta da etapa não fica
   // destacada no anel (tarefa arcade-medalhao).
   const danger = dangerArt(category);
-  const fill = beforeEvent ? `<div class="rpilot-portal-art rpilot-portal-event">${icon('preFight')}</div>` : (danger
+  const event = beforeEvent ? eventArt() : null;
+  const fill = beforeEvent
+    ? event ? `<div class="rpilot-portal-art rpilot-portal-danger">${event}</div>` : `<div class="rpilot-portal-art rpilot-portal-event">${icon('preFight')}</div>`
+    : (danger
     ? `<div class="rpilot-portal-art rpilot-portal-danger">${danger}</div>`
     : roletaArt(`roleta-${category}`, CATEGORY_SCENE[category] ?? 'konoha', 'rpilot-portal-art'))
     + (foe ? `<div class="rpilot-portal-art rpilot-portal-foe">${foePortrait(foe, 'lg')}</div>` : '');
