@@ -89,7 +89,7 @@ function openFrame(i: number, state: FrameState) {
   const items = state === 'win' ? (entry?.items.length ? entry.items.map((t) => `<li>${t}</li>`).join('') : `<li class="muted">${esc(RR.noRewards)}</li>`) : '';
   const body = state === 'todo'
     ? `<p class="muted">${esc(R.notReached)}</p>`
-    : `<h4>${RR.eventPending}</h4><p>${entry?.event ? esc(entry.event) : `<span class="muted">${esc(R.noEvent)}</span>`}</p>
+    : `<h4>${RR.eventPending}</h4><p>${entry?.event ? `${esc(entry.event)}${entry.eventResult ? `: ${entry.eventResult}` : ''}` : `<span class="muted">${esc(R.noEvent)}</span>`}</p>
        <h4>${R.fight}</h4><p class="rframe-result ${state}">${esc(R.states[state]!)}</p>
        ${items ? `<h4>${R.reward}</h4><ul class="rpilot-lines rframe-items">${items}</ul>` : ''}`;
   const overlay = h(`<div class="overlay rframe-overlay" aria-label="${esc(R.stepTitle(i + 1, RR.categories[cat]!))}">

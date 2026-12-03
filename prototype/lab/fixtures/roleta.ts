@@ -39,8 +39,8 @@ export interface RoletaFixture {
 }
 
 /**
- * Registro das etapas como o jogo grava (tarefa mapa-arcade): o evento pré-luta e o resultado dele e, nas vencidas, a
- * relíquia da vitória (o chefe não dá relíquia). Os eventos são treinos, com status variados; dados de exibição só.
+ * Registro das etapas como o jogo grava (tarefa mapa-arcade): o evento pré-luta com o resultado dele à parte e, nos
+ * itens das vencidas, só a recompensa da luta, a relíquia da vitória (o chefe do 1º ciclo não dá recompensa). Os eventos são treinos, com status variados; dados de exibição só.
  */
 function labLog(cycle: number, step: number, eventDone: boolean, victory: boolean): Record<string, StepLog> {
   const stats = ['taijutsu', 'ninjutsu', 'speed', 'genjutsu', 'physical', 'mental'] as const;
@@ -53,7 +53,7 @@ function labLog(cycle: number, step: number, eventDone: boolean, victory: boolea
     log[stepKey(cycle, i)] = {
       event: S.events.training!.name,
       eventResult: result,
-      items: [result, ...(relic ? [`${icon('sparkle')} ${relicName(relic.id)}`] : [])],
+      items: relic ? [`${icon('sparkle')} ${relicName(relic.id)}`] : [],
     };
   }
   return log;

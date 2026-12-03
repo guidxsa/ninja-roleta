@@ -55,6 +55,8 @@ export async function eventScreen(): Promise<'fight'> {
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
+  // Tudo o que entrar no registro daqui até o fim do evento é do evento, não da recompensa da luta (tarefa mapa-arcade).
+  const before = slog?.items.length ?? 0;
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
   await revealPilotWinner(slot, winners[0]!, ev.desc);
@@ -144,8 +146,6 @@ export async function eventScreen(): Promise<'fight'> {
       break;
   }
   applyStep(step);
-  // O resultado fica no registro da etapa: a dica do evento no anel do mapa o mostra (tarefa mapa-arcade).
-  if (slog) slog.eventResult = effectText(step.effect);
   c.stats = addEffect(addPreEvent(c.stats, roll.value), step.effect);
   if ('result' in step) c.stats = addJokenpo(c.stats, (step as { result: 'win' | 'draw' | 'loss' }).result);
   checkAchievements('inProgress', null);
@@ -166,6 +166,9 @@ export async function eventScreen(): Promise<'fight'> {
   void animatePilotStage(detail.parentElement!, true);
   await choose<'go'>(cta);
   await levelUps();
+  // O que o evento deu (o efeito e os níveis do XP dele) sai dos itens da etapa e fica só no evento: a estação e o
+  // relatório mostram como recompensa só o que veio depois da luta (tarefa mapa-arcade).
+  if (slog) slog.eventResult = slog.items.splice(before).join(' · ') || effectText(step.effect);
   return 'fight';
 }
 

@@ -940,15 +940,13 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
       // O baú do chefe só existe no modo infinito (do 2º ciclo em diante).
       const reward = cat !== 'boss' ? RR.relicRewardTitle : run.cycle > 0 ? RR.chestTitle : RR.noRewards;
       // O registro usa HTML das recompensas, como na trilha do relatório de fim da run.
-      // O resultado do evento também entra nos itens da etapa; na dica ele fica só na linha do evento (tarefa mapa-arcade).
-      const gains = entry?.items.filter((t, k, all) => t !== entry.eventResult || all.indexOf(t) !== k) ?? [];
-      const items = done ? gains.join(' · ') || esc(RR.noRewards) : esc(reward);
+      const items = done ? entry?.items.join(' · ') || esc(RR.noRewards) : esc(reward);
       const event = done || current ? `${RR.eventRow} · ${esc(entry?.event ?? RR.eventPending)}` : '';
       // Os símbolos de perigo em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
       const emblem = PILOT_EMBLEM[cat] ?? 'swords';
-      // O nome da categoria fica na legenda, não no anel. Só a estação vencida abre dica, com o vilão, o que a etapa
-      // deu e o evento (tarefa mapa-arcade); as outras levam o detalhe só para o leitor de tela.
-      const detail = done ? tip(esc(title), `<p>${items}</p>${entry?.event ? `<p>${icon('preFight')} ${esc(entry.event)}${entry.eventResult ? `: ${entry.eventResult}` : ''}</p>` : ''}`) : '';
+      // O nome da categoria fica na legenda, não no anel. Só a estação vencida abre dica, com o vilão e a recompensa da
+      // luta; o evento tem a dica dele (tarefa mapa-arcade). As outras levam o detalhe só para o leitor de tela.
+      const detail = done ? tip(esc(title), `<p>${items}</p>`) : '';
       return `<li class="rpilot-stop">
         <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${detail}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
