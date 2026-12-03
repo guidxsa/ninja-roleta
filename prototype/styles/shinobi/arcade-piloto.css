@@ -1620,8 +1620,13 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
       'ninja steps' auto
       'ninja scene' minmax(0, 1fr)
       'ninja next' auto
+      'ninja key' auto
       'ninja .' clamp(var(--sp-2), 4dvh, 56px)
       / minmax(0, 1fr) minmax(0, 2.8fr);
+  }
+  /* A legenda ocupa uma faixa embaixo: o anel desconta a altura dela para não invadir as etapas nem a categoria. */
+  .arcade-stage.arcade-pilot.rmap, .arcade-stage.arcade-pilot.rmap:has(.rpilot-foe) {
+    --pilot-size: clamp(280px, min(calc(62dvh - var(--pilot-target) - var(--sp-2)), 40vw), calc(720 * var(--ui-unit)));
   }
   .arcade-pilot.rmap .rmap-scene {
     --rfoe-w: clamp(240px, 30%, 420px);
