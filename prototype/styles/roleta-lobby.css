@@ -58,22 +58,7 @@
   border-color: var(--accent);
 }
 
-@media (min-width: 900px) and (max-width: 1023px) and (min-height: 560px) {
-  body:has(.gate.jhub.rlobby) {
-    height: auto;
-  }
-  .gate.jhub.rlobby {
-    flex: none;
-  }
-}
 @media (min-width: 1024px) {
-  .gate.jhub.rlobby .gate-main {
-    row-gap: var(--sp-2);
-  }
-  .gate.jhub.rlobby .gate-modes {
-    column-gap: var(--gap);
-    padding: 0 0 var(--sp-2);
-  }
   .gate.jhub.rlobby .gate-banner .rlobby-tag {
     inset: auto auto var(--sp-4) var(--sp-4);
     padding: var(--sp-2) var(--sp-4);

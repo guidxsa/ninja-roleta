@@ -1,0 +1,1 @@
+**Menus com alturas alinhadas.** Início, Arcade, História e Campanha seguem o mesmo padrão de altura para painel e cards. O Aventureiro da Campanha ganha retratos maiores e uma partida salva mais fácil de ler. Os carimbos dos caminhos cresceram e o card Bloqueado ganhou a arte de um portão selado.

@@ -81,6 +81,60 @@
   rotate: -3deg;
 }
 
+.gate.jhub :is(.mode-card--cover .mode-cover-caption, .campaign-continue .mode-cover-note) {
+  --path-stamp-size: clamp(calc(34 * var(--ui-unit)), 7cqi, calc(56 * var(--ui-unit)));
+}
+.mode-card--cover .mode-cover-caption .mode-stamp {
+  width: var(--path-stamp-size);
+  font-size: calc(.66 * var(--path-stamp-size));
+}
+.campaign-continue .mode-cover-note::before {
+  width: var(--path-stamp-size);
+  font-size: calc(.54 * var(--path-stamp-size));
+}
+
+/* O leque ocupa a área livre, com a placa e a ação juntas no pé do card. */
+.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) {
+  grid-template:
+    "portraits portraits portraits portraits" minmax(0, 1fr)
+    ". title action ." auto / minmax(0, 1fr) minmax(0, max-content) max-content minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-4) var(--sp-2);
+}
+.jcamp .mode-cover-portraits:has(.jclass-fan:not(.jfan-mystery)) {
+  align-self: stretch;
+  inline-size: 100%;
+  block-size: auto;
+}
+.jcamp .mode-cover-portraits .jclass-fan:not(.jfan-mystery) .jarc-fan-i {
+  flex: none;
+  width: min(33cqw, 86cqh, calc(240 * var(--ui-unit)));
+}
+.gate.jhub.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-txt > .mode-cover-caption {
+  align-self: center;
+  margin: 0;
+}
+.jcamp :where(.mode-cover-face:has(.jclass-fan:not(.jfan-mystery))) .mode-cover-action {
+  justify-self: start;
+  min-block-size: var(--tap);
+  background: var(--chumbo-painel);
+  color: var(--shinobi-bone);
+  box-shadow: inset 0 0 0 1px var(--filete);
+}
+@container mode-card (max-width: 450px) {
+  .jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) {
+    grid-template:
+      "portraits" minmax(0, 1fr)
+      "title" auto
+      "action" auto / minmax(0, 1fr);
+    row-gap: var(--sp-1);
+    padding-block-end: var(--sp-2);
+  }
+  .gate.jhub.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-txt > .mode-cover-caption,
+  .jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-cover-action { justify-self: center; }
+}
+
 /* Aba do perfil (celular): a mesma placa, com o avatar no lugar do carimbo. */
 .ghome-tab {
   border-top: 0;
