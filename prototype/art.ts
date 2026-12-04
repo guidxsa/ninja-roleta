@@ -314,8 +314,8 @@ const DEFAULT_FOCUS: readonly [number, number] = [50, 35];
 export const SCENE_ART: Record<string, SceneArt> = {
   portao: { focus: [62, 35] },
   // Os pôsteres pertencem à escolha da perspectiva da História.
-  // Foco alto: os rostos do Monte Hokage e o Naruto no telhado cabem no card e no pôster.
-  'perspectiva-naruto': { file: 'dia', focus: [60, 22] },
+  // Naruto ocupa a direita do telhado, abaixo do Monte Hokage.
+  'perspectiva-naruto': { file: 'dia', focus: [68, 78] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
   // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
   'jornada': { focus: [62, 46] },

@@ -36,13 +36,14 @@
 }
 
 /* Cards sólidos (Arcade e Campanha): nota, retratos, a etiqueta e, na última linha, a descrição e a ação. */
-.mode-card--cover .mode-cover-face {
+.mode-card--cover .mode-cover-face:not(.campaign-continue) {
   grid-template:
-    "note note" minmax(min-content, 1fr)
-    "portraits portraits" auto
+    "note note" minmax(44px, min-content)
+    "portraits portraits" minmax(min-content, 1fr)
     "title title" auto
     "description action" auto / minmax(0, 1fr) auto;
 }
+.mode-cover-portraits { align-self: center; }
 .gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption { margin: var(--sp-2) 0 var(--sp-2); }
 
 /* A frase do card (ou o motivo do bloqueio) fica só para o leitor de tela; na tela, ela está na dica (tarefa cards-conteudo). */

@@ -51,6 +51,7 @@ Antes do evento, o círculo mostra a arte do evento pré-luta, o pergaminho de m
 ### Celular e tablet (abaixo de 1024 px)
 
 - **Origem e evento.** A roda fica no centro, com a legenda em fichas arredondadas e **Girar** abaixo. A origem usa o selo e o kanji 忍. Quando o clã sai, ele vira o medalhão do resultado, acima das fatias vencedoras.
+- **Resumo da origem.** A Ficha fica na faixa do alto. O medalhão e os resultados sorteados vêm em sequência, com o mesmo respiro entre as fichas de resultado e as ações **Re-rolar** e **Começar a run**. A altura acompanha o conteúdo sorteado.
 - **Mapa.** O anel com o círculo da etapa. Depois do evento, o retrato do vilão no círculo, o nome no pé e a ficha do vilão abaixo. O botão principal fica numa faixa fixa no pé da tela, e **Abandonar run** é discreto, separado dele.
 - **Resultados e avisos.** O resultado repete o ícone e a cor da fatia num medalhão. O selo 昇 marca nível e melhoria. O selo 道 marca o ciclo novo, com o anel reiniciado em volta do aviso e sem o medalhão no fundo.
 

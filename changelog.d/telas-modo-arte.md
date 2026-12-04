@@ -1,0 +1,1 @@
+**Telas dos modos renovadas.** Os cards do Arcade e da Campanha sobem na tela e ganham fundos de roleta e mapa. Naruto aparece no telhado em seu card da História, e o botão de começar a run fica mais perto do resumo da origem no celular.
