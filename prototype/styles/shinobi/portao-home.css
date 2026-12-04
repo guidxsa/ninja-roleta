@@ -24,7 +24,6 @@
   transform: rotate(-4deg);
 }
 .gate.jhub.ghome .gate-head .logo span { display: block; color: inherit; }
-.gate.jhub.ghome .gate-banner .gate-hero img { object-position: var(--fx) var(--fy); }
 
 /* Aba do perfil: uma etiqueta de papel presa ao alto da cena, com o avatar e o nome. */
 .ghome-tab {
@@ -80,7 +79,6 @@
 
 /* ---------- Celular e tablet: cena, aba e carrossel ---------- */
 @media (max-width: 1023px) {
-  .gate.jhub.ghome .gate-banner .gate-hero :is(img, video) { object-position: var(--fx, 62%) 30%; }
   .gate.jhub.ghome .gate-head {
     inset: auto auto var(--sp-5) var(--sp-4);
     width: auto;
