@@ -154,10 +154,13 @@ Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte
 
 | Chave | Arquivo | Onde | Sem a imagem |
 |---|---|---|---|
-| `portao` | `portao.webp` | Portão: o portão da vila e o Monte Hokage (os cinco rostos) ao pôr do sol | Cena SVG de Konoha |
-| `arcade` | `arcade.webp` | Painel do Arcade e capa do Arcade no Portão: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 49%) | Fundo do painel |
-| `jornada`, `capa-historia` | `jornada.webp` | Painel da História e, com foco próprio no Naruto e na Sakura, capa da História no Portão: o Time 7 | Cena de Konoha |
-| `caminho-ninja`, `capa-campanha` | `caminho-ninja.webp` | Painel da Campanha (foco 62% × 45%) e, centrada no ninja, capa da Campanha no Portão: ninja de costas e trilha bifurcada | Fundo do painel |
+| `portao` | `portao-painel.webp` | Painel do Portão: a entrada da vila e os cinco rostos do Monte Hokage ao pôr do sol (foco 72% × 45%) | Cena SVG de Konoha |
+| `arcade` | `arcade-painel.webp` | Painel do Arcade: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 50%) | Arte da capa do Arcade |
+| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Arte da entrada antiga da Jornada |
+| `caminho-ninja` | `caminho-ninja-painel.webp` | Painel da Campanha: ninja de costas diante da trilha bifurcada (foco 84% × 28%) | Fundo do painel |
+| `capa-arcade` | `arcade.webp` | Capa do Arcade no Portão (foco 55% × 49%) | Fundo da capa |
+| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e entrada antiga da Jornada no UI Lab (foco 62% × 46%) | Cena de Konoha |
+| `capa-campanha` | `caminho-ninja.webp` | Capa da Campanha no Portão (foco 72% × 45%) | Fundo da capa |
 | `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |

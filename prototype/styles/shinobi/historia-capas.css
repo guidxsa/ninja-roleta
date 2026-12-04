@@ -15,10 +15,6 @@
 }
 .story-cover-card .game-carousel__slide--cover { display: block; padding: 0; background: var(--surface); }
 .story-cover-card .game-carousel__slide--cover::before { content: none; }
-.gate.jhub.story-art .gate-banner .gate-hero :is(img, video) {
-  object-fit: cover;
-  object-position: center 46%;
-}
 .story-art .story-cover-face .art-frame :is(img, video),
 .story-art :is(.jpersp-art, .jarc-art) :is(img, video) {
   object-fit: cover;

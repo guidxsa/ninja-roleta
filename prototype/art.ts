@@ -312,24 +312,24 @@ export const villageCrest = (id: keyof typeof VILLAGES): string => svg(VILLAGES[
 export interface SceneArt { file?: string; focus?: readonly [x: number, y: number] }
 const DEFAULT_FOCUS: readonly [number, number] = [50, 35];
 export const SCENE_ART: Record<string, SceneArt> = {
-  portao: { focus: [62, 35] },
+  portao: { file: 'portao-painel', focus: [72, 45] },
+  arcade: { file: 'arcade-painel', focus: [55, 50] },
+  jornada: { file: 'jornada-painel', focus: [85, 50] },
+  'caminho-ninja': { file: 'caminho-ninja-painel', focus: [84, 28] },
   // Os pôsteres pertencem à escolha da perspectiva da História.
   // Naruto ocupa a direita do telhado, abaixo do Monte Hokage.
   'perspectiva-naruto': { file: 'dia', focus: [68, 78] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
-  // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
-  'jornada': { focus: [62, 46] },
-  arcade: { focus: [55, 49] },
-  // Capas do Portão: a mesma arte do painel do modo, com o enquadramento do card (quase quadrado).
+  // Capas do Portão e entrada antiga da Jornada no UI Lab, com os arquivos e os focos originais.
+  'capa-arcade': { file: 'arcade', focus: [55, 49] },
   'capa-historia': { file: 'jornada', focus: [78, 40] },
   'capa-campanha': { file: 'caminho-ninja', focus: [72, 45] },
+  'entrada-jornada': { file: 'jornada', focus: [62, 46] },
   // Arcos da História do Naruto, pelo id do estágio (src/data/jornada/stages.ts).
   'arco-waves': { file: 'waves', focus: [62, 34] },
   'arco-exam': { file: 'chunnin', focus: [50, 58] },
   'arco-sannin': { file: 'sannin', focus: [50, 30] },
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
-  // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
-  'caminho-ninja': { focus: [62, 45] },
   // Vistas da barraca em página inteira: o recorte vertical mantém os troncos, o pavilhão e a cachoeira.
   'roleta-genin': { focus: [54, 55] },
   'roleta-chunin': { focus: [50, 50] },
@@ -377,13 +377,24 @@ function sceneInner(name: string): string {
   return `<img src="${img}" alt=""${responsive}${fallback}>`;
 }
 
+function sceneSlot(name: string, modifier = ''): string {
+  const inner = sceneInner(name);
+  return inner ? `<span class="scene-media${modifier}" data-scene="${name}" style="${sceneVars(name)}">${inner}</span>` : '';
+}
+
+const ORIGINAL_MENU_ART: Partial<Record<string, string>> = { arcade: 'capa-arcade', jornada: 'entrada-jornada' };
+
 /**
  * Ilustração de uma vaga de `cenas/` no modo atual: a imagem (Leve) ou o vídeo (Animado), num invólucro que o
  * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio).
  */
 export function sceneMedia(name: string): string | null {
-  const inner = sceneInner(name);
-  return inner ? `<span class="scene-media" data-scene="${name}" style="${sceneVars(name)}">${inner}</span>` : null;
+  const original = ORIGINAL_MENU_ART[name];
+  if (!original) return sceneSlot(name) || null;
+
+  // A casca dos quatro menus mostra a panorâmica. Os outros usos da mesma chave conservam a cena original.
+  const panel = sceneSlot(name, ' scene-media--menu-panel');
+  return panel ? panel + sceneSlot(original, ' scene-media--original') : sceneSlot(original) || null;
 }
 
 /**
@@ -421,7 +432,9 @@ export function installSceneRatios(): void {
   const mark = (el: HTMLElement, w: number, h: number) => {
     if (!w || !h) return;
     const ratio = (w / h).toFixed(3);
-    el.closest<HTMLElement>('[data-scene]')?.style.setProperty('--ratio', ratio);
+    const media = el.closest<HTMLElement>('[data-scene]');
+    media?.style.setProperty('--ratio', ratio);
+    if (media?.matches('.scene-media--menu-panel, .scene-media--original') && getComputedStyle(media).display === 'none') return;
     (el.closest<HTMLElement>(HOSTS) ?? el.parentElement)?.style.setProperty('--ratio', ratio);
   };
   document.addEventListener('load', (e) => {

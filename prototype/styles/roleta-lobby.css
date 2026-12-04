@@ -64,11 +64,6 @@
     padding: var(--sp-2) var(--sp-4);
   }
 }
-@container gate-banner (min-aspect-ratio: 12/5) {
-  .rlobby .gate-banner .gate-hero :is(img, video) {
-    object-position: var(--fx, 50%) 10%;
-  }
-}
 @container gate-banner (max-height: 230px) {
   .gate.jhub.rlobby .gate-banner .rlobby-tag {
     inset: auto auto var(--sp-2) var(--sp-2);
