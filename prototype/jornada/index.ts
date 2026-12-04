@@ -121,6 +121,20 @@ function memberName(host: JornadaHost, run: JRun, id: string): string {
   const name = esc(memberLabel(run, id, host.playerName()));
   return el ? J.genericStart.elementOf(name, S.elements[el]) : name;
 }
+/**
+ * Classe da run salva com o detalhe da build, no card de continuar da Campanha: o elemento (Comum e Uchiha, com o
+ * segundo elemento do Uchiha), "Prodígio" para o Comum sem elemento, nada para quem não tem natureza (Hyuuga).
+ * `element` é o do ícone. O rótulo não vem escapado.
+ */
+export function runClassLabel(run: JRun): { label: string; element: Element | null } {
+  const def = data.generic.classes.find((c) => c.id === run.classId);
+  const cls = G.classes[run.classId]?.name ?? run.classId;
+  if (def?.noElementHero && run.hero === def.noElementHero) return { label: G.runClass(cls, G.runClassProdigy), element: null };
+  const element = data.characters[run.hero]?.noElement ? null : elementOf(run, run.hero, data);
+  if (!element) return { label: G.runClass(cls), element: null };
+  const name = run.secondElement ? G.runClassElements(S.elements[element], S.elements[run.secondElement]) : S.elements[element];
+  return { label: G.runClass(cls, name), element };
+}
 // ---------------------------------------------------------------------------
 // Entrada
 
@@ -522,6 +536,7 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
   const chapter = stageName(run);
   const stage = J.start.stageOf(run.stageIndex + 1, stageCount(run, data));
   const pct = Math.round(journeyProgress(run, data) * 100);
+  const cls = runClassLabel(run);
   const card = h(`<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
     <div class="mode-body">
       <section class="game-carousel campaign-carousel" aria-label="Opções de ${esc(difficulty)}" aria-roledescription="carrossel" tabindex="0">
@@ -532,6 +547,7 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
               <span class="mode-cover-art art-frame" aria-hidden="true">${modeCoverBackground('campaign', run.difficulty === 'expert')}</span>
               <span class="mode-cover-note">${esc(difficulty)}</span>
               <div class="campaign-progress-chapter">
+                <p class="campaign-progress-class"${cls.element ? ` style="--c:${ELEMENT_COLORS[cls.element]}"` : ''}><span class="sr-only">${G.runClassTitle}: </span>${cls.element ? icon(cls.element) : ''}<span>${esc(cls.label)}</span></p>
                 <small>${J.start.chapter}</small><b>${esc(chapter)}</b><p>${stage}${run.cycle > 0 ? ` · ${U.cycle(run.cycle + 1)}` : ''}</p>
               </div>
               <div class="campaign-progress-meter"><span>${J.start.progressTitle}</span><b>${pct}%</b>

@@ -1070,6 +1070,11 @@ export const jornadaPtBR = {
     randomBonus: 'Bônus do sorteio',
     revealTeam: (a: string, b: string) => `Seus parceiros: ${a} e ${b}.`,
     elementOf: (name: string, el: string) => `${name} (${el})`,
+    /** Linha de classe da run salva, no card de continuar: "Uchiha · Fogo", "Comum · Prodígio", "Hyuuga". */
+    runClass: (cls: string, detail?: string) => (detail ? `${cls} · ${detail}` : cls),
+    runClassProdigy: 'Prodígio',
+    runClassElements: (a: string, b: string) => `${a} e ${b}`,
+    runClassTitle: 'Classe',
   },
   map: {
     title: 'Mapa',
