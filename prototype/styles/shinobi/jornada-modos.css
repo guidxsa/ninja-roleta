@@ -1030,3 +1030,28 @@ body:has(.jpersp .jarc.tip-on) #tip-box .tip-title {
   .jpersp .jarc-art { height: clamp(calc(76 * var(--ui-unit)), 16dvh, calc(184 * var(--ui-unit))); }
   .jclass-detail { gap: var(--sp-4); padding: var(--sp-3); }
 }
+
+/* Card de capa com o desempenho como atalho (tarefa telas-modo): o botão do card cobre tudo e o atalho fica por cima.
+   Estrutura mínima; o acabamento vem na parte 2 (feature/telas-modo-arte). */
+.mode-card--split { position: relative; }
+.mode-card--split .mode-cover-hit {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.mode-card--split .mode-cover-hit:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
+/* O corpo fica por cima do botão do card, mas deixa os cliques passarem; só o atalho os recebe. */
+.mode-card--split > .mode-body { position: relative; z-index: 2; pointer-events: none; }
+.mode-card--split .mode-cover-history {
+  pointer-events: auto;
+  border: 1px solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.mode-card--split .mode-cover-history:hover,
+.mode-card--split .mode-cover-history:focus-visible { border-color: var(--gold-2); outline: none; }
+.mode-card--split:has(.mode-cover-hit:hover) .mode-cover-action,
+.mode-card--split:has(.mode-cover-hit:focus-visible) .mode-cover-action { background: var(--chumbo-placa); color: var(--gold-2); }

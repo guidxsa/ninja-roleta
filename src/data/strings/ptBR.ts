@@ -642,6 +642,8 @@ export const ptBR = {
       ctaRoleta: 'Girar agora',
       seeAll: 'Ver todas',
       filters: { general: 'Geral', origins: 'Origens', difficulty: 'Caminhos' },
+      /** Limpa o filtro de caminho que o card do lobby do Arcade abriu (tarefa telas-modo). */
+      clearPath: 'Ver todas as runs',
       diffLine: (runs: number, wins: number) => `${runs} ${runs === 1 ? 'run' : 'runs'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
       diffBest: (cycle: number) => `Melhor ciclo: ${cycle}`,
       diffEmpty: 'Nenhuma run nesta dificuldade.',

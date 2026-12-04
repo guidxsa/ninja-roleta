@@ -75,6 +75,9 @@ export const roleta: Scenario[] = [
   { id: 'roleta.lobby:full', title: 'Lobby com histórico longo nos dois caminhos', group: 'Roleta', profile: profiles.full, setup: (s) => seedRunHistory(s, 20), mount: () => arcadeLobby() },
 
   { id: 'roleta.origin', title: 'Roletas de origem (Aventureiro)', group: 'Roleta', mount: () => originScreen() },
+  // Origem já sorteada (tarefa telas-modo): as roletas correm no instantâneo e a tela para no resumo, com o medalhão,
+  // os chips e Re-rolar / Começar a run, para conferir o espaçamento no celular.
+  { id: 'roleta.origin:rolled', title: 'Origem sorteada (resumo)', group: 'Roleta', mount: () => ((ses.settings.instant = true), originScreen()) },
   { id: 'roleta.origin:expert', title: 'Origem como Ninja Experiente', group: 'Roleta', profile: profiles.full, mount: () => ((ses.path = 'expert'), originScreen()) },
 
   { id: 'roleta.map', title: 'Mapa do ciclo, antes do evento', group: 'Roleta', mount: () => (roletaCamp(), mapScreen(false)) },
