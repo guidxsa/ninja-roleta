@@ -28,8 +28,8 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 - **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
 - Nenhuma peça de papel claro na navegação (tarefa `menus-chumbo`, 02/12/2026). O papel fica só nos objetos do mundo, como a ficha de cartaz do Livro Bingo ([Base](../visual.md#materiais)).
 
-- **Celular** (até 1023px no Portão e nas telas de modo): painel, cards em pilha e, nas telas de modo, o **Voltar** depois dos cards. A partir de 600px, os cards ficam lado a lado. A navegação fica na barra inferior.
-- **Desktop** (a partir de 1024px): o painel vai da barra lateral até a borda direita, sem coluna à direita, e os cards ficam lado a lado embaixo, na mesma altura em todas as telas. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
+- **Celular e tablet** (até 1023px): o painel e os cards têm alturas fluidas comuns aos quatro menus (`--menu-panel-height` e `--menu-card-height`). Os cards ficam em pilha e, a partir de 600px, lado a lado. O Portão reúne as três capas num carrossel. Nas telas de modo, o **Voltar** vem depois dos cards. A navegação fica na barra inferior.
+- **Desktop** (a partir de 1024px): os quatro menus usam a mesma grade de duas linhas, na proporção 1,15:1. A área útil parte da altura da janela (com o piso da Base) e reserva espaço para o **Voltar** e para o rodapé. O painel vai da barra lateral até a borda direita. A fileira de cards começa e termina na mesma altura nos quatro menus. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
 - **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha e a citação da História (com o autor numa linha menor). O subtítulo é HUD marfim em maiúsculas, sem placa, com contorno de tinta e sombra dura, para ler sobre qualquer arte; tem até duas linhas. Nada mais cobre a arte.
 
 ### Título dos cards
@@ -37,7 +37,7 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 Todos os cards de modo usam o mesmo título (`prototype/styles/shinobi/menus-chumbo.css`, sobre a base de `cards-etiqueta.css`): as capas do Portão, Naruto e Sasuke na História, Aventureiro e Ninja Experiente no Arcade e na Campanha.
 
 - **Placa de chumbo** (`--chumbo-painel`) com filete dourado, inclinada em −2° e com sombra dura.
-- **Carimbo do modo** à esquerda do nome (`modeStamp()` em `prototype/art.ts`): vermelho, com o kanji em marfim, na forma do modo. É um anel com 運 no Arcade, um requadro de mangá com 話 na História e um losango com 道 na Campanha. Mede pelo menos 28 px e é decorativo (`aria-hidden`).
+- **Carimbo do modo** à esquerda do nome (`modeStamp()` em `prototype/art.ts`): vermelho, com o kanji em marfim, na forma do modo. É um anel com 運 no Arcade, um requadro de mangá com 話 na História e um losango com 道 na Campanha. Nos cards de caminho, o carimbo varia de 34 a 56 px na escala-base e acompanha a largura do card, inclusive na lâmina de partida salva. Os carimbos são decorativos.
 - **Nome em letreiro**: pincel marfim, com a sombra dura vermelha dos letreiros, numa linha só. O tamanho acompanha a largura do card.
 
 Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kNzq1jC5e25mYp)): a mistura da placa (caminho A) com o carimbo e o letreiro (caminho C).
@@ -73,7 +73,7 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 
 - **Painel**: a pintura `portao`, com o Monte Hokage no centro, e o letreiro Ninshu Roots embaixo dos rostos, sobre os telhados, em todas as faixas. O foco mantém os cinco rostos e o portão nos recortes estreitos. Nada cobre os rostos.
 - **Capas dos modos**: Arcade, História e Campanha, cada uma com a arte do painel da sua tela de modo (`arcade`, `jornada`, `caminho-ninja`) e só o título na placa, sem frase nem botão escrito. A frase do modo fica para o leitor de tela (`aria-describedby`). O toque na capa abre o modo.
-  - **Até 1023px**: um card só, com os três modos no carrossel. Quadrado até 599px e 16:9 a partir de 600px.
+  - **Até 1023px**: um card só, com os três modos no carrossel e a altura comum dos cards.
   - **Desktop**: um card por modo, lado a lado.
 - **Perfil**:
   - **Até 1023px**: a **aba do perfil**, a mesma placa de chumbo dos títulos, presa ao alto da cena, no canto direito, com o avatar no lugar do carimbo e o nome em letreiro, quase toda sobre o céu.
@@ -87,14 +87,14 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
-- Arcade e Campanha usam um painel mais baixo para aproximar os cards do subtítulo. Os cards ficam em pilha no celular e lado a lado a partir de 600 px, com o leque centrado na área entre a informação do alto e a placa do caminho.
+- O leque fica no centro da área entre a informação do alto e a placa do caminho.
 - **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
 - O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
-- **Card Bloqueado** (`.mode-card--locked`, também no Ninja Experiente da Campanha): no lugar do card do caminho fechado, um card próprio com fundo de bloqueio (`modeCoverBackground('locked')`), cadeado grande, o título "Bloqueado" e, menor, o nome do caminho. O requisito vai na dica e no leitor de tela. Mantém o `data-choice` com `aria-disabled`, e o clique não abre nada.
+- **Card Bloqueado** (`.mode-card--locked`, também no Ninja Experiente da Campanha): no lugar do card do caminho fechado, uma pintura de portão selado em chumbo, dourado e laca vermelha (`caminho-bloqueado.webp`). O cadeado dourado fica numa placa de laca, sobre o título "Bloqueado" e o nome do caminho em corpo menor. O requisito vai na dica e no leitor de tela. O card preserva o `data-choice` com `aria-disabled`.
 
 ### História
 
@@ -119,9 +119,9 @@ A tela `.jstory`:
 A tela `.jcamp`:
 - **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada", sem ⓘ. Os nomes dos estágios ficam só para o leitor de tela.
 - **Dois cards sólidos**, com curvas de nível e trilha tracejada desenhadas em CSS. O Aventureiro usa o chumbo e o Ninja Experiente, laca escura. A frase fica na dica:
-  - **Aventureiro**: os retratos das classes em leque (`.jclass-fan`); abre o cardápio de classes;
+  - **Aventureiro**: o leque de retratos (`.jclass-fan`) cresce na área acima da placa e da ação. A placa e **Escolher** ficam juntos no pé, empilhados nos cards estreitos. A ação abre o cardápio de classes.
   - **Ninja Experiente**: silhuetas em ouro sobre placas de chumbo, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
-- Cada partida salva aparece no segundo slide do card do seu caminho, com a mesma placa em pincel e o carimbo em losango. A placa, o capítulo, o progresso e a ação têm linhas próprias. O recorde do infinito fica abaixo dos cards.
+- Cada partida salva aparece no segundo slide do card do seu caminho, com a mesma placa em pincel e o carimbo em losango. No Aventureiro, a placa abre a lâmina, o capítulo ocupa a área central e o progresso fica junto de **Continuar aventura** no pé. No card estreito, o botão ocupa a largura abaixo do progresso. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
 - **Classe aleatória** (`.jrandom-class`): as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
 

@@ -80,48 +80,26 @@
 
 /* ---------- Celular e tablet: cena, aba e carrossel ---------- */
 @media (max-width: 1023px) {
-  .gate.jhub.ghome {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-lg);
-    padding-block-start: 0;
-  }
-  .gate.jhub.ghome .gate-main { display: flex; flex-direction: column; gap: var(--gap-lg); }
-  .gate.jhub.ghome .gate-banner {
-    display: block;
-    position: relative;
-    height: clamp(236px, 60vw, 420px);
-    margin-inline: calc(-1 * var(--sp-4));
-    border: 0;
-    background: transparent;
-  }
-  .gate.jhub.ghome .gate-banner .gate-hero { mask: linear-gradient(to bottom, var(--ink) 78%, transparent); }
   .gate.jhub.ghome .gate-banner .gate-hero :is(img, video) { object-position: var(--fx, 62%) 30%; }
   .gate.jhub.ghome .gate-head {
-    inset: auto auto var(--sp-5) calc(2 * var(--sp-4));
+    inset: auto auto var(--sp-5) var(--sp-4);
     width: auto;
   }
   .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(44px, 12vw, 80px); }
   .gate.jhub.ghome .ghome-tab { display: inline-flex; }
   .gate.jhub.ghome .gate-cover-single { display: none; }
   .gate.jhub.ghome .gate-modes { display: block; }
-  .gate-cover-carousel .game-carousel { aspect-ratio: 1; max-block-size: 62svh; }
 }
-@media (min-width: 600px) and (max-width: 1023px) {
-  .gate-cover-carousel .game-carousel { aspect-ratio: 16 / 9; block-size: auto; max-block-size: none; }
-  .gate.jhub.ghome .gate-banner { height: clamp(300px, 46vw, 440px); }
-}
+.gate.jhub.ghome .game-carousel { aspect-ratio: auto; block-size: 100%; max-block-size: none; }
 
 /* ---------- PC: grade das telas de modo; o perfil fica no selo da barra lateral (perfil-selo.css) ---------- */
 @media (min-width: 1024px) {
   .gate.jhub.ghome {
     grid-template-areas: 'main';
     grid-template-columns: minmax(0, 1fr);
-    padding-block-start: 0;
   }
   .gate.jhub.ghome :is(.gate-cover-carousel, .ghome-tab) { display: none; }
   .gate.jhub.ghome .gate-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .gate.jhub.ghome .gate-cover-single .game-carousel { aspect-ratio: auto; block-size: 100%; }
   .gate.jhub.ghome .gate-head { inset: auto auto clamp(var(--sp-4), 9cqh, calc(64 * var(--ui-unit))) clamp(var(--sp-5), 5cqw, calc(70 * var(--ui-unit))); width: auto; }
   .gate.jhub.ghome .gate-head .logo { height: auto; font-size: clamp(var(--fs-5xl), min(8cqw, 22cqh), calc(124 * var(--ui-unit))); }
 

@@ -9,6 +9,8 @@
 }
 .story-cover-card .game-carousel {
   --carousel-radius: var(--radius);
+  aspect-ratio: auto;
+  block-size: 100%;
   max-block-size: none;
 }
 .story-cover-card .game-carousel__slide--cover { display: block; padding: 0; background: var(--surface); }
@@ -129,10 +131,6 @@
 .story-cover-face:focus-visible .story-cover-details-icon {
   color: var(--paper);
 }
-@media (min-width: 600px) {
-  .story-cover-card .game-carousel { block-size: 100%; }
-}
-
 .jpersp .story-arc-option { min-width: 0; }
 .jpersp .story-arc-button {
   box-sizing: border-box;
