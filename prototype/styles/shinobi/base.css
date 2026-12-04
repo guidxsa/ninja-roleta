@@ -5,9 +5,9 @@
   --shinobi-muted: #5c4532;
   --shinobi-edge: #866949;
   --shinobi-bone: #f7e6c7;
-  --shinobi-lacquer: linear-gradient(100deg, #67131544, #a12d1d26), url('img/shinobi/laca.png') center/180px 76px, #982b20;
-  --shinobi-paper: url('img/shinobi/papel-continuo.png') center/215px 398px repeat, #e9d3ad;
-  --shinobi-sumi: linear-gradient(110deg, color-mix(in srgb, var(--bg) 87%, transparent), color-mix(in srgb, var(--bg-2) 85%, transparent)), url('img/shinobi/sumi.png') center/140px 186px repeat, var(--bg);
+  --shinobi-lacquer: linear-gradient(100deg, #67131544, #a12d1d26), url('img/shinobi/laca.webp') center/180px 76px, #982b20;
+  --shinobi-paper: url('img/shinobi/papel-continuo.webp') center/215px 398px repeat, #e9d3ad;
+  --shinobi-sumi: linear-gradient(110deg, color-mix(in srgb, var(--bg) 87%, transparent), color-mix(in srgb, var(--bg-2) 85%, transparent)), url('img/shinobi/sumi.webp') center/140px 186px repeat, var(--bg);
   --shinobi-ground: var(--shinobi-sumi);
   --shinobi-flare: #d6ae68;
   --shinobi-veil: rgba(10, 19, 32, 0.2);

@@ -134,10 +134,10 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     rim.style.fill = `url(#wheel-wood-${id})`;
     svg.innerHTML = `<defs>
       <pattern id="wheel-wood-${id}" width="56" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
-        <image href="img/shinobi/pilar.png" width="56" height="300" preserveAspectRatio="none"/>
+        <image href="img/shinobi/pilar.webp" width="56" height="300" preserveAspectRatio="none"/>
       </pattern>
       <pattern id="wheel-paper-${id}" width="116" height="212" patternUnits="userSpaceOnUse">
-        <image href="img/shinobi/papel-continuo.png" width="116" height="212"/>
+        <image href="img/shinobi/papel-continuo.webp" width="116" height="212"/>
       </pattern>
     </defs>`;
   }
