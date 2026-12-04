@@ -2,8 +2,9 @@
 // texto ao lado ou embaixo, conforme a largura do próprio card. `data-choice` e as classes são contrato com o TS.
 import { icon, modeStamp, type ModeForm } from './art';
 import { tip } from './tooltip';
+import { ptBR as S } from '../src/data/strings/ptBR';
 
-export function modeCoverBackground(mode: 'arcade' | 'campaign', expert = false): string {
+export function modeCoverBackground(mode: 'arcade' | 'campaign' | 'locked', expert = false): string {
   return `<span class="mode-cover-background" data-cover-mode="${mode}"${expert ? ' data-expert' : ''}></span>`;
 }
 
@@ -19,7 +20,10 @@ export interface ModeCardSpec {
   cta?: string;
   /** Capa de arte inteira, com um leque de retratos e uma informação opcional acima do nome. */
   cover?: { portraits: string; note?: string; history?: { id: string; label: string } };
-  /** Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora) e o cadeado entra no botão. */
+  /**
+   * Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora). Num card de capa, o card do
+   * caminho dá lugar ao card Bloqueado (`lockedCard`); nos outros, o cadeado entra no botão.
+   */
   locked?: { title: string; reason: string };
   /** Forma do modo do card: o carimbo do título (só nos cards de capa). */
   form?: ModeForm;
@@ -27,20 +31,20 @@ export interface ModeCardSpec {
 
 export function modeCard(c: ModeCardSpec): string {
   const lock = c.locked ? ` aria-disabled="true"${tip(c.locked.title, c.locked.reason)}` : '';
-  if (c.cover?.history && c.cover.note && !c.locked) return splitCoverCard(c, c.cover.history);
+  if (c.cover && c.locked) return lockedCard(c, c.locked);
+  if (c.cover?.history && c.cover.note) return splitCoverCard(c, c.cover.history);
   if (c.cover) {
-    // Card de capa: etiqueta, números e ação à vista; a frase (ou o motivo do bloqueio) vai na dica e no leitor de tela.
-    const coverTip = c.locked ? lock : tip(c.name, c.desc);
-    return `<button type="button" class="parchment mode-card mode-card--cover" data-choice="${c.id}"${c.locked ? ' aria-disabled="true"' : ''}${coverTip}>
+    // Card de capa: etiqueta, números e ação à vista; a frase vai na dica e no leitor de tela.
+    return `<button type="button" class="parchment mode-card mode-card--cover" data-choice="${c.id}"${tip(c.name, c.desc)}>
       <span class="mode-body">
         <span class="mode-cover-face">
           <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
           <span class="mode-txt">
-            ${c.cover.note && !c.locked ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
+            ${c.cover.note ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
             <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
             <span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>
-            <small class="mode-cover-desc sr-only">${c.locked ? c.locked.reason : c.desc}</small>
-            <span class="mode-cover-action">${c.locked ? `${icon('lock')} Bloqueado` : `${c.cta ?? ''} ${icon('chevron')}`}</span>
+            <small class="mode-cover-desc sr-only">${c.desc}</small>
+            <span class="mode-cover-action">${c.cta ?? ''} ${icon('chevron')}</span>
           </span>
         </span>
       </span>
@@ -76,4 +80,26 @@ function splitCoverCard(c: ModeCardSpec, history: { id: string; label: string })
       <button type="button" class="mode-cover-hit" data-choice="${c.id}" aria-label="${c.cta ?? c.name}: ${c.name}"${tip(c.name, c.desc)}></button>
       <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
     </div>`;
+}
+
+/**
+ * Card Bloqueado (tarefa card-bloqueado): no lugar do card do caminho fechado, um card próprio com fundo de bloqueio, o
+ * cadeado grande, o título "Bloqueado" e, menor, o nome do caminho. O motivo vai na dica e no leitor de tela; o
+ * `data-choice` e o `aria-disabled` ficam, e o `choose` segue ignorando o clique.
+ */
+function lockedCard(c: ModeCardSpec, locked: { title: string; reason: string }): string {
+  return `<button type="button" class="parchment mode-card mode-card--cover mode-card--locked" data-choice="${c.id}" aria-disabled="true"${tip(locked.title, locked.reason)}>
+      <span class="mode-body">
+        <span class="mode-cover-face">
+          <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${modeCoverBackground('locked')}</span>
+          <span class="mode-txt">
+            <span class="mode-locked-emblem" aria-hidden="true">${icon('lock')}</span>
+            <b class="mode-cover-caption"><span class="mode-cover-name">${S.ui.lockedCard}</span></b>
+            <span class="mode-locked-path">${c.name}</span>
+            <small class="mode-cover-desc sr-only">${locked.reason}</small>
+          </span>
+        </span>
+      </span>
+      <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
+    </button>`;
 }

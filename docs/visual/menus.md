@@ -91,9 +91,10 @@ O lobby (`.gate.jgate.jhub.rlobby`):
 - **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
-- O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O card travado mostra o cadeado, e o requisito fica na dica.
+- O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
+- **Card Bloqueado** (`.mode-card--locked`, também no Ninja Experiente da Campanha): no lugar do card do caminho fechado, um card próprio com fundo de bloqueio (`modeCoverBackground('locked')`), cadeado grande, o título "Bloqueado" e, menor, o nome do caminho. O requisito vai na dica e no leitor de tela. Mantém o `data-choice` com `aria-disabled`, e o clique não abre nada.
 
 ### História
 
