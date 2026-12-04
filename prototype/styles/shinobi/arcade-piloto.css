@@ -714,9 +714,13 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
   .rpilot-avatar .avatar-lg .clan-seal { inset: auto 0 -2px auto; width: var(--sp-4); height: var(--sp-4); border-radius: 50%; transform: none; }
   .rpilot-avatar .avatar-lg .clan-seal .ico { width: var(--sp-3); height: var(--sp-3); transform: none; }
   .rwheel.arcade-pilot .rpilot-reveal { min-height: min(var(--pilot-size), 390px); }
-  .arcade-pilot.revent > .rside:has(#cta:not(:empty)), .arcade-pilot.rorigin.rolled > .rside {
+  .arcade-pilot.revent > .rside:has(#cta:not(:empty)) {
     min-height: min(var(--pilot-size), 390px);
     align-content: center;
+  }
+  .arcade-pilot.rorigin.rolled > .rside {
+    gap: var(--gap);
+    margin-block-start: var(--sp-2);
   }
   .arcade-pilot .btn :where(.ico) { flex-shrink: 0; }
   .arcade-pilot :is(.btn, .rpilot-station, .rpilot-stamp)::before,

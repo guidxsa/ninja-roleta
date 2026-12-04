@@ -87,10 +87,11 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
+- Arcade e Campanha usam um painel mais baixo para aproximar os cards do subtítulo. Os cards ficam em pilha no celular e lado a lado a partir de 600 px, com o leque centrado na área entre a informação do alto e a placa do caminho.
 - **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
-- Os cards usam tinta violeta ou ameixa e linhas que lembram a roleta. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O card travado mostra o cadeado, e o requisito fica na dica.
+- O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O card travado mostra o cadeado, e o requisito fica na dica.
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
 
@@ -98,7 +99,7 @@ O lobby (`.gate.jgate.jhub.rlobby`):
 
 A tela `.jstory`:
 - **Painel** `jornada`, com o letreiro "Modo História" e uma citação como subtítulo, com o autor embaixo.
-- **Card do Naruto**, com carrossel: a capa da perspectiva; **Nova partida**, com a arte do primeiro arco; e, com partida salva, **Continuar**, com a arte do arco atual e a parada no alto. O ⓘ abre a [janela da perspectiva](#janela-da-perspectiva).
+- **Card do Naruto**, com carrossel: a capa da perspectiva, com foco no Naruto no telhado à direita do Monte Hokage; **Nova partida**, com a arte do primeiro arco; e, com partida salva, **Continuar**, com a arte do arco atual e a parada no alto. O ⓘ abre a [janela da perspectiva](#janela-da-perspectiva).
 - **Card do Sasuke**: a capa com a arte `perspectiva-sasuke` e o selo **Em breve**.
 - A ilustração diurna identifica o Naruto e a noturna, o Sasuke, sobre o mesmo grafite.
 
@@ -116,10 +117,10 @@ A tela `.jstory`:
 
 A tela `.jcamp`:
 - **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada", sem ⓘ. Os nomes dos estágios ficam só para o leitor de tela.
-- **Dois cards sólidos**, em verde e linhas de mapa, com a frase na dica:
+- **Dois cards sólidos**, com curvas de nível e trilha tracejada desenhadas em CSS. O Aventureiro usa o chumbo e o Ninja Experiente, laca escura. A frase fica na dica:
   - **Aventureiro**: os retratos das classes em leque (`.jclass-fan`); abre o cardápio de classes;
   - **Ninja Experiente**: silhuetas em ouro sobre placas de chumbo, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
-- Cada partida salva aparece no segundo slide do card do seu caminho. O recorde do infinito fica abaixo dos cards.
+- Cada partida salva aparece no segundo slide do card do seu caminho, com a mesma placa em pincel e o carimbo em losango. A placa, o capítulo, o progresso e a ação têm linhas próprias. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
 - **Classe aleatória** (`.jrandom-class`): as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
 

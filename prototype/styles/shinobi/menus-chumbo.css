@@ -7,6 +7,7 @@
 
 /* --- 1. Título dos cards ------------------------------------------------------------------------------------------ */
 .gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
+.gate.jhub .campaign-continue .mode-cover-note,
 .gate.jhub .story-cover-face .mode-cover-caption,
 .gate.jhub.ghome .gate-cover-face .mode-cover-caption {
   display: inline-flex;
@@ -19,8 +20,23 @@
   font-size: clamp(var(--fs-2xl), min(2.4vw, 8cqi), var(--fs-5xl));
   text-shadow: 2px 2px 0 var(--sh-laca-12);
 }
-.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption {
+.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
+.gate.jhub .campaign-continue .mode-cover-note {
   font-size: clamp(var(--fs-xl), 6.2cqw, var(--fs-5xl));
+}
+.gate.jhub .campaign-continue .mode-cover-note {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: .02em;
+  white-space: nowrap;
+  rotate: -2deg;
+}
+@container mode-card (max-width: 320px) {
+  .gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
+  .gate.jhub .campaign-continue .mode-cover-note {
+    font-size: var(--fs-base);
+  }
 }
 .mode-cover-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
@@ -49,8 +65,21 @@
 .mode-stamp--arcade::before { clip-path: var(--forma-arcade); }
 .mode-stamp--historia::before { clip-path: polygon(0 0, 100% 0, 100% 64%, 0 100%); }
 .mode-stamp--historia > span { margin-block-end: 18%; }
-.mode-stamp--campanha::before { clip-path: var(--forma-campanha); }
+.mode-stamp--campanha::before,
+.campaign-continue .mode-cover-note::before { clip-path: var(--forma-campanha); }
 .mode-stamp--campanha > span { font-size: .82em; }
+.campaign-continue .mode-cover-note::before {
+  content: '道' / '';
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: max(28px, 1.25em);
+  aspect-ratio: 1;
+  background: var(--accent);
+  font: 400 max(12px, .51em) / 1 var(--font-kanji);
+  text-shadow: none;
+  rotate: -3deg;
+}
 
 /* Aba do perfil (celular): a mesma placa, com o avatar no lugar do carimbo. */
 .ghome-tab {
@@ -96,22 +125,6 @@
 .gate.jhub .gate-head .gate-subtitle--quote cite { display: block; margin-block-start: var(--sp-1); font: 600 var(--fs-sm) / 1.2 var(--font-hud); font-style: normal; color: var(--shinobi-bone); text-align: start; }
 .gate.jhub .gate-head .gate-subtitle--quote cite::before { content: '— '; }
 .gate.jhub .gate-head .jpath-stages-card { display: flex; align-items: center; gap: var(--sp-2); overflow: visible; }
-.gate-subtitle-info {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  width: max(32px, var(--tap));
-  height: max(32px, var(--tap));
-  padding: 0;
-  border: 1px solid var(--filete);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--chumbo-fundo) 80%, transparent);
-  color: var(--gold-2);
-  -webkit-text-stroke: 0;
-  cursor: help;
-}
-.gate-subtitle-info .ico { width: var(--sp-5); height: var(--sp-5); }
-.gate-subtitle-info:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
 
 /* --- 3. Janelas dos menus: aba de navegador ----------------------------------------------------------------------- */
 /* A faixa do alto é a barra de abas (chumbo do fundo); a aba ativa tem o mesmo chumbo do corpo e se funde com ele, com
