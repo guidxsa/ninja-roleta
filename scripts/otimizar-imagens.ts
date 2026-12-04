@@ -5,8 +5,24 @@
 // Sem `--aplicar`, só mostra a tabela (tamanho antes e depois). Com `--aplicar`, grava o .webp ao lado e apaga o .png
 // das imagens que ficaram ao menos 25% menores; as referências no código mudam à mão, no mesmo commit.
 // A transparência fica (WebP com alfa). O texto e a conferência visual ficam com quem roda: fotos do UI Lab.
-import { chromium } from 'playwright';
+// O Playwright não é dependência do projeto (como em scripts/revisar-visual.ts): vem por require e com tipos mínimos,
+// para o typecheck passar na CI, que não o instala. Na sua máquina: npm i --no-save playwright && npx playwright install chromium.
+import { createRequire } from 'node:module';
 import { readFileSync, unlinkSync, writeFileSync } from 'node:fs';
+
+interface PwPage {
+  evaluate<T, A>(fn: (arg: A) => Promise<T>, arg: A): Promise<T>;
+}
+interface Pw {
+  chromium: { launch(): Promise<{ newPage(): Promise<PwPage>; close(): Promise<void> }> };
+}
+let chromium: Pw['chromium'];
+try {
+  chromium = (createRequire(import.meta.url)('playwright') as Pw).chromium;
+} catch {
+  console.error('Playwright não encontrado. Na sua máquina: npm i --no-save playwright && npx playwright install chromium.');
+  process.exit(1);
+}
 
 const args = process.argv.slice(2);
 const aplicar = args.includes('--aplicar');
@@ -25,7 +41,7 @@ let depois = 0;
 for (const arquivo of arquivos) {
   const png = readFileSync(arquivo);
   const webp: string = await page.evaluate(
-    async ({ src, q }) => {
+    async ({ src, q }: { src: string; q: number }) => {
       const img = new Image();
       img.src = src;
       await img.decode();
