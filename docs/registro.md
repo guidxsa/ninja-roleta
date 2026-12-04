@@ -7,13 +7,14 @@ Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` n
 Tarefa de processo [harness-peso-carga](tarefas/harness-peso-carga.md), pedida e aprovada pelo usuário. Nenhuma tela nem regra de jogo mudou.
 - **Música fora da página:** o mp3 ia em base64 dentro do HTML (606 KB que não comprimem, baixados até por quem nunca liga a música). Agora é `audio/naruto_theme.mp3`, baixado no primeiro toque em Música e guardado pelo service worker. O `pages.yml` passou a publicar `dist/audio/`.
 - **Texturas em WebP:** 25 PNGs de `public/img/shinobi/` viraram WebP (`scripts/otimizar-imagens.ts`, Chromium do Playwright, qualidade 0,9, transparência preservada). Dois letreiros pequenos ficaram em PNG: o WebP não saía menor.
+- **Imagens sem uso apagadas** (com a confirmação do usuário): `aro`, `eixo`, `lanterna-d`, `lanterna-e`, `marca-letreiro` e `roda-reliquia`, restos da roleta antiga sem referência no código (~1 MB).
 - **Conferência:** 14 cenários do UI Lab em 1280 e 390 px, fotografados antes e depois. Nenhum pixel mudou mais que 24/255; a diferença média ficou abaixo de 1,2/255.
 
 | Medida | Antes | Depois |
 |---|---|---|
 | `prototipo.html` aberto | 2218 KB | 1612 KB |
 | `prototipo.html` comprimido (o que a rede baixa) | ~1038 KB | 574 KB |
-| `public/img/shinobi/` | 15 MB | 2,6 MB |
+| `public/img/shinobi/` | 15 MB | 1,7 MB |
 | `telhado` / `mapa-paisagem` / `ponte-limpa` | 2582 / 2417 / 1671 KB | 341 / 352 / 205 KB |
 
 ## Base visual em chumbo (sem versão, 02/12/2026)
