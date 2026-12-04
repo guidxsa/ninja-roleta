@@ -235,7 +235,7 @@
 .jbattle.bridge.bridge-live .jb-field-art {
   background:
     linear-gradient(color-mix(in srgb, var(--sh-noite-1) 27%, transparent), color-mix(in srgb, var(--sh-noite-1) 32%, transparent)),
-    url('img/shinobi/ponte-limpa.png') left top/315% 202% no-repeat;
+    url('img/shinobi/ponte-limpa.webp') left top/315% 202% no-repeat;
 }
 .jbattle.bridge.bridge-live .jf {
   display: flex;
@@ -352,7 +352,7 @@ body.at-gate main:has(.jmodes) { width: 100%; max-width: var(--shell-max); paddi
   background: var(--grain-dark), linear-gradient(100deg, var(--paper-2), var(--paper) 16% 84%, var(--paper-2));
 }
 .gate.jmodes .mode-card:is(:focus-visible, :hover)::before { outline: 2px solid var(--gold); }
-.gate.jmodes .mode-card .scroll-roll.b { top: auto; bottom: 0; background-image: url('img/shinobi/rolo-base.png'); }
+.gate.jmodes .mode-card .scroll-roll.b { top: auto; bottom: 0; background-image: url('img/shinobi/rolo-base.webp'); }
 .gate.jmodes .mode-card .mode-body {
   width: 100%; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto; align-items: stretch;

@@ -67,7 +67,7 @@
 }
 .team-seven .jc-panel.jscene {
   border: 1px solid var(--shinobi-edge);
-  background: url('img/shinobi/telhado.png') center/cover;
+  background: url('img/shinobi/telhado.webp') center/cover;
 }
 .team-seven .jc-panel.jscene::before { display: none; }
 .team-seven .jc-cast {
@@ -254,7 +254,7 @@
 .jbattle.bridge .jb-field-art {
   background:
     linear-gradient(var(--shinobi-veil), var(--shinobi-veil)),
-    url('img/shinobi/ponte-limpa.png') center/100% 100% no-repeat;
+    url('img/shinobi/ponte-limpa.webp') center/100% 100% no-repeat;
 }
 .jbattle::before {
   display: none;

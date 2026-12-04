@@ -42,14 +42,14 @@ body main#screen:has(> .arcade-stage) {
 .rstage::before {
   box-shadow: inset 0 0 var(--sp-6) var(--arcade-night);
   background:
-    url('img/shinobi/balcao.png') center bottom / 100% var(--counter) no-repeat,
-    url('img/shinobi/pilar.png') left / var(--post) 100% no-repeat,
-    url('img/shinobi/pilar.png') right / var(--post) 100% no-repeat;
+    url('img/shinobi/balcao.webp') center bottom / 100% var(--counter) no-repeat,
+    url('img/shinobi/pilar.webp') left / var(--post) 100% no-repeat,
+    url('img/shinobi/pilar.webp') right / var(--post) 100% no-repeat;
 }
 .rstage::after {
   bottom: auto;
   height: var(--canopy);
-  background: url('img/shinobi/cortina.png') center top / max(100%, 370px) 100% no-repeat;
+  background: url('img/shinobi/cortina.webp') center top / max(100%, 370px) 100% no-repeat;
   mask-image: linear-gradient(var(--ink) 65%, transparent);
 }
 .arcade-stage > h2, .rrelic-head {

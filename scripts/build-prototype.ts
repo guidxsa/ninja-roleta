@@ -3,13 +3,14 @@
 // fontes embutidas como data URL (funciona offline; ver prototype/fonts/LEIAME.md).
 // Imagens próprias em public/img/ (ex.: public/img/viloes/zabuza.webp) são copiadas para dist/img/
 // e substituem os desenhos; sem elas, o protótipo usa só os SVG embutidos.
-// A música (public/audio/naruto_theme.mp3) vai embutida em base64, para o arquivo seguir único e offline.
+// A música (public/audio/naruto_theme.mp3) vai como arquivo à parte (dist/audio/), baixado só quando o jogador liga a
+// música; o service worker a guarda para o offline (tarefa harness-peso-carga: embutida, pesava 606 KB em toda visita).
 // PWA (prototype/pwa/LEIAME.md): dist/sw.js (de prototype/sw.ts), dist/manifest.webmanifest e os ícones.
 // O empacotamento comum com o UI Lab fica em scripts/page-build.ts. O lab não entra aqui (npm run lab, dist-lab/).
 // Uso: `npm run proto` (produção) ou `npm run proto -- --canal=staging` (preview do staging em /staging/, com versão
 // marcada, chaves de armazenamento e cache próprios; docs/processo/fluxo.md, "Preview").
 import { build } from 'esbuild';
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bundleCss, bundleJs, IMG_DIR, images, page, version as readVersion } from './page-build';
 
@@ -20,7 +21,8 @@ const { list: imageList, meta: imageMeta } = images();
 const canal = process.argv.includes('--canal=staging') ? 'staging' : 'producao';
 const commit = (process.env.GITHUB_SHA ?? '').slice(0, 7) || 'local';
 const version = canal === 'staging' ? `${readVersion()}-staging.${commit}` : readVersion();
-const music = existsSync(MUSIC_FILE) ? readFileSync(MUSIC_FILE).toString('base64') : '';
+const MUSIC_URL = 'audio/naruto_theme.mp3';
+const music = existsSync(MUSIC_FILE) ? MUSIC_URL : '';
 
 const js = await bundleJs('prototype/main.ts', {
   __IMAGES__: JSON.stringify(imageList),
@@ -69,6 +71,10 @@ writeFileSync('dist/sw.js', worker.outputFiles[0]!.text);
 writeFileSync('dist/manifest.webmanifest', JSON.stringify(manifest, null, 2));
 for (const icon of PWA_ICONS) copyFileSync(join('prototype/pwa', icon), join('dist', icon));
 if (imageList.length) cpSync(IMG_DIR, 'dist/img', { recursive: true });
+if (music) {
+  mkdirSync('dist/audio', { recursive: true });
+  copyFileSync(MUSIC_FILE, join('dist', MUSIC_URL));
+}
 console.log(
   `dist/prototipo.html (${Math.round(html.length / 1024)} KB, ${imageList.length} imagem(ns) própria(s), ${music ? 'com' : 'sem'} música) + sw.js e manifesto`,
 );

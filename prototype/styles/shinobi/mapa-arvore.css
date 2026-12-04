@@ -34,7 +34,7 @@
 .jmap-screen .jtrail-map > .jmap {
   background:
     linear-gradient(var(--map-wash, color-mix(in srgb, var(--sh-papel-4) 9%, transparent)), var(--map-wash, color-mix(in srgb, var(--sh-papel-4) 9%, transparent))),
-    url('img/shinobi/mapa-paisagem.png') center/100% 100% no-repeat,
+    url('img/shinobi/mapa-paisagem.webp') center/100% 100% no-repeat,
     var(--shinobi-paper);
   border: 0;
   margin: 0;
@@ -590,7 +590,7 @@
     overflow: auto;
     padding: clamp(18px, 3vw, 50px);
     background:
-      url('img/shinobi/serra-rodape.png') center bottom/100% auto no-repeat,
+      url('img/shinobi/serra-rodape.webp') center bottom/100% auto no-repeat,
       var(--shinobi-paper);
   }
   .jtree-screen .jt-branches {
