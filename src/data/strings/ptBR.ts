@@ -532,6 +532,8 @@ export const ptBR = {
     seedBadge: (n: number) => `seed ${n}`,
     title: 'Ninshu Roots',
     subtitle: 'protótipo',
+    /** Card de caminho fechado (tarefa card-bloqueado): o título; o motivo vai na dica. */
+    lockedCard: 'Bloqueado',
     /** O aparelho não guardou a Jornada (cheio ou bloqueado). Avisado uma vez por sessão. */
     saveFailed: 'Não deu para salvar a partida neste aparelho. Ela segue aberta, mas fechar a página agora perde o progresso.',
     /** Tela de erro: algo quebrou no meio de uma tela. */

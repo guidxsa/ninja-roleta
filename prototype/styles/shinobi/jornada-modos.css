@@ -1089,3 +1089,26 @@ body:has(.jpersp .jarc.tip-on) #tip-box .tip-title {
 .mode-card--split .mode-cover-history:focus-visible { border-color: var(--gold-2); outline: none; }
 .mode-card--split:has(.mode-cover-hit:hover) .mode-cover-action,
 .mode-card--split:has(.mode-cover-hit:focus-visible) .mode-cover-action { background: var(--chumbo-placa); color: var(--gold-2); }
+
+/* Card Bloqueado (tarefa card-bloqueado): estrutura mínima; a arte é da tarefa card-bloqueado-arte (Codex). */
+.mode-cover-background[data-cover-mode='locked'] {
+  --cover-field: var(--chumbo-fundo);
+}
+.mode-card--locked { cursor: not-allowed; }
+/* O texto do card de capa é `display: contents` na grade da face; no Bloqueado, ele vira uma coluna centrada sobre a face toda. */
+.gate.jhub .mode-card--cover.mode-card--locked .mode-txt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  text-align: center;
+}
+.gate.jhub .mode-card--cover.mode-card--locked .mode-txt > *,
+.gate.jhub .mode-card--cover.mode-card--locked .mode-txt > .mode-cover-caption { align-self: center; margin: 0; }
+.mode-locked-emblem { display: grid; place-items: center; color: var(--gold-2); }
+.mode-locked-emblem .ico { width: clamp(40px, 12cqi, 88px); height: clamp(40px, 12cqi, 88px); }
+.mode-locked-path { font: 600 var(--fs-sm) / 1.2 var(--font-hud); color: var(--shinobi-bone); text-transform: uppercase; letter-spacing: .08em; }
+
