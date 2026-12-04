@@ -1,5 +1,6 @@
 // Páginas do Registro ninja: Histórico, Livro Bingo, Relíquias e Conquistas.
 import { type AchievementCategory } from '../src/core/achievements';
+import { type Difficulty } from '../src/core/difficulty';
 import { achievements } from '../src/data/achievements';
 import { campaign } from '../src/data/campaign';
 import { jornadaAchievements } from '../src/data/jornada/achievements';
@@ -53,13 +54,18 @@ export function openProfile(tab: ProfileTab = 'history') {
  * Abre no modo do contexto (`contextMode`); as abas trocam a seção dentro da mesma janela, sem empilhar no voltar.
  * Cada seção começa no modo do contexto e guarda o próprio filtro (o do Histórico não muda o das outras).
  */
-export function openRegistry(page: RegistryPage = 'history', opts: { filter?: HistoryFilter; mode?: HistoryMode } = {}): HTMLElement {
+export function openRegistry(
+  page: RegistryPage = 'history',
+  opts: { filter?: HistoryFilter; mode?: HistoryMode; path?: Difficulty } = {},
+): HTMLElement {
   const D = S.ui.desk;
   const P = S.profile;
   document.querySelector('.registry-window')?.remove();
   const ctx = opts.mode ?? contextMode();
   let mode = ctx;
   let filter = opts.filter ?? 'general';
+  // Caminho do card do lobby do Arcade (tarefa telas-modo): filtra a lista Geral até o jogador limpar ou trocar de filtro.
+  let path = opts.path;
   let achMode: AchievementFilter = ctx === 'roleta' ? 'roleta' : 'jornada';
   const root = h(`<div class="modal registry-window" aria-label="${D.nav.registry}"><section class="modal-body registry profile">
     <header class="registry-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true"></span><h1></h1>
@@ -103,7 +109,13 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
       return;
     }
     if (mode === 'roleta') {
-      if (filter === 'general') historyTab(body);
+      if (filter === 'general') {
+        historyTab(body, path);
+        body.querySelector('[data-clear-path]')?.addEventListener('click', () => {
+          path = undefined;
+          fill();
+        });
+      }
       else body.innerHTML = filter === 'origins' ? originsTab() : difficultyStats();
       return;
     }
@@ -147,8 +159,13 @@ export function openRegistry(page: RegistryPage = 'history', opts: { filter?: Hi
       page = button.dataset.page as RegistryPage;
       return showPage();
     }
-    if (button.dataset.mode && button.closest('.registry-filters')) mode = button.dataset.mode as HistoryMode;
-    else if (button.dataset.filter) filter = button.dataset.filter as HistoryFilter;
+    if (button.dataset.mode && button.closest('.registry-filters')) {
+      mode = button.dataset.mode as HistoryMode;
+      path = undefined;
+    } else if (button.dataset.filter) {
+      filter = button.dataset.filter as HistoryFilter;
+      path = undefined;
+    }
     else if (button.dataset.achMode) achMode = button.dataset.achMode as AchievementFilter;
     else return;
     fill();
@@ -224,9 +241,13 @@ export function originsTab(): string {
     .join('')}</ul>`;
 }
 
-export function historyTab(container: HTMLElement) {
-  const runs = loadRuns(ses.storage);
-  container.innerHTML = `<label class="toggle"><input type="checkbox" id="show-rerolls"> ${S.ui.showRerolls}</label>
+/** Histórico do Arcade. Com `path`, só as runs daquele caminho, e um botão para ver todas. */
+export function historyTab(container: HTMLElement, path?: Difficulty) {
+  const runs = loadRuns(ses.storage).filter((r) => !path || r.difficulty === path);
+  const pathBar = path
+    ? `<p class="history-path">${diffChip(path)} <button type="button" class="btn small" data-clear-path>${icon('close')} ${S.ui.desk.clearPath}</button></p>`
+    : '';
+  container.innerHTML = `${pathBar}<label class="toggle"><input type="checkbox" id="show-rerolls"> ${S.ui.showRerolls}</label>
     <ul class="history"></ul>`;
   const list = container.querySelector<HTMLElement>('.history')!;
   bindRunRows(list);

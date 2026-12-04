@@ -1,0 +1,2 @@
+- Arcade: os cards dos caminhos dizem **Jogar**, e o desempenho de cada um ("18 runs · 2 vitórias") abre o histórico só daquele caminho.
+- Campanha: sai o ⓘ solto do painel.

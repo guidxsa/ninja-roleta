@@ -135,6 +135,10 @@ export const roletaPtBR = {
   lobby: {
     logo: 'Arcade',
     spin: 'Girar',
+    /** Ação dos cards dos caminhos (tarefa telas-modo): o card abre a run; o giro vem depois, na roleta de origem. */
+    play: 'Jogar',
+    /** Nome do atalho do desempenho no card: abre o Histórico do Arcade naquele caminho. */
+    pathHistory: (path: string) => `Ver o histórico do ${path}`,
     statsTitle: 'Desempenho',
     runsLabel: 'Runs',
     winsLabel: 'Vitórias',

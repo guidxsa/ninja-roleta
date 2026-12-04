@@ -18,7 +18,7 @@ export interface ModeCardSpec {
   desc: string;
   cta?: string;
   /** Capa de arte inteira, com um leque de retratos e uma informação opcional acima do nome. */
-  cover?: { portraits: string; note?: string };
+  cover?: { portraits: string; note?: string; history?: { id: string; label: string } };
   /** Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora) e o cadeado entra no botão. */
   locked?: { title: string; reason: string };
   /** Forma do modo do card: o carimbo do título (só nos cards de capa). */
@@ -27,6 +27,7 @@ export interface ModeCardSpec {
 
 export function modeCard(c: ModeCardSpec): string {
   const lock = c.locked ? ` aria-disabled="true"${tip(c.locked.title, c.locked.reason)}` : '';
+  if (c.cover?.history && c.cover.note && !c.locked) return splitCoverCard(c, c.cover.history);
   if (c.cover) {
     // Card de capa: etiqueta, números e ação à vista; a frase (ou o motivo do bloqueio) vai na dica e no leitor de tela.
     const coverTip = c.locked ? lock : tip(c.name, c.desc);
@@ -50,4 +51,29 @@ export function modeCard(c: ModeCardSpec): string {
       <span class="mode-art art-frame art-ink" aria-hidden="true">${c.art}</span>
       <span class="mode-txt"><b>${c.name}</b><small>${c.desc}</small>${c.cta ? `<span class="mode-cta">${c.locked ? `${icon('lock')} ` : ''}${c.cta} ${icon('chevron')}</span>` : ''}</span>${icon('chevron')}</span>
       <span class="scroll-roll ${c.cta ? 'l' : 't'}" aria-hidden="true"></span><span class="scroll-roll ${c.cta ? 'r' : 'b'}" aria-hidden="true"></span>${c.seal ? `<span class="seal mode-seal" aria-hidden="true">${c.seal}</span>` : ''}</button>`;
+}
+
+/**
+ * Card de capa com o desempenho como atalho (tarefa telas-modo): botão dentro de botão não vale, então o card vira um
+ * bloco com dois botões irmãos. `.mode-cover-hit` (o `data-choice`) cobre o card inteiro; o desempenho
+ * (`.mode-cover-history`, `data-history`) fica por cima dele e abre o histórico do caminho.
+ */
+function splitCoverCard(c: ModeCardSpec, history: { id: string; label: string }): string {
+  const cover = c.cover!;
+  return `<div class="parchment mode-card mode-card--cover mode-card--split" data-cover="${c.id}">
+      <span class="mode-body">
+        <span class="mode-cover-face">
+          <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
+          <span class="mode-txt">
+            <button type="button" class="mode-cover-note mode-cover-history" data-history="${history.id}" aria-label="${history.label}: ${cover.note}">${icon('clock')} ${cover.note}</button>
+            <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
+            <span class="mode-cover-portraits" aria-hidden="true">${cover.portraits}</span>
+            <small class="mode-cover-desc sr-only">${c.desc}</small>
+            <span class="mode-cover-action" aria-hidden="true">${c.cta ?? ''} ${icon('chevron')}</span>
+          </span>
+        </span>
+      </span>
+      <button type="button" class="mode-cover-hit" data-choice="${c.id}" aria-label="${c.cta ?? c.name}: ${c.name}"${tip(c.name, c.desc)}></button>
+      <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
+    </div>`;
 }

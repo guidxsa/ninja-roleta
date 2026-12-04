@@ -470,10 +470,9 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
   const { adventurer, expert } = S.difficulty;
   const expertLock = host.campaignExpertOpen() ? undefined : { title: expert.name, reason: G.expertLocked };
   const record = bestLine(host);
-  // O subtítulo do painel fica só com a frase; os três estágios vão na dica do ⓘ (e no leitor de tela).
+  // O subtítulo do painel fica só com a frase, sem o ⓘ (tarefa telas-modo); os três estágios ficam para o leitor de tela.
   const stageList = data.generic.stages.map((g, i) => `${ARC_NUMERALS[i] ?? i + 1} ${J.stages[g.id] ?? g.id}`);
   const stages = `<p class="gate-subtitle jpath-stages-card">${J.start.pathStages}
-      <button type="button" class="gate-subtitle-info" aria-label="${J.start.pathStages}"${tip(J.start.pathStages, stageList.join('<br>'))}>${icon('info')}</button>
       <span class="sr-only">${stageList.join(', ')}</span></p>`;
   const root = show(
     h(`<div class="screen gate jgate jhub jcamp">

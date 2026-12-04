@@ -12,6 +12,7 @@ import { loadRuns, type RunRecord } from '../../../src/state/runHistory';
 import { ninjaPortrait, sceneFx, sceneMedia } from '../../art';
 import { choose, h, show } from '../../dom';
 import { modeCard, modeCoverBackground } from '../../modeCard';
+import { openRegistry } from '../../registry';
 import { data, foePortrait, syncSheetBtn } from '../common';
 import { ses } from '../session';
 
@@ -48,9 +49,9 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
           ${modeCard({ id: 'spin', form: 'arcade', art: modeCoverBackground('arcade'), name: L.spinCard.name,
-            desc: L.spinCard.desc, cta: L.spin, cover: { portraits: originFan(), note: pathLine(runs, 'adventurer') } })}
+            desc: L.spinCard.desc, cta: L.play, cover: { portraits: originFan(), note: pathLine(runs, 'adventurer'), history: pathHistory('spin') } })}
           ${modeCard({ id: 'cycle', form: 'arcade', art: modeCoverBackground('arcade', true), name: L.cycleCard.name,
-            desc: L.cycleCard.desc, cta: L.spin, cover: { portraits: cycleFan(), note: pathLine(runs, 'expert') }, locked: expertLock })}
+            desc: L.cycleCard.desc, cta: L.play, cover: { portraits: cycleFan(), note: pathLine(runs, 'expert'), history: pathHistory('cycle') }, locked: expertLock })}
         </nav>
       </div>
       <aside class="gate-aside">
@@ -58,6 +59,12 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
       </aside>
     </div>`),
   );
+
+  // O desempenho de cada card abre o Histórico do Arcade filtrado pelo caminho dele (tarefa telas-modo).
+  root.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-history]');
+    if (btn) openRegistry('history', { mode: 'roleta', filter: 'general', path: btn.dataset.history as Difficulty });
+  });
 
   const c = await choose<'spin' | 'cycle' | 'back'>(root);
   if (c === 'back') return c;
@@ -82,6 +89,12 @@ function cycleFan(): string {
     return list[i % list.length]!;
   });
   return `<span class="jarc-fan jclass-fan rlobby-cycle-fan">${foes.map((id, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${foePortrait(id, 'lg')}</span>`).join('')}</span>`;
+}
+
+/** Atalho do desempenho do card: o caminho do card (dos dados) e o nome para o leitor de tela. */
+function pathHistory(card: 'spin' | 'cycle'): { id: Difficulty; label: string } {
+  const path = data.balance.difficulty.cards.arcade[card];
+  return { id: path, label: S.roleta.lobby.pathHistory(S.difficulty[path].name) };
 }
 
 /** O desempenho no caminho, no texto do card (vazio antes da primeira run nele). */

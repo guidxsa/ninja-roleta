@@ -24,13 +24,13 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 
 `prototype/styles/shinobi/menus-moldura.css`. Decisão do usuário, depois de comparar no UI Lab três direções (tinta contemporânea, laca ousada, moldura premium) e um meio-termo entre elas. A moldura é moderna, e o mundo shinobi fica nos carimbos, nos selos e nos letreiros:
 - **Card**: placa no chumbo da barra (`--sh-sumi-2`), com filete dourado fino e o canto de baixo à direita cortado em diagonal, fechado por um traço dourado. A arte acompanha o corte. Sem rolos de madeira.
-- **Hover e foco**: o filete fica vermelho, e a ação do card ("Girar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
+- **Hover e foco**: o filete fica vermelho, e a ação do card ("Jogar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
 - **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
 - Nenhuma peça de papel claro na navegação (tarefa `menus-chumbo`, 02/12/2026). O papel fica só nos objetos do mundo, como a ficha de cartaz do Livro Bingo ([Base](../visual.md#materiais)).
 
 - **Celular** (até 1023px no Portão e nas telas de modo): painel, cards em pilha e, nas telas de modo, o **Voltar** depois dos cards. A partir de 600px, os cards ficam lado a lado. A navegação fica na barra inferior.
 - **Desktop** (a partir de 1024px): o painel vai da barra lateral até a borda direita, sem coluna à direita, e os cards ficam lado a lado embaixo, na mesma altura em todas as telas. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
-- **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha (com um ⓘ que abre a dica dos três estágios) e a citação da História (com o autor numa linha menor). O subtítulo é HUD marfim em maiúsculas, sem placa, com contorno de tinta e sombra dura, para ler sobre qualquer arte; tem até duas linhas. Nada mais cobre a arte.
+- **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha e a citação da História (com o autor numa linha menor). O subtítulo é HUD marfim em maiúsculas, sem placa, com contorno de tinta e sombra dura, para ler sobre qualquer arte; tem até duas linhas. Nada mais cobre a arte.
 
 ### Título dos cards
 
@@ -90,7 +90,8 @@ O lobby (`.gate.jgate.jhub.rlobby`):
 - **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
   - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
   - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
-- Os cards usam tinta violeta ou ameixa e linhas que lembram a roleta. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação no pé. O card travado mostra o cadeado, e o requisito fica na dica.
+- Os cards usam tinta violeta ou ameixa e linhas que lembram a roleta. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O card travado mostra o cadeado, e o requisito fica na dica.
+- **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
 
 ### História
@@ -114,7 +115,7 @@ A tela `.jstory`:
 ### Campanha
 
 A tela `.jcamp`:
-- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada". Os estágios ficam na dica de um ⓘ ao lado, que recebe foco pelo teclado.
+- **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada", sem ⓘ. Os nomes dos estágios ficam só para o leitor de tela.
 - **Dois cards sólidos**, em verde e linhas de mapa, com a frase na dica:
   - **Aventureiro**: os retratos das classes em leque (`.jclass-fan`); abre o cardápio de classes;
   - **Ninja Experiente**: silhuetas em ouro sobre placas de chumbo, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
