@@ -480,9 +480,9 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
         ${hubBanner(J.modes.path.name, 'caminho-ninja', stages)}
         <nav class="gate-modes" aria-label="${J.modes.path.name}">
           ${modeCard({ id: 'pick', form: 'campanha', art: modeCoverBackground('campaign'), name: adventurer.name,
-            desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: { portraits: classFan() } })}
+            desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: {} })}
           ${modeCard({ id: 'random', form: 'campanha', art: modeCoverBackground('campaign', true), name: expert.name,
-            desc: G.randomCard.desc, cta: G.randomCard.cta, cover: { portraits: mysteryFan(), note: G.randomBonusBadge }, locked: expertLock })}
+            desc: G.randomCard.desc, cta: G.randomCard.cta, cover: {}, locked: expertLock })}
         </nav>
       </div>
       ${record ? `<div class="jcamp-status">${record}</div>` : ''}
@@ -559,13 +559,9 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
 
 const classFace = (id: string, size: 'sm' | 'md' | 'lg' = 'lg') => fighterPortrait(id, portraitSpec(id), size);
 
-/** Os retratos das classes em leque (como o leque de arcos): a arte do card Aventureiro. */
-function classFan(): string {
-  return `<span class="jarc-fan jclass-fan">${data.generic.classes.map((c, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${classFace(c.hero)}</span>`).join('')}</span>`;
-}
-
 /**
- * Leque do Ninja Experiente: os contornos das classes e a interrogação sinalizam o sorteio.
+ * Emblema do sorteio na janela Classe aleatória: os contornos das classes e a interrogação (tarefa cards-sem-leque;
+ * antes era o leque do card Ninja Experiente).
  */
 function mysteryFan(): string {
   return `<span class="jarc-fan jclass-fan jfan-mystery">${data.generic.classes.map((_, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}"></span>`).join('')}<span class="jfan-mark" aria-hidden="true">?</span></span>`;
@@ -654,6 +650,7 @@ async function randomClassDialog(host: JornadaHost, mine: boolean): Promise<bool
   const pool = openGenericClasses(data, host.unlocked());
   const el = h(`<div class="modal jrandom-modal" aria-label="${G.randomTitle}"><div class="modal-body jmodal jrandom-class">
     <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">道</span><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
+    <div class="jrandom-emblem" aria-hidden="true">${mysteryFan()}</div>
     <p>${G.randomDesc}</p>
     <div class="jrandom-pool"><h3>${G.randomPool}</h3><ul>${pool.map((c) => `<li>${classFace(c.hero, 'sm')}<b>${G.classes[c.id]?.name ?? c.id}</b></li>`).join('')}</ul></div>
     <p class="jrandom-reward">${icon('chest')} ${G.randomReward}</p>
