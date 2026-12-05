@@ -147,6 +147,20 @@ export const jornadaScenarios: Scenario[] = [
     mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
   },
   {
+    id: 'jornada.path.setup:saved-uchiha',
+    title: 'Caminho Ninja com uma run Uchiha salva (classe no card de continuar)',
+    group: 'Jornada',
+    setup: (s) => saveRun(s, pathRun(7, 'adventurer', 'uchiha')),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
+  },
+  {
+    id: 'jornada.path.setup:saved-hyuuga',
+    title: 'Caminho Ninja com uma run Hyuuga salva (classe sem elemento no card de continuar)',
+    group: 'Jornada',
+    setup: (s) => saveRun(s, pathRun(7, 'adventurer', 'hyuuga')),
+    mount: jornada((ctx) => pathSetupScreen(ctx.jornadaHost)),
+  },
+  {
     id: 'jornada.path.setup:other',
     title: 'Caminho Ninja com a História e a Campanha salvas (cada uma no próprio save)',
     group: 'Jornada',
