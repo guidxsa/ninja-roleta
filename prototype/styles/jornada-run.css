@@ -1,0 +1,142 @@
+/*
+ * Piloto da run da Campanha (docs/visual/run-campanha.md; tarefa campanha-piloto): estrutura e CSS mínimo da Mesa do
+ * estrategista, da Ficha da equipe em páginas e do baú da relíquia. Grades, tamanhos e alvos; o acabamento (materiais,
+ * ornamento, movimento) é da tarefa campanha-piloto-acabamento.
+ */
+
+/* ---------- Mesa do estrategista ---------- */
+.jtable { display: flex; flex-direction: column; gap: var(--sp-2); }
+.jtable-sheet { display: none; }
+.jtable-main { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; min-height: 0; }
+.jtable .jtable-card { min-height: 0; }
+.jtable .jtable-card > .jmap { height: max(56dvh, calc(var(--rows, 12) * 34px + 90px)); }
+.jtable-dest { display: flex; flex-direction: column; gap: var(--sp-2); }
+/* A ordem do HTML (título, barra da run, carta, destinos e legenda), por cima das ordens da carta antiga. */
+.jtable .jtable-main > *, .jtable .jtable-dest > * { order: 0; }
+.jtable .jtable-dest > .jlegend-chips { order: 1; }
+.jtable .map-destinations { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; }
+.jtable .map-destination { min-height: var(--tap); flex: 1 1 140px; }
+.jtable .jlegend-chips { justify-content: center; }
+
+/* Barra da run (celular): retratos com o anel de vida, ryō, loja e Ficha. */
+.jrunbar {
+  display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-2);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+.jrunbar-team { display: flex; gap: var(--sp-1); margin-inline-end: auto; }
+.jrunbar-face {
+  --hp: 100%;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  background: conic-gradient(var(--good, var(--gold-2)) var(--hp), var(--line) 0);
+}
+.jrunbar-face .portrait { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; }
+.jrunbar .btn { min-height: var(--tap); }
+.jrunbar-shop { min-width: var(--tap); justify-content: center; }
+
+/* Notebook e PC: a Ficha fixa à esquerda, a mesa à direita; a barra da run sai. */
+@media (min-width: 900px) and (min-height: 560px) {
+  body.mode-jornada:has(.jtable) { height: max(100dvh, var(--floor-h)); }
+  body.mode-jornada:has(.jtable) main { display: flex; flex-direction: column; min-height: 0; }
+  .jtable {
+    display: grid; grid-template-columns: clamp(320px, 24vw, 440px) minmax(0, 1fr); column-gap: clamp(16px, 1.6vw, 36px);
+    flex: 1 1 0; min-height: 420px;
+  }
+  .jtable-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  .jtable [data-runbar] { display: none; }
+  .jtable .jtable-card { flex: 1 1 0; overflow-y: auto; }
+  .jtable .jtable-card > .jmap { height: max(100%, calc(var(--rows, 12) * 40px + 104px)); }
+  .jtable-dest { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .jtable .map-destination { flex: 0 1 auto; }
+  .jtable .jshop-dock:not([hidden]) { display: block; }
+}
+.jtable-build { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-1); }
+.jtable-build .btn { min-height: var(--tap); justify-content: center; }
+.jtable-build .jtable-shop { grid-column: 1 / -1; }
+/* No widescreen a loja fica aberta na coluna: o botão sai. */
+@media (min-width: 1280px) and (min-height: 560px) { .jtable-build .jtable-shop { display: none; } }
+
+/* ---------- Ficha da equipe ---------- */
+.jteam-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.jteam-member { display: flex; flex-direction: column; gap: var(--sp-2); position: relative; }
+.jteam-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2) var(--sp-3); align-items: center; }
+.jteam-crest { position: absolute; top: 0; right: 0; width: 32px; height: 32px; opacity: .5; pointer-events: none; }
+.jteam-id { min-width: 0; }
+.jteam-id .sheet-name { margin: 0; }
+.jteam-class { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.jteam-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin: var(--sp-1) 0 0; }
+.jteam-bars { display: grid; gap: var(--sp-1); }
+.jteam-attrs { margin: 0; }
+.jteam-pages h4 { margin: var(--sp-2) 0 0; font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-2); }
+.jteam-go { justify-self: start; min-height: var(--tap); }
+.jteam-tabs .jsheet-tab { min-height: var(--tap); }
+.jteam-branches, .jteam-combos, .jteam-relics { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-1); }
+.jteam-branch { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px var(--sp-2); }
+.jteam-branch .ico { width: 18px; height: 18px; }
+.jteam-branch > i { grid-column: 1 / -1; height: 3px; background: linear-gradient(90deg, var(--gold-2) var(--p, 0%), var(--line) 0); }
+.jteam-branch.can > span { color: var(--gold-2); }
+.jteam-combos li { display: flex; align-items: center; gap: var(--sp-1); }
+.jteam-combos .ico { width: 16px; height: 16px; }
+.jteam-relics li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-2); align-items: start; }
+.jteam-relics small { display: block; color: var(--muted); }
+.jteam-run { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; }
+.jteam-run div { display: flex; justify-content: space-between; gap: var(--sp-2); }
+.jteam-run dt { color: var(--muted); }
+.jteam-run dd { margin: 0; text-align: right; }
+
+/* Janela da Ficha: chumbo, não mais o pergaminho. */
+.jteam-window .jteam-frame {
+  position: relative; width: min(100%, 480px); max-height: calc(100dvh - 32px); overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--sp-2); padding: var(--sp-3);
+  background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius);
+}
+.jteam-window .sheet-close { position: sticky; bottom: 0; }
+
+/* ---------- Baú da relíquia ---------- */
+.jchest { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
+.jchest-art {
+  position: relative; display: grid; width: min(62vw, 260px); aspect-ratio: 1; padding: 0;
+  background: none; border: 0; cursor: pointer;
+}
+.jchest-art:disabled { cursor: default; }
+.jchest-art > .chest-frame { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+.jchest-art > .chest-frame svg { width: 100%; height: 100%; }
+.jchest[data-stage='fechado'] .chest-fechado,
+.jchest[data-stage='abrindo'] .chest-abrindo,
+.jchest[data-stage='aberto'] .chest-aberto { opacity: 1; }
+/* Sem o quadro "abrindo" (desenho de reserva), o fechado segura o passo do meio. */
+.jchest[data-stage='abrindo'] .jchest-art:not(:has(.chest-abrindo)) .chest-fechado { opacity: 1; }
+.jchest.is-open .jchest-art { width: min(40vw, 160px); }
+.jchest-medals { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.jchest-medals:empty, .jchest-plate:empty { display: none; }
+.jchest-medal {
+  display: flex; flex-direction: column; align-items: center; gap: var(--sp-1); width: 112px; min-height: var(--tap); padding: var(--sp-2);
+  background: none; border: 2px solid transparent; border-radius: var(--radius); color: var(--text); cursor: pointer;
+}
+.jchest-medal.on { border-color: var(--accent); }
+.jchest-medal-face {
+  display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%;
+  background: var(--surface-2); border: 2px solid var(--gold-2);
+}
+.jchest-medal-face .ico { width: 44px; height: 44px; }
+.jchest-medal b { font-size: var(--fs-sm); text-align: center; }
+.jchest-evo { display: inline-flex; align-items: center; gap: 4px; color: var(--gold-2); font: 700 var(--fs-xs)/1.2 var(--font-hud); text-transform: uppercase; letter-spacing: .08em; }
+.jchest-plate { width: min(100%, 420px); padding: var(--sp-3); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); text-align: center; }
+.jchest-relic small { color: var(--muted); }
+.jchest-relic b { display: block; font-size: var(--fs-lg); }
+.jchest-relic p { margin: var(--sp-1) 0 0; }
+.jchest-cta { width: min(100%, 420px); }
+.jchest-cta .btn { width: 100%; }
+
+/* A seta de virar aponta para a próxima página: na última, volta (o Arcade, com 2 páginas, gira na 2). */
+.jteam-pages[data-page='2'] .rpages-turn { rotate: 0deg; }
+.jteam-pages[data-page='3'] .rpages-turn { rotate: 180deg; }
+.jteam-sheet .sheet-name { color: var(--text); text-shadow: none; }
+
+/* Celular estreito (360px): a barra da run aperta os retratos e o espaço para não rolar de lado. */
+@media (max-width: 400px) {
+  .jrunbar { gap: var(--sp-1); padding: var(--sp-1); }
+  .jrunbar-team { gap: 2px; }
+  .jrunbar-face { width: 40px; height: 40px; }
+  .jrunbar-face .portrait { width: 34px; height: 34px; }
+  .jrunbar .btn, .jrunbar .chip { padding-inline: var(--sp-1); }
+}

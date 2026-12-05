@@ -134,6 +134,13 @@ const ALL_BRANCHES = [
 /** Os seis encontros. */
 const MEETINGS = ['tCElementalSeal', 'tCKunaiFist', 'tCLeafShadow', 'tCCover', 'tCSteelBond', 'tCInnerFlame'];
 
+/** Toca num botão da tela já montada (para os cenários de um passo adiante). */
+const tapIn = (sel: string) => document.querySelector<HTMLElement>(sel)?.click();
+/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir. */
+function afterMount(...steps: (() => void)[]): void {
+  steps.forEach((step, i) => setTimeout(step, 50 + i * 900));
+}
+
 export const jornadaRun: Scenario[] = [
   // Início do Caminho Ninja
   { id: 'jornada.path.reveal', title: 'Revelação: elemento sorteado', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7))) },
@@ -274,7 +281,27 @@ export const jornadaRun: Scenario[] = [
     group: 'Recompensas',
     mount: (ctx) => (withRun(ctx, storyRun()), relicReveal(U.eliteRelic, data.relics.find((r) => r.tier === 'rare')!.id, 'forest')),
   },
-  { id: 'jornada.boss-choice', title: 'Escolha do chefe (3 relíquias)', group: 'Recompensas', mount: (ctx) => bossChoiceScreen(withRun(ctx, path((r) => Boolean(r.bossChoice)))) },
+  { id: 'jornada.boss-choice', title: 'Escolha do chefe (3 relíquias)', group: 'Recompensas', mount: (ctx) => bossChoiceScreen(ctx.jornadaHost, withRun(ctx, path((r) => Boolean(r.bossChoice)))) },
+  {
+    id: 'jornada.boss-choice:picked',
+    title: 'Baú do chefe aberto, com um medalhão escolhido',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = bossChoiceScreen(ctx.jornadaHost, withRun(ctx, path((r) => Boolean(r.bossChoice))));
+      afterMount(() => tapIn('.jchest [data-choice="open"]'), () => tapIn('.jchest-medal'));
+      return screen;
+    },
+  },
+  {
+    id: 'jornada.treasure:open',
+    title: 'Tesouro aberto (um medalhão na placa)',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = treasureStop(ctx.jornadaHost, withRun(ctx, story('treasure1')));
+      afterMount(() => tapIn('.jchest [data-choice="open"]'));
+      return screen;
+    },
+  },
 
   // Loja
   { id: 'jornada.shop', title: 'Loja', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, WRITTEN())) },
@@ -305,6 +332,32 @@ export const jornadaRun: Scenario[] = [
       const run = withRun(ctx, story('demonBrothers'));
       const screen = playStop(ctx.jornadaHost, run);
       openJornadaSheet(ctx.jornadaHost, run);
+      tapIn('.jteam-window [data-page-tab="1"]');
+      return screen;
+    },
+  },
+  {
+    id: 'meta.sheet.jornada:talents',
+    title: 'Ficha da equipe na página Talentos (Campanha)',
+    group: 'Sistemas',
+    profile: profiles.full,
+    mount: (ctx) => {
+      const run = withRun(ctx, classMid(pathRun(7)));
+      const screen = playStop(ctx.jornadaHost, run);
+      openJornadaSheet(ctx.jornadaHost, run, () => {});
+      tapIn('.jteam-window [data-page-tab="2"]');
+      return screen;
+    },
+  },
+  {
+    id: 'meta.sheet.jornada:bag',
+    title: 'Ficha da equipe na página Bolsa (Campanha)',
+    group: 'Sistemas',
+    mount: (ctx) => {
+      const run = withRun(ctx, path((r) => choosingNode(r) && r.stageIndex === 1));
+      const screen = playStop(ctx.jornadaHost, run);
+      openJornadaSheet(ctx.jornadaHost, run, () => {});
+      tapIn('.jteam-window [data-page-tab="3"]');
       return screen;
     },
   },
