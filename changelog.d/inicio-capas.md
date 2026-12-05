@@ -1,1 +1,0 @@
-**Capas do Início mais equilibradas.** Os títulos dos modos ficam no canto inferior esquerdo. A capa da História ganha uma sombra uniforme de chumbo, e as três ganham um contorno dourado ao passar o mouse ou navegar pelo teclado.
