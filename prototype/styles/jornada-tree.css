@@ -675,3 +675,46 @@
 @media (min-width: 900px) and (pointer: coarse) {
   .jt-rnode:not(.mark), .jt-rkey button { min-width: var(--jt-touch); min-height: var(--jt-touch); }
 }
+
+@media (min-width: 2200px) and (min-height: 1200px) {
+  .jt-rooted .jt-body { max-width: var(--shell-max); }
+  .jt-rlayout {
+    --jt-detail-space: calc(164 * var(--ui-unit));
+    /* 44 de alvo + 16 de respiro no cabeçalho, mais 48 de margens e intervalos. */
+    --jt-frame-space: calc(108 * var(--ui-unit));
+    grid-template-columns: calc(320 * var(--ui-unit)) minmax(0, 1fr);
+    grid-template-rows: calc(100svh - var(--jt-frame-space) - var(--jt-detail-space)) minmax(var(--jt-detail-space), auto);
+  }
+  .jt-rdetail { grid-template-rows: auto 1fr; }
+  .jt-rdetail-name h3 { width: fit-content; }
+  .jt-rdetail-copy { max-width: 70ch; }
+  .jt-rdetail-action { justify-self: end; width: min(100%, calc(264 * var(--ui-unit))); }
+
+  .jt-rbranch .ico, .jt-rroute-go > .ico { width: var(--fs-2xl); height: var(--fs-2xl); }
+  .jt-rroute-go { min-height: calc(70 * var(--ui-unit)); }
+  .jt-rkey .jt-rseal { --size: calc(11 * var(--ui-unit)); }
+
+  .jt-plot { margin-block: var(--sp-3); }
+  /* O mapa mantém as coordenadas calculadas no TS. Os rótulos dão espaço aos selos maiores. */
+  .jt-rtag.start { translate: var(--sp-2) 0; }
+  .jt-rtag.end { translate: calc(-1 * var(--sp-2)) 0; }
+  .jt-rtag.middle { translate: 0 calc(-1 * var(--sp-3)); }
+  .jt-rtag.middle ~ .jt-rtag.middle { translate: 0 var(--sp-3); }
+  .jt-rname { transform: translate(-50%, calc(22 * var(--ui-unit) - 26px)); }
+
+  .jt-rchart .ring { stroke-width: var(--ui-unit); }
+  .jt-rchart .edge { stroke-width: calc(1.5 * var(--ui-unit)); }
+  .jt-rchart .edge.on { stroke-width: calc(2 * var(--ui-unit)); }
+  .jt-rchart .edge.is-route { stroke-width: calc(2.5 * var(--ui-unit)); }
+  .jt-rnode:not(.mark) { width: var(--jt-touch); height: var(--jt-touch); }
+  .jt-rseal { --size: calc(25 * var(--ui-unit)); }
+  .jt-rseal:is(.tier-5, .tier-6) { --size: calc(34 * var(--ui-unit)); }
+  .jt-rseal.tier-7, .jt-rnode.mark .jt-rseal.tier-7 { --size: calc(42 * var(--ui-unit)); }
+  .jt-rnode.mark .jt-rseal.look-fog:not(.tier-7) { --size: calc(9 * var(--ui-unit)); }
+  .jt-rseal .ico { width: var(--fs-xl); height: var(--fs-xl); }
+  .jt-rseal.tier-7 svg { width: calc(30 * var(--ui-unit)); height: calc(30 * var(--ui-unit)); }
+  .jt-ricons { gap: var(--ui-unit); }
+  .jt-ricons .ico { width: var(--fs-sm); height: var(--fs-sm); }
+  .jt-ricons.trio .ico { width: calc(10 * var(--ui-unit)); height: calc(10 * var(--ui-unit)); }
+  .jt-rseal.look-noPoints::after, .jt-rbranch.can::after { width: calc(5 * var(--ui-unit)); height: calc(5 * var(--ui-unit)); }
+}
