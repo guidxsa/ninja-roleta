@@ -321,6 +321,9 @@
 .jt-points.has small {
   color: var(--shinobi-muted);
 }
+.jtree-screen:has(.jt-branches) .jt-points.has b {
+  color: var(--shinobi-ink);
+}
 .jtree-screen .jt-tabs {
   display: flex;
   gap: 0;
@@ -541,32 +544,6 @@
   text-transform: none;
   letter-spacing: 0;
 }
-.jtree-screen .jt-draft {
-  margin: 0;
-  padding: 7px 11px;
-  border: 1px solid var(--shinobi-line);
-  background: var(--shinobi-ground);
-}
-.jt-draft .jt-card-opt {
-  min-height: 56px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 3px 6px;
-  padding: 5px;
-}
-.jt-draft .jt-card-opt .jt-seal {
-  grid-row: span 2;
-  width: 23px;
-  height: 23px;
-}
-.jt-draft .jt-card-opt .jt-seal .ico {
-  width: 15px;
-  height: 15px;
-}
-.jt-draft .jt-card-opt b,
-.jt-draft .jt-card-opt small {
-  text-align: left;
-}
 @media (min-width: 900px) and (min-height: 560px) {
   .jtree-screen:has(.jt-branches) .jt-body {
     display: grid;
@@ -577,12 +554,8 @@
     gap: 9px;
     padding: 10px;
   }
-  .jtree-screen .jt-body:has(.jt-draft) {
-    grid-template-rows: auto auto auto minmax(0, 1fr);
-  }
   .jtree-screen .jt-head,
-  .jtree-screen .jt-tabs,
-  .jtree-screen .jt-draft {
+  .jtree-screen .jt-tabs {
     grid-column: 1/-1;
   }
   .jtree-screen .jt-detail {
@@ -643,12 +616,440 @@
   .jtree-screen .jt-detail .jt-card > b {
     font-size: 23px;
   }
-  .jtree-screen .jt-draft-row {
-    overflow: auto;
-    grid-auto-columns: minmax(111px, 1fr);
-    padding-block: 3px;
-  }
   .jtree-screen .jt-title h2 {
     font-size: 23px;
   }
+}
+
+/* Árvore em raízes do Comum. As medidas dos anéis acompanham o palco de 1160px de rootTree.ts. */
+.jtree-screen:has(.jt-root) {
+  background: var(--chumbo-fundo);
+}
+.jtree-screen:has(.jt-root)::before,
+.jtree-screen:has(.jt-root) .jt-crest {
+  display: none;
+}
+.jtree-screen:has(.jt-root) .jt-body {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  height: 100%;
+  min-height: 360px;
+  max-width: var(--shell-max);
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom));
+}
+.jtree-screen:has(.jt-root) .jt-head {
+  background: var(--chumbo-painel);
+  border-color: var(--filete);
+  padding: var(--sp-2) var(--sp-3);
+}
+.jtree-screen:has(.jt-root) .jt-head .portrait {
+  border-color: var(--filete);
+}
+.jtree-screen:has(.jt-root) .jt-title h2 {
+  color: var(--text);
+  font: 700 var(--fs-3xl)/1 var(--font-hud);
+  letter-spacing: 0;
+}
+.jtree-screen:has(.jt-root) .jt-points {
+  color: var(--text);
+  background: var(--chumbo-placa);
+  border: 1px solid var(--filete);
+  box-shadow: none;
+}
+.jtree-screen:has(.jt-root) .jt-points small {
+  color: var(--text);
+}
+.jtree-screen:has(.jt-root) .jt-points b {
+  font-variant-numeric: tabular-nums;
+}
+.jtree-screen:has(.jt-root) .jt-points.has b {
+  color: var(--gold-2);
+}
+.jtree-screen:has(.jt-root) .jt-points.spent b {
+  --tree: var(--gold-2);
+}
+.jtree-screen:has(.jt-root) .jt-head .close {
+  min-width: var(--tap);
+  background: var(--chumbo-placa);
+  border-color: var(--filete);
+}
+
+.jt-root {
+  --jt-etch: color-mix(in srgb, var(--filete) 35%, transparent);
+  --jt-route-ink: var(--accent-text);
+  --jt-name-size: var(--fs-4xl);
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+  touch-action: none;
+  cursor: grab;
+  background: var(--chumbo-painel);
+  box-shadow: inset 0 0 0 1px var(--filete);
+}
+.jt-root.dragging {
+  cursor: grabbing;
+}
+.jt-stage {
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: 0 0;
+  background: radial-gradient(circle,
+    transparent 114px, var(--jt-etch) 114px 116px,
+    transparent 116px 184px, var(--jt-etch) 184px 186px,
+    transparent 186px 254px, var(--jt-etch) 254px 256px,
+    transparent 256px 324px, var(--jt-etch) 324px 326px,
+    transparent 326px 394px, var(--jt-etch) 394px 396px,
+    transparent 396px 468px, var(--filete) 468px 470px,
+    transparent 470px 478px, var(--jt-etch) 478px 480px, transparent 480px
+  );
+}
+.jt-stage::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 190px;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  mask: var(--tree-motif) center / contain no-repeat;
+  background: var(--tree);
+  opacity: .16;
+  pointer-events: none;
+}
+.jt-stage.glide {
+  transition: transform var(--dur-3) var(--ease);
+}
+.jt-rlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.jt-rlines path {
+  fill: none;
+  stroke: var(--filete);
+  stroke-width: 3;
+}
+.jt-rlines path.fog { opacity: .25; }
+.jt-rlines path.off { opacity: .45; }
+.jt-rlines path.open { stroke: color-mix(in srgb, var(--tree) 45%, var(--gold)); }
+.jt-rlines path.on { stroke: var(--gold); stroke-width: 5; }
+/* O SVG normaliza cada segmento com pathLength="1". */
+.jt-rlines path.combo:not(.on) { stroke-dasharray: .07 .06; }
+.jt-rlines path.is-route { stroke: var(--jt-route-ink); stroke-width: 5; stroke-dasharray: .10 .07; opacity: 1; }
+.jt-rlines path.ink { stroke-dasharray: 1; animation: jtInk var(--dur-3) var(--ease) both; }
+.jt-rlabel {
+  position: absolute;
+  translate: -50% -50%;
+  font: 700 var(--jt-name-size)/1 var(--font-hud);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.jtree-screen .jt-root .jt-node {
+  --jt-node-size: 54px;
+  --jt-seal-size: 48px;
+  --jt-seal-face: var(--chumbo-painel);
+  --jt-seal-line: var(--steel);
+  --jt-seal-ink: var(--text);
+  display: grid;
+  place-items: center;
+  width: var(--jt-node-size);
+  height: var(--jt-node-size);
+  margin: calc(var(--jt-node-size) / -2) 0 0 calc(var(--jt-node-size) / -2);
+}
+.jtree-screen .jt-root .jt-node.ring-adv { --jt-seal-size: 54px; }
+.jtree-screen .jt-root .jt-node.ring-meet { --jt-seal-size: 58px; }
+.jtree-screen .jt-root .jt-node.ring-conf { --jt-seal-size: 64px; }
+.jtree-screen .jt-root .jt-node.ring-center { --jt-seal-size: 76px; }
+.jtree-screen .jt-root .jt-node:is(.ring-meet, .ring-conf, .ring-center) {
+  --jt-node-size: var(--jt-seal-size);
+}
+.jtree-screen .jt-root .jt-node .jt-seal {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  width: var(--jt-seal-size);
+  height: var(--jt-seal-size);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  color: var(--jt-seal-ink);
+  animation: none;
+}
+.jt-root .jt-seal::before,
+.jt-root .jt-seal::after {
+  content: '';
+  position: absolute;
+  inset: 15%;
+  z-index: -1;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.jt-root .jt-seal::before {
+  background: var(--jt-seal-face);
+  border: 2px solid var(--jt-seal-line);
+}
+.jt-root .ring-adv .jt-seal::before {
+  border: 5px double var(--jt-seal-line);
+}
+.jtree-screen .jt-root .jt-seal .ico {
+  width: calc(var(--jt-seal-size) * .5);
+  height: auto;
+}
+.jtree-screen .jt-root .st-owned {
+  --jt-seal-face: var(--gold);
+  --jt-seal-line: var(--gold-2);
+  --jt-seal-ink: var(--chumbo-fundo);
+}
+.jtree-screen .jt-root .st-available:not(.no-points) {
+  --jt-seal-face: var(--primary);
+  --jt-seal-line: var(--jt-route-ink);
+  --jt-seal-ink: var(--primary-ink);
+}
+.jtree-screen .jt-root .can-up {
+  --jt-seal-line: var(--jt-route-ink);
+}
+.jtree-screen .jt-root .st-next {
+  --jt-seal-ink: var(--steel);
+}
+.jtree-screen .jt-root .no-points {
+  --jt-seal-line: var(--filete);
+  --jt-seal-ink: var(--muted);
+}
+.jtree-screen .jt-root .st-fog {
+  --jt-seal-line: var(--filete);
+  opacity: .35;
+  pointer-events: none;
+}
+.jtree-screen .jt-root .st-excluded {
+  --jt-seal-ink: var(--steel);
+}
+.jt-root .st-excluded .jt-seal::before {
+  border-style: dashed;
+  background: linear-gradient(45deg, transparent 46%, var(--jt-seal-line) 47% 52%, transparent 53%), var(--jt-seal-face);
+}
+.jt-root .st-excluded .jt-seal .ico {
+  opacity: .45;
+}
+.jt-root .jt-node.is-route .jt-seal::after {
+  inset: 8%;
+  border: 2px dashed var(--jt-route-ink);
+}
+.jt-root .jt-node:is(:hover, .sel, :focus-visible) {
+  z-index: 2;
+}
+.jt-root .jt-node:is(:hover, .sel, :focus-visible) .jt-seal::after {
+  inset: 7%;
+  border: 2px solid var(--gold-2);
+}
+.jt-root .jt-node:focus-visible .jt-seal::after {
+  border: 4px solid var(--text);
+}
+.jtree-screen .jt-root .jt-node.just .jt-seal {
+  animation: jtRootStamp var(--dur-3) var(--ease-out);
+}
+@keyframes jtRootStamp {
+  from { scale: 1.4; opacity: .4; }
+}
+.jtree-screen .jt-root .jt-node .jt-name {
+  position: absolute;
+  z-index: auto;
+  top: calc((var(--jt-node-size) + var(--jt-seal-size)) / 2 + var(--sp-1));
+  width: max-content;
+  max-width: 120px;
+  padding: 2px var(--sp-1);
+  font: 700 var(--jt-name-size)/1 var(--font-hud);
+  color: var(--text);
+  background: var(--chumbo-fundo);
+  border-radius: var(--radius);
+  pointer-events: none;
+}
+.jtree-screen .jt-root .st-excluded .jt-name {
+  color: var(--muted);
+  background: var(--chumbo-fundo);
+  text-decoration: line-through;
+  animation: none;
+}
+.jt-root .jt-pips {
+  position: absolute;
+  top: calc((var(--jt-node-size) - var(--jt-seal-size)) / 2);
+  margin: 0;
+  translate: 0 -100%;
+  pointer-events: none;
+}
+.jt-root .jt-pips i { border-color: var(--filete); }
+.jt-root .jt-pips i.on { background: var(--gold-2); border-color: var(--gold-2); }
+.jt-root.far :is(.jt-name, .jt-rlabel, .jt-pips) { visibility: hidden; }
+
+.jt-tools {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--chumbo-painel);
+  border: 1px solid var(--filete);
+}
+.jt-tools .btn {
+  min-width: max(44px, var(--tap));
+  min-height: max(44px, var(--tap));
+  padding: 0 var(--sp-2);
+  background: var(--chumbo-placa);
+  border-color: var(--filete);
+}
+.jt-tools .btn:hover { border-color: var(--gold-2); }
+.jt-tools .btn.on { color: var(--jt-route-ink); border-color: var(--accent); }
+.jt-tools [data-zoom] { font-size: var(--fs-2xl); }
+.jt-route {
+  grid-column: 1 / -1;
+  max-width: 230px;
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--text);
+  font: 700 var(--fs-sm)/1.2 var(--font-hud);
+}
+.jt-mini {
+  position: absolute;
+  left: var(--sp-2);
+  bottom: var(--sp-2);
+  width: clamp(64px, 9vw, 112px);
+  aspect-ratio: 1;
+  background: var(--chumbo-fundo);
+  border: 1px solid var(--filete);
+  pointer-events: none;
+}
+.jt-mini .rim { fill: none; stroke: var(--filete); stroke-width: 10; }
+.jt-mini circle.owned { fill: var(--gold-2); }
+.jt-mini circle.available { fill: var(--jt-route-ink); }
+.jt-mini circle.next, .jt-mini circle.excluded { fill: var(--steel); }
+.jt-mini-view { fill: none; stroke: var(--text); stroke-width: 12; }
+
+.jtree-screen:has(.jt-root) .jt-detail {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--sp-2);
+  min-height: 0;
+  max-height: min(46dvh, 360px);
+  padding: var(--sp-3) var(--sp-4);
+  overflow: visible;
+  background: none;
+  border: 0;
+  color: var(--text);
+}
+.jtree-screen:has(.jt-root) .jt-detail::before,
+.jtree-screen:has(.jt-root) .jt-detail::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--recorte-placa);
+  background: var(--filete);
+  pointer-events: none;
+}
+.jtree-screen:has(.jt-root) .jt-detail::after {
+  inset: 1px;
+  background: var(--chumbo-painel);
+}
+.jtree-screen:has(.jt-root) .jt-detail > p {
+  margin: 0;
+  font: 600 var(--fs-md)/1.2 var(--font-hud);
+}
+.jtree-screen:has(.jt-root) .jt-detail .jt-card {
+  gap: var(--sp-1);
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--filete) transparent;
+}
+.jtree-screen:has(.jt-root) .jt-detail .jt-card > b {
+  color: var(--text);
+  font: 700 var(--fs-3xl)/1.08 var(--font-hud);
+}
+.jtree-screen:has(.jt-root) .jt-detail .jt-card small {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.jtree-screen:has(.jt-root) .jt-detail .jt-card :is(.jt-combo, .jt-rank, .jt-final, .jt-choice) {
+  color: var(--gold-2);
+}
+.jtree-screen:has(.jt-root) .jt-detail .jt-card .jt-onroute {
+  color: var(--accent-text);
+  font: 700 var(--fs-xs)/1.2 var(--font-hud);
+  text-transform: uppercase;
+}
+.jtree-screen:has(.jt-root) .jt-card :is(.jt-asks, .jt-opens) {
+  margin-top: var(--sp-1);
+  padding-top: var(--sp-1);
+  border-top: 1px solid var(--line-strong);
+}
+.jtree-screen:has(.jt-root) .jt-card :is(.jt-asks, .jt-opens) b {
+  margin-right: var(--sp-1);
+  color: var(--gold-2);
+  font: 700 var(--fs-sm)/1 var(--font-hud);
+  text-transform: uppercase;
+}
+.jtree-screen:has(.jt-root) .jt-card .got { color: var(--text); }
+.jtree-screen:has(.jt-root) .jt-card .ico {
+  width: 1em;
+  height: 1em;
+  vertical-align: -.1em;
+}
+.jtree-screen:has(.jt-root) .jt-card .got .ico { color: var(--gold-2); }
+.jtree-screen:has(.jt-root) .jt-detail .btn {
+  font: 700 var(--fs-lg)/1 var(--font-hud);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .jtree-screen:has(.jt-root) .jt-body {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(260px, 28%);
+    min-height: var(--floor-h);
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+  }
+  .jtree-screen:has(.jt-root) .jt-headbox {
+    grid-column: 1 / -1;
+  }
+  .jt-root {
+    --jt-name-size: var(--fs-xl);
+  }
+  .jt-tools {
+    top: var(--sp-3);
+    right: var(--sp-3);
+  }
+  .jtree-screen:has(.jt-root) .jt-detail {
+    max-height: none;
+    padding: var(--sp-4);
+    gap: var(--sp-3);
+  }
+  .jtree-screen:has(.jt-root) .jt-detail > p {
+    align-self: center;
+  }
+  .jtree-screen:has(.jt-root) .jt-detail .jt-card {
+    gap: var(--sp-2);
+  }
+  .jtree-screen:has(.jt-root) .jt-detail .jt-card > b {
+    font-size: var(--fs-4xl);
+  }
+  .jtree-screen:has(.jt-root) .jt-detail .jt-card small {
+    font-size: var(--fs-md);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jt-stage.glide { transition: none; }
+  .jt-rlines path.ink,
+  .jtree-screen .jt-root .jt-node.just .jt-seal { animation: none; }
 }
