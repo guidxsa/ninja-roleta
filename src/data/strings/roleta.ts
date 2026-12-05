@@ -139,6 +139,8 @@ export const roletaPtBR = {
     play: 'Jogar',
     /** Nome do atalho do desempenho no card: abre o Histórico do Arcade naquele caminho. */
     pathHistory: (path: string) => `Ver o histórico do ${path}`,
+    /** Palavra no chip do desempenho, para ele se ler como atalho e não só como número (tarefa menus-retomada). */
+    historyTag: 'Histórico',
     statsTitle: 'Desempenho',
     runsLabel: 'Runs',
     winsLabel: 'Vitórias',

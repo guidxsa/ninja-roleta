@@ -73,9 +73,9 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
 }
 
 /** Atalho do desempenho do card: o caminho do card (dos dados) e o nome para o leitor de tela. */
-function pathHistory(card: 'spin' | 'cycle'): { id: Difficulty; label: string } {
+function pathHistory(card: 'spin' | 'cycle'): { id: Difficulty; label: string; tag: string } {
   const path = data.balance.difficulty.cards.arcade[card];
-  return { id: path, label: S.roleta.lobby.pathHistory(S.difficulty[path].name) };
+  return { id: path, label: S.roleta.lobby.pathHistory(S.difficulty[path].name), tag: S.roleta.lobby.historyTag };
 }
 
 /** O desempenho no caminho, no texto do card (vazio antes da primeira run nele). */

@@ -63,7 +63,7 @@ As quatro artes da opção B do estudo usam WebP de 1600 × 900 px, até 400 KB 
 
 ### Carrossel
 
-Os cards com mais de uma face (o card do Portão no celular, o Naruto na História, os cards com partida salva na Campanha) usam o mesmo carrossel (`prototype/carousel.cjs`, `styles/carousel.css`):
+Os cards com mais de uma face (o card do Portão no celular, o Naruto na História, os cards com partida salva na Campanha, que abrem na partida salva) usam o mesmo carrossel (`prototype/carousel.cjs`, `styles/carousel.css`):
 - troca pelo arraste, pelos indicadores (alvo de pelo menos 44px, no pé esquerdo) e pelas setas do teclado. A troca é sempre manual;
 - os slides têm a mesma altura;
 - com menos movimento, a troca é imediata;
@@ -99,7 +99,7 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
 - **Dois cards sólidos**, de mesma altura, com os títulos e as ações alinhados: **Aventureiro** (`data-choice="spin"`) e **Ninja Experiente** (`data-choice="cycle"`). Os cards não têm leque de retratos (tarefa cards-sem-leque): arte, placa, ação e desempenho. A frase de cada caminho vai na dica do card e no leitor de tela.
-- As [artes dos caminhos](#fundos-dos-cards-de-caminho) mostram duas mesas de sorteio. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
+- As [artes dos caminhos](#fundos-dos-cards-de-caminho) mostram duas mesas de sorteio. O desempenho daquele caminho fica no topo, num chip curto com o relógio, a palavra **Histórico** e os números ("Histórico · 8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
 - **Card Bloqueado** (`.mode-card--locked`, também no Ninja Experiente da Campanha): no lugar do card do caminho fechado, uma pintura de portão selado em chumbo, dourado e laca vermelha (`caminho-bloqueado.webp`). O cadeado dourado fica numa placa de laca, sobre o título "Bloqueado" e o nome do caminho em corpo menor. O requisito vai na dica e no leitor de tela. O card preserva o `data-choice` com `aria-disabled`.
@@ -129,9 +129,9 @@ A tela `.jcamp`:
 - **Dois cards sólidos**, com as [artes dos caminhos](#fundos-dos-cards-de-caminho). A frase fica na dica:
   - **Aventureiro**: a ação **Escolher** abre o cardápio de classes.
   - **Ninja Experiente**: sem leque nem selo de relíquia (a recompensa fica na janela); abre a classe aleatória.
-- Cada partida salva aparece no segundo slide do card do seu caminho. A placa em pincel com carimbo em losango fica no pé esquerdo, e **Continuar aventura**, no pé direito. Capítulo, estágio e progresso ficam agrupados numa placa no alto à esquerda, junto dos pontos de navegação à direita. Acima do capítulo, uma etiqueta em chumbo e dourado mostra a classe da run com o detalhe da build (`runClassLabel` em `prototype/jornada/index.ts`): o ícone e o nome do elemento no Comum e no Uchiha (com o segundo elemento, quando já saiu), **Prodígio** no Comum sem elemento e só o nome no Hyuuga. O recorde do infinito fica abaixo dos cards.
+- Com partida salva, o card do caminho vira um carrossel que **abre na partida salva** (`campaignCarouselMarkup` em `prototype/jornada/index.ts`), para a retomada aparecer sem tocar nos pontos; a nova aventura é o segundo slide (tarefa menus-retomada). A placa em pincel com carimbo em losango fica no pé esquerdo, e **Continuar aventura**, no pé direito. Capítulo, estágio e progresso ficam agrupados numa placa no alto à esquerda, junto dos pontos de navegação à direita. Acima do capítulo, uma etiqueta em chumbo e dourado mostra a classe da run com o detalhe da build (`runClassLabel` em `prototype/jornada/index.ts`): o ícone e o nome do elemento no Comum e no Uchiha (com o segundo elemento, quando já saiu), **Prodígio** no Comum sem elemento e só o nome no Hyuuga. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
-- **Classe aleatória** (`.jrandom-class`): no alto, o emblema do sorteio (`.jrandom-emblem`), com as silhuetas em ouro e a interrogação num selo de laca em losango. As classes que podem sair ficam numa fileira de retratos com nome. Uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
+- **Classe aleatória** (`.jrandom-class`): no alto, o emblema do sorteio (`.jrandom-emblem`), com as silhuetas em ouro e a interrogação num selo de laca em losango. As classes que podem sair ficam numa fileira de retratos com nome. Uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**; a recompensa só aparece nessa faixa, não no parágrafo.
 
 ## Perfil
 

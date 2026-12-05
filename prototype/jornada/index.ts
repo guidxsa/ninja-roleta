@@ -532,17 +532,31 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
 function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: JRun): void {
   const cover = root.querySelector<HTMLButtonElement>(`.mode-card[data-choice="${choice}"]`)!;
   const face = cover.querySelector('.mode-cover-face')!;
+  const card = h(campaignCarouselMarkup(run));
+  cover.before(card);
+  cover.className = 'campaign-cover-button';
+  cover.replaceChildren(face);
+  const carousel = card.querySelector<HTMLElement>('.game-carousel')!;
+  carousel.querySelector('[data-slide="new"]')!.append(cover);
+  mountCarousel(carousel);
+}
+
+/**
+ * O card com carrossel de um caminho com partida salva. A partida salva é o primeiro slide, para a retomada aparecer
+ * sem tocar nos pontos; a nova aventura (o card do caminho, posto depois em `data-slide="new"`) é o segundo
+ * (tarefa menus-retomada).
+ */
+export function campaignCarouselMarkup(run: JRun): string {
   const difficulty = S.difficulty[run.difficulty].name;
   const chapter = stageName(run);
   const stage = J.start.stageOf(run.stageIndex + 1, stageCount(run, data));
   const pct = Math.round(journeyProgress(run, data) * 100);
   const cls = runClassLabel(run);
-  const card = h(`<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
+  return `<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
     <div class="mode-body">
       <section class="game-carousel campaign-carousel" aria-label="Opções de ${esc(difficulty)}" aria-roledescription="carrossel" tabindex="0">
         <div class="game-carousel__viewport">
-          <div class="game-carousel__slide" role="group" aria-label="Nova aventura" aria-roledescription="slide"></div>
-          <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" aria-hidden="true">
+          <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" data-slide="saved">
             <div class="mode-cover-face campaign-continue">
               <span class="mode-cover-art art-frame" aria-hidden="true">${modeCoverBackground('campaign', run.difficulty === 'expert')}</span>
               <span class="mode-cover-note">${esc(difficulty)}</span>
@@ -556,21 +570,16 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
               <button type="button" class="btn primary campaign-continue-action" data-choice="continue-${run.difficulty}">${icon('scroll')} ${J.start.continueAdventure}</button>
             </div>
           </div>
+          <div class="game-carousel__slide" role="group" aria-label="Nova aventura" aria-roledescription="slide" data-slide="new" aria-hidden="true"></div>
         </div>
         <div class="game-carousel__indicators" role="group" aria-label="Escolher slide">
-          <button type="button" aria-label="Nova aventura"></button><button type="button" aria-label="Partida salva"></button>
+          <button type="button" aria-label="Partida salva"></button><button type="button" aria-label="Nova aventura"></button>
         </div>
         <span class="game-carousel__status" aria-live="polite" aria-atomic="true"></span>
       </section>
     </div>
     <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
-  </article>`);
-  cover.before(card);
-  cover.className = 'campaign-cover-button';
-  cover.replaceChildren(face);
-  const carousel = card.querySelector<HTMLElement>('.game-carousel')!;
-  carousel.querySelector('.game-carousel__slide')!.append(cover);
-  mountCarousel(carousel);
+  </article>`;
 }
 
 const classFace = (id: string, size: 'sm' | 'md' | 'lg' = 'lg') => fighterPortrait(id, portraitSpec(id), size);
