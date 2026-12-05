@@ -10,8 +10,7 @@ import type { JornadaData, StoryGrant } from './data';
 import { eventOptions, SHOP_CURSE, type EventDef, type EventEffect } from './events';
 import { generateMap, mapNode, nextNodes, type StageMap } from './map';
 import { bossChoices, dropRelic, relicFits, rollRelic, rollRelics, type RelicDef, type RelicNeed } from './relics';
-import { canBuyTalent, talentRankCost, treeComplete, type TalentContext, type TalentNode } from './talents';
-import { coreOffer, draftOffer, rerollKey, rerollsLeft, type DraftInput, type DraftState } from './draft';
+import { canBuyTalent, talentRankCost, treeComplete, type TalentContext } from './talents';
 import { isFight, teamFor, type FightKind, type StopDef } from './trail';
 import type { ConsumableId, FighterMods, JBattle } from './types';
 
@@ -74,6 +73,8 @@ export interface JRun {
   xp: number;
   level: number;
   talentPoints: number;
+  /** Pontos de talento que a run ainda não ganha (o corte do Ninja Experiente, `expertTalentCut`). */
+  talentCut?: number;
   talents: string[];
   /** Nível dos talentos que sobem (sem entrada: nível 1). */
   talentRanks: Record<string, number>;
@@ -120,11 +121,6 @@ export interface JRun {
   merged?: 1;
   /** Árvore do Naruto refeita na v0.71.0 já aplicada (sem o campo: os pontos gastos voltam ao carregar). */
   tree071?: 1;
-  /**
-   * Rascunho de talentos (docs/jornada/talentos.md#rascunho): núcleo escolhido no começo e talentos oferecidos 3 a 3.
-   * Sem o campo, a árvore clássica (em ordem pelo ramo).
-   */
-  draft?: DraftState;
   /** Etapa do evento em andamento na parada atual (paradas com mais de um evento, v0.70.0); sem o campo, a primeira. */
   beat?: number;
 }
@@ -258,7 +254,8 @@ export function newGenericRun(
   run.skin = skin;
   run.unlocks = talentUnlocks(unlocked, data);
   run.elements = { [hero]: element };
-  if (data.j.talentDraft.owners.includes(hero)) run.draft = { core: null, nonce: 0, rerollKey: '', rerollsUsed: 0, capstoneNeeds: data.j.talentDraft.capstoneNeeds };
+  const cut = difficulty === 'expert' ? (data.j.expertTalentCut[hero] ?? 0) : 0;
+  if (cut) run.talentCut = cut;
   drawSupports(run, rng, data, unlocked, natureRng);
   run.bossPlan = data.generic.stages.map((s) => Math.floor(rng() * s.bosses.length));
   run.map = generateMap(rng, data);
@@ -744,6 +741,13 @@ export function talentTreeComplete(run: JRun, data: JornadaData, unlocked: Reado
 
 /** Ganha pontos de talento; com a árvore completa, viram ryō na hora (sem o multiplicador). Devolve o ryō convertido. */
 function addTalentPoints(run: JRun, n: number, data: JornadaData): number {
+  // Corte do Ninja Experiente: os primeiros pontos da run não chegam.
+  if (run.talentCut && n > 0) {
+    const cut = Math.min(run.talentCut, n);
+    n -= cut;
+    run.talentCut -= cut;
+    if (!run.talentCut) delete run.talentCut;
+  }
   if (n <= 0) return 0;
   if (!talentTreeComplete(run, data)) {
     run.talentPoints += n;
@@ -1307,67 +1311,7 @@ export function talentContext(run: JRun, unlocked: ReadonlySet<string>): TalentC
     stageIndex: run.stageIndex,
     unlocked,
     elements: [run.elements[run.hero] ?? null, run.secondElement],
-    draft: run.draft ? { capstoneNeeds: run.draft.capstoneNeeds } : undefined,
   };
-}
-
-// Rascunho de talentos (docs/jornada/talentos.md#rascunho)
-
-/** A run ainda precisa escolher o núcleo (começo do Caminho Ninja de uma classe com rascunho). */
-export const needsCore = (run: JRun) => Boolean(run.draft && !run.draft.core);
-
-/** Núcleos oferecidos no começo da run (ramos). */
-export const runCoreOffer = (run: JRun, data: JornadaData) => coreOffer(run.hero, run.seed, data);
-
-function draftInput(run: JRun, unlocked: ReadonlySet<string>, data: JornadaData): DraftInput {
-  const bought = run.talents.length + Object.values(run.talentRanks ?? {}).reduce((a, r) => a + r - 1, 0);
-  return { hero: run.hero, seed: run.seed, draft: run.draft!, owned: run.talents, bought, points: run.talentPoints, relics: relicDefs(run, data), ctx: talentContext(run, unlocked) };
-}
-
-/** Talentos oferecidos agora (vazio sem rascunho, sem núcleo ou com a árvore completa). */
-export function talentOffer(run: JRun, data: JornadaData, unlocked: ReadonlySet<string> = new Set(run.unlocks ?? [])): string[] {
-  if (!run.draft?.core) return [];
-  return draftOffer(draftInput(run, unlocked, data), data);
-}
-
-export const draftRerollsLeft = (run: JRun, data: JornadaData) => (run.draft ? rerollsLeft(run.draft, rerollKey(run.cycle ?? 0, run.stageIndex), data) : 0);
-
-/** Troca a oferta (uma grátis por estágio). */
-export function rerollTalents(prev: JRun, data: JornadaData): JRun {
-  if (!prev.draft?.core || draftRerollsLeft(prev, data) <= 0) throw new Error('sem troca');
-  const run = clone(prev);
-  const key = rerollKey(run.cycle ?? 0, run.stageIndex);
-  const d = run.draft!;
-  d.rerollsUsed = d.rerollKey === key ? d.rerollsUsed + 1 : 1;
-  d.rerollKey = key;
-  d.nonce += 1;
-  return run;
-}
-
-/** Aprende um nó sem custo (núcleo e raiz do ramo escolhido). */
-function grantNode(run: JRun, node: TalentNode, data: JornadaData): void {
-  if (run.talents.includes(node.id)) return;
-  run.talents.push(node.id);
-  const learn = talentLearns(run, node.id, data);
-  if (learn && !run.learned.includes(learn)) {
-    run.learned.push(learn);
-    addToMoveset(run, learn, data);
-  }
-}
-
-/**
- * Escolhe o núcleo: aprende de graça o nó de núcleo e os nós de `coreGrants` (o Elemento ganha o Nível II). `anyCore`: aceita um núcleo fora da oferta (só a
- * simulação, para medir cada núcleo).
- */
-export function chooseCore(prev: JRun, branch: string, data: JornadaData, anyCore = false): JRun {
-  const exists = data.talents.some((n) => n.owner === prev.hero && n.branch === branch && n.core);
-  if (!needsCore(prev) || !exists || (!anyCore && !runCoreOffer(prev, data).includes(branch))) throw new Error('núcleo indisponível');
-  const run = clone(prev);
-  run.draft!.core = branch;
-  const mine = data.talents.filter((n) => n.owner === run.hero && n.branch === branch && !n.requiresAll);
-  const core = mine.find((x) => x.core)!;
-  for (const n of [core, ...(core.coreGrants ?? []).map((id) => data.talents.find((t) => t.id === id)!)]) grantNode(run, n, data);
-  return run;
 }
 
 /** Técnica que o nó ensina nesta run (fixa ou pelo elemento do protagonista). */
@@ -1384,8 +1328,6 @@ export function talentLearns(run: JRun, nodeId: string, data: JornadaData): stri
 export function buyTalent(prev: JRun, nodeId: string, unlocked: ReadonlySet<string>, data: JornadaData): JRun {
   const node = data.talents.find((t) => t.id === nodeId);
   if (!node || node.owner !== prev.hero || !canBuyTalent(node, data.talents, talentContext(prev, unlocked))) throw new Error('talento indisponível');
-  // No rascunho, só o que está na oferta.
-  if (prev.draft && !talentOffer(prev, data, unlocked).includes(node.id)) throw new Error('talento fora da oferta');
   const run = clone(prev);
   run.unlocks = talentUnlocks(unlocked, data);
   // Já aprendido: sobe um nível (a técnica não muda; os bônus vêm de `rankMods`).

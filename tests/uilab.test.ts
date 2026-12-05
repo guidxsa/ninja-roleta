@@ -9,11 +9,12 @@ import { loadProfile, PROFILE_STORAGE_KEY } from '../src/state/profile';
 import { loadRuns } from '../src/state/runHistory';
 import { labContext, memoryStorage } from '../prototype/lab/context';
 import { pathRun, playToEnd, playUntil, saveRun, storyRun } from '../prototype/lab/fixtures/jornada';
-import { canContinueCycle, choosingNode, continueCycle, currentStop } from '../src/core/jornada/run';
+import { canContinueCycle, choosingNode, currentStop } from '../src/core/jornada/run';
 import { jornadaData } from '../src/data/jornada/index';
 import { profiles, seedRunHistory } from '../prototype/lab/fixtures/profiles';
 import { roletaCamp } from '../prototype/lab/fixtures/roleta';
 import { SCENARIOS } from '../prototype/lab/registry';
+import { infiniteFall } from '../prototype/lab/scenarios/jornadaRun';
 import { ses, SETTINGS_KEY } from '../prototype/roleta/session';
 import { bundleJs } from '../scripts/page-build';
 
@@ -89,10 +90,12 @@ describe('fixtures', () => {
     expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
     expect(playToEnd(storyRun(7)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
-    // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue para o ciclo 2, e nele o bot cai.
+    // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue pelos ciclos, e num deles o bot cai.
     const expert = { ...playToEnd(pathRun(7)), difficulty: 'expert' as const };
     expect(canContinueCycle(expert, jornadaData)).toBe(true);
-    expect(playToEnd(continueCycle(expert, jornadaData))).toMatchObject({ status: 'defeat', cycle: 1 });
+    const fall = infiniteFall();
+    expect(fall.status).toBe('defeat');
+    expect(fall.cycle).toBeGreaterThan(0);
   });
 
   it('histórico e saves da Jornada são lidos como os do jogo', () => {

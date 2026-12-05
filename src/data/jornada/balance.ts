@@ -90,6 +90,10 @@ export const jornadaBalance = {
 
   // XP para o próximo nível: base + porNível × (nível − 1). Cada nível dá 1 ponto de talento.
   xp: { base: 100, perLevel: 30, talentPerLevel: 1 },
+  // Árvore em raízes do Comum (docs/jornada/talentos.md#comum-campanha; escolhido pelo usuário, registro): no Ninja
+  // Experiente, o protagonista deixa de ganhar os primeiros pontos de talento da run (um, no Comum), para a vitória do
+  // bot voltar à meta.
+  expertTalentCut: { commonNinja: 1 } as Readonly<Record<string, number>>,
 
   // Relíquias por classificação (docs/jornada/reliquias.md).
   relics: {
@@ -133,23 +137,6 @@ export const jornadaBalance = {
   // Árvore completa (docs/jornada/talentos.md#árvore-completa): com nada mais a aprender ou subir, cada ponto de
   // talento ganho vira ryō na hora (metade do Treino do mercador). O ryō convertido não passa pelo multiplicador.
   talentTree: { completeRyoPerPoint: 30 },
-
-  // Rascunho de talentos (docs/jornada/talentos.md#rascunho, v0.93.0): classes que trocam a árvore em ordem pelo
-  // núcleo escolhido no começo + 3 talentos sorteados por compra. Começa pelo Comum; as outras seguem a árvore clássica.
-  // Pesos do sorteio: 1 + coreWeight (ramo do núcleo) + relicTagWeight por tag em comum com as relíquias + goalWeight
-  // (combinação ou talento final). 4 cartões com `heldPoints` pontos guardados. O final pede `capstoneNeeds` talentos do ramo (v0.93.1: o núcleo deixou de dar a raiz de graça, para o alvo de vitória).
-  talentDraft: {
-    owners: ['commonNinja'] as string[],
-    coreChoices: 3,
-    cards: 3,
-    cardsHeld: 4,
-    heldPoints: 3,
-    rerollsPerStage: 1,
-    capstoneNeeds: 4,
-    coreWeight: 3,
-    relicTagWeight: 1,
-    goalWeight: 2,
-  },
 
   // Modo infinito do Caminho Ninja (docs/jornada/run.md#modo-infinito): os inimigos ficam × caminho × enemyCycleMult ^
   // ciclo, com o ciclo contando do 0. `difficulty`: o caminho que continua depois do chefe final, o Ninja Experiente

@@ -2,6 +2,24 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Árvore em raízes do Comum (PR arvore-raizes, 05/12/2026)
+
+Tarefa [arvore-raizes](tarefas/arvore-raizes.md), aprovada pelo usuário depois de quatro estudos visuais (o último, [por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6)). A árvore do Comum na Campanha virou a árvore em raízes ([talentos.md](jornada/talentos.md#comum-campanha)); o rascunho e os núcleos saíram do código, dos dados, da tela e dos testes.
+- **Dados:** o quarto nó de cada ramo saiu; o final virou o avançado; as combinações viraram encontros (pedem os dois avançados vizinhos), as assinaturas viraram confluências (pedem dois encontros) e entrou o centro, Caminho ninja (pede duas das três confluências; `requiresCount`).
+- **Balanceamento (escolhido pelo usuário):** com os custos do contrato (bifurcação 1, avançado 2), o Comum foi a 89/72. O usuário escolheu a alavanca 1 (os custos de antes: bifurcação 2, avançado 3) e o corte de 1 ponto de talento no Ninja Experiente (`expertTalentCut`).
+- **Decidido sozinho:** o encontro custa 3, a confluência 4 e o centro 5; o efeito do centro (+15% de dano, +10% de HP dos suportes) é provisório. O save antigo perde o rascunho e devolve os pontos do quarto nó (`withRootTree`). No UI Lab, a run de teste da Campanha passou a gastar os pontos pelo plano do bot (sem o núcleo de graça, ela caía no Ninja Experiente), e o cenário da queda no infinito segue os ciclos até o bot cair.
+
+Simulação do Comum na Campanha (`npm run sim:jornada -- 300 2`; meta 75/50):
+
+| | Aventureiro | Ninja Experiente |
+|---|---|---|
+| Antes (núcleo + rascunho) | 68% | 46% |
+| Raízes, custos do contrato | 89% | 72% |
+| Raízes + custos de antes | 75% | 61% |
+| **Raízes + custos de antes + corte de 1 ponto** | **75%** | **55%** |
+
+As outras classes não mudaram (prodígio 74/52, Uchiha 73/46, Hyuuga 81/50). Por ramo (`--ramos --classe=commonNinja`), no Ninja Experiente: de 38% (Clones) a 55% (Estilo da Folha); antes, de 44% a 56%.
+
 ## Peso de carga: música à parte e texturas em WebP (sem versão, 03/12/2026)
 
 Tarefa de processo [harness-peso-carga](tarefas/harness-peso-carga.md), pedida e aprovada pelo usuário. Nenhuma tela nem regra de jogo mudou.
@@ -216,7 +234,7 @@ Pedido do usuário: ajustar o Comum, que tinha ficado acima do alvo de 90/65/40/
 
 ## Rascunho de talentos no Comum e bônus por técnica (v0.93.0, 17/11/2026)
 
-Pedido do usuário: builds mais divertidas e variadas na Jornada (a rejogabilidade da História vem dos talentos). Proposta em [proposta-arvore.md](jornada/proposta-arvore.md); o usuário aprovou a direção e mandou seguir as decisões recomendadas. Fase 1: rascunho com núcleo no Comum ([talentos.md](jornada/talentos.md#rascunho)) e bônus fixo por técnica em toda a Jornada ([combate.md](jornada/combate.md#acerto-e-dano)).
+Pedido do usuário: builds mais divertidas e variadas na Jornada (a rejogabilidade da História vem dos talentos). Proposta em [proposta-arvore.md](jornada/proposta-arvore.md); o usuário aprovou a direção e mandou seguir as decisões recomendadas. Fase 1: rascunho com núcleo no Comum ([talentos.md](jornada/talentos.md#rascunho-saiu)) e bônus fixo por técnica em toda a Jornada ([combate.md](jornada/combate.md#acerto-e-dano)).
 
 Simulação: `npm run sim:jornada -- 300 2`, com `--sem-rascunho --por-golpe` para as regras de antes e `--sem-rascunho` para isolar a regra por técnica. Fácil / Médio / Difícil / Hardcore:
 

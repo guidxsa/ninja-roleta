@@ -217,6 +217,39 @@ export function withNewTree(run: JRun): JRun {
   return next;
 }
 
+/**
+ * Talentos do Comum que saíram com a árvore em raízes (docs/jornada/talentos.md#comum-campanha): o quarto nó de cada
+ * ramo, que custava 2 pontos, e os núcleos do rascunho, que eram de graça.
+ */
+const ROOT_TREE_REMOVED: Readonly<Record<string, number>> = {
+  tCNatureMastery: 2,
+  tCArsenal: 2,
+  tCReflexes: 2,
+  tCCloneBlast: 2,
+  tCFormation: 2,
+  tCResilience: 2,
+  tCoreElement: 0,
+  tCoreTools: 0,
+  tCoreLeaf: 0,
+  tCoreClones: 0,
+  tCoreTeam: 0,
+  tCoreWill: 0,
+};
+
+/**
+ * Save de antes da árvore em raízes: a run perde o rascunho (o campo `draft`) e segue na árvore nova. Os talentos
+ * comprados ficam; os que saíram somem, e os pontos pagos por eles voltam.
+ */
+export function withRootTree(run: JRun): JRun {
+  const old = run as JRun & { draft?: unknown };
+  const gone = run.talents.filter((id) => id in ROOT_TREE_REMOVED);
+  if (old.draft === undefined && !gone.length) return run;
+  const next: JRun & { draft?: unknown } = { ...old, talents: run.talents.filter((id) => !(id in ROOT_TREE_REMOVED)) };
+  delete next.draft;
+  next.talentPoints = run.talentPoints + gone.reduce((a, id) => a + ROOT_TREE_REMOVED[id]!, 0);
+  return next;
+}
+
 /** Troca os ids de relíquia que mudaram (v0.43.0: iniciais novas e o Talismã da Vontade do Fogo). */
 export const renameRelicIds = (ids: readonly string[]) => [...new Set(ids.map((id) => RELIC_RENAMES[id] ?? id))];
 
@@ -261,7 +294,7 @@ export function loadJornada(storage: KeyValueStorage, mode: JRun['mode'], diffic
     const runDifficulty = knownDifficulty(run.difficulty) ?? 'adventurer';
     const loaded: JRun = { ...legacy, ...run, difficulty: runDifficulty, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
     if (loaded.mode !== mode || (mode === 'generic' && loaded.difficulty !== difficulty)) return null;
-    return withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined)))))));
+    return withRootTree(withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined))))))));
   } catch {
     return null;
   }

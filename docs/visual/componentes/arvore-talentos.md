@@ -24,7 +24,7 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 - **Selos e traços**: cada talento é um selo em losango; os traços acendem na cor da classe quando aprendidos. O que dá para aprender pulsa algumas vezes; o caminho fechado fica tracejado e riscado. Talentos com níveis mostram marcas de nível embaixo.
 - **Ramos em abas**, com a marca de quem tem algo para comprar. No desktop largo, a carta do ramo fica à esquerda e o detalhe do talento (nome, efeito, nível e custo) à direita. No celular, o detalhe fica no rodapé.
 - **Tocar seleciona**: o detalhe mostra o efeito, o nível e o botão **Aprender** ou **Subir para o nível N**.
-- **Combinações**: aparecem no pé dos dois ramos que ligam, com selo redondo, linha tracejada e o nome do ramo parceiro; o detalhe diz de quais ramos é e o que falta aprender.
+- **Combinações**: aparecem no pé dos dois ramos que ligam, com selo redondo, linha tracejada e o nome do ramo parceiro; o detalhe diz de quais ramos é e o que falta aprender. Na árvore em raízes (Comum) viram **encontro** (dois ramos), **confluência** (três ramos, o selo cita os outros dois) e **centro** (aparece em todos os ramos com "+ centro"; o detalhe diz "Centro da árvore" e quantas confluências faltam). A tela em círculo do estudo é a próxima tarefa.
 
 ## Movimento próprio
 
