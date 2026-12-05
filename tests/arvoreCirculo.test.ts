@@ -77,3 +77,18 @@ describe('ícone e estado', () => {
     expect(rootLook(byId.get('tElement2')!, 'maxed', data.talents, stateOf)).toBe('owned');
   });
 });
+
+describe('padrão de fundo da árvore', () => {
+  it('usa o símbolo da roleta do Arcade de cada classe, em branco', async () => {
+    const { themeMotif, THEMES } = await import('../prototype/jornada/theme');
+    const { crest } = await import('../prototype/lineageEmblems');
+    for (const { crest: id } of Object.values(THEMES)) {
+      const url = themeMotif(id);
+      expect(url.startsWith("url('data:image/svg+xml,")).toBe(true);
+      const svg = decodeURIComponent(url.slice(24, -2));
+      const path = /d="([^"]+)"/.exec(crest(id))![1]!;
+      expect(svg).toContain(path);
+      expect(svg).not.toContain('currentColor');
+    }
+  });
+});
