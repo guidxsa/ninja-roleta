@@ -8,29 +8,24 @@
   background: radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--tree) 30%, var(--bg)), var(--bg) 72%);
 }
 .jtree-screen::before {
-  content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .09; background: var(--tree-motif); background-size: 92px 92px;
+  content: ''; position: fixed; inset: 0; pointer-events: none; opacity: .09; background-image: var(--tree-motif); background-size: 92px 92px;
 }
 .jt-naruto {
   --tree: #f07a1a; --tree-2: #ffd27a;
-  --tree-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cpath d='M46 46c3-5 11-2 10 5-1 8-14 10-20 2-7-10 1-24 14-23 16 1 24 18 16 32' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .jt-common {
   --tree: #5f9a74; --tree-2: #cfe3a8;
-  --tree-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cpath d='M20 70c0-30 18-48 52-50-2 34-20 52-52 50zM20 70 50 40' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 .jt-prodigy {
   --tree: #3f9a3c; --tree-2: #f0603f;
-  --tree-motif: repeating-linear-gradient(135deg, #fff 0 10px, transparent 10px 34px);
 }
 .jt-uchiha {
   --tree: #d1232a; --tree-2: #f5f1e6;
-  --tree-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='46' cy='28' r='9'/%3E%3Ccircle cx='30' cy='56' r='9'/%3E%3Ccircle cx='62' cy='56' r='9'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M55 28c6 4 8 10 6 16M26 47c-5 3-8 3-14 1M58 65c1 6 0 10-4 15'/%3E%3C/g%3E%3C/svg%3E");
 }
 .jt-hyuuga {
   --tree: #a99bd8; --tree-2: #ece8f6;
   /* Oito Trigramas (Hakke): o círculo do Juuken com oito traços em volta. Antes eram dois triângulos sobrepostos, que em
      grade liam como uma estrela de seis pontas, símbolo religioso que nada tem a ver com o clã. */
-  --tree-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 92'%3E%3Cg fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='46' cy='46' r='12'/%3E%3Cpath d='M39 18h14M39 74h14M18 39v14M74 39v14M60.9 21.3l9.8 9.8M21.3 31.1l9.8-9.8M60.9 70.7l9.8-9.8M21.3 60.9l9.8 9.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .jt-body { position: relative; max-width: 1280px; margin: 0 auto; padding: 12px 16px 0; min-height: 100%; display: flex; flex-direction: column; gap: 10px; }
@@ -198,11 +193,13 @@
   --jt-fog: color-mix(in srgb, var(--steel) 36%, var(--chumbo-painel));
   background: var(--chumbo-fundo);
 }
-.jt-rooted::before { display: none; }
+.jt-rooted::before { opacity: .045; }
 .jt-rooted .jt-body {
   max-width: var(--col-max);
   padding: var(--sp-2) var(--sp-2) max(var(--sp-3), env(safe-area-inset-bottom));
   gap: var(--sp-2);
+  /* Evita as franjas RGB do texto com escala fracionária no Chromium para Windows. */
+  filter: opacity(1);
 }
 .jt-rlayout { display: flex; flex-direction: column; gap: var(--sp-2); }
 .jt-rooted :is(.jt-head, .jt-rmap, .jt-rbox, .jt-rdetail) {
@@ -231,14 +228,37 @@
   border: 0;
   background: none;
 }
-.jt-rooted .jt-head .portrait { width: 36px; height: 36px; border-color: var(--filete); box-shadow: none; }
+.jt-head-emblem {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--jt-touch);
+  aspect-ratio: 1;
+}
+.jt-head-emblem::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--forma-campanha);
+  background: var(--gold);
+}
+.jt-rooted .jt-head .portrait {
+  width: calc(100% - var(--sp-1));
+  height: auto;
+  aspect-ratio: 1;
+  border: 0;
+  box-shadow: none;
+  clip-path: var(--forma-campanha);
+}
 .jtree-screen.jt-rooted .jt-title { display: block; }
 .jtree-screen.jt-rooted .jt-title h2 {
-  font: 700 var(--fs-3xl)/1 var(--font-hud);
+  font: 700 var(--fs-3xl)/1.15 var(--font-hud);
   letter-spacing: normal;
   overflow-wrap: anywhere;
 }
-.jt-rooted .jt-title small { margin-top: var(--sp-1); font-size: var(--fs-xs); }
 .jt-rooted .jt-points {
   gap: 2px;
   justify-content: center;
@@ -271,7 +291,7 @@
   text-transform: none;
   letter-spacing: normal;
 }
-.jt-rmap-head h3 { font: 700 var(--fs-2xl)/1 var(--font-hud); }
+.jt-rmap-head h3 { font: 700 var(--fs-2xl)/1.15 var(--font-hud); }
 .jt-rmap-head small {
   display: block;
   margin-top: var(--sp-1);
@@ -591,22 +611,21 @@
 }
 
 @media (min-width: 900px) {
+  .jt-rooted { scrollbar-gutter: stable both-edges; }
   .jt-rooted .jt-body { max-width: 1440px; padding: var(--sp-3); gap: var(--sp-3); }
   .jtree-screen.jt-rooted .jt-head { gap: var(--sp-3); }
-  .jt-rooted .jt-head .portrait { width: 42px; height: 42px; }
-  .jtree-screen.jt-rooted .jt-title { display: flex; align-items: baseline; gap: var(--sp-4); }
+  .jtree-screen.jt-rooted .jt-title { display: flex; align-items: center; gap: var(--sp-4); }
   .jtree-screen.jt-rooted .jt-title h2 { font-size: var(--fs-5xl); }
   .jt-rooted .jt-points { flex-direction: row; gap: var(--sp-1); padding-inline: var(--sp-2); }
   .jt-rooted .jt-points b { font-size: var(--fs-4xl); }
 
   .jt-rlayout {
-    flex: 1;
     display: grid;
     grid-template-columns: clamp(216px, 19.25vw, 246px) minmax(0, 1fr);
-    grid-template-rows: minmax(450px, 1fr);
+    /* O quadro acompanha a janela. A segunda linha reserva a faixa da ficha vazia. */
+    grid-template-rows: clamp(472px, calc(100svh - 252px), 720px) minmax(144px, auto);
     gap: var(--sp-3);
   }
-  .jt-rlayout.detail-on { grid-template-rows: minmax(450px, 1fr) auto; }
   .jt-rside { grid-area: 1 / 1 / -1 / 2; display: flex; flex-direction: column; gap: var(--sp-3); }
   .jt-rmap { grid-area: 1 / 2 / 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .jt-rmap-head h3 { font-size: var(--fs-4xl); }
@@ -624,7 +643,7 @@
   .jt-rbranch { border-color: transparent; font-size: var(--fs-lg); gap: var(--sp-2); }
   .jt-rbranch .ico { width: 20px; height: 20px; }
   .jt-rbranch small { display: inline; }
-  .jt-rroute { order: 4; margin-top: auto; }
+  .jt-rroute { order: 4; }
   .jt-rroute-go b { font-size: var(--fs-3xl); }
   .jt-rkey-box { padding: var(--sp-2) var(--sp-3); }
   .jt-rkey-box h4 { min-height: auto; padding: 0; }
@@ -643,8 +662,8 @@
   .jt-rdetail-links { border: 0; padding: 0; }
   .jt-rdetail-action { align-self: end; }
 
-  /* A ficha encurta o mapa no notebook. Os selos internos acompanham o raio sem encolher os botões. */
-  @container (max-height: 455px) {
+  /* No quadro mais baixo, os selos internos acompanham o raio sem encolher os botões. */
+  @container (max-height: 530px) {
     .jt-plot:not(.is-sector) button .jt-rseal.tier-5 { --size: 30px; }
     .jt-plot:not(.is-sector) button .jt-rseal.tier-6 { --size: 26px; }
     .jt-plot:not(.is-sector) .jt-ricons.trio .ico { width: 7px; height: 7px; }

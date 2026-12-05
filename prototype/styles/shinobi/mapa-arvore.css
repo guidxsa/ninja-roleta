@@ -285,7 +285,6 @@
 .jtree-screen:not(.jshop-screen):has(.jt-branches) {
   background: var(--shinobi-ground);
 }
-.jtree-screen:has(.jt-branches)::before,
 .jtree-screen:has(.jt-branches) .jt-crest {
   display: none;
 }

@@ -20,7 +20,7 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 
 ## Regras
 
-- **Tema da classe nas abas**: cor, padrão de fundo e brasão. Naruto: laranja e espiral. Prodígio: verde e vermelho com faixas. Uchiha: vermelho e preto com tomoe. Hyuuga: lavanda com os Oito Trigramas. A paisagem e o símbolo da carta acompanham a classe e o ramo.
+- **Tema da classe**: o fundo de cada árvore repete discretamente o símbolo da classe na roleta do Arcade. As abas mantêm as cores da classe e a paisagem e o símbolo da carta acompanham a classe e o ramo.
 - **Selos e traços**: cada talento é um selo em losango; os traços acendem na cor da classe quando aprendidos. O que dá para aprender pulsa algumas vezes; o caminho fechado fica tracejado e riscado. Talentos com níveis mostram marcas de nível embaixo.
 - **Ramos em abas**, com a marca de quem tem algo para comprar. No desktop largo, a carta do ramo fica à esquerda e o detalhe do talento (nome, efeito, nível e custo) à direita. No celular, o detalhe fica no rodapé.
 - **Tocar seleciona**: o detalhe mostra o efeito, o nível e o botão **Aprender** ou **Subir para o nível N**.
@@ -30,6 +30,7 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 
 Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprovado pelo usuário em 05/12/2026. Sem câmera, zoom, arrasto e mapa pequeno.
 
+- **Cabeçalho**: placa de chumbo com o retrato em losango de carta da Campanha, o título, o contador de pontos e o botão de fechar.
 - **Mapa fixo**: o círculo inteiro cabe no quadro de chumbo, com anéis gravados e placas de filete dourado. As raízes ficam na borda e os ramos sobem para dentro: bifurcação, meio, avançado, encontros entre ramos vizinhos, confluências e o centro no meio. O nome de cada ramo fica junto da raiz: do lado de fora no PC; em cima ou embaixo dela no celular, crescendo para dentro do quadro.
 - **Ícone do ramo**: todo selo leva o ícone do seu ramo; o do Elemento é o do elemento da run. As combinações levam os ícones dos ramos que juntam: dois no encontro, três na confluência. O centro leva o emblema do Comum da roleta do Arcade (`crest('common')`).
 - **Selos**: losango até o avançado; círculo do encontro ao centro, que é o maior. O avançado e a confluência têm aro duplo. No mapa inteiro do celular, as marcas intermediárias ficam compactas e sem ícone. O emblema do Comum orienta a leitura do mapa mesmo com o talento central na névoa.
@@ -43,7 +44,7 @@ Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprova
 - **Recorte do ramo**: a lista dos ramos, com o ícone e o progresso em etapas (raiz, bifurcação, meio e avançado, de 4), abre o recorte. Ele mostra o ramo em fileiras com nome: da raiz ao avançado, depois os dois encontros com os vizinhos e as confluências de que ele faz parte. Os alvos têm 44 px e os nomes ficam sob os selos. **Mapa inteiro** volta.
 - **Legenda de estados**: cada estado é um botão que filtra o mapa e apaga o resto; tocar de novo desfaz.
 - **Rota sugerida** ([regra](../../jornada/talentos.md#rota-sugerida)): traço e aro tracejados no vermelho de destaque. O cartão da rota mostra o alvo e o custo, e tocar nele abre a ficha do alvo. O botão Rota liga e desliga o traçado.
-- **Ficha embaixo**: mostra o selo, o nome, o tipo e os ramos, o efeito, o nível e o dano, e as linhas **Pede**, **Abre** e **Fecha**, com o estado e o **Aprender**. Esc, o X e tocar de novo no selo fecham a ficha. No celular, ela entra no lugar da rota e da legenda. No PC, é uma faixa de três colunas sob o mapa.
+- **Ficha embaixo**: mostra o selo, o nome, o tipo e os ramos, o efeito, o nível e o dano, e as linhas **Pede**, **Abre** e **Fecha**, com o estado e o **Aprender**. Esc, o X e tocar de novo no selo fecham a ficha. No celular, ela entra no lugar da rota e da legenda. No PC, ocupa uma faixa de três colunas sob o mapa. A faixa fica vazia com a ficha fechada e o mapa mantém as dimensões ao abrir ou fechar a ficha.
 - **Celular** (abaixo de 900 px):
   - a ordem é mapa, ramos em grade de 3, ficha ou rota, e legenda;
   - no mapa inteiro, só raízes, encontros e centro aceitam toque (ficam a 44 px uns dos outros); o resto do ramo é marca, escolhida no recorte.

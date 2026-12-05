@@ -1,7 +1,7 @@
 ---
 objetivo: Acabamento da tela única da árvore em raízes do Comum (mapa fixo, recorte do ramo, coluna do PC, legenda, rota e ficha embaixo), portando o CSS do estudo de desenho aprovado, no celular e no PC. Tirar o CSS morto da câmera e do círculo antigo.
 escopo: ["prototype/styles/**", "prototype/jornada/rootTreeScreen.ts", "prototype/lab/**", "docs/visual/componentes/arvore-talentos.md", "docs/tarefas/arvore-celular-acabamento.md", "changelog.d/arvore-celular-acabamento.md"]
-fora: ["src/**", "prototype/jornada/**", "prototype/roleta/**", "tests/**", "public/img/**"]
+fora: ["src/**", "prototype/roleta/**", "tests/**", "public/img/**"]
 pronto: ["npm run check verde", "fotos do UI Lab (jornada.talents:raizes-inicio, :raizes, :raizes-centro, :path e :uchiha) em 360, 390, 768, 1024, 1280 e 1440 px, com e sem movimento, sem rolagem horizontal nem erro no console", "fotos com interação: recorte de um ramo aberto, ficha aberta no celular e no PC, filtro da legenda ligado", "selos, estados, ícones dos ramos e emblema do centro como no estudo; alvos de 44 px no celular", "PC sem espaço morto: coluna da esquerda, mapa e a faixa da ficha sob o mapa", "contraste AA nos textos (nomes dos ramos, fileiras, legenda, ficha, contador de pontos)", "CSS morto da câmera e do círculo antigo removido (.jt-root, .jt-stage, .jt-rlines, .jt-mini, .jt-tools e o que só servia a eles)", "classes, ids e data-* do TS sem mudança", "2ª rodada: no PC, o mapa tem tamanho fixo e não muda ao abrir ou fechar a ficha; sem ficha, fica um espaço vazio embaixo", "2ª rodada: nenhum texto torto (conferir em escala de tela 125% e 150%)", "2ª rodada: sai do CSS o --tree-motif antigo de cada classe (o TS agora põe o símbolo do Arcade)", "2ª rodada: cabeçalho da árvore em raízes recomposto na identidade da Campanha, sem o nome do ninja como subtítulo do título"]
 agente: codex
 superficie: ["componentes/arvore-talentos"]
@@ -48,7 +48,7 @@ O usuário aprovou a direção do estudo do Codex para a árvore do Comum ("Apro
   | `.key` | `.jt-rkey-box` com `.jt-rkey` (`data-filter`, `aria-pressed`) |
   | `.route` | `.jt-rroute` e `.jt-rroute-go` |
   | `.detail` | `.jt-rdetail` (`.jt-rdetail-head`, `-name`, `-copy`, `-links`, `-action`) |
-- **Não mudar**: nenhum TS. As classes acima, `data-node`, `data-goto`, `data-filter`, `data-route`, `data-overview`, `data-dismiss`, `data-buy`, `data-learn`, `data-close`, `aria-pressed`. A quebra celular/PC é em 900 px, e o TS também a usa.
+- **Não mudar**: nenhum TS fora da marcação de `headView` autorizada na 2ª rodada. As classes acima, `data-node`, `data-goto`, `data-filter`, `data-route`, `data-overview`, `data-dismiss`, `data-buy`, `data-learn`, `data-close`, `aria-pressed`. A quebra celular/PC é em 900 px, e o TS também a usa.
 - **Atenção**: as posições dos selos vêm do TS (`left`/`top` em px). O tamanho do `.jt-plot` decide o raio do círculo; mudar a altura dele no CSS é permitido.
 - **Cenários**: `jornada.talents:raizes-inicio`, `:raizes`, `:raizes-centro`, `:path`; e `jornada.talents:uchiha` para conferir que a tela em abas não quebrou.
 
@@ -60,7 +60,7 @@ O usuário aprovou o PC com quatro ajustes. O celular, ele revisa no staging.
 4. **Cabeçalho**: "essa parte não ficou boa. O nome do ninja estar nesse lugar não faz muito sentido pra mim e também é necessário analisar essa tela como uma composição da nova identidade visual do modo campanha". Hoje o cabeçalho (`headView` em `rootTreeScreen.ts`) mostra o retrato, "Árvore de talentos" em `--font-display`, o nome do ninja ao lado em letra pequena, o contador de pontos e o X. Recomponha o cabeçalho e a tela como um todo na identidade da Campanha (`docs/visual/`, telas da run da Campanha). O nome do ninja sai do subtítulo; se ele fizer sentido em outro lugar, você decide. Neste arquivo TS, você pode mexer **só na marcação do `headView`**, mantendo `data-close`, `.jt-points` e o `.has`/`.spent` dele. O resto do TS não muda.
 
 ## Fora do escopo
-- O TS das telas.
+- O TS das telas, exceto a marcação de `headView` em `rootTreeScreen.ts` conforme a 2ª rodada.
 - As regras.
 - As outras classes em raízes.
 
