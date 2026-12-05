@@ -189,3 +189,30 @@
   .jt-node { width: 74px; margin-left: -37px; }
   .jt-name { font-size: var(--fs-xs); overflow-wrap: anywhere; }
 }
+
+/* Árvore em círculo no celular (abaixo de 768px): chips dos ramos, fileira de botões embaixo, mapa pequeno tocável,
+   piso dos nomes pelo zoom da câmera (--jt-zoom) e o detalhe em gaveta. Estrutura mínima; o desenho é do Codex. */
+.jtree-screen .jt-root .jt-mini { pointer-events: auto; cursor: pointer; }
+.jt-rbranches { display: none; }
+.jt-sheet { display: none; }
+@media (max-width: 767px) {
+  .jt-rbranches {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; gap: 4px; padding: 6px 8px;
+    overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x;
+  }
+  .jt-rchip {
+    position: relative; flex: none; min-height: 44px; padding: 0 12px; background: var(--surface); color: var(--text);
+    border: 1px solid var(--line-strong); font: 700 var(--fs-sm)/1 var(--font-hud); letter-spacing: .04em; text-transform: uppercase; cursor: pointer;
+  }
+  .jt-rchip.can::after { content: ''; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; transform: rotate(45deg); background: var(--accent); }
+  .jtree-screen .jt-root .jt-tools { top: auto; bottom: 8px; right: 8px; grid-template-columns: repeat(4, auto); }
+  .jtree-screen .jt-root .jt-tools .jt-route { grid-row: 1; }
+  .jtree-screen .jt-root .jt-stage .jt-node .jt-name { font-size: max(var(--jt-name-size), calc(12px / var(--jt-zoom, 1))); }
+  .jtree-screen:has(.jt-root) .jt-detail:not(.open) { display: none; }
+  .jtree-screen:has(.jt-root) .jt-detail.open { grid-template-rows: auto; max-height: min(60dvh, 460px); overflow: auto; }
+  .jtree-screen:has(.jt-root) .jt-detail.open:not(.full) .jt-card > :not(b, .jt-combo) { display: none; }
+  .jt-sheet {
+    display: block; justify-self: center; width: 100%; height: 22px; margin: -8px 0 -4px; padding: 0; background: none; border: 0; cursor: pointer; touch-action: none;
+  }
+  .jt-sheet::before { content: ''; display: block; width: 44px; height: 4px; margin: 0 auto; background: var(--line-strong); }
+}

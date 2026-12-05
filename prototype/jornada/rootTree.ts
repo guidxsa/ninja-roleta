@@ -80,3 +80,33 @@ export function rootEdges(owner: string, nodes: readonly TalentNode[]): { from: 
 
 /** Posição do rótulo do ramo, fora da raiz. */
 export const branchLabelAt = (deg: number) => at(deg, ROOT_EDGE + 62);
+
+/** Menor distância entre dois selos do desenho: com ela, a câmera acha o zoom em que os vizinhos ficam a 44 px. */
+export function minSpacing(layout: ReadonlyMap<string, RootPos>): number {
+  const list = [...layout.values()];
+  let min = Infinity;
+  for (let i = 0; i < list.length; i++)
+    for (let j = i + 1; j < list.length; j++) min = Math.min(min, Math.hypot(list[i]!.x - list[j]!.x, list[i]!.y - list[j]!.y));
+  return min;
+}
+
+/** O selo (entre os ids dados) mais perto do ponto, até o raio; sem nenhum, null. */
+export function nearestNode(layout: ReadonlyMap<string, RootPos>, ids: readonly string[], x: number, y: number, radius: number): string | null {
+  let best: { id: string; d: number } | null = null;
+  for (const id of ids) {
+    const p = layout.get(id);
+    if (!p) continue;
+    const d = Math.hypot(p.x - x, p.y - y);
+    if (d <= radius && (!best || d < best.d)) best = { id, d };
+  }
+  return best?.id ?? null;
+}
+
+/**
+ * Onde a câmera chega num ramo: o talento à venda mais adiantado ou, sem nenhum, o último aprendido; num ramo
+ * intocado, a raiz.
+ */
+export function branchFrontier(branch: string, owner: string, nodes: readonly TalentNode[], look: (n: TalentNode) => RootLook): string | null {
+  const own = nodes.filter((n) => n.owner === owner && n.branch === branch && !n.requiresAll).sort((a, b) => b.tier - a.tier);
+  return (own.find((n) => look(n) === 'available') ?? own.find((n) => look(n) === 'owned') ?? own[own.length - 1])?.id ?? null;
+}

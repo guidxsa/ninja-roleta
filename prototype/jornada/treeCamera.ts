@@ -1,6 +1,8 @@
 // Câmera da árvore em raízes: arrasto, pinça, roda do mouse e botões de zoom, com limites para o jogador nunca se
 // perder (o zoom mínimo mostra a árvore inteira e o centro da vista não sai da borda). Tocar num talento aproxima
 // nele e soltar volta à vista de antes. Com "menos movimento", tudo muda sem animação.
+// No celular (abaixo de 768 px) há um zoom de escolher: o menor em que os selos vizinhos ficam a 44 px. Longe dele, a
+// tela é um mapa (o toque só aproxima); perto, é para escolher. O zoom vai para o CSS em --jt-zoom.
 import { prefersStill } from '../layout';
 
 export interface TreeView {
@@ -13,6 +15,14 @@ export interface TreeCamera {
   readonly view: TreeView;
   /** Aproxima num ponto do desenho, guardando a vista de antes (se ainda não havia uma guardada). */
   focus(x: number, y: number, glide?: boolean): void;
+  /** Leva a vista a um ponto (e a um zoom), sem mexer na vista guardada. */
+  goTo(x: number, y: number, k?: number, glide?: boolean): void;
+  /** Zoom de escolher, só no celular; no desktop, null. */
+  near(): number | null;
+  /** No celular, longe do zoom de escolher: o toque só aproxima. */
+  isFar(): boolean;
+  /** Ponto do desenho sob a coordenada da tela. */
+  toWorld(cx: number, cy: number): { x: number; y: number };
   /** Volta à vista guardada pelo focus ou, sem ela, à árvore inteira. */
   release(): void;
   /** A árvore inteira, no meio. */
@@ -30,6 +40,8 @@ export interface CameraOptions {
   size: number;
   /** Raio até onde o centro da vista pode ir. */
   edge: number;
+  /** Menor distância entre dois selos no zoom 1 (rootTree.minSpacing): dá o zoom de escolher no celular. */
+  spacing?: number;
   /** Chamado a cada mudança de vista (o mapa pequeno acompanha). */
   onChange?: (v: TreeView, box: { w: number; h: number }) => void;
 }
@@ -37,6 +49,9 @@ export interface CameraOptions {
 const DRAG = 6;
 const FOCUS_ZOOM = 1.9;
 const MAX_ZOOM = 2.6;
+/** Distância mínima entre selos vizinhos na tela, no zoom de escolher do celular (alvo de toque da Base). */
+const TAP = 44;
+const phone = () => typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches;
 
 export function treeCamera(viewport: HTMLElement, stage: HTMLElement, opts: CameraOptions): TreeCamera {
   const half = opts.size / 2;
@@ -55,14 +70,17 @@ export function treeCamera(viewport: HTMLElement, stage: HTMLElement, opts: Came
     stage.classList.toggle('glide', glide && !prefersStill());
     stage.style.transform = `translate(${w / 2 - (v.x + half) * v.k}px, ${h / 2 - (v.y + half) * v.k}px) scale(${v.k})`;
     viewport.classList.toggle('far', v.k < kMin * 1.45);
+    viewport.style.setProperty('--jt-zoom', v.k.toFixed(3));
     opts.onChange?.({ ...v }, { w, h });
   }
   function fit() {
     const { w, h } = box();
     kMin = Math.min(w, h) / (opts.size * 0.98);
-    kMax = Math.max(1, kMin * MAX_ZOOM);
+    kMax = Math.max(1, kMin * MAX_ZOOM, (nearZoom() ?? 0) * 1.6);
     apply(false);
   }
+  /** Zoom de escolher: 44 px entre os selos mais próximos (só no celular). */
+  const nearZoom = () => (phone() && opts.spacing ? Math.max(kMin, TAP / opts.spacing) : null);
   const set = (to: Partial<TreeView>, glide = true) => {
     Object.assign(v, to);
     apply(glide);
@@ -150,9 +168,22 @@ export function treeCamera(viewport: HTMLElement, stage: HTMLElement, opts: Came
     view: v,
     focus(x, y, glide = true) {
       saved ??= { ...v };
-      set({ x, y, k: Math.max(v.k, Math.min(kMax, kMin * FOCUS_ZOOM)) }, glide);
+      set({ x, y, k: Math.max(v.k, nearZoom() ?? Math.min(kMax, kMin * FOCUS_ZOOM)) }, glide);
     },
+    goTo(x, y, k, glide = true) {
+      // Navegar (toque de longe, atalho do ramo) esquece a vista guardada: soltar o talento depois volta para cá.
+      saved = null;
+      set({ x, y, ...(k ? { k } : {}) }, glide);
+    },
+    near: nearZoom,
+    isFar() {
+      const n = nearZoom();
+      return n !== null && v.k < n * 0.97;
+    },
+    toWorld,
     release() {
+      // Sem vista guardada: no celular fica onde está (a árvore inteira é só mapa); no desktop, a árvore inteira.
+      if (!saved && nearZoom()) return;
       const to = saved ?? { x: 0, y: 0, k: kMin };
       saved = null;
       set(to);

@@ -27,7 +27,7 @@ import { tip } from '../tooltip';
 import { techName } from './battle';
 import type { JornadaHost } from './host';
 import { themeOf, themeStyle } from './theme';
-import { branchAngle, branchLabelAt, ROOT_EDGE, ROOT_STAGE, rootEdges, rootLayout, rootLook, type RootLook } from './rootTree';
+import { branchAngle, branchFrontier, branchLabelAt, minSpacing, nearestNode, ROOT_EDGE, ROOT_STAGE, rootEdges, rootLayout, rootLook, type RootLook } from './rootTree';
 import { treeCamera, type TreeCamera } from './treeCamera';
 
 const J = S.jornada;
@@ -36,6 +36,8 @@ const T = J.talents;
 const ROW = 112;
 /** Rota sugerida ligada ou desligada: vale para a sessão inteira, entre aberturas da árvore. */
 let showRoute = true;
+/** Gaveta do detalhe aberta (celular): vale entre talentos e aberturas, como a rota. */
+let sheetFull = false;
 /** Coluna do nó no ramo, em % da largura. */
 const colX = (n: TalentNode) => 50 + (n.col ?? 0) * 28;
 const rowY = (n: TalentNode, tier = n.tier) => (tier - 1) * ROW + 44;
@@ -242,6 +244,8 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
   const look = (n: TalentNode): RootLook => rootLook(n, state(n), data.talents, (id) => (byId.has(id) ? state(byId.get(id)!) : 'hidden'));
   const routeNow = () => suggestedRoute(run.hero, data.talents, ctx());
   let camera: TreeCamera | null = null;
+  /** No celular, a câmera mira entre o talento e o centro: o resto do ramo cabe na tela, sem metade vazia fora da borda. */
+  const inward = (p: { x: number; y: number }) => ({ x: Math.round(p.x * 0.6), y: Math.round(p.y * 0.6) });
   /** Ordem do Tab: ramo por ramo, da raiz para dentro; encontros, confluências e o centro no fim. */
   const order = branchesOf(run.hero, data.talents);
   const rootOrder = () =>
@@ -307,6 +311,16 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
     return `<circle class="rim" cx="0" cy="0" r="${ROOT_EDGE}"/>${dots}<rect class="jt-mini-view" x="${-e}" y="${-e}" width="${2 * e}" height="${2 * e}"/>`;
   }
 
+  /** Atalhos dos ramos (celular): levam a câmera ao ramo, com a marca de quem tem algo para comprar. */
+  function chipsView(): string {
+    return [...branchAngle(run.hero, data.talents).keys()]
+      .map((b) => {
+        const can = visible().some((n) => n.branch === b && !n.requiresAll && buyable(n));
+        return `<button type="button" class="jt-rchip${can ? ' can' : ''}" data-goto="${b}">${branchName(b)}</button>`;
+      })
+      .join('');
+  }
+
   function toolsView(): string {
     const route = showRoute ? routeNow() : null;
     const target = route ? byId.get(route.target) : null;
@@ -334,7 +348,8 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
     if (!view) {
       body.innerHTML = `<span class="jt-crest" aria-hidden="true">${clanSymbol(theme.crest)}</span><div class="jt-headbox"></div>
         <div class="jt-root" data-tree="root"><div class="jt-stage" style="width:${ROOT_STAGE}px;height:${ROOT_STAGE}px"></div>
-          <div class="jt-tools"></div><svg class="jt-mini" viewBox="${-half} ${-half} ${ROOT_STAGE} ${ROOT_STAGE}" aria-hidden="true"></svg></div>
+          <nav class="jt-rbranches" aria-label="${T.branchesNav}"></nav>
+          <div class="jt-tools"></div><svg class="jt-mini" data-center viewBox="${-half} ${-half} ${ROOT_STAGE} ${ROOT_STAGE}" aria-hidden="true"></svg></div>
         <div class="jt-detail" aria-live="polite"></div>`;
       view = body.querySelector<HTMLElement>('.jt-root')!;
     }
@@ -342,13 +357,19 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
     body.querySelector('.jt-stage')!.innerHTML = stageView();
     body.querySelector('.jt-tools')!.innerHTML = toolsView();
     body.querySelector('.jt-mini')!.innerHTML = miniView();
-    body.querySelector('.jt-detail')!.innerHTML = detailView();
-    body.querySelector('.jt-detail')!.classList.toggle('open', Boolean(selected));
+    body.querySelector('.jt-rbranches')!.innerHTML = chipsView();
+    const detail = body.querySelector<HTMLElement>('.jt-detail')!;
+    // Gaveta (celular): fechada, o nome e o Aprender; o puxador abre o resto. No desktop o puxador some pelo CSS.
+    const handle = selected ? `<button type="button" class="jt-sheet" data-sheet aria-expanded="${sheetFull}" aria-label="${sheetFull ? T.sheetLess : T.sheetMore}"></button>` : '';
+    detail.innerHTML = handle + detailView();
+    detail.classList.toggle('open', Boolean(selected));
+    detail.classList.toggle('full', sheetFull);
     if (!camera) {
       const mini = () => body.querySelector<SVGRectElement>('.jt-mini-view');
       camera = treeCamera(view, body.querySelector<HTMLElement>('.jt-stage')!, {
         size: ROOT_STAGE,
         edge: ROOT_EDGE,
+        spacing: minSpacing(layout),
         onChange: (v, box) => {
           const r = mini();
           if (!r) return;
@@ -358,9 +379,14 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
           r.setAttribute('height', String(box.h / v.k));
         },
       });
-      // Abre no último talento aprendido; no começo da run, na árvore inteira.
+      // Abre no último talento aprendido. No começo da run: no desktop, a árvore inteira; no celular, de perto, numa
+      // raiz à venda (a árvore inteira é só mapa).
       const last = [...run.talents].reverse().find((id) => layout.has(id));
-      if (last) camera.focus(layout.get(last)!.x, layout.get(last)!.y, false);
+      const near = camera.near();
+      const start = last ?? (near ? visible().find((n) => look(n) === 'available')?.id : undefined);
+      const p = start ? layout.get(start) : null;
+      if (p && near) camera.goTo(inward(p).x, inward(p).y, near, false);
+      else if (p) camera.focus(p.x, p.y, false);
     } else camera.fit();
     if (hadFocus) body.querySelector<HTMLElement>(`.jt-stage [data-node="${hadFocus}"]`)?.focus({ preventScroll: true });
     just = null;
@@ -420,6 +446,22 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
       e.preventDefault();
       body.querySelector<HTMLElement>(`.jt-stage [data-node="${best.id}"]`)?.focus({ preventScroll: true });
     });
+    // Puxar a gaveta: para cima abre, para baixo fecha (o clique que vem depois do gesto é ignorado).
+    let pull: number | null = null;
+    let swiped = false;
+    root.addEventListener('pointerdown', (e) => {
+      swiped = false;
+      if ((e.target as HTMLElement).closest?.('[data-sheet]')) pull = e.clientY;
+    });
+    root.addEventListener('pointerup', (e) => {
+      if (pull === null) return;
+      const dy = e.clientY - pull;
+      pull = null;
+      if (Math.abs(dy) < 24) return;
+      swiped = true;
+      sheetFull = dy < 0;
+      render();
+    });
     root.addEventListener('focusin', (e) => {
       const b = (e.target as HTMLElement).closest?.<HTMLElement>('.jt-stage [data-node]');
       const p = b && layout.get(b.dataset.node!);
@@ -443,6 +485,30 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
         if (t.closest('[data-route]')) {
           showRoute = !showRoute;
           return render();
+        }
+        if (t.closest('[data-sheet]')) {
+          if (swiped) return void (swiped = false);
+          sheetFull = !sheetFull;
+          return render();
+        }
+        const chip = t.closest<HTMLElement>('[data-goto]');
+        if (chip) {
+          const id = branchFrontier(chip.dataset.goto!, run.hero, data.talents, look);
+          const p = id ? layout.get(id) : null;
+          selected = null;
+          if (p) camera?.goTo(inward(p).x, inward(p).y, Math.max(camera.view.k, camera.near() ?? 0));
+          return render();
+        }
+        // Celular, longe do zoom de escolher: o toque só aproxima, no selo à vista mais perto do dedo (o clique do
+        // teclado, sem coordenada, escolhe como sempre).
+        const ev = e as MouseEvent;
+        if (camera?.isFar() && ev.detail > 0 && t.closest('.jt-root') && !t.closest('.jt-tools, .jt-rbranches, .jt-mini')) {
+          const w = camera.toWorld(ev.clientX, ev.clientY);
+          const ids = visible().filter((n) => look(n) !== 'fog').map((n) => n.id);
+          const id = nearestNode(layout, ids, w.x, w.y, 160);
+          const p = id ? layout.get(id)! : w;
+          camera.goTo(p.x, p.y, camera.near()!);
+          return;
         }
         const seal = t.closest<HTMLElement>('.jt-stage [data-node]');
         if (seal) {
