@@ -891,3 +891,21 @@ O infinito passou do Hardcore para o Ninja Experiente (`infinite.difficulty: 'ex
 Quem vence o 1º ciclo quase nunca cai depois na Campanha, e o Hyuuga não cai nem no Arcade. A escala por ciclo não aperta o bastante (item 55 das [decisões](decisoes.md)); fica para os modificadores por ciclo.
 
 
+
+## Jokenpô do Arcade: empate joga de novo (hotfix v0.98.1, 05/12/2026)
+
+Pedido do usuário: o jokenpô do Arcade repete no empate, como o minijogo da Campanha. O evento passa de ⅓ vitória (+2 estágios), ⅓ nada e ⅓ derrota (desvantagem de ação) para ½ e ½. Só o resultado final entra no histórico da run (decisão do usuário). Nada foi compensado. Vitória do bot até o fim original (`sim:origens`, 300 runs):
+
+| Origem | Aventureiro, seed 2 (antes → depois) | Ninja Experiente, seed 2 (antes → depois) |
+|---|---|---|
+| Comum | 80 → 84 | 47 → 52 |
+| Akimichi | 76 → 78 | 51 → 56 |
+| Inuzuka | 83 → 90 | 55 → 55 |
+| Prodígio do taijutsu | 78 → 81 | 57 → 55 |
+| Uchiha | 80 → 85 | 48 → 47 |
+| Hyuuga | 80 → 83 | 49 → 56 |
+| Uzumaki | 79 → 81 | 54 → 51 |
+| Senju | 84 → 85 | 48 → 55 |
+| **Média** | **80,0 → 83,4** | **51,1 → 53,4** |
+
+Na seed 7, as sete origens fora o Comum vão de 80,4 para 82,7 no Aventureiro e de 50,7 para 53,4 no Ninja Experiente: o efeito é de cerca de +2 a +3 pontos, e o resto da diferença por origem é ruído do sorteio. O `check:meta` passa (Arcade 83% e 57%). A meta por origem continua esperando a revisão do usuário ([decisões](decisoes.md), item 54).

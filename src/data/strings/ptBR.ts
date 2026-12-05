@@ -657,7 +657,7 @@ export const ptBR = {
     you: 'Você',
     companion: 'Companheiro',
     jokenpoWin: 'Vitória: +2 estágios em todos os status.',
-    jokenpoDraw: 'Empate. Nada acontece.',
+    jokenpoDraw: 'Empate! Escolha de novo.',
     jokenpoLoss: 'Derrota. O vilão ataca primeiro na próxima luta.',
     inventory: 'Inventário',
     techniques: 'Técnicas',

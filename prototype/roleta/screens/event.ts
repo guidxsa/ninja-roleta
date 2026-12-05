@@ -186,23 +186,37 @@ export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {
   } else {
     slot.replaceChildren(box);
   }
-  const choice = await choose<Hand>(box);
-  box.querySelectorAll('button').forEach((b) => (b.disabled = true));
-  box.querySelector(`[data-choice="${choice}"]`)!.classList.add('picked');
-  const result = playJokenpo(c.player, choice, ses.rng, data);
   const duel = box.querySelector<HTMLElement>('.duel')!;
-  // Suspense: o companheiro "embaralha" as mãos antes de revelar.
   const still = prefersStill();
-  const shuffles = ses.settings.instant || still ? 0 : 9;
-  for (let i = 0; i < shuffles; i++) {
-    duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(choice)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(HANDS[i % 3]!)}</b></div>`;
-    await sleep(90 + i * 15);
+  const show = (mine: Hand, theirs: Hand) =>
+    (duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(mine)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(theirs)}</b></div>`);
+  // Empate joga de novo (como o minijogo da Campanha): só a rodada decidida volta como resultado.
+  for (;;) {
+    const choice = await choose<Hand>(box);
+    box.querySelectorAll('button').forEach((b) => (b.disabled = true));
+    box.querySelector(`[data-choice="${choice}"]`)!.classList.add('picked');
+    box.querySelector('.jokenpo-again')?.remove();
+    const result = playJokenpo(c.player, choice, ses.rng, data);
+    // Suspense: o companheiro "embaralha" as mãos antes de revelar.
+    const shuffles = ses.settings.instant || still ? 0 : 9;
+    for (let i = 0; i < shuffles; i++) {
+      show(choice, HANDS[i % 3]!);
+      await sleep(90 + i * 15);
+    }
+    show(choice, result.roll.value);
+    if (result.result === 'draw') {
+      duel.insertAdjacentHTML('afterend', `<p class="center result-draw jokenpo-again" role="status"><b>${S.ui.jokenpoDraw}</b></p>`);
+      box.querySelectorAll('button').forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('picked');
+      });
+      continue;
+    }
+    const text = result.result === 'win' ? S.ui.jokenpoWin : S.ui.jokenpoLoss;
+    duel.insertAdjacentHTML('afterend', `<p class="center result-${result.result}"><b>${text}</b></p>`);
+    if (still) await animatePilotStage(duel, true);
+    return result;
   }
-  duel.innerHTML = `<div><small>${S.ui.you}</small><b>${icon(choice)}</b></div><span>vs</span><div><small>${S.ui.companion}</small><b>${icon(result.roll.value)}</b></div>`;
-  const text = { win: S.ui.jokenpoWin, draw: S.ui.jokenpoDraw, loss: S.ui.jokenpoLoss }[result.result];
-  duel.insertAdjacentHTML('afterend', `<p class="center result-${result.result}"><b>${text}</b></p>`);
-  if (still) await animatePilotStage(duel, true);
-  return result;
 }
 
 /** Encontro com invocações: aprende a invocar (roleta do animal) ou a invocação atual sobe de nível. */
