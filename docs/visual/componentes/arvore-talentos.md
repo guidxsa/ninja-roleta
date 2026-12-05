@@ -49,6 +49,7 @@ Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprova
   - a ordem é mapa, ramos em grade de 3, ficha ou rota, e legenda;
   - no mapa inteiro, só raízes, encontros e centro aceitam toque (ficam a 44 px uns dos outros); o resto do ramo é marca, escolhida no recorte.
 - **PC**: coluna da esquerda com os ramos e o progresso, a rota e a legenda; o mapa à direita; todo selo que não está na névoa aceita clique.
+- **Monitor grande** (a partir de 2200 × 1200 px): a mesa usa a largura útil até 3600 px. A árvore tem sua própria unidade fluida, até 1,8×, para dimensionar a coluna, a ficha, os textos, os selos e os alvos. O mapa ocupa a altura disponível acima da faixa reservada para a ficha.
 - **Teclado**: Tab segue a ordem do mapa; as setas andam até o selo tocável mais perto naquela direção.
 - As outras classes seguem com os ramos em abas até ganharem a forma de raízes.
 
