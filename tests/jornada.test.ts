@@ -1505,8 +1505,8 @@ describe('Caminho Ninja', () => {
   });
 
   it('o ramo Elemento ensina a técnica do elemento sorteado', () => {
-    // Árvore clássica (sem rascunho): o nó se compra direto.
-    const run = { ...newGenericRun(1, 'adventurer', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5, draft: undefined };
+    // O nó da bifurcação se compra direto, depois da raiz (árvore em raízes).
+    const run = { ...newGenericRun(1, 'adventurer', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5 };
     const next = buyTalent(run, 'tElement2', new Set(), data);
     expect(next.learned).toContain('jWaterShark');
   });

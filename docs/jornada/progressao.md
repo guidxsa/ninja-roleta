@@ -33,7 +33,7 @@
 
 ## Árvore de talentos
 
-Por classe, reinicia a cada run; alguns ramos abrem pela história e outros por objetivos da conta. Tem bifurcações e alguns talentos sobem de nível: [talentos.md](talentos.md). No Comum, desde a v0.93.0, os pontos se gastam no [rascunho](talentos.md#rascunho): núcleo escolhido no começo e 3 talentos oferecidos por vez.
+Por classe, reinicia a cada run; alguns ramos abrem pela história e outros por objetivos da conta. Tem bifurcações e alguns talentos sobem de nível: [talentos.md](talentos.md). No Comum, a árvore é em raízes: seis raízes abertas e, quanto mais avançado o talento, mais ramos ele junta ([talentos.md](talentos.md#comum-campanha)).
 
 ## Quanto se ganha numa run
 

@@ -1,6 +1,8 @@
 # Proposta: árvore de talentos e controle de builds
 
-> **Direção aprovada pelo usuário** (17/11/2026: "siga nessa direção e tome as decisões recomendadas"). **Fase 1 implementada na v0.93.0**: rascunho com núcleo no **Comum** e bônus fixo por técnica em toda a Jornada ([talentos.md](talentos.md#rascunho), [combate.md](combate.md#acerto-e-dano)). As decisões da seção 6 seguiram a recomendação; o que falta está em [Próximas fases](#próximas-fases). Regras atuais em [talentos.md](talentos.md); números medidos em [diagnóstico 2](../balanceamento/diagnostico-2.md) (J4) e nos itens 28 e 29 de [decisoes.md](../decisoes.md).
+> **Substituída pela árvore em raízes** (05/12/2026): depois de quatro estudos visuais, o usuário recusou o núcleo e o sorteio ("mal executado e replicável") e aprovou a árvore invertida, que começa em pontos distintos e junta ramos quanto mais avançado o talento. O rascunho saiu do código; a regra nova está em [talentos.md](talentos.md#comum-campanha) e o caminho a seguir em [Árvore em raízes](#árvore-em-raízes), no fim. O texto abaixo fica como histórico.
+>
+> **Direção aprovada pelo usuário** (17/11/2026: "siga nessa direção e tome as decisões recomendadas"). **Fase 1 implementada na v0.93.0**: rascunho com núcleo no **Comum** e bônus fixo por técnica em toda a Jornada ([talentos.md](talentos.md#rascunho-saiu), [combate.md](combate.md#acerto-e-dano)). As decisões da seção 6 seguiram a recomendação; o que falta está em [Próximas fases](#próximas-fases-do-rascunho-canceladas). Regras atuais em [talentos.md](talentos.md); números medidos em [diagnóstico 2](../balanceamento/diagnostico-2.md) (J4) e nos itens 28 e 29 de [decisoes.md](../decisoes.md).
 
 **Pedido:** controle de builds mais divertido e, se valer a pena, outra forma de organizar a árvore da Jornada (História e Campanha). Decisão do usuário: **a rejogabilidade da História vem da variedade de talentos**. Meta de vitória do bot: 90/65/40/15 (Fácil/Médio/Difícil/Hardcore) por classe.
 
@@ -150,9 +152,19 @@ O que mudou em relação ao texto acima, na fase 1:
 - **Segundo núcleo** e **cartões de semente** do Naruto ficaram para as próximas fases.
 - **O núcleo dá só a técnica do estilo e a regra fraca** (v0.93.1; na v0.93.0 dava também a raiz do ramo). O Elemento traz o Nível II por `coreGrants`.
 
-## Próximas fases
+## Próximas fases (do rascunho, canceladas)
 
 1. Prodígio, Uchiha e Hyuuga: um núcleo por ramo (técnica do estilo + regra fraca), entrar em `talentDraft.owners`, medir cada núcleo com `--ramos --classe=...`.
 2. Naruto na História: núcleos que chegam pela história e os **cartões de semente** (seção 4).
 3. Segundo núcleo (4 pontos, a partir do estágio 2) e nós que reagem a relíquias.
 4. Bot: o bot da simulação escolhe no rascunho por pontuação (`src/sim/draftBot.ts`); falta combinar com o trabalho do bot da Jornada em andamento em outra sessão.
+
+## Árvore em raízes
+
+Aprovada em 05/12/2026 ([estudo por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6)), primeiro no Comum. Raízes na borda, todas abertas; cada ramo vai até o avançado; **encontros** pedem os avançados de dois ramos vizinhos, **confluências** pedem dois encontros (três ramos) e o **centro** pede duas confluências. Sem núcleo e sem sorteio: a rejogabilidade vem de quais ramos a run junta. Regra e números em [talentos.md](talentos.md#comum-campanha).
+
+Próximos passos:
+
+1. Tela em círculo, como no estudo: raízes na borda, mapa pequeno, zoom no talento escolhido e volta ao soltar, sem o jogador se perder.
+2. Uchiha, Hyuuga e prodígio na mesma forma (o Hyuuga com a raiz dupla das casas), cada um com o seu tema.
+3. Dicas de build (a linha "Abre:" e rotas sugeridas).
