@@ -97,7 +97,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
 
   function headView(): string {
     const hero = fighterPortrait(owner, run.skin ? `ninja:${run.skin}` : (data.characters[owner]?.portrait ?? 'ninja:common'), 'sm');
-    return `<header class="jt-head">${hero}<div class="jt-title"><h2>${T.title}</h2><small>${heroTitle}</small>${
+    return `<header class="jt-head"><span class="jt-head-emblem" role="img" aria-label="${esc(heroTitle)}">${hero}</span><div class="jt-title"><h2>${T.title}</h2>${
       talentTreeComplete(run, data, host.unlocked())
         ? `<span class="chip jt-complete"${tip(T.complete, T.completeTip(data.j.talentTree.completeRyoPerPoint))}>${icon('check')} ${T.complete}</span>`
         : ''
