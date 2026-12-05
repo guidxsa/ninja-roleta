@@ -38,7 +38,7 @@
 .gate.jhub .gate-modes { gap: var(--gap-lg); }
 
 /* Hover e foco: o filete e a ação acendem em vermelho. */
-.gate.jhub .mode-card:not(.mode-card--locked):is(:hover, :focus-within)::before { border-color: var(--primary); }
+.gate.jhub .mode-card:not(.mode-card--locked, .gate-cover-card):is(:hover, :focus-within)::before { border-color: var(--primary); }
 .gate.jhub .mode-cover-action {
   border-radius: 0;
   padding-inline-end: var(--sp-4);

@@ -36,4 +36,8 @@ Não mudam: `data-choice`, `data-cover`, `.mode-cover-hit`, `.game-carousel__ind
 - As telas de modo (Arcade, História e Campanha).
 - Texto e estrutura do Portão.
 
+## Escolha
+Depois das folhas de comparação: "A (recorte atual) e A". No código: a capa da História com a sombra de 25% e o recorte de antes, placas no pé esquerdo e o foco com filete dourado e a arte clareando.
+
 ## Achados
+- O filete dourado dos cards das telas de modo termina antes do chanfro (`entradas.css:110`): issue #205.
