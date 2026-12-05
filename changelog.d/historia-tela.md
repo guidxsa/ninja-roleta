@@ -1,0 +1,1 @@
+**Tela da História mais legível.** A arte do Time 7 recebe uma sombra uniforme de 25%, com contorno escuro no letreiro e na citação. As capas do Naruto e do Sasuke ganham uma vinheta nas bordas, com a ficha no alto à direita. Os indicadores do carrossel do Naruto ficam sob o título como traços finos.
