@@ -370,6 +370,7 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
         size: ROOT_STAGE,
         edge: ROOT_EDGE,
         spacing: minSpacing(layout),
+        ignore: '.jt-rbranches, .jt-tools',
         onChange: (v, box) => {
           const r = mini();
           if (!r) return;

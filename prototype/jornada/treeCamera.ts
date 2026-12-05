@@ -42,6 +42,8 @@ export interface CameraOptions {
   edge: number;
   /** Menor distância entre dois selos no zoom 1 (rootTree.minSpacing): dá o zoom de escolher no celular. */
   spacing?: number;
+  /** Peças por cima da mesa (chips, botões) que não arrastam a câmera: o gesto nelas é delas (rolar os chips). */
+  ignore?: string;
   /** Chamado a cada mudança de vista (o mapa pequeno acompanha). */
   onChange?: (v: TreeView, box: { w: number; h: number }) => void;
 }
@@ -109,6 +111,7 @@ export function treeCamera(viewport: HTMLElement, stage: HTMLElement, opts: Came
   };
   const onDown = (e: PointerEvent) => {
     if (e.button > 0) return;
+    if (opts.ignore && (e.target as Element | null)?.closest?.(opts.ignore)) return;
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pts.size === 1) {
       start = { x: e.clientX, y: e.clientY, vx: v.x, vy: v.y };
