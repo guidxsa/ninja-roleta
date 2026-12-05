@@ -30,16 +30,16 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 
 Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprovado pelo usuário em 05/12/2026. Sem câmera, zoom, arrasto e mapa pequeno.
 
-- **Mapa fixo**: o círculo inteiro cabe no quadro. As raízes ficam na borda e os ramos sobem para dentro: bifurcação, meio, avançado, encontros entre ramos vizinhos, confluências e o centro no meio. O nome de cada ramo fica junto da raiz: do lado de fora no PC; em cima ou embaixo dela no celular, crescendo para dentro do quadro.
+- **Mapa fixo**: o círculo inteiro cabe no quadro de chumbo, com anéis gravados e placas de filete dourado. As raízes ficam na borda e os ramos sobem para dentro: bifurcação, meio, avançado, encontros entre ramos vizinhos, confluências e o centro no meio. O nome de cada ramo fica junto da raiz: do lado de fora no PC; em cima ou embaixo dela no celular, crescendo para dentro do quadro.
 - **Ícone do ramo**: todo selo leva o ícone do seu ramo; o do Elemento é o do elemento da run. As combinações levam os ícones dos ramos que juntam: dois no encontro, três na confluência. O centro leva o emblema do Comum da roleta do Arcade (`crest('common')`).
-- **Selos**: losango até o avançado; círculo do encontro ao centro, que é o maior.
+- **Selos**: losango até o avançado; círculo do encontro ao centro, que é o maior. O avançado e a confluência têm aro duplo. No mapa inteiro do celular, as marcas intermediárias ficam compactas e sem ícone. O emblema do Comum orienta a leitura do mapa mesmo com o talento central na névoa.
 - **Estados**:
   - selo de ouro: aprendido;
   - laca vermelha: pode aprender;
-  - contorno dourado: sem pontos;
+  - contorno dourado com ponto: sem pontos;
   - contorno claro sobre chumbo: próximo passo;
-  - contorno tracejado: caminho fechado;
-  - névoa: só um contorno apagado, sem ícone, sem nome e sem toque.
+  - contorno tracejado com risco: caminho fechado;
+  - névoa: contorno apagado, sem nome nem toque. O emblema do centro é a única marca na névoa com símbolo.
 - **Recorte do ramo**: a lista dos ramos, com o ícone e o progresso em etapas (raiz, bifurcação, meio e avançado, de 4), abre o recorte. Ele mostra o ramo em fileiras com nome: da raiz ao avançado, depois os dois encontros com os vizinhos e as confluências de que ele faz parte. Os alvos têm 44 px e os nomes ficam sob os selos. **Mapa inteiro** volta.
 - **Legenda de estados**: cada estado é um botão que filtra o mapa e apaga o resto; tocar de novo desfaz.
 - **Rota sugerida** ([regra](../../jornada/talentos.md#rota-sugerida)): traço e aro tracejados no vermelho de destaque. O cartão da rota mostra o alvo e o custo, e tocar nele abre a ficha do alvo. O botão Rota liga e desliga o traçado.
