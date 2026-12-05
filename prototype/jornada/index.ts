@@ -21,7 +21,6 @@ import {
   fightTeam,
   finishFight,
   gainRelic,
-  genericStage,
   leaveStop,
   memberSheet,
   memberState,
@@ -31,7 +30,6 @@ import {
   drewRandomly,
   newRun,
   nextFightTeam,
-  nodeChoices,
   openTreasure,
   resolveEvent,
   rest,
@@ -60,7 +58,6 @@ import {
   isCursed,
   heroKnown,
 } from '../../src/core/jornada/run';
-import { reachableFrom, type MapNode } from '../../src/core/jornada/map';
 import type { Element } from '../../src/core/types';
 import { ELEMENT_COLORS } from '../tips';
 import { isFight, type StopDef } from '../../src/core/jornada/trail';
@@ -76,17 +73,19 @@ import { tip } from '../tooltip';
 import { achievementIcon } from '../achievementIcons';
 import { forgetLiveBattle, heroLabel, jornadaBattle, memberLabel, techName } from './battle';
 import { movesetScreen } from './moveset';
-import { openJornadaSheet } from './sheet';
 import type { JornadaHost } from './host';
 import { playMinigame } from './minigames';
 import { minigameBonus } from '../../src/core/jornada/minigames';
 import { themeOf, themeStyle } from './theme';
-import { chestClosed, chestOpen, isEvolution, markRelicsSeen, relicBar, relicCard, relicName, relicSlot, relicsModal, relicTier } from './relics';
+import { markRelicsSeen, relicBar, relicCard, relicName, relicSlot, relicsModal, relicTier } from './relics';
 import { inkWipe, stampChoice } from './motion';
 import { sceneLines, scenePortrait, sceneScreen } from './scene';
 import { relicIcon } from './relicIcons';
 import { talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
+import { relicChest } from './relicChest';
+import { buildButtons as buildButtonsHtml, runBar as runBarHtml, STOP_ICONS, tableView } from './mapTable';
+import { openJornadaSheet as openTeamSheet, teamSheetHtml, wireTeamTabs } from './teamSheet';
 import { prefersStill, WIDE } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
 import { mountCarousel } from '../carousel.cjs';
@@ -96,15 +95,7 @@ const U = J.ui;
 const G = J.genericStart;
 const M = J.map;
 
-const STOP_ICONS: Record<string, string> = {
-  story: 'scroll',
-  fight: 'swords',
-  elite: 'warning',
-  boss: 'intent',
-  event: 'focus',
-  rest: 'rest',
-  treasure: 'chest',
-};
+
 
 /** Nome da parada: o da trilha da História, ou (Caminho Ninja) os inimigos da luta / o tipo da parada. */
 export const stopName = (s: StopDef) =>
@@ -234,7 +225,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
   // Um ciclo por volta (o modo infinito do Caminho Ninja segue de ciclo na tela de vitória).
   for (;;) {
     // A Ficha do cabeçalho passa a mostrar a equipe desta run.
-    host.setSheet(() => live && openJornadaSheet(host, live));
+    host.setSheet(() => live && openTeamSheet(host, live));
     let shownStage = run.stageIndex;
     while (run.status === 'inProgress') {
       persist(host, keep(run));
@@ -908,14 +899,6 @@ function trailNext(run: JRun, stop: StopDef): string {
   </section>`;
 }
 
-/** Caminho Ninja: os tipos de nó que dá para escolher agora. */
-function mapNext(run: JRun): string {
-  const kinds = [...new Set(nodeChoices(run).map((n) => n.kind))];
-  return `<section class="card jnext"${foldAttrs('paths')}>${foldButton('paths')}<h3>${U.openPaths}</h3><ul class="jnext-list">${kinds
-    .map((k) => `<li class="k-${k}">${k === 'unknown' ? '<b class="jq">?</b>' : icon(NODE_ICONS[k]!)}<span>${nodeKindName(k)}<small>${nodeKindDesc(k)}</small></span></li>`)
-    .join('')}</ul></section>`;
-}
-
 /**
  * Miolo da loja: prateleira de relíquias, bolsa, treino e tratamento. Serve à tela cheia (celular, botão Loja)
  * e ao painel fixo do widescreen; as regras são as mesmas (`shopOffer`, `canBuy`, `buy`). Devolve o redesenho.
@@ -1053,19 +1036,20 @@ function dockShop(root: HTMLElement, host: JornadaHost, get: () => JRun, set: (r
   };
 }
 
-/** Botões do HUD (talentos, moveset, relíquias) funcionam em qualquer tela que mostre o HUD. */
+/** Botões do HUD e da Ficha (talentos, moveset, loja, relíquias) funcionam em qualquer tela que os mostre. */
 function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r: JRun) => void, refresh: () => void) {
   const set = (r: JRun) => set0(keep(r));
-  root.addEventListener('click', async (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
-    if (!b) return;
-    const kind = b.dataset.open;
-    if (kind === 'sheet') return openJornadaSheet(host, get());
+  const act = async (kind: string | undefined, relic?: string) => {
+    if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k));
     if (kind === 'talents') set(await talentTreeScreen(host, get(), heroName(host, get())));
     else if (kind === 'moveset') set(await movesetScreen(get()));
     else if (kind === 'shop') set(await shopScreen(host, get()));
-    else relicsModal(get(), b.dataset.relic);
+    else relicsModal(get(), relic);
     refresh();
+  };
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
+    if (b) void act(b.dataset.open, b.dataset.relic);
   });
 }
 
@@ -1080,7 +1064,7 @@ function runStop(host: JornadaHost, run: JRun, stop: StopDef): Promise<JRun> {
 export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
   if (run.bossChoice) {
     host.discoverRelics(run.bossChoice);
-    return bossChoiceScreen(run);
+    return bossChoiceScreen(host, run);
   }
   if (run.mode === 'generic') {
     // No mapa, o resultado da última escolha vira um aviso curto (a faixa é da trilha e da tela de evento).
@@ -1136,134 +1120,24 @@ function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string
   ${below}</div>`;
 }
 
-/** Card "Sua run" da coluna do que vem (widescreen): só números que a run já guarda. */
-function runCard(run: JRun): string {
-  const R = U.runRows;
-  const rec = afterWinRecovery(run, data);
-  const rows: [string, string][] = [
-    [R.progress, `${Math.round(journeyProgress(run, data) * 100)}%`],
-    [R.wins, `${run.stats.wins}/${run.stats.fights}`],
-    [R.bestHit, String(run.stats.bestHit)],
-    [R.alliesLost, String(run.stats.alliesLost)],
-    [R.relics, String(run.relics.length)],
-    [R.purchases, String(run.shopPurchases ?? 0)],
-    [R.recovery, U.recoveryShort(rec.hp, rec.chakra)],
-  ];
-  if (run.cycle > 0) rows.push([R.cycle, String(run.cycle + 1)]);
-  return `<section class="card jnext jrun"${foldAttrs('run')}>${foldButton('run')}<h3>${U.runTitle}</h3><dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></section>`;
-}
-
 // ---------------------------------------------------------------------------
 // Mapa ramificado (Caminho Ninja)
 
-const NODE_ICONS: Record<string, string> = { ...STOP_ICONS };
-const nodeKindName = (k: string) => (k === 'unknown' ? M.unknown : (J.stopKinds[k] ?? k));
-const nodeKindDesc = (k: string) => (k === 'unknown' ? M.unknownDesc : (J.stopKindDesc[k] ?? ''));
-
-/** Deslocamento fixo de cada nó (pelo id, sem sortear): o mapa não parece uma grade. */
-function nodeJitter(id: string): { x: number; y: number } {
-  let h = 7;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return { x: ((h & 0xff) / 255 - 0.5) * 7, y: (((h >> 8) & 0xff) / 255 - 0.5) * 16 };
-}
-
-function mapHud(host: JornadaHost, run: JRun): string {
-  const state = memberState(run, run.hero, data);
-  const sheet = memberSheet(run, run.hero, data);
-  const stat = (symbol: string, label: string, value: string) =>
-    `<span>${icon(symbol)}<span><small>${label}</small><b>${value}</b></span></span>`;
-  return `<button class="compact-status" type="button" data-toggle-build aria-controls="map-build" aria-expanded="false">
-    ${stat('heart', 'Vida', state.hp + '/' + sheet.maxHp)}${stat('ninjutsu', 'Chakra', state.chakra + '/' + sheet.maxChakra)}${stat('coin', 'Ryō', String(run.ryo))}
-    <span class="expand-build">${icon('scroll')} Ficha ${icon('chevron')}</span></button><div id="map-build">${hud(host, run)}</div>`;
-}
-
-/** Numera da esquerda para a direita. Destinos do mesmo tipo levam o mesmo número no mapa e no botão. */
-function mapChoices(nodes: MapNode[], routeNumbers: Map<string, number>): string {
-  const buttons = nodes.map((node, index) => {
-    const label = nodeKindName(node.kind);
-    const number = routeNumbers.get(node.id);
-    const symbol = node.kind === 'unknown' ? '<b>?</b>' : icon(NODE_ICONS[node.kind]!);
-    return `<button type="button" class="btn primary map-destination" data-node="${node.id}" aria-label="${label}, rota ${index + 1}">${symbol} ${label}${number ? ' · ' + number : ''}</button>`;
-  });
-  return `<nav class="map-destinations" aria-label="${M.choose}">${buttons.join('')}</nav>`;
-}
-
-/** Mapa do estágio: de baixo para cima, chefe no topo, rota feita em pincelada e o herói na posição atual. */
-function mapView(run: JRun, hudHtml: string): string {
-  const map = run.map!;
-  const destinations = nodeChoices(run).slice().sort((a, b) => a.col - b.col);
-  const choices = new Set(destinations.map((node) => node.id));
-  const routeNumbers = new Map<string, number>();
-  destinations.forEach((node, i) => {
-    if (destinations.some((other) => other.kind === node.kind && other.id !== node.id)) routeNumbers.set(node.id, i + 1);
-  });
-  const done = new Set(run.path);
-  const ahead = reachableFrom(map, [...choices]);
-  // Posições em % do campo interno da carta (.jmap-field, com margem para o chefe, a rosa e o herói não tocarem a
-  // borda). O tremor de cada nó era em px numa linha de 74px; aqui vira fração da linha.
-  const rowPct = 100 / map.rows;
-  const pos = (n: MapNode) => {
-    const j = n.kind === 'boss' ? { x: 0, y: 0 } : nodeJitter(n.id);
-    // O chefe (retrato grande) sobe para a margem de cima, longe da linha de baixo.
-    const lift = n.kind === 'boss' ? 0.15 : 0.5;
-    return { x: ((n.col + 0.5) / map.cols) * 100 + j.x, y: (map.rows - 1 - n.row + lift + j.y / 74) * rowPct };
-  };
-  const fmt = (v: number) => v.toFixed(2);
-  const byId = new Map(map.nodes.map((n) => [n.id, n]));
-  const last = run.path.at(-1) ?? null;
-  const walked = new Set(run.path.slice(1).map((id, i) => `${run.path[i]}>${id}`));
-  const paths = map.nodes
-    .flatMap((n) =>
-      n.next.map((id) => {
-        const m = byId.get(id)!;
-        const a = pos(n);
-        const b = pos(m);
-        const midY = (a.y + b.y) / 2;
-        const cls = walked.has(`${n.id}>${id}`) ? 'walked' : n.id === last && choices.has(id) ? 'open' : ahead.has(n.id) && ahead.has(id) ? 'ahead' : 'dead';
-        return `<path class="${cls}" d="M${fmt(a.x)} ${fmt(a.y)}C${fmt(a.x)} ${fmt(midY)} ${fmt(b.x)} ${fmt(midY)} ${fmt(b.x)} ${fmt(b.y)}"/>`;
-      }),
-    )
-    .join('');
-  const boss = genericStage(run, data).bosses[run.bossPlan[run.stageIndex] ?? 0]!;
-  const nodes = map.nodes
-    .map((n) => {
-      const st = done.has(n.id) ? 'done' : choices.has(n.id) ? 'choice' : ahead.has(n.id) ? 'ahead' : 'dead';
-      const inner = n.kind === 'boss' ? fighterPortrait(boss[0]!, data.enemies[boss[0]!]!.portrait, 'sm') : done.has(n.id) ? icon('check') : n.kind === 'unknown' ? '<b class="jq">?</b>' : icon(NODE_ICONS[n.kind]!);
-      const p = pos(n);
-      // O conteúdo é só ícone (ou "?"): o nome do tipo de parada vai no rótulo, com o chefe quando é ele.
-      const label = n.kind === 'boss' ? `${nodeKindName(n.kind)}: ${boss.map((id) => J.names[id] ?? id).join(' e ')}` : nodeKindName(n.kind);
-      const number = routeNumbers.get(n.id);
-      return `<button class="jnode-map k-${n.kind} ${st}" style="left:${fmt(p.x)}%;top:${fmt(p.y)}%" data-node="${n.id}" aria-label="${esc(label)}${number ? ', rota ' + number : ''}" ${st === 'choice' ? '' : 'aria-disabled="true"'}${tip(nodeKindName(n.kind), nodeKindDesc(n.kind))}>${inner}${number ? `<small class="route-number" aria-hidden="true">${number}</small>` : ''}</button>`;
-    })
-    .join('');
-  // O herói fica no último nó feito; antes da primeira escolha, embaixo do mapa.
-  const here = last ? pos(byId.get(last)!) : { x: 50, y: 100 };
-  const legend = ['fight', 'elite', 'unknown', 'rest', 'treasure', 'boss']
-    .map((k) => `<span class="jlegend-chip k-${k}"${tip(nodeKindName(k), nodeKindDesc(k))}>${k === 'unknown' ? '<b class="jq">?</b>' : icon(NODE_ICONS[k]!)}${nodeKindName(k)}</span>`)
-    .join('');
-  // Colunas: build (HUD e loja) | título, carta e legenda | o que vem (chefe, caminhos, sua run, dica).
-  // No celular as colunas se desfazem e o CSS refaz a ordem: título, HUD, chefe, carta, legenda.
-  return `${stageTitle(run, 'data-abandon', M.choose)}
-    <div class="jcol jcol-l"><div data-hud>${hudHtml}</div><section class="card jshop-dock" data-shop-dock hidden${foldAttrs('shop')}></section></div>
-    <div class="jcol jcol-r"><div class="jmap-boss">${fighterPortrait(boss[0]!, data.enemies[boss[0]!]!.portrait, 'sm')}<span><small>${M.bossLabel}</small><b>${boss.map((id) => J.names[id] ?? id).join(' e ')}</b></span></div>
-      ${mapNext(run)}${runCard(run)}${hintCard(run, run.path.length)}</div>
-    <div class="jtrail-map"><div class="jmap jscene scene-${stageScene(run, data)}" style="--rows:${map.rows}"><div class="jmap-field">
-      <svg class="jmap-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>${nodes}
-      <span class="jmap-hero" style="left:${fmt(here.x)}%;top:${fmt(here.y)}%" aria-hidden="true">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>
-    </div></div></div>
-    <div class="jlegend-chips" aria-label="${U.legend}">${legend}</div>${mapChoices(destinations, routeNumbers)}`;
-}
-
+/**
+ * Mesa do estrategista (mapTable.ts): a Ficha fixa à esquerda no PC, a barra da run no celular, a carta e os destinos.
+ * Tocar num destino aberto (nó ou botão) segue para ele.
+ */
 export async function mapScreen(host: JornadaHost, run: JRun): Promise<JRun> {
   let cur = run;
-  const root = show(
-    h(`<div class="screen jtrail-screen jmap-screen">
-      ${mapView(cur, mapHud(host, cur))}
-    </div>`),
-  );
+  const view = () => tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose), teamSheetHtml(host, cur, cur.hero, true));
+  const root = show(h(`<div class="screen jmap-screen jtable">${view()}</div>`));
+  const slot = root.querySelector<HTMLElement>('[data-team-slot]')!;
+  wireTeamTabs(slot, host, () => cur, true);
   const refreshHud = () => {
-    root.querySelector('[data-hud]')!.innerHTML = mapHud(host, cur);
-    root.querySelector('[data-toggle-build]')?.setAttribute('aria-expanded', String(root.classList.contains('build-expanded')));
+    const tab = slot.querySelector<HTMLElement>('.jteam-sheet')?.dataset.tabOpen ?? cur.hero;
+    slot.innerHTML = teamSheetHtml(host, cur, tab, true);
+    root.querySelector('[data-runbar]')!.innerHTML = runBarHtml(host, cur);
+    root.querySelector('.jtable-build')!.outerHTML = buildButtonsHtml(cur);
     persist(host, cur);
   };
   const redrawShop = dockShop(root, host, () => cur, (r) => (cur = r), refreshHud);
@@ -1276,11 +1150,6 @@ export async function mapScreen(host: JornadaHost, run: JRun): Promise<JRun> {
       const t = e.target as HTMLElement;
       if (t.closest('[data-abandon]')) {
         void confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying).then((yes) => yes && resolve({ ...cur, status: 'defeat' }));
-        return;
-      }
-      const toggle = t.closest('[data-toggle-build]');
-      if (toggle) {
-        toggle.setAttribute('aria-expanded', String(root.classList.toggle('build-expanded')));
         return;
       }
       const b = t.closest<HTMLElement>('.jnode-map.choice, .map-destination');
@@ -1490,25 +1359,20 @@ function restTrainButton(run: JRun): string {
   return `<button class="btn big jrest-opt" data-choice="train"${tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo))}>${icon('coin')} ${U.restTrainRyo(ryo)}</button>`;
 }
 
+/** Tesouro: o baú da relíquia com um medalhão (relicChest.ts). Sem relíquia para dar, o baú abre vazio. */
 export async function treasureStop(host: JornadaHost, run: JRun): Promise<JRun> {
-  const root = show(h(`<div class="screen jrtreasure jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2>
-    <button type="button" class="jrchest" data-choice="open" aria-label="${U.openTreasure}">${chestClosed()}</button>
-    <div data-slot></div><button class="btn primary big" data-choice="open">${U.openTreasure}</button></div>`));
-  await choose(root);
+  const root = show(h(`<div class="screen jrtreasure jchest-screen jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2><div data-slot></div></div>`));
   const id = openTreasure(run, data);
-  const next = id ? gainRelic(run, id, data) : run;
-  const box = root.querySelector<HTMLElement>('.jrchest')!;
-  box.classList.add('opening');
-  root.querySelector('.btn[data-choice]')!.remove();
-  await sleep(host.instant() ? 0 : 450);
-  box.innerHTML = chestOpen();
-  box.removeAttribute('data-choice');
-  box.classList.add('open');
-  root.querySelector('[data-slot]')!.innerHTML = id ? relicCard(id, '', 'reveal') : `<p class="muted center">${U.treasureEmpty}</p>`;
-  if (id) host.mood('good');
-  root.insertAdjacentHTML('beforeend', `<button class="btn primary big" data-choice="ok">${U.continue}</button>`);
-  await choose(root);
-  return leaveStop(next, data);
+  const slot = root.querySelector<HTMLElement>('[data-slot]')!;
+  if (!id) {
+    slot.innerHTML = `<p class="muted center">${U.treasureEmpty}</p><div class="sticky-cta"><button class="btn primary big" data-choice="ok">${U.continue}</button></div>`;
+    await choose(root);
+    return leaveStop(run, data);
+  }
+  host.discoverRelics([id]);
+  await relicChest({ slot, options: [id], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
+  host.mood('good');
+  return leaveStop(gainRelic(run, id, data), data);
 }
 
 /** Relíquia ganha fora do tesouro (evento, elite): a cena do local com o card revelado, no brilho da raridade. */
@@ -1527,29 +1391,21 @@ export async function relicReveal(title: string, id: string, place: string): Pro
   await choose(root);
 }
 
-/** Escolha do chefe: 3 relíquias lado a lado (uma pode ser a evolução da inicial); tocar destaca, o botão confirma. */
-export async function bossChoiceScreen(run: JRun): Promise<JRun> {
-  const options = run.bossChoice!;
-  let pick: string | undefined;
-  const root = show(h(`<div class="screen jrboss jstaged">${stageBg(run)}<h2>${U.bossChoice}</h2>
-    <div class="jrboss-row">${options
-      .map((id) => `<button type="button" class="jrboss-opt tier-${relicTier(id)}" data-opt="${id}" aria-label="${relicName(id)}">
-        <span class="jrslot huge tier-${relicTier(id)}">${relicIcon(id)}</span><b>${relicName(id)}</b>${isEvolution(id) ? `<small class="jrboss-evo">${J.relics.evolution}</small>` : ''}</button>`)
-      .join('')}</div>
-    <div data-detail><p class="muted center">${U.relicPick}</p></div>
-    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${U.relicTakeIdle}</button></div></div>`));
-  const take = root.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
-  root.querySelector('.jrboss-row')!.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
-    if (!b) return;
-    pick = b.dataset.opt!;
-    root.querySelectorAll('[data-opt]').forEach((x) => x.classList.toggle('on', x === b));
-    root.querySelector('[data-detail]')!.innerHTML = relicCard(pick, '', 'pop');
-    take.disabled = false;
-    take.textContent = U.relicTake(relicName(pick));
+/**
+ * Escolha do chefe: o baú laqueado abre e três medalhões sobem em leque (uma pode ser a evolução da inicial, com selo
+ * próprio). Tocar marca e mostra o efeito na placa; o Pegar confirma.
+ */
+export async function bossChoiceScreen(host: JornadaHost, run: JRun): Promise<JRun> {
+  const root = show(h(`<div class="screen jrboss jchest-screen jstaged">${stageBg(run)}<h2>${U.bossChoice}</h2><div data-slot></div></div>`));
+  const pick = await relicChest({
+    slot: root.querySelector<HTMLElement>('[data-slot]')!,
+    options: run.bossChoice!,
+    instant: host.instant(),
+    takeLabel: U.relicTake,
+    takeIdle: U.relicTakeIdle,
   });
-  await choose(root.querySelector('.sticky-cta')!);
-  return chooseBossRelic(run, pick!, data);
+  host.mood('good');
+  return chooseBossRelic(run, pick, data);
 }
 
 // ---------------------------------------------------------------------------

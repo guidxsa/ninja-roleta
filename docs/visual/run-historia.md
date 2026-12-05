@@ -1,6 +1,6 @@
 # Contrato visual: Run da História
 
-Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-e-mapa).
+Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-história). A **Ficha da equipe** (abas da equipe e as páginas Técnicas, Talentos e Bolsa) é a mesma da Campanha ([Ficha da equipe](run-campanha.md#ficha-da-equipe)).
 
 > **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: o pergaminho da cena, as opções em tira, a tira do nome de quem está em cena, a tira do capítulo, os painéis da trilha e o descanso. Na conversão, a História ganha a forma do requadro de mangá. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
 

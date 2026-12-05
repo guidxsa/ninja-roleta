@@ -2,6 +2,11 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Piloto da run da Campanha: mapa, Ficha e baú (PR campanha-piloto, 05/12/2026)
+
+Tarefa [campanha-piloto](tarefas/campanha-piloto.md), a estrutura das três peças escolhidas pelo usuário no [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9) ([decisoes.md](decisoes.md), item 56): a Mesa do estrategista (caminho A), a Ficha da equipe em 3 páginas (também na História) e o baú da relíquia do chefe e do tesouro. Contrato visual em [run-campanha.md](visual/run-campanha.md). Sem regra nem número novo: sem simulação.
+- **Decidido sozinho:** a dica do nó mostra o **grupo** de inimigos possíveis do tipo de luta naquele trecho (os comuns fáceis nas primeiras linhas, as elites, o chefe), não o sorteio, que continua acontecendo ao entrar; o Desconhecido não revela nada. Saíram da tela do mapa o card "Sua run" (progresso, vitórias, maior golpe...) e a dica de jogo da coluna da direita; a dica continua na trilha da História. A loja do PC continua na coluna da esquerda (aberta no widescreen; abaixo de 1280px, um botão Loja). O apoio tem só a página Técnicas. O pager das páginas saiu do Arcade para `prototype/pager.ts`, sem mudar o que o Arcade mostra. No meio da luta, a Ficha não mostra os botões de abrir a árvore e o moveset.
+
 ## Árvore em raízes do Comum (PR arvore-raizes, 05/12/2026)
 
 Tarefa [arvore-raizes](tarefas/arvore-raizes.md), aprovada pelo usuário depois de quatro estudos visuais (o último, [por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6)). A árvore do Comum na Campanha virou a árvore em raízes ([talentos.md](jornada/talentos.md#comum-campanha)); o rascunho e os núcleos saíram do código, dos dados, da tela e dos testes.
