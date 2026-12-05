@@ -221,7 +221,7 @@ export interface JokenpoResult extends Step {
   result: 'win' | 'draw' | 'loss';
 }
 
-/** O jogador escolhe; o companheiro sorteia (1/3 cada). Empate: nada (sem revanche). */
+/** Uma rodada: o jogador escolhe; o companheiro sorteia (1/3 cada). Empate: joga-se de novo (a tela repete a rodada). */
 export function playJokenpo(player: PlayerState, choice: Hand, rng: Rng, data: GameData): JokenpoResult {
   const roll = rollWeighted(
     HANDS.map((id) => ({ id, weight: 1 })),
@@ -238,6 +238,13 @@ export function playJokenpo(player: PlayerState, choice: Hand, rng: Rng, data: G
     result: 'loss',
     ...step(player, { kind: 'villainFirst' }, { villainStartsFirst: true, playerStartsFirst: false }),
   };
+}
+
+/** Partida inteira: repete a rodada enquanto empatar (o bot da simulação; a tela joga rodada a rodada). */
+export function playJokenpoUntilDecided(player: PlayerState, pick: () => Hand, rng: Rng, data: GameData): JokenpoResult {
+  let r = playJokenpo(player, pick(), rng, data);
+  while (r.result === 'draw') r = playJokenpo(player, pick(), rng, data);
+  return r;
 }
 
 // ---------------------------------------------------------------------------

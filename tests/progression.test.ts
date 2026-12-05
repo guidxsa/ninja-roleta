@@ -39,6 +39,7 @@ import {
   learnableTechniques,
   levelUp,
   playJokenpo,
+  playJokenpoUntilDecided,
   premiumPool,
   rewardItemSpins,
   rewardPool,
@@ -187,7 +188,7 @@ describe('eventos pré-vilão', () => {
     });
   });
 
-  it('jokenpô: vitória dá 2 estágios, empate nada, derrota dá desvantagem de ação', () => {
+  it('jokenpô: vitória dá 2 estágios, empate (uma rodada) nada, derrota dá desvantagem de ação', () => {
     const p = createPlayer(common, gameData);
     // 0.0 → pedra, 0.5 → papel, 0.9 → tesoura
     const win = playJokenpo(p, 'paper', seq(0.0), gameData);
@@ -195,6 +196,16 @@ describe('eventos pré-vilão', () => {
     expect(win.player.speed).toBe(12);
     expect(playJokenpo(p, 'paper', seq(0.5), gameData)).toMatchObject({ result: 'draw', mods: {} });
     expect(playJokenpo(p, 'paper', seq(0.9), gameData)).toMatchObject({ result: 'loss', mods: { villainStartsFirst: true } });
+  });
+
+  it('jokenpô: empate joga de novo até alguém ganhar', () => {
+    const p = createPlayer(common, gameData);
+    // papel x papel, papel x papel, papel x pedra → vitória na 3ª rodada
+    const win = playJokenpoUntilDecided(p, () => 'paper', seq(0.5, 0.5, 0.0), gameData);
+    expect(win.result).toBe('win');
+    expect(win.player.speed).toBe(12);
+    // empate e depois tesoura → derrota
+    expect(playJokenpoUntilDecided(p, () => 'paper', seq(0.5, 0.9), gameData)).toMatchObject({ result: 'loss', mods: { villainStartsFirst: true } });
   });
 });
 

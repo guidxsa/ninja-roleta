@@ -22,6 +22,12 @@
 .bingo-text b { font: 700 var(--fs-lg)/1.2 var(--font-hud); letter-spacing: .02em; }
 .bingo-text small { font: var(--fs-sm)/1.3 var(--font-hud); color: var(--muted); }
 
+/* O painel e a tela cheia são papel, mesmo quando o Registro usa tinta clara. */
+.bingo-panel, .bingo-overlay {
+  --paper-ink: var(--paper-ink-dark);
+  --paper-muted: var(--paper-muted-dark);
+}
+
 /* Ficha: papel claro com o tema do arco nas bordas e o miolo liso para a leitura. */
 .bingo-sheet {
   --sheet-tint: var(--line-strong);
@@ -55,7 +61,7 @@
 }
 /* O foco vai ao nome ao abrir no painel (leitor de tela): sem contorno, que não é um controle. */
 .sheet-title h2:focus { outline: none; }
-.sheet-tier { color: var(--paper-ink); border-color: color-mix(in srgb, var(--paper-ink) 45%, transparent); }
+.sheet-tier { color: var(--paper-ink); border-color: color-mix(in srgb, var(--paper-ink) 45%, transparent); background: var(--paper-2); }
 .bingo-sheet[data-tier="elite"] .sheet-tier { color: var(--paper-ink); border-color: var(--gold-deep); background: color-mix(in srgb, var(--gold) 30%, transparent); }
 .bingo-sheet[data-tier="boss"] .sheet-tier {
   color: var(--accent-deep); border-color: var(--accent);
@@ -88,6 +94,10 @@
 .sheet-stats dd { margin: 0; font: 700 var(--fs-xl)/1 var(--font-hud); }
 .sheet-element { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-2) 0 0; }
 .sheet-element .chip, .sheet-passive .chip { color: var(--paper-ink); }
+.sheet-element .chip.el .ico { color: color-mix(in srgb, var(--c), var(--paper-ink)); }
+.sheet-passive .chip .ico { color: var(--gold-deep); }
+.sheet-passive .chip.foe .ico { color: var(--accent-deep); }
+.bingo-sheet [data-tip]:is(:focus-visible, .tip-on) { outline-color: var(--gold-deep); }
 .sheet-passive p { margin: 0; }
 .sheet-record { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: 0; padding: 0; list-style: none; font: var(--fs-sm)/1.4 var(--font-hud); }
 

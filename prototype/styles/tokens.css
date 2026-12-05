@@ -40,8 +40,10 @@
   --ink: #0b0a09;
   --paper: #e8dcc0;
   --paper-2: #d4c39e;
-  --paper-ink: #24190f;
-  --paper-muted: #574632;
+  --paper-ink-dark: #24190f;
+  --paper-muted-dark: #574632;
+  --paper-ink: var(--paper-ink-dark);
+  --paper-muted: var(--paper-muted-dark);
   --wood: #4a2f1c;
 
   /* Navegação do Portão e da barra lateral. */
