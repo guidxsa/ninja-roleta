@@ -8,7 +8,7 @@ Herda a [Base](../visual.md). Vale para o que fica fora da partida: o Portão, a
 |---|---|
 | **Finalidade** | Levar o jogador ao modo certo em um toque e mostrar quem ele é, sem competir com a arte |
 | **Modo (Impeccable)** | Portão e telas de modo: *Experience* (a arte-chave é o palco). Registro e janelas: *Operate* (leitura e escolha rápidas) |
-| **Identidade** | Painel noturno com letreiro em pincel; cards como placa no chumbo da barra, com filete dourado fino, canto cortado e a arte inteira; título numa placa de chumbo com o carimbo do modo; moldura de laca (barra lateral com a fita vermelha no item ativo, selo do perfil) |
+| **Identidade** | Painel ilustrado com letreiro em pincel; cards como placa no chumbo da barra, com filete dourado fino, canto cortado e a arte inteira; título numa placa de chumbo com o carimbo do modo; moldura de laca (barra lateral com a fita vermelha no item ativo, selo do perfil) |
 | **Herda da Base** | Materiais, tipografia, tokens, foco, alvos de toque, faixas de tela, "cada peça no seu espaço" |
 | **Pode quebrar** | Nada. É a superfície que define o padrão de navegação das outras |
 | **Código** | `prototype/gate.ts`, `prototype/gateCover.ts`, `prototype/modeCard.ts`, `prototype/registry.ts`, `prototype/back.ts`, `prototype/roleta/screens/lobby.ts`, `prototype/jornada/index.ts` (telas de modo), `prototype/jornada/storyCover.ts`, `prototype/playerName.ts`; estilos em `prototype/styles/shinobi/` (`portao-home.css`, `cards-etiqueta.css`, `menus-chumbo.css`, `perfil-selo.css`, `jornada-modos.css`, `historia-capas.css`), `roleta-lobby.css` e `carousel.css` |
@@ -31,7 +31,7 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 - **Celular e tablet** (até 1023px): o painel e os cards têm alturas fluidas comuns aos quatro menus (`--menu-panel-height` e `--menu-card-height`). Os cards ficam em pilha e, a partir de 600px, lado a lado. O Portão reúne as três capas num carrossel. Nas telas de modo, o **Voltar** vem depois dos cards. A navegação fica na barra inferior.
 - **Desktop** (a partir de 1024px): os quatro menus usam a mesma grade de duas linhas, na proporção áurea de 1,618:1 entre o painel e a fileira de cards. A área útil parte da altura da janela (com o piso da Base) e reserva espaço para o **Voltar** e para o rodapé. O painel vai da barra lateral até a borda direita. A fileira de cards começa e termina na mesma altura nos quatro menus. Nas telas de modo, o **Voltar** fica no alto à esquerda, no eixo do letreiro.
 - **Ilustrações dos painéis**: as quatro panorâmicas têm formato 3:1, com espaço à esquerda para o letreiro e os rostos dentro da altura visível. No celular, o foco de cada arte preserva o assunto principal. Os arquivos e os focos estão nas [vagas de ilustração](../visual.md#vagas-de-ilustração).
-- **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha e a citação da História (com o autor numa linha menor). O subtítulo é HUD marfim em maiúsculas, sem placa, com contorno de tinta e sombra dura, para ler sobre qualquer arte; tem até duas linhas. Nada mais cobre a arte.
+- **Sobre o painel** só ficam o letreiro e o **subtítulo** logo abaixo dele: a frase do Arcade, os estágios da Campanha e a citação da História (com o autor numa linha menor). O subtítulo usa HUD marfim com contorno de tinta e sombra dura. Arcade e Campanha usam maiúsculas em até duas linhas. A História segue o tratamento descrito na sua seção.
 
 ### Título dos cards
 
@@ -43,18 +43,17 @@ Todos os cards de modo usam o mesmo título (`prototype/styles/shinobi/menus-chu
 
 Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kNzq1jC5e25mYp)): a mistura da placa (caminho A) com o carimbo e o letreiro (caminho C).
 
-- Papel com grão, tinta escura, pincel (`--font-display`), inclinação de −2° e sombra dura. É o mesmo objeto da frase do painel do Arcade.
-- Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
 - **O card mostra pouco texto**: o título, os números (chip) e a ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
-- No pé esquerdo do card. Nos cards com arte, acima dos pontos do carrossel e do ⓘ; nos cards sólidos, entre os retratos e a linha da descrição e da ação.
-- A arte dos cards fica limpa, sem sombra no centro; só os controles do pé têm fundo escuro.
+- Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
+- A placa fica no pé esquerdo do card.
+- A arte dos cards fica livre no centro.
 
 Antes da identidade em chumbo, o título era uma etiqueta de papel, escolhida pelo usuário quando ele pediu para padronizar. Ela ficou no mesmo lugar e com o mesmo gesto, mas agora em chumbo.
 
 ### Carrossel
 
 Os cards com mais de uma face (o card do Portão no celular, o Naruto na História, os cards com partida salva na Campanha) usam o mesmo carrossel (`prototype/carousel.cjs`, `styles/carousel.css`):
-- troca pelo arraste, pelos pontos (alvo de 44px, no canto inferior esquerdo) e pelas setas do teclado, sem troca automática;
+- troca pelo arraste, pelos indicadores (alvo de pelo menos 44px, no pé esquerdo) e pelas setas do teclado. A troca é sempre manual;
 - os slides têm a mesma altura;
 - com menos movimento, a troca é imediata;
 - o leitor de tela anuncia "Slide n de N" e o nome do slide.
@@ -97,10 +96,10 @@ O lobby (`.gate.jgate.jhub.rlobby`):
 ### História
 
 A tela `.jstory`:
-- **Painel** `jornada`, com o letreiro "Modo História" e uma citação como subtítulo, com o autor embaixo.
-- **Card do Naruto**, com carrossel: a capa da perspectiva, com foco no Naruto no telhado à direita do Monte Hokage; **Nova partida**, com a arte do primeiro arco; e, com partida salva, **Continuar**, com a arte do arco atual e a parada no alto. O ⓘ abre a [janela da perspectiva](#janela-da-perspectiva).
-- **Card do Sasuke**: a capa com a arte `perspectiva-sasuke` e o selo **Em breve**.
-- A ilustração diurna identifica o Naruto e a noturna, o Sasuke, sobre o mesmo grafite.
+- **Painel** `jornada`: a História, modo do mangá, é a única tela de modo em cor de mangá. Arcade e Campanha seguem com painéis escuros e pintados. A imagem do Time 7 mantém seu enquadramento e recebe uma camada uniforme de chumbo a 25% (variante D escolhida no estudo). O contorno escuro garante contraste AA para o letreiro "Modo História", a citação e o autor.
+- **Card do Naruto**, com carrossel. A capa da perspectiva foca o Naruto no telhado à direita do Monte Hokage. **Nova partida** mostra a arte do primeiro arco. Com partida salva, **Continuar** mostra a arte do arco atual e a parada no alto. Um traço fino por slide fica sob a placa, com preenchimento em marfim no slide ativo.
+- **Card do Sasuke** com a arte `perspectiva-sasuke` e o selo de chumbo **Em breve** no alto à esquerda.
+- **Capas** com vinheta de chumbo nas bordas e cor plena no centro. As duas perspectivas usam placa no pé esquerdo e ⓘ no canto superior direito. O toque na capa da perspectiva abre a [janela da perspectiva](#janela-da-perspectiva).
 
 #### Janela da perspectiva
 

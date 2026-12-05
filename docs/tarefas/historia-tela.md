@@ -45,4 +45,8 @@ Não mudam: `data-choice`, `data-cover`, `data-history`, `aria-disabled`, `.mode
 - A arte do painel e das capas, o Portão (fora a regressão), o Arcade e a Campanha.
 - Texto e estrutura das telas.
 
+## Escolha
+Depois das folhas de comparação: "item 2 traga uma opção de sombreamento geral na imagem. item 3 c. item 4 b". Com as opções D (25%) e E (40%) de sombra geral: "D (25%)". No código: painel D, cards C (vinheta) e controles B (ⓘ no alto à direita, traços sob a placa).
+
 ## Achados
+- `docs/ui-lab/SCREEN_INVENTORY.md:119` descreve uma coluna Progresso na História salva que a tela não tem mais (issue #202).
