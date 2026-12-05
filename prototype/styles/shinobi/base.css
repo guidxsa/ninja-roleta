@@ -305,9 +305,30 @@ body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var
   body header.top .top-grip, body header.top #top-tools { display: none; }
   body header.top { --grip-h: 0px; height: 0; min-height: 0; overflow: visible; }
   html body:has(.arcade-pilot) { --pilot-grip: 0px; }
-  .side-nav .side-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-block-start: auto; padding-block: var(--sp-2); border-block-start: 1px solid var(--shinobi-line); }
-  .side-nav .side-tools .btn { min-width: var(--tap); min-height: var(--tap); padding: var(--sp-1); }
-  .side-nav .side-tools .tool-group { display: contents; }
+  .side-nav .side-tools {
+    display: block;
+    margin-block-start: auto;
+    padding-block: var(--sp-2);
+    border-block-start: 1px solid var(--shinobi-line);
+  }
+  .side-nav .side-tools .tool-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--sp-1);
+  }
+  .side-nav .side-tools .btn {
+    justify-content: flex-start;
+    min-width: var(--tap);
+    min-height: calc(44 * var(--ui-unit));
+    padding: var(--sp-1);
+  }
+  .side-nav .side-tools .tool-label {
+    display: inline;
+    font: 600 var(--fs-xs)/1 var(--font-hud);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
 }
 @media (max-width: 1023px) and (max-width: 899px), (max-width: 1023px) and (max-height: 559px) {
   body header.top { --grip-h: 52px; }
