@@ -1,5 +1,6 @@
 // Árvore de talentos da Jornada (docs/jornada/talentos.md#na-tela): tela cheia com o tema da classe, selos ligados
 // por traços de pincel e um cartão com o talento escolhido. No celular, um ramo por vez em abas; no PC, todos lado a lado.
+// A árvore em raízes (o Comum) é um círculo só, com câmera, névoa e rota sugerida (rootTree.ts e treeCamera.ts).
 import { branchScenery } from './branchScenery';
 import type { JRun } from '../../src/core/jornada/run';
 import { buyTalent, heroMods, talentContext, talentLearns, talentTreeComplete } from '../../src/core/jornada/run';
@@ -9,6 +10,7 @@ import {
   comboBranches,
   requiresAllMet,
   requiresAllNeeds,
+  suggestedRoute,
   talentMaxRank,
   talentRank,
   talentRankCost,
@@ -25,11 +27,15 @@ import { tip } from '../tooltip';
 import { techName } from './battle';
 import type { JornadaHost } from './host';
 import { themeOf, themeStyle } from './theme';
+import { branchAngle, branchLabelAt, ROOT_EDGE, ROOT_STAGE, rootEdges, rootLayout, rootLook, type RootLook } from './rootTree';
+import { treeCamera, type TreeCamera } from './treeCamera';
 
 const J = S.jornada;
 const T = J.talents;
 
 const ROW = 112;
+/** Rota sugerida ligada ou desligada: vale para a sessão inteira, entre aberturas da árvore. */
+let showRoute = true;
 /** Coluna do nó no ramo, em % da largura. */
 const colX = (n: TalentNode) => 50 + (n.col ?? 0) * 28;
 const rowY = (n: TalentNode, tier = n.tier) => (tier - 1) * ROW + 44;
@@ -90,7 +96,8 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
   const branches = () => branchesOf(run.hero, data.talents).filter((b) => visible().some((n) => n.branch === b));
   const buyable = (n: TalentNode) => ['available', 'upgradable'].includes(state(n));
   const startNode = visible().find(buyable) ?? visible()[0];
-  let selected = startNode?.id ?? null;
+  // Na árvore em raízes, abre sem talento escolhido: a câmera mostra onde o jogador está.
+  let selected = rooted ? null : (startNode?.id ?? null);
   let tab = startNode?.branch ?? branches()[0]!;
 
   const root = h(`<div class="jtree-screen ${theme.cls}" role="dialog" aria-label="${T.title}"${themeStyle(run)}><div class="jt-body"></div></div>`);
@@ -190,9 +197,9 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
     const canUp = st === 'upgradable';
     const action =
       st === 'available'
-        ? `<button class="btn primary big" data-buy>${T.learn(T.cost(n.cost))}</button>`
+        ? `<button class="btn primary big" data-buy data-learn>${T.learn(T.cost(n.cost))}</button>`
         : canUp
-          ? `<button class="btn primary big" data-buy>${T.rankUp(rank + 1, T.cost(talentRankCost(n)))}</button>`
+          ? `<button class="btn primary big" data-buy data-learn>${T.rankUp(rank + 1, T.cost(talentRankCost(n)))}</button>`
           : '';
     // Combinação: de quais ramos é e, se fechada, o que falta aprender (o centro pede só parte dos nós).
     const names = comboBranches(n, data.talents).map((x) => T.branches[x] ?? '');
@@ -207,11 +214,167 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
       ${comboLine}${n.capstone ? `<small class="jt-final">${T.final}</small>` : ''}
       <small>${txt.desc}</small>
       ${powerLine(n)}
+      ${rooted ? linksView(n) : ''}
       ${n.excludes && st === 'available' ? `<small class="jt-choice">${T.choiceHint}</small>` : ''}
       ${status ? `<small class="jt-status st-${st}">${status}</small>` : ''}</div>${action}`;
   }
 
+  /** Árvore em raízes: o que o talento pede (com o que já tem marcado) e o que ele abre. */
+  function linksView(n: TalentNode): string {
+    const name = (id: string) => {
+      const x = nodes.find((m) => m.id === id);
+      if (!x) return id;
+      const got = ctx().owned.includes(id);
+      return `<span class="${got ? 'got' : ''}">${got ? icon('check') : ''}${nodeText(run, x).name}</span>`;
+    };
+    const reqs = talentRequirements(n, data.talents);
+    const list = reqs.map(name).join(', ');
+    const asks = !reqs.length ? '' : n.requiresCount ? T.someOf(n.requiresCount, list) : !n.requiresAll && reqs.length > 1 ? T.anyOf(list) : list;
+    const opens = nodes.filter((m) => talentRequirements(m, data.talents).includes(n.id) && state(m) !== 'hidden').map((m) => name(m.id));
+    const route = showRoute && routeNow()?.path.includes(n.id) ? `<small class="jt-onroute">${icon('navRoute')} ${T.onRoute}</small>` : '';
+    return `${asks ? `<small class="jt-asks"><b>${T.asks}</b> ${asks}</small>` : ''}${opens.length ? `<small class="jt-opens"><b>${T.opens}</b> ${opens.join(', ')}</small>` : ''}${route}`;
+  }
+
+  // ——— Árvore em raízes ———
+  const layout = rooted ? rootLayout(run.hero, data.talents) : new Map();
+  const half = ROOT_STAGE / 2;
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const look = (n: TalentNode): RootLook => rootLook(n, state(n), data.talents, (id) => (byId.has(id) ? state(byId.get(id)!) : 'hidden'));
+  const routeNow = () => suggestedRoute(run.hero, data.talents, ctx());
+  let camera: TreeCamera | null = null;
+  /** Ordem do Tab: ramo por ramo, da raiz para dentro; encontros, confluências e o centro no fim. */
+  const order = branchesOf(run.hero, data.talents);
+  const rootOrder = () =>
+    visible().sort((a, b) => {
+      const ca = Number(Boolean(a.requiresAll));
+      const cb = Number(Boolean(b.requiresAll));
+      return ca - cb || (ca ? a.tier - b.tier : order.indexOf(a.branch) - order.indexOf(b.branch) || a.tier - b.tier || (a.col ?? 0) - (b.col ?? 0));
+    });
+
+  function stageView(): string {
+    const route = showRoute ? routeNow() : null;
+    const onRoute = new Set(route?.path ?? []);
+    const owned = new Set(ctx().owned);
+    const lines = rootEdges(run.hero, data.talents)
+      .filter((e) => layout.has(e.from) && layout.has(e.to) && state(byId.get(e.to)!) !== 'hidden')
+      .map((e) => {
+        const a = layout.get(e.from)!;
+        const b = layout.get(e.to)!;
+        const to = look(byId.get(e.to)!);
+        const cls = owned.has(e.from) && owned.has(e.to) ? 'on' : owned.has(e.from) && (to === 'available' || to === 'next') ? 'open' : to === 'fog' || look(byId.get(e.from)!) === 'fog' ? 'fog' : 'off';
+        const r = onRoute.has(e.to) && (onRoute.has(e.from) || owned.has(e.from)) ? ' is-route' : '';
+        const ink = just === e.to && owned.has(e.to) ? ' ink' : '';
+        return `<path class="${cls}${e.combo ? ' combo' : ''}${r}${ink}" pathLength="1" d="M${a.x} ${a.y}L${b.x} ${b.y}"/>`;
+      })
+      .join('');
+    const labels = [...branchAngle(run.hero, data.talents)]
+      .map(([b, deg]) => {
+        const p = branchLabelAt(deg);
+        return `<span class="jt-rlabel" style="left:${p.x + half}px;top:${p.y + half}px">${branchName(b)}</span>`;
+      })
+      .join('');
+    const seals = rootOrder()
+      .map((n) => {
+        const p = layout.get(n.id);
+        if (!p) return '';
+        const st = state(n);
+        const lk = look(n);
+        const fog = lk === 'fog';
+        const rank = talentRank(n, ctx());
+        const max = talentMaxRank(n);
+        const pips = max > 1 && !fog ? `<span class="jt-pips" aria-label="${T.rank(rank, max)}">${Array.from({ length: max }, (_, i) => `<i class="${i < rank ? 'on' : ''}"></i>`).join('')}</span>` : '';
+        const marks = `${st === 'noPoints' ? ' no-points' : ''}${st === 'upgradable' ? ' can-up' : ''}${st === 'maxed' ? ' maxed' : ''}${onRoute.has(n.id) ? ' is-route' : ''}${n.id === selected ? ' sel' : ''}${n.id === just ? ' just' : ''}`;
+        const kanji = n.capstone && n.id === just ? `<b class="jt-kanji kanji" aria-hidden="true">${T.branchKanji[n.branch] ?? ''}</b>` : '';
+        const name = fog ? '' : `<span class="jt-name">${nodeText(run, n).name}</span>`;
+        const a11y = fog ? ' tabindex="-1" aria-hidden="true"' : '';
+        return `<button type="button" class="jt-node st-${lk} ring-${p.ring}${marks}" data-node="${n.id}"${a11y} style="left:${p.x + half}px;top:${p.y + half}px"${fog ? '' : ` aria-label="${nodeText(run, n).name}"`}>
+          ${kanji}<span class="jt-seal"><span>${fog ? '' : nodeIcon(run, n)}</span></span>${name}${pips}</button>`;
+      })
+      .join('');
+    return `<svg class="jt-rlines" viewBox="${-half} ${-half} ${ROOT_STAGE} ${ROOT_STAGE}" aria-hidden="true">${lines}</svg>${labels}${seals}`;
+  }
+
+  /** Mapa pequeno: os selos que não estão na névoa e o retângulo da vista. */
+  function miniView(): string {
+    const dots = visible()
+      .map((n) => {
+        const p = layout.get(n.id);
+        const lk = look(n);
+        return p && lk !== 'fog' ? `<circle class="${lk}" cx="${p.x}" cy="${p.y}" r="${p.ring === 'center' ? 26 : 18}"/>` : '';
+      })
+      .join('');
+    const e = ROOT_EDGE + 40;
+    return `<circle class="rim" cx="0" cy="0" r="${ROOT_EDGE}"/>${dots}<rect class="jt-mini-view" x="${-e}" y="${-e}" width="${2 * e}" height="${2 * e}"/>`;
+  }
+
+  function toolsView(): string {
+    const route = showRoute ? routeNow() : null;
+    const target = route ? byId.get(route.target) : null;
+    const chip = !showRoute ? '' : `<small class="jt-route">${target ? T.routeTo(nodeText(run, target).name, T.cost(route!.cost)) : T.routeNone}</small>`;
+    return `<button type="button" class="btn small" data-zoom="in" aria-label="${T.zoomIn}" title="${T.zoomIn}">+</button>
+      <button type="button" class="btn small" data-zoom="out" aria-label="${T.zoomOut}" title="${T.zoomOut}">−</button>
+      <button type="button" class="btn small" data-center aria-label="${T.center}" title="${T.center}">${icon('focus')}</button>
+      <button type="button" class="btn small${showRoute ? ' on' : ''}" data-route aria-pressed="${showRoute}"${tip(T.route, T.routeTip)}>${icon('navRoute')} ${T.route}</button>${chip}`;
+  }
+
+  function headView(): string {
+    const hero = fighterPortrait(run.hero, run.skin ? `ninja:${run.skin}` : (data.characters[run.hero]?.portrait ?? 'ninja:common'), 'sm');
+    return `<header class="jt-head">${hero}<div class="jt-title"><h2>${T.title}</h2><small>${heroTitle}</small>${
+      talentTreeComplete(run, data, host.unlocked())
+        ? `<span class="chip jt-complete"${tip(T.complete, T.completeTip(data.j.talentTree.completeRyoPerPoint))}>${icon('check')} ${T.complete}</span>`
+        : ''
+    }</div>
+        <span class="jt-points${run.talentPoints ? ' has' : ''}${just ? ' spent' : ''}"><b>${run.talentPoints}</b><small>${run.talentPoints === 1 ? T.pointOne : T.pointMany}</small></span>
+        <button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>`;
+  }
+
+  function renderRooted() {
+    let view = body.querySelector<HTMLElement>('.jt-root');
+    const hadFocus = (document.activeElement as HTMLElement | null)?.closest?.('.jt-stage') ? (document.activeElement as HTMLElement).dataset.node : null;
+    if (!view) {
+      body.innerHTML = `<span class="jt-crest" aria-hidden="true">${clanSymbol(theme.crest)}</span><div class="jt-headbox"></div>
+        <div class="jt-root" data-tree="root"><div class="jt-stage" style="width:${ROOT_STAGE}px;height:${ROOT_STAGE}px"></div>
+          <div class="jt-tools"></div><svg class="jt-mini" viewBox="${-half} ${-half} ${ROOT_STAGE} ${ROOT_STAGE}" aria-hidden="true"></svg></div>
+        <div class="jt-detail" aria-live="polite"></div>`;
+      view = body.querySelector<HTMLElement>('.jt-root')!;
+    }
+    body.querySelector('.jt-headbox')!.innerHTML = headView();
+    body.querySelector('.jt-stage')!.innerHTML = stageView();
+    body.querySelector('.jt-tools')!.innerHTML = toolsView();
+    body.querySelector('.jt-mini')!.innerHTML = miniView();
+    body.querySelector('.jt-detail')!.innerHTML = detailView();
+    body.querySelector('.jt-detail')!.classList.toggle('open', Boolean(selected));
+    if (!camera) {
+      const mini = () => body.querySelector<SVGRectElement>('.jt-mini-view');
+      camera = treeCamera(view, body.querySelector<HTMLElement>('.jt-stage')!, {
+        size: ROOT_STAGE,
+        edge: ROOT_EDGE,
+        onChange: (v, box) => {
+          const r = mini();
+          if (!r) return;
+          r.setAttribute('x', String(v.x - box.w / 2 / v.k));
+          r.setAttribute('y', String(v.y - box.h / 2 / v.k));
+          r.setAttribute('width', String(box.w / v.k));
+          r.setAttribute('height', String(box.h / v.k));
+        },
+      });
+      // Abre no último talento aprendido; no começo da run, na árvore inteira.
+      const last = [...run.talents].reverse().find((id) => layout.has(id));
+      if (last) camera.focus(layout.get(last)!.x, layout.get(last)!.y, false);
+    } else camera.fit();
+    if (hadFocus) body.querySelector<HTMLElement>(`.jt-stage [data-node="${hadFocus}"]`)?.focus({ preventScroll: true });
+    just = null;
+  }
+
+  const select = (id: string | null) => {
+    selected = id;
+    const p = id ? layout.get(id) : null;
+    if (p) camera?.focus(p.x, p.y);
+    else camera?.release();
+  };
+
   const render = () => {
+    if (rooted) return renderRooted();
     const hero = fighterPortrait(run.hero, run.skin ? `ninja:${run.skin}` : (data.characters[run.hero]?.portrait ?? 'ninja:common'), 'sm');
     const scroll = root.scrollTop;
     body.innerHTML = `<span class="jt-crest" aria-hidden="true">${clanSymbol(theme.crest)}</span>
@@ -238,11 +401,64 @@ export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: strin
   render();
 
   return new Promise((resolve) => {
+    // Teclado na árvore em raízes: as setas andam até o selo visível mais perto naquela direção; o foco traz o selo para a vista.
+    root.addEventListener('keydown', (e) => {
+      if (!rooted || !e.key.startsWith('Arrow')) return;
+      const cur = (e.target as HTMLElement).closest?.<HTMLElement>('.jt-stage [data-node]');
+      if (!cur) return;
+      const from = layout.get(cur.dataset.node!)!;
+      const [dx, dy] = ({ ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] } as Record<string, [number, number]>)[e.key]!;
+      let best: { id: string; score: number } | null = null;
+      for (const b of body.querySelectorAll<HTMLElement>('.jt-stage [data-node]:not([tabindex="-1"])')) {
+        const p = layout.get(b.dataset.node!)!;
+        const along = (p.x - from.x) * dx + (p.y - from.y) * dy;
+        if (along < 10) continue;
+        const score = along + 2 * Math.abs((p.x - from.x) * dy - (p.y - from.y) * dx);
+        if (!best || score < best.score) best = { id: b.dataset.node!, score };
+      }
+      if (!best) return;
+      e.preventDefault();
+      body.querySelector<HTMLElement>(`.jt-stage [data-node="${best.id}"]`)?.focus({ preventScroll: true });
+    });
+    root.addEventListener('focusin', (e) => {
+      const b = (e.target as HTMLElement).closest?.<HTMLElement>('.jt-stage [data-node]');
+      const p = b && layout.get(b.dataset.node!);
+      if (p) camera?.reveal(p.x, p.y);
+    });
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
       if (t.closest('[data-close]')) {
+        camera?.destroy();
         root.remove();
         return resolve(run);
+      }
+      if (rooted) {
+        const zoom = t.closest<HTMLElement>('[data-zoom]');
+        if (zoom) return camera?.zoom(zoom.dataset.zoom === 'in' ? 1 : -1);
+        if (t.closest('[data-center]')) {
+          selected = null;
+          camera?.overview();
+          return render();
+        }
+        if (t.closest('[data-route]')) {
+          showRoute = !showRoute;
+          return render();
+        }
+        const seal = t.closest<HTMLElement>('.jt-stage [data-node]');
+        if (seal) {
+          const id = seal.dataset.node!;
+          if (look(byId.get(id)!) === 'fog') return;
+          // Tocar no talento aproxima nele; tocar de novo solta e volta à vista de antes.
+          select(selected === id ? null : id);
+          return render();
+        }
+        if (t.closest('.jt-stage') || t === body.querySelector('.jt-root')) {
+          if (selected) {
+            select(null);
+            render();
+          }
+          return;
+        }
       }
       const tabBtn = t.closest<HTMLElement>('[data-tab]');
       if (tabBtn) {
