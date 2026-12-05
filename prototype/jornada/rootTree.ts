@@ -1,112 +1,113 @@
-// Árvore em raízes (docs/visual/componentes/arvore-talentos.md): as raízes na borda e os ramos subindo até o centro.
-// Só desenho: posição de cada selo em anéis, linhas e névoa. A câmera mora em treeCamera.ts e a tela em talentTree.ts.
+// Árvore em raízes (docs/visual/componentes/arvore-talentos.md#árvore-em-raízes-comum): contas de desenho, sem DOM.
+// O mapa inteiro é um círculo fixo (raízes na borda, centro no meio) que cabe no quadro; o recorte do ramo mostra o
+// ramo em fileiras, da raiz às confluências, com alvos grandes. A tela fica em rootTreeScreen.ts.
 import { branchesOf, comboBranches, talentRequirements, type TalentNode, type TalentState } from '../../src/core/jornada/talents';
 
-/** Lado do palco, em px no zoom 1; a origem do desenho fica no meio. */
-export const ROOT_STAGE = 1160;
-/** Raio da borda: até onde o centro da câmera pode ir. */
-export const ROOT_EDGE = 470;
-/** Raio de cada anel do ramo, da raiz (borda) ao avançado. */
-const RING = [470, 395, 325, 255];
-const MEET_R = 185;
-const CONF_R = 115;
-/** Abertura dos dois lados da bifurcação, em graus. */
-const FORK_SPREAD = 9;
-
-export interface RootPos {
+export interface Point {
   x: number;
   y: number;
-  /** Anel: raiz, bifurcação, meio, avançado, encontro, confluência ou centro. */
-  ring: 'root' | 'fork' | 'mid' | 'adv' | 'meet' | 'conf' | 'center';
 }
 
-const rad = (deg: number) => (deg * Math.PI) / 180;
-const at = (deg: number, r: number) => ({ x: Math.round(Math.cos(rad(deg)) * r), y: Math.round(Math.sin(rad(deg)) * r) });
-/** Ângulo de cada ramo: o primeiro no alto e os outros a cada 360/n graus no sentido do relógio. */
-export const branchAngle = (owner: string, nodes: readonly TalentNode[]) => {
-  const list = branchesOf(owner, nodes).filter((b) => nodes.some((n) => n.owner === owner && n.branch === b && !n.requiresAll));
-  return new Map(list.map((b, i) => [b, -90 + (360 / list.length) * i]));
-};
+/** Ícone de cada ramo do Comum: todo selo do ramo leva o mesmo (o do Elemento é o do elemento sorteado da run). */
+const BRANCH_ICON: Record<string, string> = { element: 'ninjutsu', tools: 'kunai', leafStyle: 'taijutsu', clones: 'clones', team: 'medical', will: 'willOfFire' };
+export const branchIcon = (branch: string, element?: string | null) => (branch === 'element' && element ? element : (BRANCH_ICON[branch] ?? 'swords'));
 
-/** Média circular dos ângulos dos ramos que a combinação liga. */
-function meanAngle(angles: number[]): number {
-  const x = angles.reduce((s, a) => s + Math.cos(rad(a)), 0);
-  const y = angles.reduce((s, a) => s + Math.sin(rad(a)), 0);
-  return (Math.atan2(y, x) * 180) / Math.PI;
-}
+/** Ramos da classe que têm raiz (as combinações moram num ramo dono, mas não são ramo). */
+export const rootBranches = (owner: string, nodes: readonly TalentNode[]) =>
+  branchesOf(owner, nodes).filter((b) => nodes.some((n) => n.owner === owner && n.branch === b && !n.requiresAll));
 
-/** Posição de cada talento da classe no palco, a partir dos dados (ramo, anel e coluna da bifurcação). */
-export function rootLayout(owner: string, nodes: readonly TalentNode[]): Map<string, RootPos> {
-  const angle = branchAngle(owner, nodes);
-  const out = new Map<string, RootPos>();
-  for (const n of nodes.filter((x) => x.owner === owner)) {
-    if (n.center) {
-      out.set(n.id, { x: 0, y: 0, ring: 'center' });
-      continue;
-    }
-    if (n.requiresAll) {
-      const angles = comboBranches(n, nodes).map((b) => angle.get(b) ?? 0);
-      const conf = angles.length > 2;
-      out.set(n.id, { ...at(meanAngle(angles), conf ? CONF_R : MEET_R), ring: conf ? 'conf' : 'meet' });
-      continue;
-    }
-    const i = Math.min(Math.max(n.tier, 1), RING.length) - 1;
-    const base = angle.get(n.branch) ?? 0;
-    out.set(n.id, { ...at(base + (n.col ?? 0) * FORK_SPREAD, RING[i]!), ring: (['root', 'fork', 'mid', 'adv'] as const)[i]! });
-  }
-  return out;
-}
+/** Os ramos de um talento: o dele ou, nas combinações, os que ela junta. */
+export const familyOf = (n: TalentNode, nodes: readonly TalentNode[]) => (n.requiresAll ? comboBranches(n, nodes) : [n.branch]);
 
 /**
  * Névoa: o jogador vê o que já tem, o que pode comprar e o passo seguinte (bloqueado com um requisito já aprendido ou
- * à venda). O resto fica na névoa, sem nome e fora do foco do teclado.
+ * à venda). O resto fica na névoa, sem nome e sem toque.
  */
-export type RootLook = 'owned' | 'available' | 'next' | 'fog' | 'excluded';
+export type RootLook = 'owned' | 'available' | 'noPoints' | 'next' | 'fog' | 'excluded';
 export function rootLook(n: TalentNode, st: TalentState, nodes: readonly TalentNode[], stateOf: (id: string) => TalentState): RootLook {
   if (st === 'owned' || st === 'upgradable' || st === 'maxed') return 'owned';
-  if (st === 'available' || st === 'noPoints') return 'available';
-  if (st === 'excluded') return 'excluded';
+  if (st === 'available' || st === 'noPoints' || st === 'excluded') return st;
   if (st !== 'locked') return 'fog';
   const near = talentRequirements(n, nodes).some((id) => ['owned', 'upgradable', 'maxed', 'available', 'noPoints'].includes(stateOf(id)));
   return near ? 'next' : 'fog';
 }
 
-/** Arestas da árvore: de cada requisito ao talento, nas duas pontas do desenho. */
+/** Arestas da árvore: de cada requisito ao talento. */
 export function rootEdges(owner: string, nodes: readonly TalentNode[]): { from: string; to: string; combo: boolean }[] {
   return nodes
     .filter((n) => n.owner === owner)
     .flatMap((n) => talentRequirements(n, nodes).map((from) => ({ from, to: n.id, combo: Boolean(n.requiresAll) })));
 }
 
-/** Posição do rótulo do ramo, fora da raiz. */
-export const branchLabelAt = (deg: number) => at(deg, ROOT_EDGE + 62);
+const polar = (c: Point, r: number, a: number): Point => ({ x: Math.round(c.x + r * Math.cos(a)), y: Math.round(c.y + r * Math.sin(a)) });
 
-/** Menor distância entre dois selos do desenho: com ela, a câmera acha o zoom em que os vizinhos ficam a 44 px. */
-export function minSpacing(layout: ReadonlyMap<string, RootPos>): number {
-  const list = [...layout.values()];
-  let min = Infinity;
-  for (let i = 0; i < list.length; i++)
-    for (let j = i + 1; j < list.length; j++) min = Math.min(min, Math.hypot(list[i]!.x - list[j]!.x, list[i]!.y - list[j]!.y));
-  return min;
-}
-
-/** O selo (entre os ids dados) mais perto do ponto, até o raio; sem nenhum, null. */
-export function nearestNode(layout: ReadonlyMap<string, RootPos>, ids: readonly string[], x: number, y: number, radius: number): string | null {
-  let best: { id: string; d: number } | null = null;
-  for (const id of ids) {
-    const p = layout.get(id);
-    if (!p) continue;
-    const d = Math.hypot(p.x - x, p.y - y);
-    if (d <= radius && (!best || d < best.d)) best = { id, d };
-  }
-  return best?.id ?? null;
+export interface RootMap {
+  positions: Map<string, Point>;
+  /** Raios dos anéis desenhados (borda primeiro) e o centro. */
+  rings: number[];
+  center: Point;
+  /** Nome de cada ramo, fora da raiz; `side` diz para que lado o texto cresce (para não cobrir a raiz nem sair do quadro). */
+  labels: { branch: string; at: Point; side: 'start' | 'middle' | 'end' }[];
 }
 
 /**
- * Onde a câmera chega num ramo: o talento à venda mais adiantado ou, sem nenhum, o último aprendido; num ramo
- * intocado, a raiz.
+ * Mapa inteiro: o círculo cabe no quadro (w × h). Anéis por tier, em fração do raio: raiz na borda, bifurcação, meio,
+ * avançado, encontro, confluência e o centro. No celular, os anéis de dentro abrem um pouco para os selos respirarem.
  */
-export function branchFrontier(branch: string, owner: string, nodes: readonly TalentNode[], look: (n: TalentNode) => RootLook): string | null {
-  const own = nodes.filter((n) => n.owner === owner && n.branch === branch && !n.requiresAll).sort((a, b) => b.tier - a.tier);
-  return (own.find((n) => look(n) === 'available') ?? own.find((n) => look(n) === 'owned') ?? own[own.length - 1])?.id ?? null;
+export function fullMap(owner: string, nodes: readonly TalentNode[], w: number, h: number, phone: boolean): RootMap {
+  const center = { x: Math.round(w / 2), y: Math.round(h / 2) };
+  const r = Math.max(60, phone ? Math.min(w / 2 - 37, h / 2 - 45) : Math.min(w / 2 - 150, h / 2 - 56));
+  const ratio = phone ? [0, 1, 0.82, 0.66, 0.5, Math.max(52 / r, 0.45), 0.18, 0] : [0, 1, 0.84, 0.66, 0.43, 0.355, 0.2, 0];
+  const list = rootBranches(owner, nodes);
+  const angleOf = (b: string) => ((list.indexOf(b) * 360) / list.length - 90) * (Math.PI / 180);
+  const positions = new Map<string, Point>();
+  for (const n of nodes.filter((x) => x.owner === owner)) {
+    const angles = familyOf(n, nodes).map(angleOf);
+    const a = Math.atan2(angles.reduce((s, v) => s + Math.sin(v), 0), angles.reduce((s, v) => s + Math.cos(v), 0));
+    positions.set(n.id, n.center ? center : polar(center, r * (ratio[Math.min(n.tier, 7)] ?? 0), a + (n.col ?? 0) * 0.2));
+  }
+  const labels = list.map((b) => {
+    const a = angleOf(b);
+    const p = polar(center, r, a);
+    const cos = Math.cos(a);
+    const side = Math.abs(cos) < 0.3 ? 'middle' : cos > 0 ? 'end' : 'start';
+    // No PC, o nome fica do lado de fora da raiz; no celular (sem espaço dos lados), em cima ou embaixo dela, crescendo
+    // para dentro do quadro.
+    if (!phone) return { branch: b, at: polar(center, r + (side === 'middle' ? 34 : 26), a), side: side === 'middle' ? 'middle' : cos > 0 ? 'start' : 'end' } as const;
+    return { branch: b, at: { x: side === 'middle' ? p.x : p.x + (cos > 0 ? 22 : -22), y: p.y + (p.y < center.y ? -30 : 30) }, side } as const;
+  });
+  return { positions, rings: [r + 11, r, ...ratio.slice(2, 7).map((k) => Math.round(r * k))], center, labels };
 }
+
+export interface BranchMap {
+  positions: Map<string, Point>;
+  /** Altura de cada fileira (tier 1 a 6). */
+  rows: { tier: number; y: number }[];
+}
+
+/**
+ * Recorte do ramo: o ramo em fileiras, da raiz ao avançado, com os dois encontros (com os vizinhos) e as confluências
+ * de que ele faz parte embaixo. Os dois lados da bifurcação e os pares de combinação ficam à esquerda e à direita.
+ */
+export function branchMap(owner: string, nodes: readonly TalentNode[], branch: string, w: number, h: number): BranchMap {
+  const mine = nodes.filter((n) => n.owner === owner);
+  const own = mine.filter((n) => n.branch === branch && !n.requiresAll);
+  const shared = mine.filter((n) => n.requiresAll && !n.center && familyOf(n, mine).includes(branch));
+  const meetings = shared.filter((n) => familyOf(n, mine).length === 2).sort((a, b) => Number(a.branch === branch) - Number(b.branch === branch));
+  const confluences = shared.filter((n) => familyOf(n, mine).length > 2);
+  const spacing = (h - 70) / 5;
+  const x = Math.round(w / 2);
+  const split = Math.round(Math.min(w * 0.2, 126));
+  const y = (tier: number) => Math.round(22 + (tier - 1) * spacing);
+  const positions = new Map<string, Point>();
+  for (const n of own) positions.set(n.id, { x: x + (n.col ?? 0) * split, y: y(Math.min(n.tier, 4)) });
+  meetings.forEach((n, i) => positions.set(n.id, { x: meetings.length === 1 ? x : x + (i === 0 ? -split : split), y: y(5) }));
+  confluences.forEach((n, i) => positions.set(n.id, { x: confluences.length === 1 ? x : x + (i === 0 ? -split : split), y: y(6) }));
+  return { positions, rows: [1, 2, 3, 4, 5, 6].map((tier) => ({ tier, y: y(tier) })) };
+}
+
+/**
+ * No celular, o mapa inteiro só aceita toque nos selos grandes e espaçados (raízes, encontros e centro); o resto do
+ * ramo se escolhe no recorte. No PC, tudo o que não está na névoa é tocável.
+ */
+export const tappableInFullMap = (n: TalentNode, phone: boolean) => !phone || n.tier === 1 || (Boolean(n.requiresAll) && !n.center && n.tier === 5) || Boolean(n.center);
