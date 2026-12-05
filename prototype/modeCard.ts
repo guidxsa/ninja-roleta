@@ -19,7 +19,7 @@ export interface ModeCardSpec {
   desc: string;
   cta?: string;
   /** Capa de arte inteira, com uma informação opcional acima do nome (sem leque de retratos desde a tarefa cards-sem-leque). */
-  cover?: { portraits?: string; note?: string; history?: { id: string; label: string } };
+  cover?: { portraits?: string; note?: string; history?: { id: string; label: string; tag?: string } };
   /**
    * Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora). Num card de capa, o card do
    * caminho dá lugar ao card Bloqueado (`lockedCard`); nos outros, o cadeado entra no botão.
@@ -60,16 +60,17 @@ export function modeCard(c: ModeCardSpec): string {
 /**
  * Card de capa com o desempenho como atalho (tarefa telas-modo): botão dentro de botão não vale, então o card vira um
  * bloco com dois botões irmãos. `.mode-cover-hit` (o `data-choice`) cobre o card inteiro; o desempenho
- * (`.mode-cover-history`, `data-history`) fica por cima dele e abre o histórico do caminho.
+ * (`.mode-cover-history`, `data-history`) fica por cima dele e abre o histórico do caminho. `tag` é a palavra que diz
+ * que o chip é um atalho ("Histórico", tarefa menus-retomada).
  */
-function splitCoverCard(c: ModeCardSpec, history: { id: string; label: string }): string {
+function splitCoverCard(c: ModeCardSpec, history: { id: string; label: string; tag?: string }): string {
   const cover = c.cover!;
   return `<div class="parchment mode-card mode-card--cover mode-card--split" data-cover="${c.id}">
       <span class="mode-body">
         <span class="mode-cover-face">
           <span class="mode-art art-frame mode-cover-art" aria-hidden="true">${c.art}</span>
           <span class="mode-txt">
-            <button type="button" class="mode-cover-note mode-cover-history" data-history="${history.id}" aria-label="${history.label}: ${cover.note}">${icon('clock')} ${cover.note}</button>
+            <button type="button" class="mode-cover-note mode-cover-history" data-history="${history.id}" aria-label="${history.label}: ${cover.note}">${icon('clock')} ${history.tag ? `<span class="mode-cover-history-tag">${history.tag}</span> · ` : ''}${cover.note}</button>
             <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
             ${cover.portraits ? `<span class="mode-cover-portraits" aria-hidden="true">${cover.portraits}</span>` : ''}
             <small class="mode-cover-desc sr-only">${c.desc}</small>

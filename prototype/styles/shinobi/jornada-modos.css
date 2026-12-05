@@ -1079,6 +1079,7 @@ body:has(.jpersp .jarc.tip-on) #tip-box .tip-title {
   color: inherit;
   cursor: pointer;
 }
+.mode-card--split .mode-cover-history-tag { font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
 .mode-card--split .mode-cover-history:hover,
 .mode-card--split .mode-cover-history:focus-visible { border-color: var(--gold-2); outline: none; }
 .mode-card--split:has(.mode-cover-hit:hover) .mode-cover-action,

@@ -1047,7 +1047,7 @@ export const jornadaPtBR = {
     expertLocked: 'Vença a Campanha como Aventureiro para liberar.',
     randomCard: { desc: 'Sorteie a classe e o elemento para enfrentar inimigos mais fortes.', cta: 'Sortear' },
     randomTitle: 'Classe aleatória',
-    randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu). Quem deixa a sorte escolher começa com uma relíquia comum extra.',
+    randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu).',
     randomPool: 'Pode sair',
     randomReward: 'Recompensa: +1 relíquia comum',
     randomStart: 'Sortear e começar',

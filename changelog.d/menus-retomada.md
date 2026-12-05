@@ -1,0 +1,1 @@
+**Retomar fica mais fácil.** Na Campanha, o card do caminho com partida salva abre direto em **Continuar aventura**; a nova aventura é o segundo slide. No Arcade, o chip de desempenho diz **Histórico**, para ficar claro que ele abre o histórico do caminho. A janela Classe aleatória fala da relíquia extra uma vez só, na faixa da recompensa.
