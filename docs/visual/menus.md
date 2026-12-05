@@ -88,10 +88,7 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
-- O leque fica no centro da área entre a informação do alto e a placa do caminho.
-- **Dois cards sólidos**, de mesma altura, com os leques, os títulos e as ações alinhados. A frase de cada caminho vai na dica do card e no leitor de tela:
-  - **Aventureiro** (`data-choice="spin"`): os sete retratos das origens sorteáveis num leque que cresce com o card;
-  - **Ninja Experiente** (`data-choice="cycle"`): um adversário de cada luta, com moldura de laca no retrato do chefe.
+- **Dois cards sólidos**, de mesma altura, com os títulos e as ações alinhados: **Aventureiro** (`data-choice="spin"`) e **Ninja Experiente** (`data-choice="cycle"`). Os cards não têm leque de retratos (tarefa cards-sem-leque): arte, placa, ação e desempenho. A frase de cada caminho vai na dica do card e no leitor de tela.
 - O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
@@ -120,11 +117,11 @@ A tela `.jstory`:
 A tela `.jcamp`:
 - **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada", sem ⓘ. Os nomes dos estágios ficam só para o leitor de tela.
 - **Dois cards sólidos**, com curvas de nível e trilha tracejada desenhadas em CSS. O Aventureiro usa o chumbo e o Ninja Experiente, laca escura. A frase fica na dica:
-  - **Aventureiro**: o leque de retratos (`.jclass-fan`) cresce na área acima da placa e da ação. A placa e **Escolher** ficam juntos no pé, empilhados nos cards estreitos. A ação abre o cardápio de classes.
-  - **Ninja Experiente**: silhuetas em ouro sobre placas de chumbo, a interrogação e o bônus de relíquia (`.jfan-mystery`); abre a classe aleatória.
+  - **Aventureiro**: sem leque de retratos. A placa e **Escolher** ficam juntos no pé, empilhados nos cards estreitos. A ação abre o cardápio de classes.
+  - **Ninja Experiente**: sem leque nem selo de relíquia (a recompensa fica na janela); abre a classe aleatória.
 - Cada partida salva aparece no segundo slide do card do seu caminho, com a mesma placa em pincel e o carimbo em losango. No Aventureiro, a placa abre a lâmina, o capítulo ocupa a área central e o progresso fica junto de **Continuar aventura** no pé. No card estreito, o botão ocupa a largura abaixo do progresso. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
-- **Classe aleatória** (`.jrandom-class`): as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
+- **Classe aleatória** (`.jrandom-class`): no alto, o emblema do sorteio (`.jrandom-emblem`, as silhuetas em ouro com a interrogação, `.jfan-mystery`); as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
 
 ## Perfil
 

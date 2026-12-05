@@ -136,6 +136,13 @@
   border-radius: var(--radius);
   box-shadow: none;
 }
+/* Emblema do sorteio na janela Classe aleatória (tarefa cards-sem-leque; o acabamento é da tarefa fundos-cards). */
+.jrandom-emblem {
+  position: relative;
+  inline-size: min(100%, 320px);
+  block-size: clamp(88px, 18vh, 140px);
+  margin: 0 auto var(--sp-2);
+}
 .jfan-mystery .jarc-fan-i {
   margin-inline: -3%;
   border: 0;

@@ -26,4 +26,13 @@ describe('card Bloqueado (tarefa card-bloqueado)', () => {
     expect(html).not.toContain('aria-disabled');
     expect(html).toContain('class="fan"');
   });
+
+  it('card de capa sem retratos: não desenha o leque (tarefa cards-sem-leque)', () => {
+    const plain = modeCard({ ...base, cover: {} });
+    const split = modeCard({ ...base, cover: { note: '3 runs', history: { id: 'expert', label: 'Ver' } } });
+    for (const html of [plain, split]) {
+      expect(html).toContain('mode-cover-caption');
+      expect(html).not.toContain('mode-cover-portraits');
+    }
+  });
 });

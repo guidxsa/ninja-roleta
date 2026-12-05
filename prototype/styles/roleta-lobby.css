@@ -38,26 +38,6 @@
   grid-auto-rows: 1fr;
 }
 
-.rlobby .jclass-fan {
-  --fan-count: 7;
-}
-.rlobby .rlobby-cycle-fan {
-  --fan-count: 6;
-}
-/* A largura e a altura úteis da arte limitam o leque, com folga para o giro das pontas. */
-.rlobby .jclass-fan .jarc-fan-i {
-  --fan-size: min(calc(105cqw / var(--fan-count)), 72cqh, calc(220 * var(--ui-unit)));
-  --fan-offset: calc(var(--i) - var(--fan-count) / 2);
-  flex: none;
-  width: var(--fan-size);
-  margin-inline: calc(var(--fan-size) * -.075);
-  rotate: calc(var(--fan-offset) * 3deg);
-  translate: 0 calc(var(--fan-offset) * var(--fan-offset) * 1%);
-}
-.rlobby .rlobby-cycle-fan .jarc-fan-i:last-child {
-  border-color: var(--accent);
-}
-
 @media (min-width: 1024px) {
   .gate.jhub.rlobby .gate-banner .rlobby-tag {
     inset: auto auto var(--sp-4) var(--sp-4);
