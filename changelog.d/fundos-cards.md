@@ -1,0 +1,1 @@
+**Novas ilustrações nos cards de caminho.** O Arcade ganhou duas mesas de sorteio, e a Campanha, uma estrada de lanternas e uma ponte sob tempestade. Os títulos e as ações da Campanha seguem o alinhamento do Arcade, inclusive na partida salva. A janela Classe aleatória traz as silhuetas em ouro e um selo de laca para o sorteio.

@@ -18,8 +18,8 @@ export interface ModeCardSpec {
   name: string;
   desc: string;
   cta?: string;
-  /** Capa de arte inteira, com um leque de retratos e uma informação opcional acima do nome. */
-  cover?: { portraits: string; note?: string; history?: { id: string; label: string } };
+  /** Capa de arte inteira, com uma informação opcional acima do nome (sem leque de retratos desde a tarefa cards-sem-leque). */
+  cover?: { portraits?: string; note?: string; history?: { id: string; label: string } };
   /**
    * Card travado: o motivo vai na dica, o botão fica `aria-disabled` (o `choose` ignora). Num card de capa, o card do
    * caminho dá lugar ao card Bloqueado (`lockedCard`); nos outros, o cadeado entra no botão.
@@ -42,7 +42,7 @@ export function modeCard(c: ModeCardSpec): string {
           <span class="mode-txt">
             ${c.cover.note ? `<span class="mode-cover-note">${c.cover.note}</span>` : ''}
             <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
-            <span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>
+            ${c.cover.portraits ? `<span class="mode-cover-portraits" aria-hidden="true">${c.cover.portraits}</span>` : ''}
             <small class="mode-cover-desc sr-only">${c.desc}</small>
             <span class="mode-cover-action">${c.cta ?? ''} ${icon('chevron')}</span>
           </span>
@@ -71,7 +71,7 @@ function splitCoverCard(c: ModeCardSpec, history: { id: string; label: string })
           <span class="mode-txt">
             <button type="button" class="mode-cover-note mode-cover-history" data-history="${history.id}" aria-label="${history.label}: ${cover.note}">${icon('clock')} ${cover.note}</button>
             <b class="mode-cover-caption">${c.form ? modeStamp(c.form) : ''}<span class="mode-cover-name">${c.name}</span></b>
-            <span class="mode-cover-portraits" aria-hidden="true">${cover.portraits}</span>
+            ${cover.portraits ? `<span class="mode-cover-portraits" aria-hidden="true">${cover.portraits}</span>` : ''}
             <small class="mode-cover-desc sr-only">${c.desc}</small>
             <span class="mode-cover-action" aria-hidden="true">${c.cta ?? ''} ${icon('chevron')}</span>
           </span>

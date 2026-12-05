@@ -3,17 +3,16 @@
 // origem, e Ninja Experiente, o mesmo ciclo com vilões mais fortes), cada um com o seu desempenho. As últimas runs e as
 // conquistas ficam no Registro (janela).
 import { type Difficulty } from '../../../src/core/difficulty';
-import { roletaCategories, roletaCycle } from '../../../src/data/roleta/villains';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { difficultyRecord } from '../../../src/state/arcadeLobby';
 import { loadJornadaRuns } from '../../../src/state/jornadaRuns';
 import { expertOpen, saveProfile, syncExpertUnlock } from '../../../src/state/profile';
 import { loadRuns, type RunRecord } from '../../../src/state/runHistory';
-import { ninjaPortrait, sceneFx, sceneMedia } from '../../art';
+import { sceneFx, sceneMedia } from '../../art';
 import { choose, h, show } from '../../dom';
 import { modeCard, modeCoverBackground } from '../../modeCard';
 import { openRegistry } from '../../registry';
-import { data, foePortrait, syncSheetBtn } from '../common';
+import { data, syncSheetBtn } from '../common';
 import { ses } from '../session';
 
 /**
@@ -49,9 +48,9 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
         </div>
         <nav class="gate-modes" aria-label="${L.logo}">
           ${modeCard({ id: 'spin', form: 'arcade', art: modeCoverBackground('arcade'), name: L.spinCard.name,
-            desc: L.spinCard.desc, cta: L.play, cover: { portraits: originFan(), note: pathLine(runs, 'adventurer'), history: pathHistory('spin') } })}
+            desc: L.spinCard.desc, cta: L.play, cover: { note: pathLine(runs, 'adventurer'), history: pathHistory('spin') } })}
           ${modeCard({ id: 'cycle', form: 'arcade', art: modeCoverBackground('arcade', true), name: L.cycleCard.name,
-            desc: L.cycleCard.desc, cta: L.play, cover: { portraits: cycleFan(), note: pathLine(runs, 'expert'), history: pathHistory('cycle') }, locked: expertLock })}
+            desc: L.cycleCard.desc, cta: L.play, cover: { note: pathLine(runs, 'expert'), history: pathHistory('cycle') }, locked: expertLock })}
         </nav>
       </div>
       <aside class="gate-aside">
@@ -71,24 +70,6 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
   // Os ids `spin` e `cycle` são contrato do visual e do UI Lab; o caminho de cada um vem dos dados.
   ses.path = data.balance.difficulty.cards.arcade[c];
   return ses.path;
-}
-
-/** Arte do card Girar a origem: os retratos das origens que a roleta sorteia, em leque (como o leque de classes da Campanha). */
-function originFan(): string {
-  const ids = data.lineages.filter((l) => l.weight > 0).map((l) => l.id);
-  return `<span class="jarc-fan jclass-fan">${ids.map((id, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${ninjaPortrait(id === 'common' ? null : id, 'lg')}</span>`).join('')}</span>`;
-}
-
-/** Arte do card do ciclo: um adversário de cada luta, na ordem do ciclo (dois genin, dois chunin, um jounin e o chefe). */
-function cycleFan(): string {
-  const seen: Record<string, number> = {};
-  const foes = roletaCycle.map((cat) => {
-    const i = seen[cat] ?? 0;
-    seen[cat] = i + 1;
-    const list = roletaCategories[cat];
-    return list[i % list.length]!;
-  });
-  return `<span class="jarc-fan jclass-fan rlobby-cycle-fan">${foes.map((id, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${foePortrait(id, 'lg')}</span>`).join('')}</span>`;
 }
 
 /** Atalho do desempenho do card: o caminho do card (dos dados) e o nome para o leitor de tela. */

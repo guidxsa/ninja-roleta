@@ -25,6 +25,7 @@
   font-size: clamp(var(--fs-xl), 6.2cqw, var(--fs-5xl));
 }
 .gate.jhub .campaign-continue .mode-cover-note {
+  margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 1.1;
@@ -36,6 +37,12 @@
   .gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
   .gate.jhub .campaign-continue .mode-cover-note {
     font-size: var(--fs-base);
+  }
+}
+@container mode-card (560px <= width < 640px) {
+  .gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption,
+  .gate.jhub .campaign-continue .mode-cover-note {
+    font-size: var(--fs-2xl);
   }
 }
 .mode-cover-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -91,48 +98,6 @@
 .campaign-continue .mode-cover-note::before {
   width: var(--path-stamp-size);
   font-size: calc(.54 * var(--path-stamp-size));
-}
-
-/* O leque ocupa a área livre, com a placa e a ação juntas no pé do card. */
-.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) {
-  grid-template:
-    "portraits portraits portraits portraits" minmax(0, 1fr)
-    ". title action ." auto / minmax(0, 1fr) minmax(0, max-content) max-content minmax(0, 1fr);
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-2);
-}
-.jcamp .mode-cover-portraits:has(.jclass-fan:not(.jfan-mystery)) {
-  align-self: stretch;
-  inline-size: 100%;
-  block-size: auto;
-}
-.jcamp .mode-cover-portraits .jclass-fan:not(.jfan-mystery) .jarc-fan-i {
-  flex: none;
-  width: min(33cqw, 86cqh, calc(240 * var(--ui-unit)));
-}
-.gate.jhub.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-txt > .mode-cover-caption {
-  align-self: center;
-  margin: 0;
-}
-.jcamp :where(.mode-cover-face:has(.jclass-fan:not(.jfan-mystery))) .mode-cover-action {
-  justify-self: start;
-  min-block-size: var(--tap);
-  background: var(--chumbo-painel);
-  color: var(--shinobi-bone);
-  box-shadow: inset 0 0 0 1px var(--filete);
-}
-@container mode-card (max-width: 450px) {
-  .jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) {
-    grid-template:
-      "portraits" minmax(0, 1fr)
-      "title" auto
-      "action" auto / minmax(0, 1fr);
-    row-gap: var(--sp-1);
-    padding-block-end: var(--sp-2);
-  }
-  .gate.jhub.jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-txt > .mode-cover-caption,
-  .jcamp .mode-cover-face:has(.jclass-fan:not(.jfan-mystery)) .mode-cover-action { justify-self: center; }
 }
 
 /* Aba do perfil (celular): a mesma placa, com o avatar no lugar do carimbo. */
@@ -259,14 +224,10 @@
   .modal-tab .btn.close, .registry-window .modal-tab .btn[data-close] { min-width: 44px; min-height: 44px; }
 }
 
-/* Dentro das janelas: a ficha da classe, a faixa da recompensa e as silhuetas, em chumbo. */
+/* Dentro das janelas: a ficha da classe e a faixa da recompensa em chumbo. */
 .jclass-detail { border-color: var(--filete); background: var(--chumbo-placa); color: var(--shinobi-bone); }
 .jclass-info h3 { color: var(--gold-2); font: 700 var(--fs-3xl) / 1.1 var(--font-hud); }
 .jrandom-reward { border-block-color: var(--filete); background: var(--chumbo-placa); color: var(--shinobi-bone); }
-.mode-cover-portraits .jfan-mystery .jarc-fan-i { border-color: var(--filete); background: var(--chumbo-placa); }
-.jfan-mystery .jarc-fan-i::before { background: var(--sh-ouro-1); }
-.jfan-mystery .jarc-fan-i:nth-child(2) { --class-shadow: var(--sh-ouro-5); }
-.jfan-mystery .jarc-fan-i:nth-child(2)::before { background: var(--sh-ouro-5); }
 
 /* Tela do nome: o registro ninja vira a mesma janela, com a aba de selo 忍 (sem X: a tela tem "Agora não"). */
 .jname-paper.parchment {
