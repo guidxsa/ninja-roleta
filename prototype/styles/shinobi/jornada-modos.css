@@ -136,26 +136,27 @@
   border-radius: var(--radius);
   box-shadow: none;
 }
-/* Emblema do sorteio na janela Classe aleatória (tarefa cards-sem-leque; o acabamento é da tarefa fundos-cards). */
+/* As silhuetas aparecem em ouro fosco atrás do selo de laca do sorteio. */
 .jrandom-emblem {
   position: relative;
-  inline-size: min(100%, 320px);
-  block-size: clamp(88px, 18vh, 140px);
-  margin: 0 auto var(--sp-2);
+  inline-size: min(100%, calc(280 * var(--ui-unit)));
+  block-size: clamp(calc(86 * var(--ui-unit)), 15dvh, calc(124 * var(--ui-unit)));
+  margin-inline: auto;
 }
 .jfan-mystery .jarc-fan-i {
-  margin-inline: -3%;
+  width: min(35cqw, 82cqh);
+  margin-inline: -4%;
   border: 0;
   background: none;
   box-shadow: none;
 }
 /* Contornos dos três retratos de classe, derivados dos recortes do avatar (AVATAR_CUTS).
-   Usar a forma no papel mantém a silhueta disponível mesmo sem carregar o retrato. */
+   Os contornos dispensam o carregamento dos retratos no emblema. */
 .jfan-mystery .jarc-fan-i::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: var(--grain), var(--class-shadow, var(--paper-muted));
+  background: var(--grain), var(--class-shadow, var(--gold-deep));
   clip-path: var(--class-cut, inset(50%));
 }
 .jfan-mystery .jarc-fan-i:nth-child(1) {
@@ -168,7 +169,7 @@
   );
 }
 .jfan-mystery .jarc-fan-i:nth-child(2) {
-  --class-shadow: var(--paper-ink);
+  --class-shadow: var(--sh-ouro-1);
   --class-cut: polygon(
     35% 0%, 53% 0%, 59% 3%, 59% 0%, 63% 6%, 70% 8%, 68% 9%, 76% 15%,
     72% 18%, 76% 23%, 73% 23%, 76% 31%, 73% 31%, 72% 39%, 70% 38%, 70% 43%,
@@ -186,18 +187,25 @@
 }
 .jfan-mark {
   position: absolute;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
+  isolation: isolate;
+  inset: auto auto 3% 50%;
+  translate: -50% 0;
+  rotate: -3deg;
   display: grid;
   place-items: center;
-  inline-size: 1.45em;
-  block-size: 1.45em;
-  border: 1px solid var(--paper-2);
-  border-radius: 50%;
-  background: var(--paper-ink);
-  color: var(--paper);
-  font: 400 clamp(var(--fs-2xl), 36cqh, var(--fs-5xl)) / 1 var(--font-display);
+  inline-size: 1.5em;
+  aspect-ratio: 1;
+  color: var(--shinobi-bone);
+  font: 700 clamp(var(--fs-4xl), 36cqh, calc(42 * var(--ui-unit))) / 1 var(--font-hud);
 }
+.jfan-mark::before, .jfan-mark::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  clip-path: var(--forma-campanha);
+}
+.jfan-mark::before { inset: 0; background: var(--gold-2); }
+.jfan-mark::after { inset: 2px; background: var(--grain), var(--primary-deep); }
 .gate.jhub .mode-txt {
   flex: none;
   gap: var(--sp-1);
@@ -239,14 +247,13 @@
   min-width: 0;
 }
 .mode-card--cover .mode-cover-face {
+  --path-row-gap: var(--sp-1);
   display: grid;
   grid-template:
-    "note note" minmax(min-content, 1fr)
-    "title title" auto
-    "portraits portraits" auto
-    "description action" minmax(min-content, 1fr) / minmax(0, 1fr) auto;
+    "note note" minmax(0, 1fr)
+    "title action" auto / minmax(0, 1fr) auto;
   align-items: end;
-  gap: var(--sp-1) var(--sp-3);
+  gap: var(--path-row-gap) var(--sp-3);
   flex: 1;
   min-height: 0;
   padding: var(--sp-2);
@@ -257,7 +264,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(to top, var(--cover-footer-shade), transparent 43%);
+  background: linear-gradient(to top, var(--cover-footer-shade), transparent 42%);
   pointer-events: none;
   content: '';
 }
@@ -271,126 +278,35 @@
 .mode-cover-background {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: var(--grain), var(--cover-field);
-  --cover-field: var(--chumbo-placa);
-  --cover-engraving: color-mix(in srgb, var(--gold) 56%, var(--cover-field));
+  background: var(--path-art, none) var(--path-focus, center) / cover no-repeat var(--chumbo-fundo);
 }
-.mode-cover-background[data-expert] {
-  --cover-field: color-mix(in srgb, var(--primary-deep) 42%, var(--chumbo-fundo));
-}
-/* Aro gravado, com marcas curtas na borda. */
+/* O foco horizontal preserva o assunto em cards estreitos e o vertical, nos panorâmicos. */
 .mode-cover-background[data-cover-mode='arcade'] {
-  --wheel-x: 72%;
-  --wheel-y: 44%;
-  --wheel-arc: 0deg;
+  --path-art: url('img/cenas/card-arcade.webp');
+  --path-focus: 28% 8%;
 }
 .mode-cover-background[data-cover-mode='arcade'][data-expert] {
-  --wheel-x: 33%;
-  --wheel-y: 42%;
-  --wheel-arc: 15deg;
+  --path-art: url('img/cenas/card-arcade-experiente.webp');
+  --path-focus: 38% 9%;
 }
-.mode-cover-background[data-cover-mode='arcade']::before,
-.mode-cover-background[data-cover-mode='arcade']::after {
-  content: '';
-  position: absolute;
-  inset: var(--wheel-y) auto auto var(--wheel-x);
-  inline-size: max(88%, 240px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-}
-.mode-cover-background[data-cover-mode='arcade']::before {
-  background:
-    radial-gradient(closest-side, var(--cover-engraving) 0 1.4%, transparent 1.7% 13%,
-      var(--cover-engraving) 13% 13.7%, transparent 13.9% 66%, var(--cover-engraving) 66% 66.6%,
-      transparent 66.8% 82%, var(--cover-engraving) 82% 82.6%, transparent 82.8% 96%,
-      var(--cover-engraving) 96% 96.6%, transparent 96.8%);
-}
-.mode-cover-background[data-cover-mode='arcade']::after {
-  background: repeating-conic-gradient(from var(--wheel-arc), var(--cover-engraving) 0deg .65deg, transparent .65deg 5deg);
-  mask-image: radial-gradient(closest-side, transparent 82%, var(--ink) 82% 96%, transparent 96%);
-}
-/* Carta gravada. As curvas acompanham dois relevos e a trilha costura o espaço entre eles. */
 .mode-cover-background[data-cover-mode='campaign'] {
-  --map-course: 29deg;
-  --map-ridge: 22deg;
-  --map-start: 8%;
-  --map-end: 82%;
-  background:
-    radial-gradient(circle at var(--map-start) 72%, var(--cover-engraving) 0 3px, var(--cover-field) 4px 7px, var(--cover-engraving) 8px 9px, transparent 10px),
-    radial-gradient(circle at var(--map-end) 22%, var(--cover-engraving) 0 3px, var(--cover-field) 4px 7px, var(--cover-engraving) 8px 9px, transparent 10px),
-    var(--grain), var(--cover-field);
+  --path-art: url('img/cenas/card-campanha.webp');
+  --path-focus: 77% 6%;
 }
 .mode-cover-background[data-cover-mode='campaign'][data-expert] {
-  --map-course: -23deg;
-  --map-ridge: -22deg;
-  --map-start: 86%;
-  --map-end: 15%;
-}
-.mode-cover-background[data-cover-mode='campaign']::before {
-  position: absolute;
-  inset: -18% -10%;
-  rotate: var(--map-ridge);
-  background:
-    repeating-radial-gradient(ellipse at 14% 30%, transparent 0 10px, var(--cover-engraving) 11px, transparent 12px 18px) left top / 40% 85% no-repeat,
-    repeating-radial-gradient(ellipse at 95% 72%, transparent 0 14px, var(--cover-engraving) 15px, transparent 16px 25px) right bottom / 40% 85% no-repeat;
-  mask-image: linear-gradient(90deg, var(--ink) 10%, transparent 40% 60%, var(--ink) 90%);
-  content: '';
-}
-.mode-cover-background[data-cover-mode='campaign']::after {
-  position: absolute;
-  inset: 13% 10% 47%;
-  rotate: calc(-1 * var(--map-course));
-  border-block-end: 2px dashed var(--cover-engraving);
-  border-radius: 50%;
-  content: '';
+  --path-art: url('img/cenas/card-campanha-experiente.webp');
+  --path-focus: 62% 4%;
 }
 .mode-card--cover .mode-txt { display: contents; }
-.gate.jhub .mode-card--cover .mode-txt > .mode-cover-caption {
-  grid-area: title;
-  align-self: center;
-  justify-self: center;
-  color: inherit;
-  font-size: clamp(var(--fs-4xl), 8.6cqw, calc(var(--fs-6xl) + var(--sp-1)));
-  text-align: center;
-}
-.mode-cover-portraits {
-  grid-area: portraits;
-  position: relative;
-  justify-self: center;
-  width: min(100%, calc(544 * var(--ui-unit)));
-  height: clamp(calc(58 * var(--ui-unit)), 21cqw, calc(110 * var(--ui-unit)));
-}
-.rlobby .mode-cover-portraits {
-  width: 100%;
-  height: clamp(calc(54 * var(--ui-unit)), 20cqw, calc(170 * var(--ui-unit)));
-}
-.mode-cover-portraits .jarc-fan-i {
-  border-width: 1px;
-  border-color: var(--paper-2);
-}
-.mode-cover-portraits .jfan-mystery .jarc-fan-i {
-  border: 1px solid var(--paper);
-  background: var(--grain-dark), var(--paper-2);
-  box-shadow: 2px 3px 0 var(--shadow-soft);
-}
-.gate.jhub .mode-card--cover .mode-txt > .mode-cover-desc {
-  grid-area: description;
-  align-self: end;
-  display: block;
-  min-height: 0;
-  color: var(--primary-ink);
-  text-align: start;
-  font: 500 clamp(var(--fs-md), 2.7cqw, var(--fs-base)) / 1.38 var(--font-body);
-  text-shadow: 0 1px 3px var(--shadow-soft);
-}
+.mode-cover-caption { grid-area: title; }
 .mode-cover-note, .mode-cover-action {
   display: inline-flex;
   align-items: center;
   gap: var(--sp-1);
   padding: var(--sp-1) var(--sp-2);
   border-radius: var(--radius);
-  background: var(--cover-label-bg);
+  background: var(--chumbo-fundo);
+  color: var(--shinobi-bone);
 }
 .mode-cover-note {
   grid-area: note;
@@ -403,6 +319,7 @@
 .mode-cover-action {
   grid-area: action;
   justify-self: end;
+  min-block-size: var(--tap);
   font: 700 var(--fs-lg) / 1.2 var(--font-hud);
   letter-spacing: .025em;
   white-space: nowrap;
@@ -454,41 +371,52 @@
   border-radius: var(--radius);
 }
 .mode-card--cover .campaign-continue {
-  grid-template-areas: none;
-  grid-template-rows: repeat(4, max-content);
-  grid-template-columns: minmax(0, 24rem);
-  align-content: center;
-  justify-content: center;
-  align-items: stretch;
-  gap: var(--sp-1);
-  padding: 44px var(--sp-3) var(--sp-2);
+  grid-template:
+    "chapter chapter" auto
+    "progress progress" minmax(0, 1fr)
+    "title action" auto / minmax(0, 1fr) auto;
 }
 .campaign-continue .mode-cover-note {
-  grid-area: auto;
+  grid-area: title;
+  align-self: end;
 }
-.campaign-progress-chapter small {
+.campaign-progress-chapter, .campaign-progress-meter {
+  align-self: start;
+  justify-self: start;
+  inline-size: min(calc(100% - 88px), calc(240 * var(--ui-unit)));
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--chumbo-fundo);
+  color: var(--shinobi-bone);
+  text-align: start;
+}
+.campaign-progress-chapter {
+  grid-area: chapter;
+}
+.campaign-continue .campaign-progress-chapter small {
   display: block;
-  color: var(--primary-ink);
+  margin: 0;
+  color: inherit;
   font: 700 var(--fs-sm) / 1.3 var(--font-body);
 }
 .campaign-progress-chapter b {
   display: block;
-  font: 700 clamp(var(--fs-xl), 6.8cqw, var(--fs-5xl)) / 1.12 var(--font-hand);
+  font: 700 clamp(var(--fs-lg), 4cqi, var(--fs-2xl)) / 1.12 var(--font-hud);
 }
-.campaign-progress-chapter { text-align: start; }
 .campaign-carousel .campaign-progress-chapter p {
   margin: 0;
-  color: var(--primary-ink);
-  font: 500 var(--fs-md) / 1.35 var(--font-body);
+  color: inherit;
+  font: 500 var(--fs-sm) / 1.35 var(--font-body);
   text-align: start;
 }
 .campaign-progress-meter {
+  grid-area: progress;
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--sp-1) var(--sp-2);
+  margin-block-start: calc(-1 * var(--path-row-gap));
+  border-block-start: 1px solid var(--filete);
   font: 500 var(--fs-md) / 1.35 var(--font-body);
-  text-align: start;
 }
 .campaign-progress-meter b {
   font: 700 var(--fs-xl) / 1 var(--font-hud);
@@ -508,46 +436,54 @@
 .campaign-continue progress::-webkit-progress-value { background: var(--paper-2); }
 .campaign-continue progress::-moz-progress-bar { background: var(--paper-2); }
 .campaign-continue-action {
-  justify-self: start;
+  grid-area: action;
+  justify-self: end;
   min-height: 44px;
   padding: var(--sp-1) var(--sp-2);
   font-size: var(--fs-base);
   letter-spacing: .04em;
 }
-.campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-continue {
-  grid-template:
-    "path" auto
-    "chapter" minmax(min-content, 1fr)
-    "progress" auto
-    "action" auto / minmax(0, 1fr);
-  gap: var(--sp-2);
-  padding: 44px var(--sp-3) var(--sp-3);
-}
-.campaign-carousel-card[data-campaign-cover='adventurer'] .mode-cover-note { grid-area: path; }
-.campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-chapter {
-  grid-area: chapter;
-  align-self: center;
-}
-.campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-chapter b { color: var(--shinobi-bone); }
-.campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-meter { grid-area: progress; }
-.campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-continue-action {
-  grid-area: action;
-  justify-self: stretch;
-}
-@container mode-card (min-width: 400px) {
-  .campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-continue {
+
+@container mode-card (width < 560px) {
+  .mode-card--cover .mode-cover-face {
+    --path-row-gap: var(--sp-3);
     grid-template:
-      "path path" auto
-      "chapter chapter" minmax(min-content, 1fr)
-      "progress action" auto / minmax(0, 1fr) auto;
-    align-items: end;
-    gap: var(--sp-3) var(--sp-5);
-    padding: clamp(var(--sp-3), 2.2vh, var(--sp-5)) clamp(var(--sp-4), 4cqi, var(--sp-6));
+      "note" minmax(0, 1fr)
+      "title" auto
+      "action" auto / minmax(0, 1fr);
   }
-  .campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-chapter,
-  .campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-chapter p { text-align: center; }
-  .campaign-carousel-card[data-campaign-cover='adventurer'] .campaign-progress-chapter b {
-    font-size: clamp(var(--fs-5xl), 5.4cqi, calc(1.5 * var(--fs-6xl)));
+  .mode-card--cover .campaign-continue {
+    grid-template:
+      "chapter" auto
+      "progress" minmax(0, 1fr)
+      "title" auto
+      "action" auto / minmax(0, 1fr);
+  }
+}
+/* No desktop compacto, capítulo e progresso dividem o topo e deixam livre a coluna dos pontos. */
+@container mode-card (400px <= width < 560px) {
+  .mode-card--cover .campaign-continue {
+    grid-template:
+      "chapter progress ." auto
+      ". . ." minmax(0, 1fr)
+      "title title title" auto
+      "action action action" auto / minmax(0, 1.25fr) minmax(0, 1fr) 88px;
+    gap: 0;
+  }
+  .campaign-progress-chapter, .campaign-progress-meter { align-self: stretch; inline-size: 100%; }
+  .campaign-progress-meter {
+    align-content: center;
+    margin-block-start: 0;
+    border-block-start: 0;
+    border-inline-start: 1px solid var(--filete);
+  }
+  .campaign-continue-action { margin-block-start: var(--path-row-gap); }
+
+  @media (max-height: 680px) {
+    .mode-card--cover .campaign-continue { --path-row-gap: var(--sp-2); }
+    .campaign-progress-chapter { padding-block: calc(var(--sp-1) / 2); }
+    .campaign-continue .campaign-progress-chapter :is(small, p) { font-size: var(--fs-xs); line-height: 1.15; }
+    .campaign-progress-chapter b { font-size: var(--fs-base); }
   }
 }
 .gate.jhub .mode-cta {
