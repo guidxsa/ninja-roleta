@@ -58,12 +58,11 @@ Antes de cada vilão (uma vez antes de cada bloco) gira uma roleta de eventos. N
 
 ### Jokenpô
 
-O jogador escolhe pedra, papel ou tesoura; o companheiro sorteia (1/3 cada).
+O jogador escolhe pedra, papel ou tesoura; o companheiro sorteia (1/3 cada). Empate joga de novo, como no minijogo da [Campanha](../jornada/run.md#minijogos), até alguém ganhar (v0.98.1); só o resultado final conta no histórico da run.
 
 | Resultado | Efeito |
 |---|---|
 | Vitória | +2 estágios de status |
-| Empate | Nada |
 | Derrota | Desvantagem de ação na próxima luta |
 
 ### Lição do clã

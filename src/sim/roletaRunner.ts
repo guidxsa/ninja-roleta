@@ -11,7 +11,7 @@ import {
   applyTraining,
   HANDS,
   levelUp,
-  playJokenpo,
+  playJokenpoUntilDecided,
   rollAkatsuki,
   rollItem,
   rollSummonAnimal,
@@ -243,7 +243,7 @@ export function autoRoletaEvent(player: PlayerState, rng: Rng, data: RoletaData)
     case 'training':
       return applyTraining(player, rollTraining(player, rng, data.base).value, data.base);
     case 'jokenpo':
-      return playJokenpo(player, HANDS[0]!, rng, data.base);
+      return playJokenpoUntilDecided(player, () => HANDS[0]!, rng, data.base);
     case 'foundItem':
       return autoItem(player, rng, data);
     case 'summon':
