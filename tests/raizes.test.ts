@@ -2,7 +2,7 @@
 // o avançado, encontros entre avançados vizinhos, confluências de três ramos e o centro.
 import { describe, expect, it } from 'vitest';
 import { buyTalent, gainRelic, newGenericRun, type JRun } from '../src/core/jornada/run';
-import { comboBranches, talentState, type TalentContext } from '../src/core/jornada/talents';
+import { comboBranches, suggestedRoute, talentState, type TalentContext } from '../src/core/jornada/talents';
 import { jornadaData as data } from '../src/data/jornada';
 import { loadJornada, saveJornada } from '../src/state/jornadaSave';
 
@@ -84,6 +84,30 @@ describe('árvore em raízes do Comum', () => {
     expect(e.talentCut).toBeUndefined();
     expect(gainRelic(adventurer, 'heavenEarthScrolls', data).talentPoints - adventurer.talentPoints).toBe(2);
     expect(newGenericRun(3, 'expert', 'uchiha', data).talentCut).toBeUndefined();
+  });
+
+  it('rota sugerida: o encontro dos dois ramos fechados, só ele no caminho', () => {
+    const owned = [...branchPath('element'), ...branchPath('tools')];
+    expect(suggestedRoute('commonNinja', data.talents, ctx(owned))).toEqual({ target: 'tCElementalSeal', path: ['tCElementalSeal'], cost: 3 });
+  });
+
+  it('rota sugerida: com dois ramos vizinhos começados, o caminho até o encontro deles em ordem', () => {
+    const owned = [branchPath('will')[0]!, ...branchPath('element').slice(0, 3)];
+    const route = suggestedRoute('commonNinja', data.talents, ctx(owned))!;
+    expect(route.target).toBe('tCInnerFlame');
+    // Falta o avançado do Elemento, o resto do ramo da Determinação (um lado da bifurcação, meio e avançado) e o encontro.
+    expect(route.path).toContain('tElementMaster');
+    expect(route.path).toContain('tWillOfFire');
+    expect(route.path.at(-1)).toBe('tCInnerFlame');
+    expect(route.path.indexOf('tHardWork')).toBeLessThan(route.path.indexOf('tWillOfFire'));
+    expect(route.cost).toBe(3 + 2 + 2 + 3 + 3);
+  });
+
+  it('rota sugerida: não escolhe ramo novo nem segue por caminho fechado', () => {
+    expect(suggestedRoute('commonNinja', data.talents, ctx([]))).toBeNull();
+    expect(suggestedRoute('commonNinja', data.talents, ctx(branchPath('element')))).toBeNull();
+    const route = suggestedRoute('commonNinja', data.talents, ctx([branchPath('will')[0]!, 'tCStubborn', ...branchPath('element')]))!;
+    expect(route.path).not.toContain('tGrit');
   });
 
   it('save antigo com rascunho carrega na árvore nova e devolve os pontos do quarto nó', () => {

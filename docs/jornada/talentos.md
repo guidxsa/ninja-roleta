@@ -196,6 +196,15 @@ O quarto nó de cada ramo (Natureza dominada, Arsenal, Reflexos, Clone explosivo
 | Confluência | **Nunca sozinho** | Laço de aço e Chama interior (Equipe, Determinação e Elemento) | Ao ficar de pé com 1 de HP, o resto da equipe recupera 15%. *Vira o jogo na beira da derrota.* |
 | Centro | **Caminho ninja** | duas das três confluências | +15% de dano; +10% de HP máximo dos suportes (efeito provisório, [decisoes.md](../decisoes.md)) |
 
+### Rota sugerida
+
+Na árvore em raízes, a tela sugere uma rota (ligada por padrão; o jogador desliga e a escolha vale até fechar o jogo):
+
+- O alvo é o encontro, a confluência ou o centro mais barato de completar, contando o que falta comprar até ele. No empate, vence o que liga mais ramos.
+- A rota nunca escolhe ramo novo: só vale alvo cujos ramos o jogador já começou (tem a raiz). No começo da run, sem dois ramos vizinhos começados, não há rota.
+- O caminho não passa por talento fechado (o outro lado da bifurcação já escolhido). No centro, que pede duas das três confluências, a rota conta só as duas mais baratas.
+- É só dica: não compra nada nem trava outro talento. No código: `suggestedRoute` em `src/core/jornada/talents.ts`, com testes em `tests/raizes.test.ts`.
+
 No código: `requiresAll` diz o que o talento junta, e `requiresCount` (só no centro) quantos deles bastam; `center` marca o centro. Os avançados e as confluências usam campos de `FighterMods` (`typePen`, `cloneEnemyAccuracy`, `taijutsuExtraHits`, `taijutsuHitsPerClone`, `comboStepPct`, `taijutsuHitChakra`, `cloneStrikePct`, `stunnedSplashPct`, `surviveHealPct`, `surviveTeamHealPct`), com testes em `tests/balanceamento.test.ts` e a árvore em `tests/raizes.test.ts`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=commonNinja`.
 
 ## Prodígio (Campanha)

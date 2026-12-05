@@ -153,3 +153,58 @@ export function comboBranches(node: TalentNode, nodes: readonly TalentNode[]): s
 export function branchesOf(owner: string, nodes: readonly TalentNode[]): string[] {
   return [...new Set(nodes.filter((n) => n.owner === owner).map((n) => n.branch))];
 }
+
+/** Rota sugerida na árvore: o talento que liga ramos mais perto de fechar e o que falta comprar até ele, em ordem. */
+export interface SuggestedRoute {
+  target: string;
+  path: string[];
+  cost: number;
+}
+
+/**
+ * Rota sugerida (docs/jornada/talentos.md#rota-sugerida): entre os encontros, confluências e o centro ainda não
+ * aprendidos, o mais barato de completar com o que a run já tem, só entre os que juntam ramos já começados (a rota não
+ * escolhe ramo novo). Empate: o que junta mais ramos e, depois, o que vem antes nos dados. Sem candidato, `null`.
+ */
+export function suggestedRoute(owner: string, nodes: readonly TalentNode[], ctx: TalentContext): SuggestedRoute | null {
+  const mine = nodes.filter((n) => n.owner === owner);
+  const byId = new Map(mine.map((n) => [n.id, n]));
+  const memo = new Map<string, { cost: number; path: string[] }>();
+  const blocked = new Set<TalentState>(['excluded', 'hidden', 'storyLocked', 'stageLocked', 'accountLocked']);
+  // Custo de chegar a um talento: ele mais o caminho mais barato até os que ele pede.
+  const reach = (id: string): { cost: number; path: string[] } => {
+    if (ctx.owned.includes(id)) return { cost: 0, path: [] };
+    const hit = memo.get(id);
+    if (hit) return hit;
+    const node = byId.get(id);
+    memo.set(id, { cost: Infinity, path: [] });
+    let res = { cost: Infinity, path: [] as string[] };
+    if (node && !blocked.has(talentState(node, nodes, ctx))) {
+      if (node.requiresAll) {
+        const parts = node.requiresAll.map(reach).sort((a, b) => a.cost - b.cost).slice(0, requiresAllNeeds(node));
+        const cost = parts.reduce((a, p) => a + p.cost, node.cost);
+        res = { cost, path: [...new Set(parts.flatMap((p) => p.path)), id] };
+      } else {
+        const reqs = talentRequirements(node, nodes);
+        const best = reqs.length ? reqs.map(reach).sort((a, b) => a.cost - b.cost)[0]! : { cost: 0, path: [] };
+        res = { cost: node.cost + best.cost, path: [...best.path, id] };
+      }
+    }
+    memo.set(id, res);
+    return res;
+  };
+  const started = new Set(mine.filter((n) => !n.requiresAll && ctx.owned.includes(n.id)).map((n) => n.branch));
+  let best: (SuggestedRoute & { width: number }) | null = null;
+  for (const n of mine) {
+    if (!n.requiresAll || ctx.owned.includes(n.id)) continue;
+    const branches = comboBranches(n, nodes);
+    // O centro pede só parte das confluências: basta que os ramos do caminho escolhido estejam começados.
+    const r = reach(n.id);
+    if (!Number.isFinite(r.cost)) continue;
+    const used = new Set(r.path.map((id) => byId.get(id)!).filter((x) => !x.requiresAll).map((x) => x.branch));
+    const fresh = n.requiresCount ? [...used].some((b) => !started.has(b)) : branches.some((b) => !started.has(b));
+    if (fresh) continue;
+    if (!best || r.cost < best.cost || (r.cost === best.cost && branches.length > best.width)) best = { target: n.id, path: r.path, cost: r.cost, width: branches.length };
+  }
+  return best && { target: best.target, path: best.path, cost: best.cost };
+}

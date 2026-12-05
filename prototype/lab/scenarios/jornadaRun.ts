@@ -252,7 +252,7 @@ export const jornadaRun: Scenario[] = [
     mount: (ctx) => { const run = withRun(ctx, story('valley', EASY_SEED)); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); },
   },
   { id: 'jornada.talents:path', title: 'Árvore do Comum (cor do elemento)', group: 'Progressão', mount: tree(() => pathRun(7)) },
-  // Rascunho de talentos (v0.93.0): escolha do núcleo no começo e a oferta com pontos (3 cartões; 4 com 3 pontos guardados).
+  { id: 'jornada.talents:raizes-inicio', title: 'Árvore em raízes: começo da run, a árvore inteira na névoa', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [], talentRanks: {}, talentPoints: 1 })) },
   { id: 'jornada.talents:raizes', title: 'Árvore em raízes: dois ramos fechados e o encontro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...TWO_BRANCHES], talentPoints: 3 })) },
   { id: 'jornada.talents:raizes-centro', title: 'Árvore em raízes: duas confluências e o centro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...ALL_BRANCHES, ...MEETINGS, 'tCChainBlast', 'tCNeverAlone'], talentPoints: 5 })) },
   // Classes do Caminho Ninja: cada uma tem árvore e tema próprios. Jogadas até o 2º estágio, para ter pontos e nós comprados.
