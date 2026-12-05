@@ -1287,6 +1287,8 @@ body:has(.arcade-pilot) #tip-box.tip-branch::after { content: none; }
 
 /* Ficha em duas páginas: o alto fica fixo; embaixo, as abas, a seta e a página aberta. */
 .rpages { display: grid; gap: var(--sp-2); width: 100%; min-width: 0; }
+/* O arraste horizontal vira a página; sem isto, o navegador toma o gesto e manda pointercancel (correções da v0.98.0). */
+.rpages .rpage { touch-action: pan-y pinch-zoom; }
 .rpages-tabs { display: flex; align-items: stretch; gap: var(--sp-1); padding-block-start: var(--sp-2); border-block-start: 1px solid var(--pilot-edge); }
 .rpages-tab {
   flex: 1;

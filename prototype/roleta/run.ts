@@ -86,7 +86,7 @@ export async function runCampaign(): Promise<void> {
       return;
     }
     // Espólio: os níveis da luta e, fora o chefe, a relíquia da vitória numa tela só (tarefa arcade-enxuto).
-    await spoilsScreen(outcome.boss ? null : fightCat);
+    await spoilsScreen(outcome.boss ? null : fightCat, outcome.xp);
     if (c.run.bossChoice) {
       const relic = await chestScreen(c.run.bossChoice);
       setRun(chooseChest(getRun(), relic, rdata));

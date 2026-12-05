@@ -789,6 +789,10 @@ function installPager(): void {
     if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(e.clientY - start.y)) go(start.book, dx < 0 ? 2 : 1);
     start = null;
   });
+  // O navegador que toma o gesto (rolagem) cancela o ponteiro: o arraste pendente sai (correções da v0.98.0).
+  document.addEventListener('pointercancel', () => {
+    start = null;
+  });
 }
 
 /** As duas páginas da Ficha, com as abas e a seta de virar. O alto da Ficha fica fora, em todas as páginas. */

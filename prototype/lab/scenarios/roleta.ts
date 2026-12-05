@@ -143,9 +143,9 @@ export const roleta: Scenario[] = [
 
   { id: 'roleta.levelup', title: 'Subiu de nível', group: 'Progressão', mount: () => (roletaCamp({ player: { xp: xpToNextLevel(1, data) } }), levelUps()) },
   { id: 'roleta.upgrade', title: 'Upgrade de técnica pendente', group: 'Progressão', mount: () => (roletaCamp({ level: 4, player: { pendingUpgrades: 1 } }), levelUps()) },
-  { id: 'roleta.relic', title: 'Espólio: relíquia da vitória (genin)', group: 'Recompensas', mount: () => (roletaCamp({ step: 1 }), spoilsScreen('genin')) },
-  { id: 'roleta.relic:jounin', title: 'Espólio: relíquia da vitória (jounin)', group: 'Recompensas', seed: 5, mount: () => (roletaCamp({ step: 5, level: 5 }), spoilsScreen('jounin')) },
-  { id: 'roleta.relic:level', title: 'Espólio: relíquia e nível novo', group: 'Recompensas', mount: () => (roletaCamp({ step: 1, player: { xp: xpToNextLevel(1, data) } }), spoilsScreen('genin')) },
+  { id: 'roleta.relic', title: 'Espólio: relíquia da vitória (genin)', group: 'Recompensas', mount: () => (roletaCamp({ step: 1 }), spoilsScreen('genin', 40)) },
+  { id: 'roleta.relic:jounin', title: 'Espólio: relíquia da vitória (jounin)', group: 'Recompensas', seed: 5, mount: () => (roletaCamp({ step: 5, level: 5 }), spoilsScreen('jounin', 90)) },
+  { id: 'roleta.relic:level', title: 'Espólio: relíquia e nível novo', group: 'Recompensas', mount: () => (roletaCamp({ step: 1, player: { xp: xpToNextLevel(1, data) } }), spoilsScreen('genin', 40)) },
   {
     id: 'roleta.chest',
     title: 'Baú do chefe (3 relíquias)',
