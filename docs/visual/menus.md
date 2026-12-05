@@ -24,7 +24,7 @@ O Portão e as três telas de modo usam a mesma casca (`.gate.jhub`): um **paine
 
 `prototype/styles/shinobi/menus-moldura.css`. Decisão do usuário, depois de comparar no UI Lab três direções (tinta contemporânea, laca ousada, moldura premium) e um meio-termo entre elas. A moldura é moderna, e o mundo shinobi fica nos carimbos, nos selos e nos letreiros:
 - **Card**: placa no chumbo da barra (`--sh-sumi-2`), com filete dourado fino e o canto de baixo à direita cortado em diagonal, fechado por um traço dourado. A arte acompanha o corte. Sem rolos de madeira.
-- **Hover e foco**: o filete fica vermelho, e a ação do card ("Jogar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada.
+- **Hover e foco nas telas de modo**: o filete fica vermelho, e a ação do card ("Jogar", "Escolher", "Sortear") acende em vermelho, com a ponta cortada. O Portão usa o destaque das [capas dos modos](#portão).
 - **Painel**: sem moldura, com uma linha dourada embaixo, que o separa dos cards.
 - Nenhuma peça de papel claro na navegação (tarefa `menus-chumbo`, 02/12/2026). O papel fica só nos objetos do mundo, como a ficha de cartaz do Livro Bingo ([Base](../visual.md#materiais)).
 
@@ -45,7 +45,7 @@ Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kN
 
 - **O card mostra pouco texto**: o título, os números (chip) e a ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
 - Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
-- A placa fica no pé esquerdo. Na capa do Portão, ela fica acima dos controles do carrossel e do ⓘ; nas capas da História, o ⓘ fica no canto superior direito e os traços do carrossel, sob a placa. Nos cards de caminho, a ação fica no pé direito. Em card com menos de 560 px de largura, a ação desce uma linha e mantém o alinhamento à direita.
+- A placa fica no pé esquerdo. Na capa do Portão, ela fica acima dos controles do carrossel. Nas capas da História, o ⓘ fica no canto superior direito e os traços do carrossel, sob a placa. Nos cards de caminho, a ação fica no pé direito. Em card com menos de 560 px de largura, a ação desce uma linha e mantém o alinhamento à direita.
 - A arte dos cards fica limpa no centro. Nos cards de caminho, um véu no pé apoia a placa e a ação; nas capas da História, uma vinheta nas bordas. Os chips sobre a arte têm fundo de chumbo.
 
 Antes da identidade em chumbo, o título era uma etiqueta de papel, escolhida pelo usuário quando ele pediu para padronizar. Ela ficou no mesmo lugar e com o mesmo gesto, mas agora em chumbo.
@@ -84,6 +84,8 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 
 - **Painel**: a pintura `portao`, com o Monte Hokage no centro, e o letreiro Ninshu Roots embaixo dos rostos, sobre os telhados, em todas as faixas. O foco mantém os cinco rostos e o portão nos recortes estreitos. Nada cobre os rostos.
 - **Capas dos modos**: Arcade, História e Campanha, cada uma com a arte do painel da sua tela de modo (`arcade`, `jornada`, `caminho-ninja`) e só o título na placa, sem frase nem botão escrito. A frase do modo fica para o leitor de tela (`aria-describedby`). O toque na capa abre o modo.
+  - **História**: a arte do Time 7 mantém o enquadramento original e recebe uma camada uniforme de chumbo a 25%.
+  - **Hover e foco por teclado**: um filete dourado contorna a capa inteira, inclusive o chanfro, e a arte clareia levemente. Com menos movimento, o destaque é imediato.
   - **Até 1023px**: um card só, com os três modos no carrossel e a altura comum dos cards.
   - **Desktop**: um card por modo, lado a lado.
 - **Perfil**:

@@ -5,14 +5,62 @@
  * perfil no selo do pé da barra lateral (perfil-selo.css). O HTML traz os dois conjuntos de capas; cada faixa mostra o seu.
  */
 
-/* Capas: a mesma do card da História, com a arte inteira e o título na etiqueta de papel padrão dos cards
-   (cards-etiqueta.css). A frase do modo fica só para o leitor de tela. */
-.gate-cover-face { color: var(--cover-ink); }
+/* A placa compartilhada ocupa a área de título no pé esquerdo, acima dos indicadores no carrossel. */
+.gate-cover-face {
+  grid-template: 'title' 1fr / minmax(0, 1fr);
+  color: var(--cover-ink);
+}
+.gate-cover-single .gate-cover-face { cursor: pointer; }
 .gate-cover-face .art-frame :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: var(--fx, 50%) var(--fy, 50%);
+  filter: brightness(var(--gate-cover-brightness, 1));
+}
+.gate-cover-face[data-gate-mode='story'] .art-frame {
+  --gate-story-shade: color-mix(in srgb, var(--chumbo-fundo) 25%, transparent);
+}
+.gate-cover-face[data-gate-mode='story'] .art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gate-story-shade);
+}
+
+/* O filete acompanha o chanfro da moldura, fora da área recortada da arte e do carrossel. */
+.gate.jhub.ghome .gate-cover-card::before {
+  border-width: var(--gate-cover-stroke, 1px);
+  border-color: var(--gate-cover-edge, var(--menu-edge));
+}
+.gate.jhub.ghome .gate-cover-card::after {
+  --gate-diagonal-stroke: calc(1.414 * var(--gate-cover-stroke, 1px));
+  display: block;
+  inset: auto 0 0 auto;
+  z-index: 0;
+  width: var(--menu-cut);
+  height: var(--menu-cut);
+  background: var(--gate-cover-edge, var(--menu-edge));
+  clip-path: polygon(0 calc(100% - var(--gate-diagonal-stroke)), calc(100% - var(--gate-diagonal-stroke)) 0, 100% 0, 0 100%);
+  transform: none;
+}
+.gate.jhub.ghome .gate-cover-card:has(:is(.gate-cover-face, .game-carousel):focus-visible) {
+  --gate-cover-edge: var(--sh-ouro-1);
+  --gate-cover-stroke: 2px;
+  --gate-cover-brightness: 1.12;
+}
+@media (hover: hover) {
+  .gate.jhub.ghome .gate-cover-card:hover {
+    --gate-cover-edge: var(--sh-ouro-1);
+    --gate-cover-stroke: 2px;
+    --gate-cover-brightness: 1.12;
+  }
+}
+@media (forced-colors: none) {
+  .gate.jhub.ghome :is(.gate-cover-face, .gate-cover-carousel .game-carousel):focus-visible { outline: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gate-cover-face .art-frame :is(img, video) { transition: filter var(--dur-2) var(--ease); }
 }
 
 /* Letreiro: o mesmo do Portão, claro e inclinado sobre os telhados. */
