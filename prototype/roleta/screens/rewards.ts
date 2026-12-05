@@ -142,7 +142,7 @@ export const RELIC_TIER_COLORS: Record<string, string> = { common: '#5d6168', un
  * abre e mostra a relíquia da vitória (com a roleta escondida da raridade e da relíquia, pelos mesmos pesos) junto do XP
  * e do nível novo. No chefe não há relíquia: o baú do chefe vem depois. `cat` nulo = chefe.
  */
-export async function spoilsScreen(cat: RCategory | null): Promise<void> {
+export async function spoilsScreen(cat: RCategory | null, fightXp = 0): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
   // Os níveis primeiro, como antes da relíquia (levelUps também resolve as melhorias, que são escolha do jogador).
@@ -160,6 +160,8 @@ export async function spoilsScreen(cat: RCategory | null): Promise<void> {
   const hud = root.querySelector<HTMLElement>('#hud')!;
   if (cat) await openChest(root.querySelector<HTMLElement>('#slot')!, roll!.relic ? relicTier(roll!.relic) : 'xp');
   const parts: string[] = [];
+  // O XP da luta vem antes da relíquia; o XP que substitui a relíquia em falta é outra linha (correções da v0.98.0).
+  if (fightXp > 0) parts.push(noticeLine('advantage', esc(RR.spoilsXp(fightXp))));
   if (roll?.relic) {
     const id = roll.relic;
     const tier = relicTier(id);

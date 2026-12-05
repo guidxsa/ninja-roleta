@@ -200,6 +200,8 @@ export const roletaPtBR = {
     pages: 'Páginas da Ficha',
     spoilsTitle: 'Espólio',
     spoilsNext: 'Seguir',
+    /** XP ganho na luta, primeira linha do Espólio (correções da v0.98.0). */
+    spoilsXp: (xp: number) => `+${xp} XP da luta`,
     spoilsLevel: (level: number) => `Subiu para o nível ${level}!`,
     reached: (cycle: number, fights: number) => `Ciclo ${cycle} · ${fights} ${fights === 1 ? 'luta vencida' : 'lutas vencidas'}`,
     record: 'Recorde!',

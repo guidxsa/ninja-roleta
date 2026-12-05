@@ -237,7 +237,12 @@ function startMusic() {
   const node = ctx.createBufferSource();
   source = node;
   void loadTrack().then((buffer) => {
-    if (!buffer || source !== node) return;
+    if (source !== node) return;
+    // Falhou (sem rede): solta a marca, para o próximo toque tentar de novo (correções da v0.98.0).
+    if (!buffer) {
+      source = null;
+      return;
+    }
     node.buffer = buffer;
     node.loop = true;
     node.connect(bus);

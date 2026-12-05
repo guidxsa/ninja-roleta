@@ -41,6 +41,7 @@ function frameHtml(i: number, state: FrameState): string {
   const cat = rdata.cycle[i]!;
   const id = frameVillain(i, state);
   const entry = ses.camp?.log[stepKey(run.cycle, i)];
+  // A ficha usa a categoria do quadro aberto (step: i), não a da etapa em que a run parou (correções da v0.98.0).
   const art = id ? foePortrait(id, 'lg') : (dangerArt(cat) ?? icon(cat === 'boss' ? 'intent' : 'swords'));
   const line = state === 'win' ? (entry?.items.at(-1) ?? esc(RR.noRewards)) : esc(R.states[state]!);
   const label = R.frameLabel(i + 1, RR.categories[cat]!, id ? villainName(id) : null, R.states[state]!);
@@ -85,7 +86,7 @@ function openFrame(i: number, state: FrameState) {
   const cat = rdata.cycle[i]!;
   const id = frameVillain(i, state);
   const entry = ses.camp?.log[stepKey(run.cycle, i)];
-  const foe = id ? villainCard(id, villainFor({ ...run, villainId: id }, villainsById, rdata)) : `<div class="rframe-dialog-danger">${dangerArt(cat) ?? ''}</div>`;
+  const foe = id ? villainCard(id, villainFor({ ...run, step: i, villainId: id }, villainsById, rdata)) : `<div class="rframe-dialog-danger">${dangerArt(cat) ?? ''}</div>`;
   const items = state === 'win' ? (entry?.items.length ? entry.items.map((t) => `<li>${t}</li>`).join('') : `<li class="muted">${esc(RR.noRewards)}</li>`) : '';
   const body = state === 'todo'
     ? `<p class="muted">${esc(R.notReached)}</p>`
