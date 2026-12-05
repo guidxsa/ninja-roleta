@@ -1,1 +1,0 @@
-**Cards de caminho mais limpos.** No Arcade e na Campanha, os cards de caminho perderam o leque de retratos, e o card Ninja Experiente da Campanha deixou de mostrar o "+1 relíquia", que segue descrito na janela Classe aleatória, agora com o emblema do sorteio.

@@ -1,1 +1,0 @@
-**Mapa do Arcade.** A legenda se distribui em duas fileiras no celular e as dicas mostram os vilões em três colunas. No PC, a ficha põe o retrato ao lado do nome e deixa os atributos visíveis. O medalhão destaca o atalho quando você passa o mouse ou leva o foco ao botão principal.

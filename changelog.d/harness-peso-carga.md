@@ -1,1 +1,0 @@
-- O jogo abre mais leve: a primeira visita baixa cerca de 460 KB a menos, e as texturas das telas pesam um sexto do que pesavam. A música só baixa quando você liga a música.
