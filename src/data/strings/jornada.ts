@@ -1047,11 +1047,9 @@ export const jornadaPtBR = {
     expertLocked: 'Vença a Campanha como Aventureiro para liberar.',
     randomCard: { desc: 'Sorteie a classe e o elemento para enfrentar inimigos mais fortes.', cta: 'Sortear' },
     randomTitle: 'Classe aleatória',
-    randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu). Quem deixa a sorte escolher começa com uma relíquia comum extra.',
+    randomDesc: 'A classe sai entre as que você já liberou e o elemento é sorteado (o Comum pode virar o prodígio do taijutsu).',
     randomPool: 'Pode sair',
     randomReward: 'Recompensa: +1 relíquia comum',
-    /** Selo da vantagem na arte do card Ninja Experiente. */
-    randomBonusBadge: '+1 relíquia',
     randomStart: 'Sortear e começar',
     revealClassTitle: 'Sorteio da classe',
     revealSecond: (el: string) => `Segundo elemento: ${el}.`,
@@ -1070,6 +1068,11 @@ export const jornadaPtBR = {
     randomBonus: 'Bônus do sorteio',
     revealTeam: (a: string, b: string) => `Seus parceiros: ${a} e ${b}.`,
     elementOf: (name: string, el: string) => `${name} (${el})`,
+    /** Linha de classe da run salva, no card de continuar: "Uchiha · Fogo", "Comum · Prodígio", "Hyuuga". */
+    runClass: (cls: string, detail?: string) => (detail ? `${cls} · ${detail}` : cls),
+    runClassProdigy: 'Prodígio',
+    runClassElements: (a: string, b: string) => `${a} e ${b}`,
+    runClassTitle: 'Classe',
   },
   map: {
     title: 'Mapa',

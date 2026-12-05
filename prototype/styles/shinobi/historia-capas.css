@@ -1,3 +1,29 @@
+/* Chumbo uniforme a 25% sobre a arte. O contorno escuro mantém a leitura sobre as áreas claras. */
+.gate.jhub.jstory .gate-hero::after {
+  background: color-mix(in srgb, var(--chumbo-fundo) 25%, transparent);
+}
+.gate.jhub.jstory .gate-head .logo :is(.l1, .l2),
+.gate.jhub.jstory .gate-head .gate-subtitle--quote {
+  -webkit-text-stroke: calc(3 * var(--ui-unit)) var(--chumbo-fundo);
+  paint-order: stroke fill;
+}
+.gate.jhub.jstory .gate-head .logo {
+  font-size: clamp(var(--fs-4xl), 8cqw, var(--fs-6xl));
+}
+.gate.jhub.jstory .gate-head .gate-subtitle--quote {
+  max-inline-size: clamp(25ch, 27cqw, 39ch);
+  overflow: visible;
+  text-shadow: 1px 1px 0 var(--sh-sumi-5);
+}
+@media (min-width: 600px) {
+  .gate.jhub.jstory .gate-head .logo { font-size: clamp(var(--fs-6xl), 6vw, calc(64 * var(--ui-unit))); }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .gate.jhub.jstory .gate-head .logo {
+    font-size: clamp(var(--fs-5xl), min(7.8cqw, 23cqh), calc(72 * var(--ui-unit)));
+  }
+}
+
 .gate.jhub .story-cover-card {
   min-width: 0;
   align-items: stretch;
@@ -9,14 +35,27 @@
 }
 .story-cover-card .game-carousel {
   --carousel-radius: var(--radius);
+  aspect-ratio: auto;
+  block-size: 100%;
   max-block-size: none;
+}
+.jstory .story-cover-card .game-carousel {
+  --story-cover-inset: var(--sp-3);
+  --story-dot-target: max(44px, var(--tap));
+  --story-trace-inset: var(--sp-1);
+  --story-plate-bottom: var(--story-cover-inset);
+  container-type: inline-size;
+}
+.jstory .story-cover-card .game-carousel:has(.game-carousel__indicators) {
+  --story-plate-bottom: calc(var(--story-dot-target) + var(--story-trace-inset));
+}
+@media (min-width: 600px) {
+  .jstory .story-cover-card[data-cover-id='sasuke'] .game-carousel {
+    --story-plate-bottom: calc(var(--story-dot-target) + var(--story-trace-inset));
+  }
 }
 .story-cover-card .game-carousel__slide--cover { display: block; padding: 0; background: var(--surface); }
 .story-cover-card .game-carousel__slide--cover::before { content: none; }
-.gate.jhub.story-art .gate-banner .gate-hero :is(img, video) {
-  object-fit: cover;
-  object-position: center 46%;
-}
 .story-art .story-cover-face .art-frame :is(img, video),
 .story-art :is(.jpersp-art, .jarc-art) :is(img, video) {
   object-fit: cover;
@@ -36,7 +75,7 @@
    (só aqui; a janela da perspectiva usa a arte original). */
 .story-art [data-cover-id='sasuke'] .story-cover-face .art-frame img {
   object-position: 12% 52%;
-  filter: brightness(1.7);
+  --story-cover-brightness: 1.7;
 }
 .jpersp.story-art .jpersp-art {
   min-height: clamp(148px, 20dvh, 190px);
@@ -55,12 +94,64 @@
 }
 .story-cover-card[data-cover-id='sasuke'] .story-cover-face { cursor: pointer; }
 .game-carousel[data-dragging] .story-cover-face { cursor: grabbing; }
+.gate.jhub.jstory .story-cover-card .story-cover-face {
+  position: relative;
+  isolation: isolate;
+  grid-template: '.' 1fr 'name' auto / minmax(0, max-content);
+  justify-content: start;
+  padding: 0 var(--story-cover-inset) var(--story-plate-bottom);
+}
+.gate.jhub.jstory .story-cover-face::after {
+  content: '';
+  z-index: -1;
+  grid-area: name;
+  place-self: stretch;
+  background: var(--chumbo-painel);
+  box-shadow: inset 0 0 0 1px var(--filete), 3px 4px 0 var(--shadow-soft);
+  rotate: -2deg;
+  pointer-events: none;
+}
+.gate.jhub.jstory .story-cover-face .mode-cover-caption {
+  grid-area: name;
+  align-self: center;
+  min-inline-size: 0;
+  min-block-size: var(--story-dot-target);
+  padding: var(--sp-1) var(--sp-2);
+  background: none;
+  box-shadow: none;
+  font-size: clamp(var(--fs-base), 5.6cqw, var(--fs-5xl));
+  rotate: none;
+}
+.gate.jhub.jstory .story-cover-face:not([data-cover-face='classico']) .mode-cover-caption {
+  font-size: clamp(var(--fs-md), 4.5cqw, var(--fs-5xl));
+}
+@container (max-width: 360px) {
+  .gate.jhub.jstory .story-cover-face:not([data-cover-face='classico']) .mode-cover-caption {
+    gap: var(--sp-1);
+    padding-inline: var(--sp-1);
+  }
+  .jstory .story-cover-face:not([data-cover-face='classico']) .mode-stamp { width: var(--sp-5); }
+}
 .story-cover-face .art-frame {
   position: absolute;
   z-index: -2;
   inset: 0;
   pointer-events: none;
   background: var(--grain-dark), var(--paper-2);
+}
+.jstory .story-cover-face .art-frame :is(img, video) {
+  filter: brightness(var(--story-cover-brightness, 1));
+}
+.jstory .story-cover-face .art-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 34%,
+    color-mix(in srgb, var(--chumbo-fundo) 52%, transparent) 73%,
+    color-mix(in srgb, var(--chumbo-fundo) 89%, transparent) 100%
+  );
 }
 .story-cover-stage {
   position: absolute;
@@ -76,9 +167,9 @@
   inset-block-start: var(--sp-2);
   inset-inline-start: var(--sp-2);
   padding: var(--sp-1) var(--sp-2);
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--text);
+  border: 1px solid var(--filete);
+  background: var(--chumbo-painel);
+  color: var(--shinobi-bone);
   font: 700 var(--fs-md) / 1.1 var(--font-hud);
 }
 .story-cover-face:focus-visible {
@@ -86,53 +177,77 @@
   outline-offset: -5px;
   border-radius: var(--carousel-radius);
 }
-.story-cover-card--touch {
-  --story-cover-controls-inset: clamp(7px, 2vw, 16px);
-  --story-cover-controls-bg: var(--cover-label-bg);
-}
-.story-cover-card--touch .game-carousel__indicators {
+.gate-cover-carousel .game-carousel__indicators {
   gap: 0;
   padding: 0;
   background: transparent;
 }
-.story-cover-card--touch .game-carousel__indicators::before {
+.gate-cover-carousel .game-carousel__indicators::before {
   position: absolute;
   inset: 4px 0;
   border-radius: inherit;
-  background: var(--story-cover-controls-bg);
+  background: var(--cover-label-bg);
   pointer-events: none;
   content: '';
 }
-.story-cover-card--touch .game-carousel__indicators button {
+.gate-cover-carousel .game-carousel__indicators button {
   position: relative;
   inline-size: 44px;
   block-size: 44px;
   border-radius: 4px;
 }
+.jstory .story-cover-card .game-carousel__indicators {
+  inset: auto auto var(--story-trace-inset) var(--story-cover-inset);
+  gap: 0;
+  padding: 0;
+  border-radius: var(--radius);
+  background: transparent;
+}
+.jstory .story-cover-card .game-carousel__indicators button {
+  inline-size: var(--story-dot-target);
+  block-size: var(--story-dot-target);
+  border-radius: var(--radius);
+}
+.jstory .story-cover-card .game-carousel__indicators button::before {
+  inline-size: var(--sp-5);
+  block-size: 2px;
+  align-self: start;
+  margin-block-start: var(--sp-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--chumbo-placa);
+  outline: 1px solid var(--shinobi-bone);
+  box-shadow: 0 0 0 2px var(--chumbo-fundo);
+  transition: none;
+  transform: none;
+}
+.jstory .story-cover-card .game-carousel__indicators button:is(:hover, [aria-pressed='true'])::before {
+  background: var(--shinobi-bone);
+}
+.jstory .story-cover-card .game-carousel__indicators button:focus-visible {
+  outline: 2px solid var(--sh-ouro-1);
+  outline-offset: -4px;
+}
 .story-cover-details-icon {
   position: absolute;
-  inset-inline-end: var(--story-cover-controls-inset);
-  inset-block-end: calc(var(--story-cover-controls-inset) + 6px);
+  inset-block-start: var(--story-cover-inset);
+  inset-inline-end: var(--story-cover-inset);
   display: grid;
   place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
-  border-radius: 50%;
-  background: var(--story-cover-controls-bg);
-  cursor: pointer;
+  inline-size: var(--sp-6);
+  block-size: var(--sp-6);
+  border: 1px solid var(--filete);
+  border-radius: var(--radius);
+  background: var(--chumbo-painel);
+  color: var(--sh-ouro-1);
 }
 .story-cover-details-icon .ico {
-  inline-size: 18px;
-  block-size: 18px;
+  inline-size: var(--fs-md);
+  block-size: var(--fs-md);
 }
-.story-cover-details-icon:hover,
-.story-cover-face:focus-visible .story-cover-details-icon {
-  color: var(--paper);
+.story-cover-face:is(:hover, :focus-visible) .story-cover-details-icon {
+  color: var(--shinobi-bone);
 }
-@media (min-width: 600px) {
-  .story-cover-card .game-carousel { block-size: 100%; }
-}
-
 .jpersp .story-arc-option { min-width: 0; }
 .jpersp .story-arc-button {
   box-sizing: border-box;

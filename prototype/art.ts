@@ -26,9 +26,24 @@ export function chestArt(stage: 'fechado' | 'abrindo' | 'aberto'): string | null
   return customImage('bau', stage);
 }
 
+/** Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História, losango na Campanha. */
+export type ModeForm = 'arcade' | 'historia' | 'campanha';
+const MODE_KANJI: Record<ModeForm, string> = { arcade: '運', historia: '話', campanha: '道' };
+
+/** Carimbo vermelho na forma do modo, com o kanji dele (título dos cards dos menus). Decorativo: o nome vem do texto ao lado. */
+export function modeStamp(form: ModeForm): string {
+  return `<span class="mode-stamp mode-stamp--${form}" aria-hidden="true"><span>${MODE_KANJI[form]}</span></span>`;
+}
+
 /** Arte de nível de perigo do enfrentamento (`public/img/perigo/`), pela categoria da luta do Arcade. */
 export function dangerArt(category: string): string | null {
   const src = customImage('perigo', category === 'boss' ? 'chefe' : category);
+  return src ? `<img src="${src}" alt="" decoding="async">` : null;
+}
+
+/** Arte do evento pré-luta no medalhão do mapa (`public/img/evento/pre-luta.webp`, direção A da tarefa arte-evento). */
+export function eventArt(): string | null {
+  const src = customImage('evento', 'pre-luta');
   return src ? `<img src="${src}" alt="" decoding="async">` : null;
 }
 
@@ -151,6 +166,12 @@ const ICONS: Record<string, string> = {
   // Interface (traçado de check, x, cadeado e seta baseado no Lucide, licença ISC: https://lucide.dev)
   // Kunai (ornamento: prende pergaminhos na casca do PC).
   kunai: '<path d="M3 3l8.2 3.4 3.6 3.6-4.8 4.8-3.6-3.6z" fill="currentColor"/><path d="M12.6 12.6l5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13.8 15.6l1.8-1.8M15.4 17.2l1.8-1.8" stroke="currentColor" stroke-width="1" stroke-opacity=".55"/><circle cx="19.6" cy="19.6" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+  // Símbolos de perigo do anel do Arcade, em traço, a partir das artes de public/img/perigo/ (tarefa arcade-enxuto).
+  dangerGenin: '<path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  dangerChunin: '<g transform="translate(0 1)"><path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></g><g transform="matrix(-1 0 0 1 24 1)"><path d="M21 3l-4.1 7.2-3.5.4.4-3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.4 10.6l-5.2 5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="6.3" cy="17.7" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></g>',
+  dangerJounin: '<path d="M13 4.5l1.6 6.9 6.9 1.6-6.9 1.6L13 21.5l-1.6-6.9L4.5 13l6.9-1.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="13" cy="13" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 2.5l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M7.5 7.5l1.6 .2-.2-1.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  dangerBoss: '<path d="M13 4.5l1.6 6.9 6.9 1.6-6.9 1.6L13 21.5l-1.6-6.9L4.5 13l6.9-1.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.6 7.6l-1.4 3.6 1.8.9-1.4 3.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M4.4 10c-2-1.8-1.6-4.4.2-6 .1 1.8 1.6 2.4 1.8 4.2M21.6 10c2-1.8 1.6-4.4-.2-6-.1 1.8-1.6 2.4-1.8 4.2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  preFight: '<path d="M4 3.25h16a1.75 1.75 0 0 1 0 3.5H4a1.75 1.75 0 0 1 0-3.5Zm0 14h16a1.75 1.75 0 0 1 0 3.5H4a1.75 1.75 0 0 1 0-3.5ZM6 6.75v10.5m12-10.5v10.5M12 9.5l2.5 2.5-2.5 2.5-2.5-2.5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
   check: '<path d="M20 6 9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   close: '<path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
   pencil: '<path d="M4 20l1.2-4.6L15.6 5a2.1 2.1 0 0 1 3 3L8.2 18.4 4 20z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13.6 7l3 3" stroke="currentColor" stroke-width="2"/>',
@@ -291,24 +312,24 @@ export const villageCrest = (id: keyof typeof VILLAGES): string => svg(VILLAGES[
 export interface SceneArt { file?: string; focus?: readonly [x: number, y: number] }
 const DEFAULT_FOCUS: readonly [number, number] = [50, 35];
 export const SCENE_ART: Record<string, SceneArt> = {
-  portao: { focus: [62, 35] },
+  portao: { file: 'portao-painel', focus: [72, 45] },
+  arcade: { file: 'arcade-painel', focus: [55, 50] },
+  jornada: { file: 'jornada-painel', focus: [85, 50] },
+  'caminho-ninja': { file: 'caminho-ninja-painel', focus: [84, 28] },
   // Os pôsteres pertencem à escolha da perspectiva da História.
-  // Foco alto: os rostos do Monte Hokage e o Naruto no telhado cabem no card e no pôster.
-  'perspectiva-naruto': { file: 'dia', focus: [60, 22] },
+  // Naruto ocupa a direita do telhado, abaixo do Monte Hokage.
+  'perspectiva-naruto': { file: 'dia', focus: [68, 78] },
   'perspectiva-sasuke': { file: 'noite', focus: [30, 58] },
-  // Painel da História e capa do modo no Portão: o time 7, com o Naruto à direita.
-  'jornada': { focus: [62, 46] },
-  arcade: { focus: [55, 49] },
-  // Capas do Portão: a mesma arte do painel do modo, com o enquadramento do card (quase quadrado).
+  // Capas do Portão e entrada antiga da Jornada no UI Lab, com os arquivos e os focos originais.
+  'capa-arcade': { file: 'arcade', focus: [55, 49] },
   'capa-historia': { file: 'jornada', focus: [78, 40] },
   'capa-campanha': { file: 'caminho-ninja', focus: [72, 45] },
+  'entrada-jornada': { file: 'jornada', focus: [62, 46] },
   // Arcos da História do Naruto, pelo id do estágio (src/data/jornada/stages.ts).
   'arco-waves': { file: 'waves', focus: [62, 34] },
   'arco-exam': { file: 'chunnin', focus: [50, 58] },
   'arco-sannin': { file: 'sannin', focus: [50, 30] },
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
-  // No painel da Campanha, o recorte acompanha o ninja e a bifurcação.
-  'caminho-ninja': { focus: [62, 45] },
   // Vistas da barraca em página inteira: o recorte vertical mantém os troncos, o pavilhão e a cachoeira.
   'roleta-genin': { focus: [54, 55] },
   'roleta-chunin': { focus: [50, 50] },
@@ -356,13 +377,24 @@ function sceneInner(name: string): string {
   return `<img src="${img}" alt=""${responsive}${fallback}>`;
 }
 
+function sceneSlot(name: string, modifier = ''): string {
+  const inner = sceneInner(name);
+  return inner ? `<span class="scene-media${modifier}" data-scene="${name}" style="${sceneVars(name)}">${inner}</span>` : '';
+}
+
+const ORIGINAL_MENU_ART: Partial<Record<string, string>> = { arcade: 'capa-arcade', jornada: 'entrada-jornada' };
+
 /**
  * Ilustração de uma vaga de `cenas/` no modo atual: a imagem (Leve) ou o vídeo (Animado), num invólucro que o
  * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio).
  */
 export function sceneMedia(name: string): string | null {
-  const inner = sceneInner(name);
-  return inner ? `<span class="scene-media" data-scene="${name}" style="${sceneVars(name)}">${inner}</span>` : null;
+  const original = ORIGINAL_MENU_ART[name];
+  if (!original) return sceneSlot(name) || null;
+
+  // A casca dos quatro menus mostra a panorâmica. Os outros usos da mesma chave conservam a cena original.
+  const panel = sceneSlot(name, ' scene-media--menu-panel');
+  return panel ? panel + sceneSlot(original, ' scene-media--original') : sceneSlot(original) || null;
 }
 
 /**
@@ -400,7 +432,9 @@ export function installSceneRatios(): void {
   const mark = (el: HTMLElement, w: number, h: number) => {
     if (!w || !h) return;
     const ratio = (w / h).toFixed(3);
-    el.closest<HTMLElement>('[data-scene]')?.style.setProperty('--ratio', ratio);
+    const media = el.closest<HTMLElement>('[data-scene]');
+    media?.style.setProperty('--ratio', ratio);
+    if (media?.matches('.scene-media--menu-panel, .scene-media--original') && getComputedStyle(media).display === 'none') return;
     (el.closest<HTMLElement>(HOSTS) ?? el.parentElement)?.style.setProperty('--ratio', ratio);
   };
   document.addEventListener('load', (e) => {

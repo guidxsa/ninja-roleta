@@ -14,7 +14,7 @@ import { relicIcon } from '../../jornada/relicIcons';
 import { relicName, relicDesc, relicTier } from '../../jornada/relics';
 import { tip } from '../../tooltip';
 import { playerTechTip, techIconName } from '../../tips';
-import { data, rstage, techName, roman, applyStep, showEffect, effectText, levelNotes, discoverRoletaRelics, stepLog, getRun, pilotArena, pilotRunBar, animatePilotStage } from '../common';
+import { data, techName, roman, applyStep, showEffect, effectText, levelNotes, discoverRoletaRelics, stepLog, getRun, pilotArena, pilotRunBar, animatePilotStage } from '../common';
 import { ses } from '../session';
 
 // ---------------------------------------------------------------------------
@@ -137,58 +137,94 @@ export async function noticeScreen(title: string, text: string, kanji = '道'): 
 export const RELIC_TIER_COLORS: Record<string, string> = { common: '#5d6168', uncommon: '#4e8a68', rare: '#3f5f9e' };
 
 /**
- * Relíquia da vitória (docs/roleta/run.md#recompensa): a roleta da raridade, com os pesos da categoria do vilão, e a
- * da relíquia (as que faltam). Sem escolha. Sem nenhuma para sortear, vale o XP de uma recompensa rara.
+ * Espólio (docs/roleta/run.md#recompensa; tarefa arcade-enxuto): a vitória numa tela só. Os níveis ganhos na luta entram
+ * primeiro, na mesma ordem de sempre (a escolha de melhoria, quando houver, continua numa tela própria). Depois, o baú
+ * abre e mostra a relíquia da vitória (com a roleta escondida da raridade e da relíquia, pelos mesmos pesos) junto do XP
+ * e do nível novo. No chefe não há relíquia: o baú do chefe vem depois. `cat` nulo = chefe.
  */
-export async function relicRewardScreen(cat: RCategory): Promise<void> {
+export async function spoilsScreen(cat: RCategory | null, fightXp = 0): Promise<void> {
   const c = ses.camp!;
   const RR = S.roleta.run;
-  // O sorteio continua o mesmo (raridade e relíquia), mas acontece escondido: nenhuma roda sobre a coleção.
-  const roll = rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng);
-  const root = pilotNotice(RR.relicRewardTitle, '', RR.categories[cat], '', 'rrelic');
+  // Os níveis primeiro, como antes da relíquia (levelUps também resolve as melhorias, que são escolha do jogador).
+  const levels: Extract<Step['effect'], { kind: 'levelUp' }>[] = [];
+  while (canLevelUp(c.player, data)) {
+    const step = levelUp(c.player, data);
+    applyStep(step);
+    if (step.effect.kind === 'levelUp') levels.push(step.effect);
+  }
+  if (c.player.pendingUpgrades > 0) await levelUps();
+  if (!cat && levels.length === 0) return;
+  const roll = cat ? rollRelicReward(c.player, cat, c.run.cycle, rdata, ses.rng) : null;
+  const root = pilotNotice(RR.spoilsTitle, '', cat ? RR.categories[cat] : RR.categories.boss, '', 'rrelic rspoils');
   const results = root.querySelector<HTMLElement>('#results')!;
   const hud = root.querySelector<HTMLElement>('#hud')!;
-  await openChest(root.querySelector<HTMLElement>('#slot')!, roll.relic ? relicTier(roll.relic) : 'xp');
-  if (roll.relic) {
+  if (cat) await openChest(root.querySelector<HTMLElement>('#slot')!, roll!.relic ? relicTier(roll!.relic) : 'xp');
+  const parts: string[] = [];
+  // O XP da luta vem antes da relíquia; o XP que substitui a relíquia em falta é outra linha (correções da v0.98.0).
+  if (fightXp > 0) parts.push(noticeLine('advantage', esc(RR.spoilsXp(fightXp))));
+  if (roll?.relic) {
     const id = roll.relic;
     const tier = relicTier(id);
     c.player = gainRoletaRelic(c.player, id, rdata);
     discoverRoletaRelics([id]);
-    results.innerHTML = `<div class="rpilot-relic tier-${tier} rpilot-rise">
+    parts.push(`<div class="rpilot-relic tier-${tier} rpilot-rise">
       <span class="rpilot-relic-medal" aria-hidden="true">${relicIcon(id)}</span>
       <small>${S.jornada.relics.tiers[tier] ?? tier}</small>
       <b>${esc(relicName(id))}</b>
       <p>${relicDesc(id, 'roleta')}</p>
-    </div>`;
+    </div>`);
     stepLog()?.items.push(`${icon('sparkle')} ${relicName(id)}`);
     mood('good');
-  } else {
+  } else if (roll) {
     const step = xpStep(c.player, rewardXp(c.player, 2, rdata), data);
     applyStep(step);
-    showEffect(results, step.effect, noticeLine('advantage', esc(effectText(step.effect))));
+    parts.push(noticeLine('advantage', esc(effectText(step.effect))));
   }
+  const last = levels[levels.length - 1];
+  if (last) {
+    const hp = levels.reduce((n, e) => n + e.hp, 0);
+    const chakra = levels.reduce((n, e) => n + e.chakra, 0);
+    const full = S.effects.levelUp(last.level, hp, chakra);
+    parts.push(`<div class="rspoils-level">
+      <h3>${icon('advantage')} ${RR.spoilsLevel(last.level)}</h3>
+      ${noticeLine('heart', `${S.stats.hp} ${c.player.hp}/${c.player.maxHp} <b>+${hp}</b>`, tip('', full))}
+      ${noticeLine('water', `${S.stats.chakra} ${c.player.chakra}/${c.player.maxChakra} <b>+${chakra}</b>`, tip('', full))}
+      ${levels.flatMap((e) => levelNotes(e)).map((note) => noticeLine(note.icon, esc(note.text))).join('')}
+    </div>`);
+    // Despertar da linhagem nos níveis 4 e 7 (kits completos do clássico, v0.80.0).
+    for (const e of levels) {
+      const awakening = e.level === 4 || e.level === 7 ? S.awakening[c.player.origin.lineageId ?? 'common']?.[e.level] : undefined;
+      if (awakening) parts.push(`<div class="result-card rpilot-card rpilot-awakening"><h3>${clanSymbol(c.player.origin.lineageId)} ${S.ui.awakeningTitle(e.level)}</h3><p>${awakening}</p></div>`);
+    }
+  }
+  results.innerHTML = `<div class="rspoils-items">${parts.join('')}</div>`;
   hud.innerHTML = pilotRunBar(c.player, c.mods);
   hud.firstElementChild?.classList.add('pulse');
   void animatePilotStage(results, true);
-  await continueNotice(root);
+  const cta = root.querySelector<HTMLElement>('#cta')!;
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="ok">${RR.spoilsNext}</button></div>`;
+  await choose(cta);
+  // O XP da recompensa sem relíquia pode subir de nível: aí valem as telas de sempre.
   await levelUps();
 }
 
 /**
  * O baú da relíquia: fechado no centro, abre com um toque (fechado, abrindo, aberto) e a luz ganha a cor da raridade.
- * Só depois a relíquia aparece. No modo Instantâneo (ou sem a arte), não há baú; com menos movimento, as etapas trocam
- * num esmaecer curto.
+ * Só depois a relíquia aparece. No modo Instantâneo, o baú já aparece aberto, sem o toque (pedido do usuário,
+ * 03/12/2026); sem a arte, não há baú. Com menos movimento, as etapas trocam num esmaecer curto.
  */
-async function openChest(slot: HTMLElement, tier: string): Promise<void> {
+async function openChest(slot: HTMLElement, tier: string, label = S.roleta.run.relicRewardTitle): Promise<void> {
   const frames = (['fechado', 'abrindo', 'aberto'] as const).map((stage) => [stage, chestArt(stage)] as const);
-  if (ses.settings.instant || frames.some(([, src]) => !src)) return;
-  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="fechado">
-      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${S.roleta.run.relicRewardTitle}">
+  if (frames.some(([, src]) => !src)) return;
+  const instant = ses.settings.instant;
+  slot.innerHTML = `<div class="rpilot-chest tier-${tier}" data-stage="${instant ? 'aberto' : 'fechado'}">
+      <button type="button" class="rpilot-chest-art" data-choice="open" aria-label="${label}"${instant ? ' disabled' : ''}>
         ${frames.map(([stage, src]) => `<img class="chest-frame chest-${stage}" src="${src}" alt="" decoding="async">`).join('')}
         <span class="chest-light" aria-hidden="true"></span>
       </button>
-      <button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>
+      ${instant ? '' : `<button type="button" class="btn primary big" data-choice="open">${icon('bag')} ${S.ui.continue}</button>`}
     </div>`;
+  if (instant) return;
   const chest = slot.querySelector<HTMLElement>('.rpilot-chest')!;
   await choose(chest);
   chest.querySelector('.btn')?.remove();
@@ -200,37 +236,43 @@ async function openChest(slot: HTMLElement, tier: string): Promise<void> {
   await sleep(beat);
 }
 
-/** Baú do chefe: 3 relíquias lado a lado; tocar destaca, o botão confirma. */
+/**
+ * Baú do chefe (docs/visual/run-arcade.md#demais-paradas-do-arcade): o mesmo baú da relíquia da vitória abre com um
+ * toque e três medalhões sobem em leque. Tocar um medalhão o marca e mostra o efeito na placa; só então o Pegar acende.
+ * No modo Instantâneo (ou sem a arte do baú), os medalhões aparecem direto.
+ */
 export async function chestScreen(options: string[]): Promise<string> {
   const RR = S.roleta.run;
   discoverRoletaRelics(options);
   let pick: string | undefined;
-  const root = show(h(`<div class="screen arcade-stage jrboss rchest">${rstage('boss')}<h2>${RR.chestTitle}</h2>
-    <div class="rchest-choices">
-    <div class="jrboss-row">${options.map((id) => {
-      const name = relicName(id);
+  const root = pilotNotice(RR.chestTitle, '', RR.categories.boss, '', 'rbosschest');
+  await openChest(root.querySelector<HTMLElement>('#slot')!, 'boss', RR.chestTitle);
+  const results = root.querySelector<HTMLElement>('#results')!;
+  results.innerHTML = `<div class="rbosschest-medals rpilot-rise" role="group" aria-label="${RR.chestPick}">${options.map((id) => {
       const tier = relicTier(id);
-      const rarity = S.jornada.relics.tiers[tier];
-      const effect = relicDesc(id, 'roleta');
-      return `<button type="button" class="jrboss-opt parchment tier-${tier}" data-opt="${id}" aria-pressed="false"${tip(name, `${rarity}<br>${effect}`)}>
-        <span class="jrslot huge tier-${tier}" aria-hidden="true">${relicIcon(id)}</span><b>${name}</b><small>${rarity}</small><span class="rchest-effect">${effect}</span></button>`;
+      return `<button type="button" class="rbosschest-medal tier-${tier}" data-opt="${id}" aria-pressed="false" aria-label="${esc(relicName(id))}">
+        <span class="rpilot-relic-medal" aria-hidden="true">${relicIcon(id)}</span><b>${esc(relicName(id))}</b></button>`;
     }).join('')}</div>
-    <div data-detail class="sr-only" aria-live="polite"></div>
-    <div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div></div></div>`));
-  const take = root.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
-  root.querySelector('.jrboss-row')!.addEventListener('click', (e) => {
+    <div class="rbosschest-plate" data-detail aria-live="polite"><p class="muted">${RR.chestPick}</p></div>`;
+  const cta = root.querySelector<HTMLElement>('#cta')!;
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="take" disabled>${RR.chestTakeIdle}</button></div>`;
+  const take = cta.querySelector<HTMLButtonElement>('[data-choice="take"]')!;
+  const detail = results.querySelector<HTMLElement>('[data-detail]')!;
+  results.querySelector('.rbosschest-medals')!.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-opt]');
     if (!b) return;
     pick = b.dataset.opt!;
-    root.querySelectorAll('[data-opt]').forEach((x) => {
+    results.querySelectorAll('[data-opt]').forEach((x) => {
       x.classList.toggle('on', x === b);
       x.setAttribute('aria-pressed', String(x === b));
     });
-    root.querySelector('[data-detail]')!.textContent = relicName(pick);
+    const tier = relicTier(pick);
+    detail.innerHTML = `<div class="rpilot-relic tier-${tier}"><small>${S.jornada.relics.tiers[tier] ?? tier}</small><b>${esc(relicName(pick))}</b><p>${relicDesc(pick, 'roleta')}</p></div>`;
     take.disabled = false;
     take.textContent = RR.chestTake(relicName(pick));
   });
-  await choose(root.querySelector('.sticky-cta')!);
+  void animatePilotStage(results, true);
+  await choose(cta);
   mood('good');
   return pick!;
 }

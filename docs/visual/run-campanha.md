@@ -2,6 +2,8 @@
 
 Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja e as recompensas. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
 
+> **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, a carta do mapa continua papel (é objeto); o que ainda é papel como interface: o título do estágio, a dica ninja e a loja. Na conversão, a Campanha ganha a forma do losango de carta. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
+
 ## Resumo
 
 | | |
@@ -9,7 +11,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 | **Finalidade** | Planejar a rota e a build: ver para onde ir, o que se ganha e o que vem pela frente |
 | **Modo (Impeccable)** | *Operate* (decisão com informação à vista) |
 | **Identidade** | A carta do mapa em papel com relevo, rosa dos ventos e nós em forma de carimbo; verde e linhas de trilha |
-| **Herda da Base** | Materiais (a carta é papel sobre noite; HUD e build são laca), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
+| **Herda da Base** | Materiais (a carta do mapa é papel, como objeto do mundo, e fica; HUD e build são chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
 | **Pode quebrar** | A carta do mapa usa cor fixa de objeto do mundo (`--map-art`) |
 | **Código** | `prototype/jornada/index.ts` (trilha, mapa, paradas), `prototype/jornada/branchScenery.ts`, `prototype/jornada/relics.ts`; estilos `jornada.css`, `jornada-cards.css`, `shinobi/mapa-arvore.css` |
 | **Cenários** | `jornada.map`, `jornada.trail`, `jornada.shop`, `jornada.boss-choice`, `jornada.relic-reveal`, `jornada.path.reveal*`, `jornada.end` |

@@ -5,9 +5,9 @@
   --shinobi-muted: #5c4532;
   --shinobi-edge: #866949;
   --shinobi-bone: #f7e6c7;
-  --shinobi-lacquer: linear-gradient(100deg, #67131544, #a12d1d26), url('img/shinobi/laca.png') center/180px 76px, #982b20;
-  --shinobi-paper: url('img/shinobi/papel-continuo.png') center/215px 398px repeat, #e9d3ad;
-  --shinobi-sumi: linear-gradient(110deg, color-mix(in srgb, var(--bg) 87%, transparent), color-mix(in srgb, var(--bg-2) 85%, transparent)), url('img/shinobi/sumi.png') center/140px 186px repeat, var(--bg);
+  --shinobi-lacquer: linear-gradient(100deg, #67131544, #a12d1d26), url('img/shinobi/laca.webp') center/180px 76px, #982b20;
+  --shinobi-paper: url('img/shinobi/papel-continuo.webp') center/215px 398px repeat, #e9d3ad;
+  --shinobi-sumi: linear-gradient(110deg, color-mix(in srgb, var(--bg) 87%, transparent), color-mix(in srgb, var(--bg-2) 85%, transparent)), url('img/shinobi/sumi.webp') center/140px 186px repeat, var(--bg);
   --shinobi-ground: var(--shinobi-sumi);
   --shinobi-flare: #d6ae68;
   --shinobi-veil: rgba(10, 19, 32, 0.2);
@@ -113,6 +113,20 @@
   --sh-sumi-8: #191b1f;
   --sh-sumi-9: #121417;
   --sh-ouro-7: #8d7345;
+  /* Identidade em chumbo (docs/visual.md, Materiais): fundo, painel e placa, o filete dourado e os recortes
+     comuns. Toda superfície convertida lê daqui; o --pilot-* do Arcade aponta para estes. */
+  --chumbo-fundo: var(--sh-sumi-9);
+  --chumbo-painel: var(--sh-sumi-7);
+  --chumbo-placa: var(--sh-sumi-6);
+  --filete: var(--sh-ouro-7);
+  --recorte-chanfro: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  --recorte-placa: polygon(var(--sp-4) 0, calc(100% - var(--sp-4)) 0, 100% var(--sp-4), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--sp-4));
+  --recorte-aba: polygon(0 0, calc(100% - var(--sp-5)) 0, 100% var(--sp-3), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  /* Forma de cada modo (docs/visual.md, Identidade por modo): anel no Arcade, requadro de mangá na História,
+     losango de carta na Campanha. Usadas em clip-path, sempre em ::before/::after. */
+  --forma-arcade: circle(50%);
+  --forma-historia: polygon(0 0, 100% 0, 100% calc(100% - var(--sp-4)), 0 100%);
+  --forma-campanha: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
 }
 body {
   background: var(--shinobi-ground);
@@ -291,9 +305,30 @@ body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var
   body header.top .top-grip, body header.top #top-tools { display: none; }
   body header.top { --grip-h: 0px; height: 0; min-height: 0; overflow: visible; }
   html body:has(.arcade-pilot) { --pilot-grip: 0px; }
-  .side-nav .side-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); margin-block-start: auto; padding-block: var(--sp-2); border-block-start: 1px solid var(--shinobi-line); }
-  .side-nav .side-tools .btn { min-width: var(--tap); min-height: var(--tap); padding: var(--sp-1); }
-  .side-nav .side-tools .tool-group { display: contents; }
+  .side-nav .side-tools {
+    display: block;
+    margin-block-start: auto;
+    padding-block: var(--sp-2);
+    border-block-start: 1px solid var(--shinobi-line);
+  }
+  .side-nav .side-tools .tool-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    gap: var(--sp-1);
+  }
+  .side-nav .side-tools .btn {
+    justify-content: flex-start;
+    min-width: var(--tap);
+    min-height: calc(44 * var(--ui-unit));
+    padding: var(--sp-1);
+  }
+  .side-nav .side-tools .tool-label {
+    display: inline;
+    font: 600 var(--fs-xs)/1 var(--font-hud);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
 }
 @media (max-width: 1023px) and (max-width: 899px), (max-width: 1023px) and (max-height: 559px) {
   body header.top { --grip-h: 52px; }
@@ -310,4 +345,26 @@ body.tools-sheet #top-tools { display: grid; gap: var(--sp-2); box-shadow: 0 var
     background: var(--surface);
   }
   body .top-grip .ico { width: 22px; height: 22px; }
+  /* Ferramentas à vista na faixa do alto, sem alça, folha nem Menu (tarefa roda-barra-celular): a barra de baixo já
+     leva ao Início. Ficam Instantâneo, Animado, Som, Música e Registro, à direita, com alvos de 44 px. */
+  body header.top .top-grip, body header.top .top-close, body header.top #home-btn, body header.top .brand, body header.top .dots { display: none; }
+  body header.top #top-tools {
+    position: static;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 max(var(--sp-3), env(safe-area-inset-right, 0px)) 0 max(var(--sp-3), env(safe-area-inset-left, 0px));
+    border: 0;
+    background: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  body header.top #top-tools { justify-content: flex-end; }
+  body header.top .top-bar { flex: 1; justify-content: flex-end; }
+  body header.top .top-actions { margin-inline-start: auto; }
+  body header.top .top-actions { gap: var(--sp-2); }
+  body header.top .top-actions .btn.small { min-width: 44px; min-height: 44px; justify-content: center; }
+  body header.top .top-actions .tool-label { display: none; }
+  body.tools-sheet::before { content: none; }
 }

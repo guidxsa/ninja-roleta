@@ -133,8 +133,7 @@
 }
 
 /* Dica da categoria (mapa e trilha): resumo e a grade dos vilões; os não encontrados ficam como incógnita. */
-.rmap-cap, .rcat { cursor: help; }
-.rcat { text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
+.rcat { cursor: help; text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
 .ctip-sum { margin: 4px 0 6px; }
 .ctip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; max-width: 320px; }
 .ctip-v { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }

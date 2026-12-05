@@ -10,7 +10,7 @@ import { show, h, sleep, choose } from '../../dom';
 import { prefersStill } from '../../layout';
 import { ELEMENT_ICON } from '../../tips';
 import { type WheelSlice } from '../../wheel';
-import { pilotRunBar, pilotFoe, getRun, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, SUMMON_ICONS } from '../common';
+import { armAutoSpin, pilotRunBar, animatePilotStage, revealPilotWinner, clearPilotWheel, pilotWinner, spinRoll, data, stepLog, bigWheel, rollSlices, itemFlow, applyStep, checkAchievements, showEffect, effectText, SUMMON_ICONS } from '../common';
 import { ses } from '../session';
 import { levelUps } from './rewards';
 
@@ -27,15 +27,13 @@ const TRAINING_ICON: Record<string, string> = {
 };
 const PREMIUM_ICON = { rasengan: 'ninjutsu', medical: 'medical', focus: 'focus', substitution: 'substitution', shadowClones: 'clones', glimmer: 'sparkle' };
 
-/** Evento pré-luta; no fim, Voltar ao mapa ou Lutar. */
-export async function eventScreen(): Promise<'back' | 'fight'> {
+/** Evento pré-luta: o toque do mapa já gira a roda; no fim, Continuar volta ao medalhão com o vilão (arcade-medalhao). */
+export async function eventScreen(): Promise<'fight'> {
   const c = ses.camp!;
-  const run = getRun();
   const root = show(
     h(`<div class="screen arcade-stage arcade-pilot rwheel revent">
-      <div class="rpilot-motif" aria-hidden="true">${icon('diceOutline')}</div>
+      <div class="rpilot-motif" aria-hidden="true">${icon('preFight')}</div>
       <div id="hud" class="rpilot-hud"></div>
-      ${pilotFoe(run)}
       <h2>${S.roulettes.event}</h2>
       <div class="rstage-box"><div id="slot"></div></div><div class="rside"><div id="detail" aria-live="polite"></div><div id="cta"></div></div>
     </div>`),
@@ -51,11 +49,14 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
 
   const winners: WheelSlice[] = [];
   const remember = (slice: WheelSlice) => { winners.push(slice); };
+  armAutoSpin();
   const roll = await spinRoll(slot, S.roulettes.event, () => rollWeighted(data.preFightEvents, ses.rng),
     (id) => S.events[id]!.name, (id) => EVENT_ICON[id], remember, (id) => S.events[id]?.desc);
   const ev = S.events[roll.value]!;
   const slog = stepLog();
   if (slog) slog.event = ev.name;
+  // Tudo o que entrar no registro daqui até o fim do evento é do evento, não da recompensa da luta (tarefa mapa-arcade).
+  const before = slog?.items.length ?? 0;
   // O letreiro diz "Evento pré-luta" enquanto a roda gira e passa a dizer qual evento saiu.
   root.querySelector('h2')!.textContent = ev.name;
   await revealPilotWinner(slot, winners[0]!, ev.desc);
@@ -160,11 +161,15 @@ export async function eventScreen(): Promise<'back' | 'fight'> {
   showEffect(result, step.effect);
   refreshHud(true);
   const cta = root.querySelector<HTMLElement>('#cta')!;
-  cta.innerHTML = `<div class="sticky-cta"><button class="btn" data-choice="back">${S.roleta.run.backToMap}</button><button class="btn primary big" data-choice="go">${icon('swords')} ${S.ui.fight}</button></div>`;
+  // O vilão só aparece depois do evento, no medalhão do mapa (tarefa arcade-medalhao).
+  cta.innerHTML = `<div class="sticky-cta"><button class="btn primary big" data-choice="go">${S.ui.continue}</button></div>`;
   void animatePilotStage(detail.parentElement!, true);
-  const next = await choose<'back' | 'go'>(cta);
+  await choose<'go'>(cta);
   await levelUps();
-  return next === 'go' ? 'fight' : 'back';
+  // O que o evento deu (o efeito e os níveis do XP dele) sai dos itens da etapa e fica só no evento: a estação e o
+  // relatório mostram como recompensa só o que veio depois da luta (tarefa mapa-arcade).
+  if (slog) slog.eventResult = slog.items.splice(before).join(' · ') || effectText(step.effect);
+  return 'fight';
 }
 
 export async function jokenpoFlow(slot: HTMLElement): Promise<Step> {

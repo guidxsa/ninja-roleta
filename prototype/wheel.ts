@@ -134,10 +134,10 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     rim.style.fill = `url(#wheel-wood-${id})`;
     svg.innerHTML = `<defs>
       <pattern id="wheel-wood-${id}" width="56" height="300" patternUnits="userSpaceOnUse" patternTransform="rotate(64)">
-        <image href="img/shinobi/pilar.png" width="56" height="300" preserveAspectRatio="none"/>
+        <image href="img/shinobi/pilar.webp" width="56" height="300" preserveAspectRatio="none"/>
       </pattern>
       <pattern id="wheel-paper-${id}" width="116" height="212" patternUnits="userSpaceOnUse">
-        <image href="img/shinobi/papel-continuo.png" width="116" height="212"/>
+        <image href="img/shinobi/papel-continuo.webp" width="116" height="212"/>
       </pattern>
     </defs>`;
   }
@@ -161,8 +161,7 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
     const ink = sliceInk(s.color);
     const muted = shadeSlice(s.color);
     shape.style.setProperty('--slice-muted', muted);
-    // A ajuda abre na própria fatia e na legenda, sem linha (o detalhe, quando existe, traz a descrição).
-    if (pilot) shape.setAttribute('data-tip', sliceTip(s));
+    // A ajuda abre só na legenda: na fatia, dava a impressão de uma escolha (tarefa arcade-medalhao).
     faces.appendChild(shape);
     if (!pilot) {
       const grain = shape.cloneNode() as SVGElement;
@@ -253,21 +252,19 @@ export function createWheel(slices: WheelSlice[], pilot = false): Wheel {
       btn.setAttribute('aria-label', slice.label);
     }
     // A legenda guarda o detalhe (quando existe) e é o único lugar do nome.
-    if (pilot) (btn ?? item).setAttribute('data-tip', sliceTip(slice));
+    if (pilot) {
+      (btn ?? item).setAttribute('data-tip', sliceTip(slice));
+      (btn ?? item).setAttribute('data-tip-hold', '');
+    }
   });
-  // Fatia e legenda se apontam: passar o mouse, tocar ou focar uma acende a outra, sem linha entre as duas.
+  // A legenda aponta a fatia: passar o mouse ou focar um item acende a fatia dele. A roda não acende a legenda (a
+  // fatia não é escolha; tarefa arcade-medalhao).
   if (pilot) {
     const lit = (index: number | null) => {
       paths.forEach((path, i) => path.classList.toggle('lit', i === index));
       symbols.forEach(({ icon: symbol, index: i }) => symbol.classList.toggle('lit', i === index));
       items.forEach((item, i) => item.classList.toggle('lit', i === index));
     };
-    paths.forEach((path, i) => {
-      if (!(path instanceof SVGPathElement || path instanceof SVGCircleElement)) return;
-      path.addEventListener('pointerenter', () => lit(i));
-      path.addEventListener('pointerleave', () => lit(null));
-      path.addEventListener('pointerdown', () => lit(i));
-    });
     items.forEach((item, i) => {
       const target = item.querySelector('button') ?? item;
       target.addEventListener('pointerenter', () => lit(i));

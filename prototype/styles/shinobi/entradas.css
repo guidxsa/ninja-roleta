@@ -75,7 +75,7 @@
   padding: 0;
 }
 .gate .gate-modes .mode-card {
-  --mode-paint: url('img/shinobi/pergaminho-jornada.png');
+  --mode-paint: url('img/shinobi/pergaminho-jornada.webp');
   position: relative;
   isolation: isolate;
   min-width: 0;
@@ -89,13 +89,13 @@
   transform: none;
 }
 .gate .mode-card[data-choice='roleta'] {
-  --mode-paint: url('img/shinobi/pergaminho-roleta.png');
+  --mode-paint: url('img/shinobi/pergaminho-roleta.webp');
 }
 .gate .mode-card[data-choice='story'] {
-  --mode-paint: url('img/shinobi/pergaminho-historia.png');
+  --mode-paint: url('img/shinobi/pergaminho-historia.webp');
 }
 .gate .mode-card[data-choice='path'] {
-  --mode-paint: url('img/shinobi/pergaminho-caminho.png');
+  --mode-paint: url('img/shinobi/pergaminho-caminho.webp');
 }
 .gate .gate-modes .mode-card::before {
   inset: 8px 6px;
@@ -124,13 +124,13 @@
   height: clamp(12px, 1.9vh, 21px);
   border: 0;
   box-shadow: none;
-  background: url('img/shinobi/rolo.png') center/100% 100% no-repeat;
+  background: url('img/shinobi/rolo.webp') center/100% 100% no-repeat;
   transform: none;
 }
 .gate .mode-card .scroll-roll.r {
   top: auto;
   bottom: 0;
-  background-image: url('img/shinobi/rolo-base.png');
+  background-image: url('img/shinobi/rolo-base.webp');
 }
 .gate .gate-modes .mode-body {
   display: flex;

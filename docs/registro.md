@@ -2,6 +2,29 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Peso de carga: música à parte e texturas em WebP (sem versão, 03/12/2026)
+
+Tarefa de processo [harness-peso-carga](tarefas/harness-peso-carga.md), pedida e aprovada pelo usuário. Nenhuma tela nem regra de jogo mudou.
+- **Música fora da página:** o mp3 ia em base64 dentro do HTML (606 KB que não comprimem, baixados até por quem nunca liga a música). Agora é `audio/naruto_theme.mp3`, baixado no primeiro toque em Música e guardado pelo service worker. O `pages.yml` passou a publicar `dist/audio/`.
+- **Texturas em WebP:** 25 PNGs de `public/img/shinobi/` viraram WebP (`scripts/otimizar-imagens.ts`, Chromium do Playwright, qualidade 0,9, transparência preservada). Dois letreiros pequenos ficaram em PNG: o WebP não saía menor.
+- **Imagens sem uso apagadas** (com a confirmação do usuário): `aro`, `eixo`, `lanterna-d`, `lanterna-e`, `marca-letreiro` e `roda-reliquia`, restos da roleta antiga sem referência no código (~1 MB).
+- **Conferência:** 14 cenários do UI Lab em 1280 e 390 px, fotografados antes e depois. Nenhum pixel mudou mais que 24/255; a diferença média ficou abaixo de 1,2/255.
+
+| Medida | Antes | Depois |
+|---|---|---|
+| `prototipo.html` aberto | 2218 KB | 1612 KB |
+| `prototipo.html` comprimido (o que a rede baixa) | ~1038 KB | 574 KB |
+| `public/img/shinobi/` | 15 MB | 1,7 MB |
+| `telhado` / `mapa-paisagem` / `ponte-limpa` | 2582 / 2417 / 1671 KB | 341 / 352 / 205 KB |
+
+## Base visual em chumbo (sem versão, 02/12/2026)
+
+Tarefa [base-chumbo](tarefas/base-chumbo.md), com o contrato aprovado pelo usuário. Primeira do lote "identidade em todas as telas" ([estudo](https://claude.ai/artifact/KDM2gnM7sxCoMn5Wmwxfwj)). Nenhuma tela nem regra de jogo mudou.
+- **Escolhas do usuário:** o papel fica só nos objetos do mundo (carta do mapa, árvore pintada, Livro Bingo, ficha de cartaz), e cada modo ganha uma forma (anel, requadro de mangá, losango de carta) no lugar de uma cor.
+- **Base e resumos:** `docs/visual.md` (Materiais, Identidade por modo, Tipografia, Cartões, Acabamento, Movimento), `DESIGN.md`, `.impeccable/design.json` e `PRODUCT.md`. Os contratos de superfície ganharam a nota "a converter neste lote"; o do combate, "fora deste lote".
+- **Tokens:** os tons, o filete e os recortes do piloto viraram tokens comuns em `shinobi/base.css`, e o piloto lê deles. As fotos do Arcade em 390 e 1440 px saíram iguais antes e depois, a menos do que já muda entre duas fotos do mesmo código (a citação do rodapé e o carimbo animado do fim).
+- **Decidido sem o usuário:** os nomes dos tokens e o desenho do requadro de mangá (`--forma-historia`, o quadro com o pé em diagonal), que a tarefa da História pode refinar. **Exceção de agente:** neste lote o Claude faz também o visual, por pedido do usuário.
+
 ## Campo superficie no contrato de tarefa (sem versão, 30/11/2026)
 
 Tarefa de processo [harness-superficies](tarefas/harness-superficies.md), aprovada pelo usuário:

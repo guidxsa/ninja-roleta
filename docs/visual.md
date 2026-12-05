@@ -2,7 +2,7 @@
 
 O jogo deve parecer parte do universo de Naruto, e não um site com tema de Naruto. O critério de qualidade: **quem conhece a obra, ao abrir o jogo, sente que está navegando pelo mundo shinobi?** O visual nunca muda regra, fórmula ou balanceamento.
 
-Este arquivo é a **Base**: o que vale para todas as telas. Cada parte do jogo tem identidade própria e um **contrato de superfície** em [`docs/visual/`](visual/), que diz como aquela parte deve ser. As regras técnicas de estilo (tokens, ícones, chanfro) estão no `AGENTS.md`, seção Interface. Quando uma regra aparece nos dois lugares, vale a do contrato da superfície, que é a mais específica. A Base só fica acima quando o assunto é acessibilidade.
+Este arquivo é a **Base**: o que vale para todas as telas. A identidade é **chumbo, dourado e vermelho** (decisão do usuário, 01/12/2026, revista a partir do piloto do Arcade em 02/12/2026; [decisoes.md](decisoes.md), item 56). Cada parte do jogo tem identidade própria e um **contrato de superfície** em [`docs/visual/`](visual/), que diz como aquela parte deve ser. As regras técnicas de estilo (tokens, ícones, chanfro) estão no `AGENTS.md`, seção Interface. Quando uma regra aparece nos dois lugares, vale a do contrato da superfície, que é a mais específica. A Base só fica acima quando o assunto é acessibilidade.
 
 ## Glossário
 
@@ -38,48 +38,64 @@ O contrato de cada tarefa diz qual destes contratos ela segue, no campo `superfi
 ## Princípios
 
 - **O mundo reconhecível mesmo sem personagens**: vilas, clãs, selos, pergaminhos, mapas, kanji e caligrafia.
-- **Objetos do universo no lugar de componentes genéricos**: fichas, pergaminhos, carimbos, placas de madeira, etiquetas e cartas de mapa, em vez de cards, gradientes modernos e sombras difusas.
+- **Placas, selos e objetos do universo no lugar de componentes genéricos**: placas de chumbo com filete dourado e recorte, carimbos, selos, kanji e as cartas e fichas que existem no mundo, em vez de cards arredondados, gradientes modernos e sombras difusas.
 - **Coerência**: cada tela usa poucas referências, ligadas ao que acontece nela, e não uma coleção de referências soltas.
 - **Função primeiro**: legibilidade, toque e layout de celular não cedem à ambientação. Teclado, leitor de tela e menos movimento também ([plataforma.md](base/plataforma.md#acessibilidade)).
 - **Celular e desktop são pares**: a mesma lógica, cada um com a sua composição ([Celular e desktop](#celular-e-desktop)).
 
 ## Identidade por modo
 
+Os três modos dividem a mesma paleta. O que distingue cada um é a **forma** (decisão do usuário, 02/12/2026), e a cor própria fica só na arte (painel, arco, estágio).
+
 | | Arcade | História | Campanha |
 |---|---|---|---|
 | Sensação | Sorte, expectativa, recompensa, ritmo curto | Viver a história, equipe, momentos marcantes | Estratégia, rota, build |
-| Peça central | A roleta, na barraca de festival | A cena narrativa e a trilha dos arcos | A carta do mapa |
-| Cor do modo | Ameixa e violeta | As cores da arte de cada arco | Verde e linhas de trilha |
+| Peça central | A roda, sozinha no centro | A cena narrativa e a trilha dos arcos | A carta do mapa |
+| **Forma do modo** | **Anel**: o círculo da roda e das estações do ciclo | **Requadro de mangá**: o quadro com o canto de baixo em diagonal | **Losango de carta**: o nó e o selo da carta do mapa |
+| Token | `--forma-arcade` | `--forma-historia` | `--forma-campanha` |
+| Cor na arte | Ameixa e violeta | As cores da arte de cada arco | Verde e linhas de trilha |
 | Painel da tela de modo | `arcade` | `jornada` | `caminho-ninja` |
+
+A forma do modo aparece no que identifica o momento: o selo do tipo de parada, o nó ou a estação do progresso, o recorte do card principal e o anel de foco dessas peças. Botões, chips e painéis de ferramenta usam os recortes comuns ([Materiais](#materiais)), iguais nos três modos.
 
 ## Cores
 
-O tema é um só, Sumi. O fundo vai do grafite `#1a1918` ao cinza `#24221f`. Vermelho marca ação e perigo, e dourado marca conquista e destaque. O nome e a folha de Konoha, em traço claro sobre azulejo vermelho, identificam o jogo e o PWA.
+O tema é um só, Sumi. A interface é **chumbo** (do `#121417` da arena ao `#282a2e` da placa), o **dourado** marca filete, conquista e destaque, e o **vermelho** marca ação e perigo. O fundo geral segue no grafite `#1a1918` a `#24221f`. O nome e a folha de Konoha, em traço claro sobre azulejo vermelho, identificam o jogo e o PWA.
 
 - `--primary` (ação e navegação) existe separado de `--accent` (perigo, chefe, carimbo), mas hoje aponta para o mesmo vermelho.
-- **Peças com cor fixa**, por serem objetos do mundo: a barraca da roda, a carta do mapa, os cenários, as capas dos modos, a barra lateral e a barra inferior.
+- **Peças com cor fixa**, por serem arte ou objetos do mundo: a carta do mapa, a árvore pintada, os cenários, as capas dos modos e os símbolos de perigo.
 
 ## Materiais
 
-Cada superfície do jogo é feita de um destes três materiais, e o material diz o papel da peça.
+**Se não é objeto, é chumbo.** Toda a interface é chumbo, inclusive o que conta história (evento, fala, lição, vitória, relíquia, fim de run). A noite é o palco das artes. O papel só aparece quando a peça é **um objeto que existe no mundo** (decisão do usuário, 02/12/2026).
 
-| Material | Papel | Onde |
+| Material | O que é | Onde |
 |---|---|---|
-| **Papel** (pergaminho, tinta escura, selo) | História, decisão e recompensa | Evento, fala, lição, vitória, relíquia, fim de run, etiquetas dos cards, aba do perfil |
-| **Noite** (fundo de tinta, cenário em nanquim) | O palco onde as coisas acontecem | Combate, mapa, trilha, o quadro das cenas, os painéis das telas de modo |
-| **Laca** (grafite chanfrado, filete dourado) | Ferramenta e navegação | HUD, barra lateral, selo do perfil, menus de ação, dicas |
+| **Chumbo** (placa escura chanfrada, filete dourado) | A interface inteira: ferramenta, navegação, história, decisão e recompensa | HUD, barra de run, barra lateral, cards, cena narrativa, opções, resultados, relíquias, loja, trilha, fim de run, dicas, janelas |
+| **Noite** (fundo de tinta, cenário em nanquim ou pintura) | O palco onde as coisas acontecem | Combate, o portal do mapa do Arcade, o quadro das cenas, os painéis das telas de modo |
+| **Papel** (só como objeto do mundo) | Uma coisa que um ninja seguraria | A carta do mapa da Campanha, a árvore de talentos pintada, o Livro Bingo e a ficha de cartaz |
 
-O card de laca não carrega história: é ferramenta. O papel nunca vira botão de painel.
+**O chumbo tem três níveis**, em tokens de `prototype/styles/shinobi/base.css`:
+
+| Token | Nível | Uso |
+|---|---|---|
+| `--chumbo-fundo` | Arena | O fundo da tela convertida, atrás de tudo |
+| `--chumbo-painel` | Painel | Cards, fichas, janelas e a cena |
+| `--chumbo-placa` | Placa | O que está em cima de um painel: chip, estação, slot, botão secundário |
+| `--filete` | Filete dourado | A borda de toda placa; vira `--gold-2` no destaque e vermelho no foco e no perigo |
+
+**Recortes comuns** (`--recorte-chanfro`, `--recorte-placa` com os quatro cantos cortados, `--recorte-aba` com a aba no canto de cima), sempre em `::before` e `::after` ([AGENTS.md](../AGENTS.md#interface-design-system-shinobi)). A forma muda com o tipo da peça: a ficha do vilão é placa, o chip de técnica é aba, o resultado é chanfro; a peça que identifica o modo leva a [forma do modo](#identidade-por-modo).
+
+**Transição neste lote.** As superfícies que ainda usam papel como interface mudam uma por tarefa: o resto do Arcade, os Menus, a História, a Campanha e os componentes. Até a vez de cada uma, o contrato dela em [`docs/visual/`](visual/) descreve a tela como está, com a marca "a converter". Tela nova já nasce em chumbo. O combate fica de fora até a reformulação da luta.
 
 ## Tipografia e ornamentos
 
-As referências do usuário foram o painel do Project Rasengan, o logo de Shadow Rising e dois mockups de referência (desktop e celular). O que veio delas fica em `prototype/styles/ornaments.css`:
-
-- **Pincel** (`--font-display`): letreiros grandes (o nome do jogo, "Modo Arcade" nos painéis) e o título dos cards, na etiqueta de papel ([Menus](visual/menus.md#título-dos-cards)).
-- **Manuscrita** (`--font-hand`, Kalam): título de pergaminho, citação e nomes em tira de papel.
-- **Corpo** (`--font-body`) para leitura, **HUD** (`--font-hud`) para números e rótulos, **kanji** (`--font-kanji`) só do recorte (`prototype/fonts/LEIAME.md`).
-- **Pergaminho de borda rasgada** (`.parchment`): papel com grão, manchas e borda queimada. O texto dentro dele usa sempre os tons escuros do papel.
-- **Nuvens em espiral** (`cloud()` em `prototype/art.ts`), como ornamento, e **faixa de pergaminho** com rolos (`.scroll-banner`).
+- **Pincel** (`--font-display`): letreiros grandes (o nome do jogo, "Modo Arcade" nos painéis), o título dos picos e o título dos cards de modo.
+- **HUD** (`--font-hud`): números, rótulos, nomes em placa e o título dos cards de chumbo.
+- **Corpo** (`--font-body`) para leitura e **kanji** (`--font-kanji`) nos selos e carimbos, só do recorte (`prototype/fonts/LEIAME.md`).
+- **Manuscrita** (`--font-hand`, Kalam): só dentro dos objetos de papel (a carta do mapa, a árvore, o Livro Bingo) e na citação do rodapé.
+- **Selo e carimbo**: o quadrado laqueado com o kanji do momento é o ornamento principal. Fica dentro da própria peça.
+- **Pergaminho de borda rasgada** (`.parchment`), **nuvens em espiral** (`cloud()` em `prototype/art.ts`) e **faixa de pergaminho** (`.scroll-banner`, em `prototype/styles/ornaments.css`): saem da interface. O pergaminho fica só nos objetos de papel; as nuvens, só como arte.
 
 ## Fundamentos
 
@@ -87,25 +103,26 @@ Em `prototype/styles/tokens.css` e `a11y.css`.
 
 - **Escala tipográfica** em tokens, de `--fs-xs` (12px) a `--fs-6xl` (32px). **Nada de texto abaixo de 12px.** Display e kanji seguem os próprios `clamp`. Tamanho novo entra na escala, não em px solto.
 - **Escala de espaço**: de `--sp-1` (4px) a `--sp-6` (32px), em todo espaço novo.
-- **Paleta Shinobi** (`--sh-<família>-<n>` no `:root` de `prototype/styles/shinobi/base.css`). As famílias são papel, ouro, terra, tinta, laca, folha, noite, uva e sumi, numeradas da mais clara para a mais escura. Nas folhas `shinobi/`, cor de componente só por token, e transparência por `color-mix(... N%, transparent)`. Cor nova entra na paleta; as exceções são as máscaras, onde o preto é só alfa. `tests/shinobi-tokens.test.ts` confere.
+- **Paleta Shinobi** (`--sh-<família>-<n>` no `:root` de `prototype/styles/shinobi/base.css`). As famílias são papel, ouro, terra, tinta, laca, folha, noite, uva e sumi, numeradas da mais clara para a mais escura. Os tokens de papel (`--sh-papel-*`) ficam para os objetos de papel. Os tokens de material (`--chumbo-*`, `--filete`), os recortes (`--recorte-*`) e as formas dos modos (`--forma-*`) apontam para a paleta e são o que as telas usam. Nas folhas `shinobi/`, cor de componente só por token, e transparência por `color-mix(... N%, transparent)`. Cor nova entra na paleta; as exceções são as máscaras, onde o preto é só alfa. `tests/shinobi-tokens.test.ts` confere.
 - **Contraste** (WCAG AA, 4,5:1 para texto): `--accent-text` é o vermelho para texto e ícone sobre superfície (o fundo vermelho segue com `--accent`).
 - **Foco**: todo controle tem anel visível. Peças chanfradas ou com formato próprio (selos da árvore, cards de lutador, nós do mapa, barras de navegação) têm anel próprio, por dentro.
 - **Alvos de toque**: a área que responde tem 44px mesmo quando o desenho é menor (recolher painel, nó do mapa, relíquias na luta, pontos do carrossel). Botões pequenos e de fechar sobem para 44px em tela de toque.
 
 ## Acabamento
 
-- **Sombras**: sem brilho difuso. Estado ativo (árvore, mapa, pontos de talento, seleção) se marca com anel e sombra dura, a linguagem do carimbo e do papel. Os únicos brilhos são os de dano e de entrada de forma, que duram uma batida.
-- **Arte limpa**: nenhuma sombra no centro de uma ilustração para dar leitura a um texto. O texto sobre arte vai em etiqueta de papel ou numa faixa escura no pé, atrás dos controles.
+- **Sombras**: sem brilho difuso. Estado ativo (árvore, mapa, pontos de talento, seleção) se marca com filete dourado ou vermelho e sombra dura, a linguagem da placa e do carimbo. Os únicos brilhos são os de dano e de entrada de forma, que duram uma batida.
+- **Arte limpa**: nenhuma sombra no centro de uma ilustração para dar leitura a um texto. O texto sobre arte vai numa placa de chumbo ou numa faixa escura no pé, atrás dos controles.
 
 ## Cartões e peças comuns das runs
 
 Em `prototype/jornada/cards.ts` e `styles/jornada-cards.css`.
 
 - **Cartão de técnica**: um desenho só para o moveset e a ficha ([Moveset](visual/componentes/moveset.md)).
-- **Cartão de relíquia**: um só (`relicCard`, com os tamanhos `reveal`, `pop` e `stack`). O container segue a regra dos [materiais](#materiais): papel na revelação e na recompensa, laca no HUD.
-- **Loja**: um container só, de papel, em tela cheia no celular e num painel ao lado da trilha no PC. O preço de cada item vai num chip, e o botão diz só "Comprar" (ou "Já tem" e "Esgotado" quando não dá).
-- **Fim da run como relatório de missão**, na mesma [cena da narrativa](visual/run-historia.md#cena-narrativa): os números (lutas vencidas, nível, melhor golpe), a equipe (quem caiu fica cinza), as relíquias e os talentos finais. Na História, o **caminho percorrido** tem um selo por parada, de cerca de 26 px no desktop. O nome de cada parada aparece na dica e é lido pelo leitor de tela. A derrota fica em vermelho e o que faltou fica tracejado. O retrato do herói encosta no pergaminho, e as ações ficam presas no rodapé da tela nas composições verticais.
-- **Trilha**: a próxima parada e a dica ninja são papel; o HUD, a loja embutida e o resumo da run são laca.
+- **Cartão de relíquia**: um só (`relicCard`, com os tamanhos `reveal`, `pop` e `stack`), sempre em chumbo. Na revelação e na recompensa, o medalhão de chumbo e ouro do piloto do Arcade, com a raridade no aro.
+- **Loja**: um container só, de chumbo, em tela cheia no celular e num painel ao lado da trilha no PC. O preço de cada item vai num chip, e o botão diz só "Comprar" (ou "Já tem" e "Esgotado" quando não dá).
+- **Fim da run como relatório de missão**, em chumbo, na mesma [cena da narrativa](visual/run-historia.md#cena-narrativa): os números (lutas vencidas, nível, melhor golpe), a equipe (quem caiu fica cinza), as relíquias e os talentos finais. Na História, o **caminho percorrido** tem um selo por parada, de cerca de 26 px no desktop. O nome de cada parada aparece na dica e é lido pelo leitor de tela. A derrota fica em vermelho e o que faltou fica tracejado. O retrato do herói encosta no relatório, e as ações ficam presas no rodapé da tela nas composições verticais.
+- **Trilha**: tudo em chumbo; a próxima parada se destaca pelo filete vermelho e pela forma do modo.
+- **Barra de run**: a do piloto do Arcade (retrato, vida e chakra, selos de passiva, relíquias e bolsa, e a Ficha) é o modelo para a barra da História e da Campanha.
 - **Painéis minimizáveis** (widescreen): botão no canto, e a escolha fica salva no navegador. Na trilha e no mapa: relíquias e bolsa, loja, próxima parada, caminhos abertos, sua run e dica. Na luta: ordem da rodada e as fichas. O registro da luta recolhe sozinho; as ações nunca recolhem.
 - **Telas simples** (sorteio, nome, descanso, baú, fim): uma coluna central de leitura no desktop.
 
@@ -113,9 +130,9 @@ Em `prototype/jornada/cards.ts` e `styles/jornada-cards.css`.
 
 O movimento responde a um gesto ou explica uma troca de estado. Nada se mexe só por enfeite (`prototype/styles/jornada-motion.css`, `prototype/jornada/motion.ts`).
 
-- **O carimbo é o momento de autoria.** Ao escolher numa cena, a opção leva o hanko 道 ("o caminho") e as outras esmaecem, antes de a tela seguir.
+- **O carimbo é o momento de autoria.** Ao escolher numa cena, a opção leva o hanko 道 ("o caminho") e as outras esmaecem, antes de a tela seguir. O carimbo vale sobre o chumbo como valia sobre o papel.
 - **Pincelada** entre um evento e o seguinte, quando abrem em sequência: a tela entra da esquerda para a direita, como tinta.
-- **Faixa "O que mudou"**: etiqueta de papel no alto da tela seguinte, com os ganhos entrando um a um (no máximo meio segundo no total).
+- **Faixa "O que mudou"**: placa de chumbo com filete dourado no alto da tela seguinte, com os ganhos entrando um a um (no máximo meio segundo no total).
 - **Troca de relíquia**: a antiga se desfaz em tinta e a nova se revela no mesmo lugar.
 - **Cena viva**: a única exceção ao "nada se mexe só por enfeite", e só no modo **Animado** (botão da barra, desligado por padrão). Nos painéis grandes (Portão, painéis das telas de modo, pôsteres das perspectivas, arte do arco na trilha), a arte respira devagar em volta do foco, uma névoa atravessa, caem folhas de dia e piscam vaga-lumes à noite. O pôster bloqueado não se mexe. Cards, faixa de arcos e miniaturas ficam parados. A camada é `sceneFx()` (`prototype/art.ts`), com o CSS `.scene-fx` em `prototype/styles/art.css` e durações em `--dur-breath`, `--dur-drift`, `--dur-fall` e `--dur-glow`. No modo Leve, no Instantâneo ou com `prefers-reduced-motion`, tudo fica parado.
 - **Regras**: durações pelos tokens (`--dur-*`), para o modo instantâneo encurtar tudo. O conteúdo já nasce visível: sem animação, nada some. Com `prefers-reduced-motion`, saem o deslocamento e a pincelada e ficam a cor e a opacidade. Os pulsos de chamada tocam algumas vezes e param, e o número de dano aparece parado em vez de sumir.
@@ -133,14 +150,17 @@ Cada vaga aceita também um **vídeo curto em loop** (`.webm` ou `.mp4`, sem som
 - onde a célula pode escolher a forma, ela usa a proporção da arte dentro de uma faixa (`aspect-ratio: clamp(mín, var(--ratio), máx)`);
 - quando o corte passaria do limite, o card **troca de arranjo** pela largura dele, não pela tela.
 
-Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte por **chave**, e um mapa único (`SCENE_ART` em `prototype/art.ts`) liga a chave ao arquivo e ao foco (em % da imagem; sem entrada, o centro um pouco acima e a chave é o nome do arquivo).
+Para as molduras `.art-frame`, um mapa único (`SCENE_ART` em `prototype/art.ts`) liga a **chave** da arte ao arquivo e ao foco (em % da imagem; sem entrada, o centro um pouco acima e a chave é o nome do arquivo). Os [cards de caminho dos Menus](visual/menus.md#fundos-dos-cards-de-caminho) mantêm o enquadramento no CSS porque as ilustrações entram como fundos decorativos da face.
 
 | Chave | Arquivo | Onde | Sem a imagem |
 |---|---|---|---|
-| `portao` | `portao.webp` | Portão: o portão da vila e o Monte Hokage (os cinco rostos) ao pôr do sol | Cena SVG de Konoha |
-| `arcade` | `arcade.webp` | Painel do Arcade e capa do Arcade no Portão: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 49%) | Fundo do painel |
-| `jornada`, `capa-historia` | `jornada.webp` | Painel da História e, com foco próprio no Naruto e na Sakura, capa da História no Portão: o Time 7 | Cena de Konoha |
-| `caminho-ninja`, `capa-campanha` | `caminho-ninja.webp` | Painel da Campanha (foco 62% × 45%) e, centrada no ninja, capa da Campanha no Portão: ninja de costas e trilha bifurcada | Fundo do painel |
+| `portao` | `portao-painel.webp` | Painel do Portão: a entrada da vila e os cinco rostos do Monte Hokage ao pôr do sol (foco 72% × 45%) | Cena SVG de Konoha |
+| `arcade` | `arcade-painel.webp` | Painel do Arcade: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 50%) | Arte da capa do Arcade |
+| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Arte da entrada antiga da Jornada |
+| `caminho-ninja` | `caminho-ninja-painel.webp` | Painel da Campanha: ninja de costas diante da trilha bifurcada (foco 84% × 28%) | Fundo do painel |
+| `capa-arcade` | `arcade.webp` | Capa do Arcade no Portão (foco 55% × 49%) | Fundo da capa |
+| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e entrada antiga da Jornada no UI Lab (foco 62% × 46%) | Cena de Konoha |
+| `capa-campanha` | `caminho-ninja.webp` | Capa da Campanha no Portão (foco 72% × 45%) | Fundo da capa |
 | `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
@@ -221,7 +241,7 @@ Decidido com o usuário: **celular e desktop são pares**. Compartilham regras, 
 | Toque | `pointer: coarse` | Alvos de pelo menos 44px (`--tap`); as dicas abrem com o toque longo |
 
 - **Componentes olham o próprio espaço** (container queries), não só a tela: o card troca o arranjo pela própria largura, e a citação sai quando o painel fica baixo ou estreito.
-- **Cada peça no seu espaço** (decidido com o usuário): em todas as telas, as peças ocupam células de uma grade com o mesmo espaçamento (`--gap`, `--gap-lg`) e nada cruza a borda de nada. Ornamento (selo, rolo, kunai) fica dentro da própria peça; a única coisa sobre um painel é a etiqueta ou a tira de papel que pertence a ele. Quando falta espaço, as peças saem nesta ordem: 1) citação; 2) descrição do card (encurta, depois some); 3) números da ficha. **Nunca saem**: botão de ação, progresso da partida salva e título.
+- **Cada peça no seu espaço** (decidido com o usuário): em todas as telas, as peças ocupam células de uma grade com o mesmo espaçamento (`--gap`, `--gap-lg`) e nada cruza a borda de nada. Ornamento (selo, kunai) fica dentro da própria peça; a única coisa sobre um painel é a placa de título que pertence a ele. Quando falta espaço, as peças saem nesta ordem: 1) citação; 2) descrição do card (encurta, depois some); 3) números da ficha. **Nunca saem**: botão de ação, progresso da partida salva e título.
 - **Barra lateral**: de 128 a 160px, igual em todas as telas do desktop, e rola por dentro se faltar altura.
 - **Escala fluida pela menor dimensão**: arte, retratos e roda usam `clamp` com `min(vw, vh)`, para crescer com a tela sem estourar a altura.
 - **Janelas**: 520px no celular, 720px no tablet e 860px no desktop (`--modal-max`). Em monitor grande, o limite acompanha a unidade da interface.

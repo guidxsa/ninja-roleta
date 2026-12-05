@@ -61,7 +61,7 @@ export async function preBattle(state: JBattle, data: JornadaData, bridge: boole
     if (rage) markup.push(fighterPortrait(f.defId + '-rage', rage, 'md'));
     for (const html of markup) for (const path of urls(html)) resources.add(path);
   }
-  if (bridge) resources.add('img/shinobi/ponte-limpa.png');
+  if (bridge) resources.add('img/shinobi/ponte-limpa.webp');
   const visitors = new Set<string>((state.reserve ?? []).map((row) => row.seed.defId));
   for (const rule of state.script ?? [])
     for (const act of rule.do ?? []) if (act.do === 'say' && act.who !== 'narrator') visitors.add(act.who);

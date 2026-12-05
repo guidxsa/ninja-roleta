@@ -203,7 +203,8 @@ export const defeat = () =>
     taiko(bus, t + 1.15, 0.5);
   });
 
-// Música: a faixa de public/audio/, embutida pelo build em base64 (__MUSIC__) e tocada em loop.
+// Música: a faixa de public/audio/, copiada pelo build para dist/audio/ (__MUSIC__ é o endereço dela) e tocada em loop.
+// Baixa só na primeira vez que a música toca; o service worker guarda o arquivo para o offline (tarefa harness-peso-carga).
 
 declare const __MUSIC__: string;
 const MUSIC: string = typeof __MUSIC__ === 'undefined' ? '' : __MUSIC__;
@@ -211,14 +212,17 @@ const MUSIC: string = typeof __MUSIC__ === 'undefined' ? '' : __MUSIC__;
 let track: Promise<AudioBuffer | null> | null = null;
 let source: AudioBufferSourceNode | null = null;
 
-/** Decodifica a faixa uma vez só, no primeiro uso. */
+/** Baixa e decodifica a faixa uma vez só, no primeiro uso. Sem rede e sem cópia guardada, fica sem música (sem erro). */
 function loadTrack(): Promise<AudioBuffer | null> {
   if (!track) {
     if (!MUSIC) return (track = Promise.resolve(null));
-    const bin = atob(MUSIC);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    track = ctx!.decodeAudioData(bytes.buffer).catch(() => null);
+    track = fetch(MUSIC)
+      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+      .then((bytes) => ctx!.decodeAudioData(bytes))
+      .catch(() => {
+        track = null; // tenta de novo no próximo toque (a rede pode voltar)
+        return null;
+      });
   }
   return track;
 }
@@ -233,7 +237,12 @@ function startMusic() {
   const node = ctx.createBufferSource();
   source = node;
   void loadTrack().then((buffer) => {
-    if (!buffer || source !== node) return;
+    if (source !== node) return;
+    // Falhou (sem rede): solta a marca, para o próximo toque tentar de novo (correções da v0.98.0).
+    if (!buffer) {
+      source = null;
+      return;
+    }
     node.buffer = buffer;
     node.loop = true;
     node.connect(bus);

@@ -1,6 +1,6 @@
 ---
 name: Ninshu Roots
-description: Mesa de escriba shinobi em papel, tinta e laca vermelha, com tema único escuro grafite.
+description: Placas de chumbo com filete dourado e laca vermelha sobre o palco noturno das artes; papel só nos objetos do mundo.
 colors:
   primary: "#b5161f"
   primary-bright: "#c92a31"
@@ -18,6 +18,10 @@ colors:
   steel: "#8a919a"
   sumi-text: "#ece3d0"
   sumi-muted: "#afa79b"
+  chumbo-fundo: "#121417"
+  chumbo-painel: "#202226"
+  chumbo-placa: "#282a2e"
+  filete: "#8d7345"
   paper: "#e8dcc0"
   paper-deep: "#d4c39e"
   paper-ink: "#24190f"
@@ -89,7 +93,17 @@ components:
     textColor: "{colors.sumi-text}"
     rounded: "{rounded.base}"
     padding: "12px"
-  parchment:
+  plate:
+    backgroundColor: "{colors.chumbo-painel}"
+    borderColor: "{colors.filete}"
+    textColor: "{colors.sumi-text}"
+    rounded: "{rounded.base}"
+    padding: "12px 14px"
+  plate-raised:
+    backgroundColor: "{colors.chumbo-placa}"
+    borderColor: "{colors.filete}"
+    textColor: "{colors.sumi-text}"
+  paper-object:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.paper-ink}"
     padding: "16px 16px 14px"
@@ -107,39 +121,41 @@ components:
 
 # Design System: Ninshu Roots
 
+A regra completa está em [docs/visual.md](docs/visual.md) (a Base) e nos contratos de superfície em [docs/visual/](docs/visual/). Este arquivo é o resumo para as ferramentas de design (Impeccable) e tem de dizer o mesmo que eles.
+
 ## Overview
 
-**Creative North Star: "A Mesa do Escriba Ninja"**
+**Creative North Star: "A Arena de Chumbo"**
 
-A interface é um conjunto de objetos de papel, tinta, madeira e laca pousados numa mesa: pergaminhos de borda rasgada, selos (hanko) carimbados, pinceladas, placas e cartas de mapa. Nada parece componente de site. Quem conhece a obra deve sentir que está navegando pelo mundo shinobi, mesmo sem nenhum personagem na tela.
+A interface é feita de placas de chumbo com filete dourado e recorte, selos laqueados e carimbos, sobre o palco noturno das ilustrações. O vermelho é ação e perigo, o dourado é avanço e conquista. Quem conhece a obra deve sentir que está no mundo shinobi, mesmo sem nenhum personagem na tela, e cada tela deve parecer uma run de jogo, não um site.
 
-O letreiro do Portão usa `--font-display` e a escala fluida `--fs-brand`, de 36 a 90 px nas faixas padrão e com teto de 162 px em monitores grandes. A folha de Konoha em traço marfim sobre um azulejo vermelho identifica Ninshu Roots. O fundo Sumi é grafite. Os pergaminhos usam tinta escura sobre papel envelhecido.
+**Se não é objeto, é chumbo.** O papel só aparece quando a peça é um objeto que existe no mundo: a carta do mapa da Campanha, a árvore de talentos pintada, o Livro Bingo e a ficha de cartaz. Cena, opções, resultados, relíquias, loja, trilha e fim de run são chumbo (decisão do usuário, 02/12/2026; o Arcade foi o piloto).
 
-A voz é artesanal e ritual (cada ação tem gesto: carimbar, desenrolar, pingar tinta), tensa e contida (vermelho raro, dourado só para conquista) e direta e legível (toque grande, números claros, a ambientação nunca atrapalha a função). A exceção festiva é a roleta, que ganha cor e ritmo de barraca de festival contra o resto sóbrio. Celular e desktop são pares, cada um com composição própria.
+O letreiro do Portão usa `--font-display` e a escala fluida `--fs-brand`, de 36 a 90 px nas faixas padrão e com teto de 162 px em monitores grandes. A folha de Konoha em traço marfim sobre um azulejo vermelho identifica Ninshu Roots.
+
+A voz é ritual (cada escolha tem gesto: carimbar, girar, abrir o baú), tensa e contida (vermelho raro, dourado só para conquista) e direta e legível (toque grande, números claros, a ambientação nunca atrapalha a função). Celular e desktop são pares, cada um com composição própria.
 
 **Key Characteristics:**
-- Objetos do universo no lugar de cards, gradientes e sombras difusas.
-- Cantos retos com chanfro como assinatura dos painéis.
-- Vermelho laca para ação e perigo; dourado para conquista.
-- Cada peça no seu espaço: arte preenche a célula e nunca vaza do papel.
+- Placas de chumbo em três níveis, com filete dourado e recorte por tipo de peça.
+- Uma forma por modo: anel no Arcade, requadro de mangá na História, losango de carta na Campanha.
+- Vermelho laca para ação e perigo; dourado para avanço e conquista.
+- A arte de cena é o palco; o texto nunca vai sobre o centro de uma ilustração.
 - Movimento só explica gesto ou troca de estado.
 
 ## Colors
 
-Paleta de tinta e papel: grafite quase preto, papel envelhecido, vermelho laca e dourado fosco, com poucas cores funcionais dessaturadas para viver nela.
-
 ### Primary
-- **Vermelho Laca** (#b5161f): ação e navegação (botão principal, abas, progresso) e também perigo, chefe e carimbo. Hoje `--primary` e `--accent` apontam para o mesmo vermelho, mas ficam separados para poder divergir.
+- **Vermelho Laca** (#b5161f): ação e navegação (botão principal, abas, progresso) e também perigo, chefe e carimbo. `--primary` e `--accent` apontam para o mesmo vermelho, mas ficam separados para poder divergir. `--accent-text` é o vermelho para texto sobre chumbo.
 - **Laca Viva** (#c92a31): hover. **Laca Funda** (#5e0b10): pressionado e sombra dura dos letreiros. **Marfim de Carimbo** (#f6ecd6): texto sobre o vermelho.
 
 ### Secondary
-- **Dourado Envelhecido** (#b8954f): conquista e destaque raro, filetes e foco. **Ouro Claro** (#dcbd78) para brilho; **Ouro Fundo** (#6e5428). No papel claro escurece para #7d5d1f, para ler.
+- **Dourado Envelhecido** (#b8954f) e o **filete** (#8d7345, `--filete`): borda de toda placa, avanço, conquista e destaque. **Ouro Claro** (#dcbd78) para o destaque ativo; **Ouro Fundo** (#6e5428).
 
 ### Neutral
-- **Sumi** (#1a1918): fundo noturno; camadas de superfície em #24221f, #292725, #302d2a e #36332f; filete #36332f e aço #8a919a.
+- **Chumbo** (`--chumbo-fundo` #121417, `--chumbo-painel` #202226, `--chumbo-placa` #282a2e): o material da interface, da arena ao que fica em cima do painel.
+- **Sumi** (#1a1918 a #24221f): o fundo geral das telas ainda não convertidas e da casca.
 - **Texto Marfim** (#ece3d0) e **Cinza de Cinza** (#afa79b) para texto secundário.
-- **Pergaminho** (#e8dcc0 / #d4c39e) com **Tinta de Papel** (#24190f) e #574632 para texto: dentro de `.parchment` os tons de texto são sempre os escuros do papel.
-- **Madeira** (#4a2f1c) para rolos e placas.
+- **Pergaminho** (#e8dcc0 / #d4c39e) com **Tinta de Papel** (#24190f): só nos objetos de papel; dentro deles o texto usa sempre os tons escuros do papel.
 
 ### Functional
 - Vida #5f9a5c, vida baixa #c4412c, chakra #3d6fc4, bom #7fb476, ruim #dc5a4f, jinchuuriki #e0682e. Tipos de técnica têm cor própria (taijutsu, ninjutsu, genjutsu, médico, especial).
@@ -147,25 +163,25 @@ Paleta de tinta e papel: grafite quase preto, papel envelhecido, vermelho laca e
 ### Named Rules
 **The Lacquer Rarity Rule.** O vermelho é ação ou perigo, nunca decoração. Se tudo na tela é vermelho, nada é ação.
 
-**The Tokens Only Rule.** Cor, fonte, duração e forma só por `var(--...)`. Cor solta existe apenas em arte: cenário, roda, cards de modo, barraca, carta do mapa e barra do Portão.
+**The Tokens Only Rule.** Cor, fonte, duração e forma só por `var(--...)`: os materiais (`--chumbo-*`, `--filete`), os recortes (`--recorte-*`) e as formas dos modos (`--forma-*`) em `prototype/styles/shinobi/base.css`. Cor solta existe apenas em arte: cenário, roda, cards de modo, carta do mapa e árvore pintada.
 
-**Sumi.** Todas as telas usam o fundo grafite, inclusive quando o aparelho prefere a aparência clara.
+**The One Palette Rule.** Os três modos usam a mesma paleta. A cor de cada modo (ameixa no Arcade, as cores do arco na História, verde na Campanha) vive só na arte; o que distingue o modo na interface é a forma.
+
+**Sumi.** Todas as telas usam o tema escuro, inclusive quando o aparelho prefere a aparência clara.
 
 ## Typography
 
 **Display Font:** Shojumaru (com Impact, Arial Black)
 **Body Font:** Zen Kaku Gothic New (com system-ui)
 **Label/HUD Font:** Barlow Condensed
-**Hand Font:** Kalam
+**Hand Font:** Kalam (só nos objetos de papel e na citação)
 **Kanji Font:** Yuji Boku (recorte; kanji novo entra no recorte)
 
-**Character:** pincel grande nos letreiros, caligrafia à mão nos títulos de pergaminho, e uma voz condensada de HUD para números e rótulos. O corpo é neutro e legível.
-
 ### Hierarchy
-- **Display** (Shojumaru 400, escala fluida, 1.05): só letreiro grande, com sombra dura `2px 2px 0` em vermelho fundo.
-- **Hand** (Kalam 700, 22 a 23px, 1.1): título de pergaminho, citação e nome dos modos.
-- **Body** (Zen Kaku 400/700, 15px, 1.5): texto corrido.
-- **HUD** (Barlow Condensed 600/700, 13 a 18px, caixa alta, +0.05 a +0.14em): números, rótulos, botão primário, chips, títulos de seção.
+- **Display** (Shojumaru 400, escala fluida, 1.05): letreiro grande, título dos picos e dos cards de modo, com sombra dura `2px 2px 0` em vermelho fundo.
+- **HUD** (Barlow Condensed 600/700, 13 a 18px, +0.05 a +0.14em): números, rótulos, botões, chips, nomes e títulos em placa de chumbo.
+- **Body** (Zen Kaku 400/700, 15px, 1.5): texto corrido, inclusive o texto da cena.
+- **Hand** (Kalam 700): só dentro dos objetos de papel e na citação do rodapé.
 - **Kanji** (Yuji Boku, 64% do lado do selo): selos e carimbos, nunca texto corrido.
 
 ### Named Rules
@@ -175,96 +191,76 @@ Paleta de tinta e papel: grafite quase preto, papel envelhecido, vermelho laca e
 
 Celular e desktop são pares, cada um com composição própria. Celular: coluna vertical (largura útil até 520px, 860px em tablet), um toque por ação, botões grandes e CTA fixo no pé (`.sticky-cta`). Desktop (≥ 900 × 560 px): barra lateral persistente, painéis em colunas e `--shell-max` de 1920px. A partir de 1280 × 560 px, as telas de jogo podem abrir uma terceira região. Com menos de 620px de altura, a página rola.
 
-Em monitores grandes (≥ 2200 × 1200 px), `--shell-max` sobe para 3600px. A unidade `--ui-unit` cresce de 1,1× a 1,8× segundo a largura e a altura úteis. Ela dimensiona os tokens `--fs-*`, `--sp-*`, a navegação, os alvos e as peças de jogo. A escolha da perspectiva da História e a preparação da Campanha usam a faixa Desktop.
+Em monitores grandes (≥ 2200 × 1200 px), `--shell-max` sobe para 3600px, e a unidade `--ui-unit` cresce de 1,1× a 1,8× e dimensiona os tokens `--fs-*`, `--sp-*`, a navegação, os alvos e as peças de jogo.
 
-O ritmo parte de `--gap` de 12px e usa `--gap-lg` fluido no desktop. Os alvos partem de 36px, ou 44px em ponteiro grosseiro, e crescem em monitores grandes.
+O ritmo parte de `--gap` de 12px e usa `--gap-lg` fluido no desktop. Os alvos partem de 36px, ou 44px em ponteiro grosseiro.
 
-**Cada peça no seu espaço.** A arte preenche a célula com foco nos rostos, sem moldura e sem vazar; peças não se sobrepõem nem cruzam bordas. A forma de cada imagem é lida no build e reservada, para nada pular ao carregar.
+**Cada peça no seu espaço.** A arte preenche a célula com foco nos rostos, sem vazar; peças não se sobrepõem nem cruzam bordas. A forma de cada imagem é lida no build e reservada, para nada pular ao carregar.
+
+**Barra de run.** No piloto do Arcade, a barra fixa no alto reúne retrato, vida e chakra, selos de passiva, relíquias, bolsa e a Ficha; é o modelo para a História e a Campanha.
 
 ## Elevation & Depth
 
-Profundidade vem de camadas de papel e do deslocamento, não de sombra difusa. Painéis são chapados com filete; pergaminhos têm sombra dura, o mesmo recorte rasgado deslocado (`translate(2px, 4px)`), e os vizinhos alternam o espelho do rasgo. Dicas usam sombra larga e escura só por serem flutuantes.
+Profundidade vem dos três níveis de chumbo e do filete, não de sombra difusa. Estado ativo se marca com filete dourado ou vermelho e sombra dura. Dicas usam sombra larga e escura só por serem flutuantes.
 
 ### Named Rules
 **The Hard Shadow Rule.** Sombra é o próprio recorte deslocado ou um letreiro duro. Nada de sombra difusa genérica em painel.
 
 ## Shapes
 
-Cantos retos (`--radius: 2px`) e **chanfro** (`--cut` 10px, 6px pequeno, 14px em janelas) como assinatura dos painéis. O recorte vive em `::before` e `::after`, nunca no elemento, para não cortar números flutuantes e o foco. Bordas de pergaminho são rasgadas e queimadas (polígono `--torn`). Selos são quadrados laqueados levemente tortos (-3°); o selo do clã é um losango. Etiquetas são retas, com cor só no filete e no ícone. Ícones são SVG 24×24 em `currentColor`, traço único, nunca emoji.
+Cantos retos (`--radius: 2px`) e **chanfro** (`--cut` 10px, 6px pequeno, 14px em janelas) como assinatura das placas. Recortes comuns: `--recorte-chanfro`, `--recorte-placa` (os quatro cantos) e `--recorte-aba` (aba no canto de cima); a forma muda com o tipo da peça (vilão, técnica, relíquia, resultado). A peça que identifica o modo leva a forma dele: `--forma-arcade` (anel), `--forma-historia` (requadro de mangá com o pé em diagonal), `--forma-campanha` (losango). O recorte vive em `::before` e `::after`, nunca no elemento, para não cortar números flutuantes e o foco. Selos são quadrados laqueados levemente tortos (-3°). Ícones são SVG 24×24 em `currentColor`, traço único, nunca emoji.
 
 ## Components
 
 ### Buttons
-- **Shape:** reto com chanfro nos dois cantos opostos (10px) no primário.
 - **Primary:** laca vermelha, HUD caixa alta 18px, filete dourado interno e base mais escura (inset), mínimo 48px (56px em `.big`). Foco: anel dourado por dentro, porque o chanfro cortaria o contorno.
 - **Hover / Active:** laca viva no hover, laca funda e 1px para baixo no toque.
-- **Secondary:** grafite com filete de aço; hover leva o filete ao dourado. Foco por contorno dourado de 2px.
-- **Ghost:** transparente, mutado; hover sublinha em vermelho.
-- **Segmentado** (`.seg`): dificuldade pinta o selecionado (folha, dourado, vermelho, tinta).
+- **Secondary:** chumbo com filete; hover leva o filete ao dourado. Foco por contorno dourado de 2px.
+- **Ghost:** transparente, mutado; hover sublinha em vermelho. **Perigo** (Abandonar, Desistir): discreto, em `--accent-text`, separado da ação principal.
 - **Regra:** botão tem ícone, nome e números principais; efeitos e bloqueios vão para a dica.
 
-### Portão da Vila
+### Plates
+- **Placa** (`--chumbo-painel` com `--filete`): cards, fichas, janelas, a cena narrativa e o relatório de missão.
+- **Placa elevada** (`--chumbo-placa`): chip, estação, slot e botão secundário sobre um painel.
+- **Medalhão**: chumbo e ouro, com a raridade no aro; resultado da roda e relíquia ganha.
 
-O letreiro em pincel ocupa o céu à esquerda. A pintura da vila se dissolve no grafite, e os três pergaminhos se aproximam de sua base. Cada um tem rolos de madeira nas extremidades e uma ilustração em tinta sobre papel. A barraca de Arcade usa violeta, a História usa laranja e a estrada da Campanha usa verde. O card da História é o único com personagens: o Time 7 de costas olhando a vila (Naruto, Sasuke, Sakura e Kakashi), porque o modo segue os arcos canônicos do time; a descrição cita os arcos, do teste dos sinos ao Vale do Fim. O pergaminho inteiro abre o modo.
-
-Abaixo de 768 px, a Ficha compacta fica entre a cena e os pergaminhos empilhados. De 768 a 1023 px, Ficha e Conquistas ficam lado a lado e cada modo ocupa uma coluna. A partir de 1024 px, a lateral fixa reúne os destinos e a coluna direita recebe Ficha e Conquistas. O avatar fica num quadro de tinta, com o fundo original do retrato, sobre o papel da Ficha (`--profile-paper`). A alça com a folha de Konoha abre as ferramentas por toque, foco ou aproximação do mouse.
-
-Início, Registro e os modos usam a mesma largura de barra lateral, tamanho de marca e centro da alça de Konoha. Em janelas largas e baixas, a lateral permanece acessível com rolagem interna. Abaixo de 1024 px, a barra inferior acompanha o Início, o Registro e as entradas dos modos.
-
-Em monitores grandes, a pintura do Monte Hokage ocupa a linha maior da grade e os três pergaminhos dividem a linha abaixo. A coluna de Ficha e Conquistas acompanha a largura útil, até 24% da casca.
-
-O Registro ocupa a área principal. Em telas com barra inferior, quatro abas dão acesso às seções. Dentro do Histórico, o jogador escolhe Arcade, História ou Campanha. A ação **Continuar** fica junto da parada salva no modo correspondente. Cada run do Histórico é uma linha que abre os detalhes. No Livro Bingo, a ficha de cada inimigo é papel de cartaz com o fundo do arco e a moldura pelo grau (comum, elite e chefe com o carimbo 手配), em tela cheia no celular e num painel ao lado no desktop.
-
-### Lobby do Arcade
-
-O pincel rosado sobre ameixa distingue o letreiro do Arcade. A ilustração iluminada ocupa a mesma célula de arte da História e a frase do modo fica sobre uma tira de papel no canto inferior. Embaixo do painel, dois cards de modo: **Girar a origem**, com o leque das origens e o **Girar** em laca vermelha, roda em traço claro e chanfro na camada de fundo; e **Seis lutas por ciclo**, com um adversário de cada luta e o desempenho, que abre o Livro Bingo do Arcade no Registro. Na coluna, o pergaminho da **Dificuldade** reúne a descrição e o desempenho da opção marcada, e o Difícil ativo combina laca funda e marfim. As últimas runs e as conquistas do Arcade ficam no Registro. No celular, tudo empilha na ordem do HTML: painel, os dois cards e a dificuldade. O chip da dificuldade escolhida reaparece na origem, numa faixa de grafite junto das ações.
-
-### História e Campanha
-
-As telas de modo usam o letreiro em pincel sobre a arte. Os pergaminhos abaixo têm rolos de madeira, papel liso e ilustração com borda de tinta em uma área própria. A etiqueta de laca indica a ação disponível. Um contorno tracejado marca o **Em breve** do Sasuke. Desktop distribui o painel de arte e os pergaminhos no centro e o progresso, a dificuldade e as conquistas à direita. Celular empilha essas regiões na ordem do HTML.
-
-A partir de 1024 px, o painel de arte tem as dimensões da cena do Início. Na Campanha, o leque de retratos de **Escolher a classe** contrasta com as silhuetas de tinta no papel de **Classe aleatória**. A interrogação identifica o sorteio e o selo com baú destaca a relíquia extra.
-
-A perspectiva abre a janela mais larga. Os quatro arcos usam filete duplo dourado, moldura de laca, filete simples e contorno tracejado para expressar, respectivamente, concluído, atual, próximo e ainda não alcançado. A dica de arco usa papel e título manuscrito. No cardápio, as classes aparecem em uma lista de laca e a classe selecionada tem uma ficha de papel com retrato e descrição lado a lado. A janela reserva espaço para os elementos do Comum e conserva o tamanho ao trocar de classe. A janela de classe aleatória mostra os retratos em fileira e destaca a recompensa numa faixa de papel com o baú.
-
-### Panels
-- **Painel laqueado** (`.card`, `.panel`, `.chamfer`): grafite com grão, filete de aço desenhado pela camada de baixo, aba vermelha curta no topo marcando o dono. Padding 12px.
-- **Pergaminho** (`.parchment`): papel com grão, manchas e borda queimada; título em Kalam. Botão primário dentro usa dourado claro.
-- **Faixa de pergaminho** (`.scroll-banner`): rolos de madeira nas pontas, título em hand, selo à esquerda.
+### Paper objects
+Só a carta do mapa, a árvore pintada, o Livro Bingo e a ficha de cartaz. O `.parchment`, a nuvem em espiral e a faixa de pergaminho saem da interface; ficam nesses objetos e na arte.
 
 ### Chips
 Etiquetas retas em HUD 13px; cor só no filete e no ícone; variantes de bom, ruim, jinchuuriki, dificuldade e tier.
 
 ### Seal (Hanko)
-Quadrado laqueado com kanji em pincel, torto como carimbo; variantes ouro e fantasma; entrada animada de carimbo.
+Quadrado laqueado com kanji em pincel, torto como carimbo; variantes ouro e fantasma; entrada animada de carimbo. Nos picos, vira o carimbo grande.
 
 ### Tips
-Tira de pergaminho clara com borda superior vermelha, título em HUD vermelho, sem cantos arredondados; abre por mouse, toque, foco por teclado e botão bloqueado.
+Cartão de chumbo ao lado do item, sem linha; abre por mouse, toque, foco por teclado e botão bloqueado; fecha com Esc, toque fora ou um segundo toque.
 
 ### Roda (assinatura)
-A roleta é a peça central do Roleta: barraca de festival de cor fixa, onde a identidade festiva vive. O resultado é lido pelo leitor de tela; com menos movimento, a roda para direto no resultado.
+A roda é a peça central do Arcade: sozinha no centro, com aro de chumbo e fatias de tinta opaca. Os nomes nunca somem depois do resultado. O resultado é lido pelo leitor de tela; só o modo Instantâneo pula o giro ([contrato da roleta](docs/visual/componentes/roleta.md)).
 
 ### Movimento
-Responde a um gesto ou explica troca de estado. O carimbo (hanko 道) firma a escolha; pincelada liga cenas em sequência; a relíquia antiga se desfaz em tinta. Durações pelos tokens `--dur-*`; o conteúdo já nasce visível; com `prefers-reduced-motion` saem deslocamento e pincelada e ficam cor e opacidade.
+Responde a um gesto ou explica troca de estado. O carimbo (hanko 道) firma a escolha; pincelada liga cenas em sequência; a relíquia antiga se desfaz em tinta; o baú abre em três tempos. Durações pelos tokens `--dur-*`; o conteúdo já nasce visível; com `prefers-reduced-motion` saem deslocamento e pincelada e ficam cor e opacidade.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** usar objetos do universo (pergaminho, selo, carimbo, placa, carta de mapa) no lugar de componentes genéricos.
+- **Do** usar placas de chumbo com filete e recorte, selos e carimbos no lugar de componentes genéricos.
+- **Do** dar à peça que identifica o modo a forma dele (anel, requadro, losango).
 - **Do** usar só tokens `var(--...)`.
-- **Do** manter o chanfro em `::before`/`::after` e o foco por dentro quando o elemento é chanfrado.
+- **Do** manter o recorte em `::before`/`::after` e o foco por dentro quando o elemento é chanfrado.
 - **Do** usar SVG de `ICONS` em `art.ts` (`icon(nome)`) para todo ícone.
 - **Do** manter botões simples (ícone, nome, números) e levar regras e motivos de bloqueio para a dica.
 - **Do** preservar ids, `data-*` e classes que o TS consulta (`.primary`, `.jf`, `.sticky-cta`); o visual não mexe nelas.
 - **Do** garantir teclado, leitor de tela e `prefers-reduced-motion` em todo gesto novo.
 
 ### Don't:
+- **Don't** usar papel claro como interface: pergaminho, tira ou etiqueta de papel fora dos objetos do mundo.
+- **Don't** dar uma cor de interface a cada modo; a cor do modo fica na arte.
 - **Don't** usar emoji como ícone (exceção: o texto de compartilhar).
 - **Don't** usar cantos arredondados, cards genéricos, gradientes modernos ou sombras difusas.
 - **Don't** usar neon, glassmorphism ou estética de painel gamer/e-sports.
-- **Don't** reintroduzir as cores Verde, Laranja e Marrom de tema (v0.55.0, retiradas na v0.56.0).
-- **Don't** voltar ao Portão "Vila com placas", rejeitado.
-- **Don't** sobrepor peças, deixar a arte vazar do papel ou cruzar a borda; cada peça fica no seu espaço.
+- **Don't** sobrepor peças, deixar a arte vazar ou cruzar a borda; cada peça fica no seu espaço.
 - **Don't** usar o pincel (display) ou a manuscrita em texto de leitura.
 - **Don't** pôr cor solta no CSS fora de arte, nem deixar o visual mudar regra, fórmula ou balanceamento.
 - **Don't** depender de arte de terceiros: retratos são opcionais e o desenho em SVG próprio sempre fecha a tela.

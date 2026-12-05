@@ -121,6 +121,20 @@ function memberName(host: JornadaHost, run: JRun, id: string): string {
   const name = esc(memberLabel(run, id, host.playerName()));
   return el ? J.genericStart.elementOf(name, S.elements[el]) : name;
 }
+/**
+ * Classe da run salva com o detalhe da build, no card de continuar da Campanha: o elemento (Comum e Uchiha, com o
+ * segundo elemento do Uchiha), "Prodígio" para o Comum sem elemento, nada para quem não tem natureza (Hyuuga).
+ * `element` é o do ícone. O rótulo não vem escapado.
+ */
+export function runClassLabel(run: JRun): { label: string; element: Element | null } {
+  const def = data.generic.classes.find((c) => c.id === run.classId);
+  const cls = G.classes[run.classId]?.name ?? run.classId;
+  if (def?.noElementHero && run.hero === def.noElementHero) return { label: G.runClass(cls, G.runClassProdigy), element: null };
+  const element = data.characters[run.hero]?.noElement ? null : elementOf(run, run.hero, data);
+  if (!element) return { label: G.runClass(cls), element: null };
+  const name = run.secondElement ? G.runClassElements(S.elements[element], S.elements[run.secondElement]) : S.elements[element];
+  return { label: G.runClass(cls, name), element };
+}
 // ---------------------------------------------------------------------------
 // Entrada
 
@@ -325,12 +339,12 @@ function recentSection(host: JornadaHost): string {
  * Painel de arte das telas de modo, na casca do Portão (docs/visual.md, "Entrada da Jornada"): a arte ao fundo, o
  * letreiro "Modo <nome>" e, embaixo, um pergaminho (a frase, na História; os estágios, na Campanha).
  */
-function hubBanner(name: string, art: string, scroll: string): string {
+/** Painel da tela de modo: o letreiro e, logo abaixo, o subtítulo (a frase do modo), sem placa sobre a arte. */
+function hubBanner(name: string, art: string, subtitle: string): string {
   const hero = sceneMedia(art);
   return `<div class="gate-banner">
-      <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1></header>
+      <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1>${subtitle}</header>
       <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
-      ${scroll}
     </div>`;
 }
 
@@ -383,7 +397,7 @@ export async function campaignScreen(host: JornadaHost, saved: JRun | null, layo
   const root = show(
     h(`<div class="screen gate jgate jhub jstory${legacy ? '' : ' story-art'}">
       <div class="gate-main">
-        ${hubBanner(J.modes.story.name, 'jornada', `<blockquote class="parchment gate-quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>`)}
+        ${hubBanner(J.modes.story.name, 'jornada', `<blockquote class="gate-subtitle gate-subtitle--quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>`)}
         <nav class="gate-modes" aria-label="${C.pick}">${legacy ? PERSPECTIVES.map((p) => {
           const open = Boolean(data.campaigns[p.id]);
           return modeCard({ id: p.id, art: sceneMedia(p.art) ?? '', artVars: sceneVars(p.art), seal: p.seal, name: C[p.id].name, desc: C[p.id].desc, cta: open ? J.start.storyCta : J.start.soonCta });
@@ -423,7 +437,7 @@ function perspectiveDialog(p: (typeof PERSPECTIVES)[number], saved: JRun | null,
   const mine = open && saved?.mode === 'canon' && (saved.campaign ?? 'naruto') === p.id;
   const art = sceneMedia(p.art);
   const el = h(`<div class="modal jpersp-modal" aria-label="${C[p.id].name}"><div class="modal-body jmodal jpersp jc-${p.time}${open ? '' : ' is-locked'}" data-campaign="${p.id}">
-    <div class="modal-head"><h2><span class="seal jc-seal" aria-hidden="true">${p.seal}</span> ${C[p.id].name}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><h2><span class="seal jc-seal modal-seal" aria-hidden="true">${p.seal}</span> ${C[p.id].name}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     <span class="jpersp-art art-frame" aria-hidden="true">${art ?? ''}${art && open ? sceneFx(p.time) : ''}</span>
     <p class="jpersp-desc">${C[p.id].desc}</p>
     ${open ? arcStrip(saved, records) : `<p class="jc-soon">${icon('lock')} ${C.soon}</p>`}
@@ -470,19 +484,19 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
   const { adventurer, expert } = S.difficulty;
   const expertLock = host.campaignExpertOpen() ? undefined : { title: expert.name, reason: G.expertLocked };
   const record = bestLine(host);
-  // A tira do painel fica só com o título; os três estágios vão na dica (e no leitor de tela).
+  // O subtítulo do painel fica só com a frase, sem o ⓘ (tarefa telas-modo); os três estágios ficam para o leitor de tela.
   const stageList = data.generic.stages.map((g, i) => `${ARC_NUMERALS[i] ?? i + 1} ${J.stages[g.id] ?? g.id}`);
-  const stages = `<div class="parchment gate-quote jpath-stages-card" tabindex="0"${tip(J.start.pathStages, stageList.join('<br>'))}><h2>${J.start.pathStages}</h2>
-      <span class="sr-only">${stageList.join(', ')}</span></div>`;
+  const stages = `<p class="gate-subtitle jpath-stages-card">${J.start.pathStages}
+      <span class="sr-only">${stageList.join(', ')}</span></p>`;
   const root = show(
     h(`<div class="screen gate jgate jhub jcamp">
       <div class="gate-main">
         ${hubBanner(J.modes.path.name, 'caminho-ninja', stages)}
         <nav class="gate-modes" aria-label="${J.modes.path.name}">
-          ${modeCard({ id: 'pick', art: modeCoverBackground('campaign'), name: adventurer.name,
-            desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: { portraits: classFan() } })}
-          ${modeCard({ id: 'random', art: modeCoverBackground('campaign', true), name: expert.name,
-            desc: G.randomCard.desc, cta: G.randomCard.cta, cover: { portraits: mysteryFan(), note: G.randomBonusBadge }, locked: expertLock })}
+          ${modeCard({ id: 'pick', form: 'campanha', art: modeCoverBackground('campaign'), name: adventurer.name,
+            desc: G.chooseCard.desc, cta: G.chooseCard.cta, cover: {} })}
+          ${modeCard({ id: 'random', form: 'campanha', art: modeCoverBackground('campaign', true), name: expert.name,
+            desc: G.randomCard.desc, cta: G.randomCard.cta, cover: {}, locked: expertLock })}
         </nav>
       </div>
       ${record ? `<div class="jcamp-status">${record}</div>` : ''}
@@ -518,20 +532,36 @@ export async function pathSetupScreen(host: JornadaHost): Promise<JRun | null> {
 function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: JRun): void {
   const cover = root.querySelector<HTMLButtonElement>(`.mode-card[data-choice="${choice}"]`)!;
   const face = cover.querySelector('.mode-cover-face')!;
+  const card = h(campaignCarouselMarkup(run));
+  cover.before(card);
+  cover.className = 'campaign-cover-button';
+  cover.replaceChildren(face);
+  const carousel = card.querySelector<HTMLElement>('.game-carousel')!;
+  carousel.querySelector('[data-slide="new"]')!.append(cover);
+  mountCarousel(carousel);
+}
+
+/**
+ * O card com carrossel de um caminho com partida salva. A partida salva é o primeiro slide, para a retomada aparecer
+ * sem tocar nos pontos; a nova aventura (o card do caminho, posto depois em `data-slide="new"`) é o segundo
+ * (tarefa menus-retomada).
+ */
+export function campaignCarouselMarkup(run: JRun): string {
   const difficulty = S.difficulty[run.difficulty].name;
   const chapter = stageName(run);
   const stage = J.start.stageOf(run.stageIndex + 1, stageCount(run, data));
   const pct = Math.round(journeyProgress(run, data) * 100);
-  const card = h(`<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
+  const cls = runClassLabel(run);
+  return `<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
     <div class="mode-body">
       <section class="game-carousel campaign-carousel" aria-label="Opções de ${esc(difficulty)}" aria-roledescription="carrossel" tabindex="0">
         <div class="game-carousel__viewport">
-          <div class="game-carousel__slide" role="group" aria-label="Nova aventura" aria-roledescription="slide"></div>
-          <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" aria-hidden="true">
+          <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" data-slide="saved">
             <div class="mode-cover-face campaign-continue">
               <span class="mode-cover-art art-frame" aria-hidden="true">${modeCoverBackground('campaign', run.difficulty === 'expert')}</span>
               <span class="mode-cover-note">${esc(difficulty)}</span>
               <div class="campaign-progress-chapter">
+                <p class="campaign-progress-class"${cls.element ? ` style="--c:${ELEMENT_COLORS[cls.element]}"` : ''}><span class="sr-only">${G.runClassTitle}: </span>${cls.element ? icon(cls.element) : ''}<span>${esc(cls.label)}</span></p>
                 <small>${J.start.chapter}</small><b>${esc(chapter)}</b><p>${stage}${run.cycle > 0 ? ` · ${U.cycle(run.cycle + 1)}` : ''}</p>
               </div>
               <div class="campaign-progress-meter"><span>${J.start.progressTitle}</span><b>${pct}%</b>
@@ -540,32 +570,23 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
               <button type="button" class="btn primary campaign-continue-action" data-choice="continue-${run.difficulty}">${icon('scroll')} ${J.start.continueAdventure}</button>
             </div>
           </div>
+          <div class="game-carousel__slide" role="group" aria-label="Nova aventura" aria-roledescription="slide" data-slide="new" aria-hidden="true"></div>
         </div>
         <div class="game-carousel__indicators" role="group" aria-label="Escolher slide">
-          <button type="button" aria-label="Nova aventura"></button><button type="button" aria-label="Partida salva"></button>
+          <button type="button" aria-label="Partida salva"></button><button type="button" aria-label="Nova aventura"></button>
         </div>
         <span class="game-carousel__status" aria-live="polite" aria-atomic="true"></span>
       </section>
     </div>
     <span class="scroll-roll l" aria-hidden="true"></span><span class="scroll-roll r" aria-hidden="true"></span>
-  </article>`);
-  cover.before(card);
-  cover.className = 'campaign-cover-button';
-  cover.replaceChildren(face);
-  const carousel = card.querySelector<HTMLElement>('.game-carousel')!;
-  carousel.querySelector('.game-carousel__slide')!.append(cover);
-  mountCarousel(carousel);
+  </article>`;
 }
 
 const classFace = (id: string, size: 'sm' | 'md' | 'lg' = 'lg') => fighterPortrait(id, portraitSpec(id), size);
 
-/** Os retratos das classes em leque (como o leque de arcos): a arte do card Aventureiro. */
-function classFan(): string {
-  return `<span class="jarc-fan jclass-fan">${data.generic.classes.map((c, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}">${classFace(c.hero)}</span>`).join('')}</span>`;
-}
-
 /**
- * Leque do Ninja Experiente: os contornos das classes e a interrogação sinalizam o sorteio.
+ * Emblema do sorteio na janela Classe aleatória: os contornos das classes e a interrogação (tarefa cards-sem-leque;
+ * antes era o leque do card Ninja Experiente).
  */
 function mysteryFan(): string {
   return `<span class="jarc-fan jclass-fan jfan-mystery">${data.generic.classes.map((_, i) => `<span class="jarc-fan-i art-frame" style="--i:${i + 0.5}"></span>`).join('')}<span class="jfan-mark" aria-hidden="true">?</span></span>`;
@@ -599,7 +620,7 @@ async function classMenuDialog(host: JornadaHost, mine: boolean): Promise<{ clas
   let classId = 'common';
   let element: ElementChoice = 'fire';
   const el = h(`<div class="modal jclass-modal" aria-label="${J.start.pathPick}"><div class="modal-body jmodal jclass-menu">
-    <div class="modal-head"><h2>${J.start.pathPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">道</span><h2>${J.start.pathPick}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
     <div class="jclass-menu-body">
       <div class="jclasses" role="group" aria-label="${G.classTitle}">${['common', 'uchiha', 'hyuuga']
         .map((id) => {
@@ -653,7 +674,8 @@ async function classMenuDialog(host: JornadaHost, mine: boolean): Promise<{ clas
 async function randomClassDialog(host: JornadaHost, mine: boolean): Promise<boolean> {
   const pool = openGenericClasses(data, host.unlocked());
   const el = h(`<div class="modal jrandom-modal" aria-label="${G.randomTitle}"><div class="modal-body jmodal jrandom-class">
-    <div class="modal-head"><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div>
+    <div class="modal-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true">道</span><h2>${G.randomTitle}</h2><button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></div>
+    <div class="jrandom-emblem" aria-hidden="true">${mysteryFan()}</div>
     <p>${G.randomDesc}</p>
     <div class="jrandom-pool"><h3>${G.randomPool}</h3><ul>${pool.map((c) => `<li>${classFace(c.hero, 'sm')}<b>${G.classes[c.id]?.name ?? c.id}</b></li>`).join('')}</ul></div>
     <p class="jrandom-reward">${icon('chest')} ${G.randomReward}</p>

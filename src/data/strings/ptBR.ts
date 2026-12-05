@@ -338,53 +338,53 @@ export const ptBR = {
   } as Record<string, { title: string; bonus: string }>,
   /** Despertar (origens.md#despertar): o que cada linhagem ganha nos níveis 4 e 7. */
   awakening: {
-    common: { 4: 'Nunca desistir: na 1ª vez na luta com pouco HP, recupera parte dele.', 7: 'Esforço supremo: o Esforço fica mais forte e dura 4 rodadas.' },
-    nara: { 4: 'A Imitação de Sombra ganha +1 de força.', 7: 'O Enforcamento por Sombra aperta mais: +1 de força no dano.' },
-    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado rende mais (e o Rolo Colossal).', 7: 'Pílulas do clã liberadas; a Expansão não reduz mais a speed.' },
-    yamanaka: { 4: 'Leitura mental mais forte: o vilão erra ainda mais (e +1 uso da Transmissão).', 7: 'Na Possessão, o vilão se fere mais (e +1 uso da Transmissão).' },
-    aburame: { 4: 'O Devorar causa mais dano por inseto.', 7: 'O Devorar causa ainda mais dano por inseto (e +1 uso da Praga).' },
-    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera fica mais barata, dura 4 rodadas e ganha +1 uso.' },
-    taijutsuProdigy: { 4: 'Forçar os portões dá certo com mais frequência; Lótus Primária (com um portão aberto) e Punho Bêbado.', 7: 'Portões: 2 usos por luta; Lótus Oculta (com o 3º portão ou acima).' },
-    uchiha: { 4: 'Sharingan de 2 tomoe: mais forte e copia com mais facilidade.', 7: 'Sharingan de 3 tomoe: copia ainda mais fácil, e o Tsukuyomi.' },
-    hyuuga: { 4: 'O Byakugan dura 7 rodadas (e a Rotação).', 7: '64 Palmas: 4 golpes que fecham pontos de chakra.' },
-    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'Selamento com +1 uso e 3 rodadas; Vitalidade com 2 de chakra por rodada.' },
-    senju: { 4: 'A Força vital cura 5% por rodada e devolve 2 de chakra.', 7: 'A Força vital pode despertar 2 vezes por luta.' },
+    common: { 4: 'Nunca desistir: na primeira vez que fica com pouco HP na luta, recupera parte dele.', 7: 'Esforço supremo: o Esforço fica mais forte, dura mais e volta uma vez quando a luta aperta.' },
+    nara: { 4: 'A Imitação de Sombra fica mais forte.', 7: 'O Enforcamento por Sombra aperta mais.' },
+    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado rende mais, e libera o Rolo Colossal.', 7: 'Quase caindo, come a Pílula do clã e bate mais forte; a Expansão não deixa mais lento.' },
+    yamanaka: { 4: 'Leitura mental mais forte: o vilão erra ainda mais, e a Transmissão ganha um uso.', 7: 'Na Possessão, o vilão se fere mais, e a Transmissão ganha outro uso.' },
+    aburame: { 4: 'O Devorar causa mais dano por inseto.', 7: 'O Devorar fica ainda mais forte, e a Praga ganha um uso.' },
+    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera dura mais, e o cão segue ajudando mais depois dela.' },
+    taijutsuProdigy: { 4: 'Abre mais um portão quando a luta aperta, e libera a Lótus Primária.', 7: 'Abre o último portão quando a luta aperta, e libera a Lótus Oculta.' },
+    uchiha: { 4: 'Sharingan de 2 tomoe: mais forte e copia com mais facilidade.', 7: 'Sharingan de 3 tomoe: copia ainda mais fácil, e libera o Tsukuyomi.' },
+    hyuuga: { 4: 'Rotação: corta os golpes mais pesados e devolve parte ao vilão.', 7: 'A Rotação funciona mais uma vez por luta, e libera as 64 Palmas.' },
+    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'O Selamento dura mais, e a Vitalidade recupera mais.' },
+    senju: { 4: 'A Força vital cura mais e devolve chakra.', 7: 'A Força vital pode despertar mais de uma vez por luta.' },
   } as Record<string, Record<number, string>>,
   /** Passivas únicas dos vilões (o manto usa a variante: beast ou curseMark). */
   villainPassives: {
     trickster: {
       name: 'Enganador',
-      desc: 'Sobrevive ao primeiro golpe fatal com 1 de HP e continua lutando.',
+      desc: 'Sobrevive ao primeiro golpe fatal por um fio, mas perde a vez seguinte.',
       cruel: 'Sobrevive ao primeiro golpe fatal e revida com crítico garantido.',
     },
     mirrors: {
       name: 'Espelhos',
-      desc: 'Cada ataque vale por 2 golpes mais fracos, numa roleta só.',
+      desc: 'Cada ataque vira uma rajada de golpes mais fracos.',
       cruel: 'Cada ataque vale por 2 golpes com o dano completo, numa roleta só.',
     },
     mist: {
       name: 'Demônio da névoa oculta',
-      desc: 'Começa na névoa: bem mais difícil de acertar por 4 rodadas.',
+      desc: 'Começa a luta na névoa: bem mais difícil de acertar por algumas rodadas.',
       cruel: 'Névoa no início. Ao cair, Haku se sacrifica: volta com metade do HP, mais forte e fazendo sangrar.',
     },
     beast: {
       name: 'Jinchuuriki',
-      desc: 'Armadura de Areia (terra): raio perfura. Com menos de metade do HP, o manto desperta (mais forte e regenera, pagando chakra). Imune a genjutsu.',
+      desc: 'Com pouco HP, o manto desperta: fica mais forte e mais resistente, e regenera por algumas rodadas. Imune a genjutsu.',
       cruel: 'Monstro: derrotado pela 1ª vez, volta como Shukaku com metade do HP, golpes de monstro (mais dano, menos precisão) e os efeitos do manto até morrer. Imune a genjutsu.',
     },
     curseMark: {
       name: 'Marca da maldição',
-      desc: 'Com menos de metade do HP, a marca desperta (mesmos efeitos do manto do jinchuuriki).',
+      desc: 'Com pouco HP, a marca desperta: fica mais forte e mais resistente, e regenera por algumas rodadas.',
       cruel: 'A marca já começa ativa.',
     },
     scalpel: {
       name: 'Bisturi',
-      desc: 'Mais chance de crítico, e os críticos fazem sangrar.',
+      desc: 'Mais chance de crítico.',
       cruel: 'Mais chance de crítico; todos os golpes fazem sangrar e furam parte da resistência.',
     },
     insane: {
       name: 'Insano',
-      desc: 'Cobra: acertos envenenam. Com menos de metade do HP, derrote-o em 5 rodadas ou ele revive com metade do HP (até 1× no Aventureiro e 3× no Ninja Experiente).',
+      desc: 'Acertos envenenam. Na primeira vez que cai, troca de pele e revive.',
       cruel: 'Veneno mais forte. Com menos de metade do HP, derrote-o em 4 rodadas ou ele revive com metade do HP, sem limite. Não sofre crítico.',
     },
   } as Record<string, { name: string; desc: string; cruel: string }>,
@@ -415,10 +415,10 @@ export const ptBR = {
   } as Record<string, string>,
   /** Consumíveis na luta (ação "Usar item"). */
   consumables: {
-    soldierPill: { name: 'Pílula de soldado', desc: 'devolve bastante chakra' },
-    medKit: { name: 'Kit médico', desc: 'limpa os efeitos negativos' },
-    explosiveTag: { name: 'Selo explosivo', desc: 'explode e ignora a resistência' },
-    smokeBomb: { name: 'Bomba de fumaça', desc: 'o próximo ataque erra' },
+    soldierPill: { name: 'Pílula de soldado', desc: 'Devolve bastante chakra.' },
+    medKit: { name: 'Kit médico', desc: 'Limpa os efeitos negativos.' },
+    explosiveTag: { name: 'Selo explosivo', desc: 'Explode e ignora a resistência.' },
+    smokeBomb: { name: 'Bomba de fumaça', desc: 'O próximo ataque do vilão erra.' },
   } as Record<string, { name: string; desc: string }>,
   akatsuki: {
     hunted: 'Caçado',
@@ -454,9 +454,9 @@ export const ptBR = {
   } as Record<string, { name: string; desc: string }>,
   /** Efeito atual da invocação, com o valor do nível. */
   summonEffects: {
-    toad: (level: number) => `nível ${level}`,
-    snake: (level: number) => `nível ${level}`,
-    slug: (level: number) => `nível ${level}`,
+    toad: (level: number) => `Nível ${level}.`,
+    snake: (level: number) => `Nível ${level}.`,
+    slug: (level: number) => `Nível ${level}.`,
   } as Record<string, (n: number) => string>,
   rewards: {
     stages: 'Estágios de status',
@@ -532,6 +532,8 @@ export const ptBR = {
     seedBadge: (n: number) => `seed ${n}`,
     title: 'Ninshu Roots',
     subtitle: 'protótipo',
+    /** Card de caminho fechado (tarefa card-bloqueado): o título; o motivo vai na dica. */
+    lockedCard: 'Bloqueado',
     /** O aparelho não guardou a Jornada (cheio ou bloqueado). Avisado uma vez por sessão. */
     saveFailed: 'Não deu para salvar a partida neste aparelho. Ela segue aberta, mas fechar a página agora perde o progresso.',
     /** Tela de erro: algo quebrou no meio de uma tela. */
@@ -642,6 +644,8 @@ export const ptBR = {
       ctaRoleta: 'Girar agora',
       seeAll: 'Ver todas',
       filters: { general: 'Geral', origins: 'Origens', difficulty: 'Caminhos' },
+      /** Limpa o filtro de caminho que o card do lobby do Arcade abriu (tarefa telas-modo). */
+      clearPath: 'Ver todas as runs',
       diffLine: (runs: number, wins: number) => `${runs} ${runs === 1 ? 'run' : 'runs'} · ${wins} ${wins === 1 ? 'vitória' : 'vitórias'}`,
       diffBest: (cycle: number) => `Melhor ciclo: ${cycle}`,
       diffEmpty: 'Nenhuma run nesta dificuldade.',
@@ -838,7 +842,7 @@ export const ptBR = {
     coin: { name: 'Moeda viciada', desc: 'Uma segunda chance no bolso: fora de combate, gira de novo uma roleta de evento, item ou recompensa.' },
     weights: {
       name: 'Pesos de treino',
-      desc: { equipped: 'Pesam no corpo: menos speed, mas cada vitória dá +1 de taijutsu.', stored: 'Guardados na bolsa.', removed: 'Tirados: o corpo fica leve de novo.' } as Record<string, string>,
+      desc: { equipped: 'Pesam no corpo: menos speed, mas cada vitória dá +1 de taijutsu.', stored: 'Guardados na bolsa. Equipados, tiram speed, mas cada vitória dá taijutsu.', removed: 'Tirados: o corpo fica leve de novo.' } as Record<string, string>,
     },
     ninjaTool: { name: 'Ferramenta ninja', desc: (n: number) => `Kunais e shurikens afiados: +${n} de dano base em todos os ataques.` },
     summon: { name: 'Contrato', desc: (animal: string) => `Invocação: ${animal}.` },
@@ -1103,7 +1107,7 @@ export const ptBR = {
     element: (name: string, beats: string, beatenBy: string, crit: string) =>
       `Chakra de ${name}. Vence ${beats} e perde para ${beatenBy} em disputas, escudos e estados elementais. Crítico: ${crit}.`,
     noElement: 'Sem elemento: só técnicas neutras.',
-    silentNature: 'A natureza desta origem: aparece na ficha, mas a origem não usa ninjutsu elemental (sem técnicas da natureza).',
+    silentNature: 'Natureza desta origem. Aparece na Ficha, mas ela não tem técnicas desse elemento.',
 
     // Ficha de técnica.
     techKind: (type: string, element: string) => (element ? `${type} de ${element}` : type),
@@ -1118,8 +1122,10 @@ export const ptBR = {
       sword: 'Espada: o crítico faz sangrar.',
       cutting: 'Cortante: mais dano em quem sangra.',
     } as Record<string, string>,
+    /** Genjutsu sem dano do vilão no Arcade: só o efeito. */
+    fearOnly: (effect: string) => `Se acertar: ${effect}.`,
     mental: (effect: string, strength: number) =>
-      `Se acertar: ${effect}, força ${strength} (mais com vantagem). Depois de cada turno o alvo gira para se livrar, com chance maior a cada turno e menor quanto mais forte.`,
+      `Se acertar: ${effect}. A cada turno o alvo tenta se livrar, com mais chance a cada tentativa${strength > 1 ? ' (este prende com mais força)' : ''}.`,
     mentalNames: {
       prison: 'Aprisionado',
       sleep: 'Sono',
