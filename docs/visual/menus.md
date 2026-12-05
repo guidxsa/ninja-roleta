@@ -45,10 +45,21 @@ Decisão do usuário (02/12/2026, [estudo](https://claude.ai/artifact/QW5oddB2kN
 
 - **O card mostra pouco texto**: o título, os números (chip) e a ação. A frase e o motivo de bloqueio vão na dica (`tip`) e no leitor de tela.
 - Numa linha só, com o mesmo tamanho em todos os cards de uma faixa de tela.
-- A placa fica no pé esquerdo do card.
-- A arte dos cards fica livre no centro.
+- A placa fica no pé esquerdo. Na capa do Portão, ela fica acima dos controles do carrossel e do ⓘ; nas capas da História, o ⓘ fica no canto superior direito e os traços do carrossel, sob a placa. Nos cards de caminho, a ação fica no pé direito. Em card com menos de 560 px de largura, a ação desce uma linha e mantém o alinhamento à direita.
+- A arte dos cards fica limpa no centro. Nos cards de caminho, um véu no pé apoia a placa e a ação; nas capas da História, uma vinheta nas bordas. Os chips sobre a arte têm fundo de chumbo.
 
 Antes da identidade em chumbo, o título era uma etiqueta de papel, escolhida pelo usuário quando ele pediu para padronizar. Ela ficou no mesmo lugar e com o mesmo gesto, mas agora em chumbo.
+
+### Fundos dos cards de caminho
+
+As quatro artes da opção B do estudo usam WebP de 1600 × 900 px, até 400 KB cada, em `public/img/cenas/`. A face preenche a altura comum dos menus. O foco horizontal preserva o assunto nos cards estreitos, e o foco vertical mantém os detalhes no recorte panorâmico. As lâminas da Campanha usam o fundo do mesmo caminho no carrossel de partida salva. Sem imagem, a face usa `--chumbo-fundo`.
+
+| Card | WebP | Assunto |
+|---|---|---|
+| Arcade · Aventureiro | `card-arcade.webp` | Mesa de sorteio com dados e pergaminho |
+| Arcade · Ninja Experiente | `card-arcade-experiente.webp` | Dados escuros do sorteio proibido |
+| Campanha · Aventureiro | `card-campanha.webp` | Estrada das lanternas e portão |
+| Campanha · Ninja Experiente | `card-campanha-experiente.webp` | Ponte do desfiladeiro em tempestade |
 
 ### Carrossel
 
@@ -88,7 +99,7 @@ Um desenho só para as janelas dos menus: Ficha do ninja, avatar, Registro, pers
 O lobby (`.gate.jgate.jhub.rlobby`):
 - **Painel** `arcade`, com o letreiro "Modo Arcade" em ameixa e marfim rosado sobre o céu escuro da esquerda. A frase é o subtítulo, logo abaixo do letreiro, também no celular.
 - **Dois cards sólidos**, de mesma altura, com os títulos e as ações alinhados: **Aventureiro** (`data-choice="spin"`) e **Ninja Experiente** (`data-choice="cycle"`). Os cards não têm leque de retratos (tarefa cards-sem-leque): arte, placa, ação e desempenho. A frase de cada caminho vai na dica do card e no leitor de tela.
-- O fundo dos cards é um aro de roleta gravado em CSS, com filetes dourados sobre chumbo no Aventureiro e laca escura no Ninja Experiente. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
+- As [artes dos caminhos](#fundos-dos-cards-de-caminho) mostram duas mesas de sorteio. O desempenho daquele caminho fica no topo, num chip curto ("8 runs · 2 vitórias · ciclo 1"), e a ação **Jogar** no pé. O caminho travado vira o **card Bloqueado** (ver abaixo).
 - **Desempenho como atalho**: com runs no caminho, o chip é um botão (`.mode-cover-history`, `data-history`) que abre o Registro no Histórico do Arcade, só com as runs daquele caminho e um "Ver todas as runs" para limpar. Como botão não vai dentro de botão, o card vira um bloco (`.mode-card--split`, `data-cover`) com dois botões irmãos: `.mode-cover-hit`, que leva o `data-choice` e cobre o card inteiro, e o chip por cima dele.
 - As últimas runs e as conquistas ficam no Registro.
 - **Card Bloqueado** (`.mode-card--locked`, também no Ninja Experiente da Campanha): no lugar do card do caminho fechado, uma pintura de portão selado em chumbo, dourado e laca vermelha (`caminho-bloqueado.webp`). O cadeado dourado fica numa placa de laca, sobre o título "Bloqueado" e o nome do caminho em corpo menor. O requisito vai na dica e no leitor de tela. O card preserva o `data-choice` com `aria-disabled`.
@@ -115,12 +126,12 @@ A tela `.jstory`:
 
 A tela `.jcamp`:
 - **Painel** `caminho-ninja`, com o letreiro "Modo Campanha" e o subtítulo "Três estágios, um chefe sorteado em cada", sem ⓘ. Os nomes dos estágios ficam só para o leitor de tela.
-- **Dois cards sólidos**, com curvas de nível e trilha tracejada desenhadas em CSS. O Aventureiro usa o chumbo e o Ninja Experiente, laca escura. A frase fica na dica:
-  - **Aventureiro**: sem leque de retratos. A placa e **Escolher** ficam juntos no pé, empilhados nos cards estreitos. A ação abre o cardápio de classes.
+- **Dois cards sólidos**, com as [artes dos caminhos](#fundos-dos-cards-de-caminho). A frase fica na dica:
+  - **Aventureiro**: a ação **Escolher** abre o cardápio de classes.
   - **Ninja Experiente**: sem leque nem selo de relíquia (a recompensa fica na janela); abre a classe aleatória.
-- Cada partida salva aparece no segundo slide do card do seu caminho, com a mesma placa em pincel e o carimbo em losango. No Aventureiro, a placa abre a lâmina, o capítulo ocupa a área central e o progresso fica junto de **Continuar aventura** no pé. No card estreito, o botão ocupa a largura abaixo do progresso. O recorde do infinito fica abaixo dos cards.
+- Cada partida salva aparece no segundo slide do card do seu caminho. A placa em pincel com carimbo em losango fica no pé esquerdo, e **Continuar aventura**, no pé direito. Capítulo, estágio e progresso ficam agrupados numa placa no alto à esquerda, junto dos pontos de navegação à direita. O recorde do infinito fica abaixo dos cards.
 - **Cardápio** (`.jclass-menu`): a lista de classes, com o retrato grande e a descrição ao lado. O retrato acompanha a escolha e, no Comum, mostra o Prodígio sem elemento. Classes travadas: cadeado, contorno tracejado e texto legível. A janela mantém as dimensões e a posição de **Começar** ao trocar de classe; o espaço dos elementos fica reservado quando o grupo some.
-- **Classe aleatória** (`.jrandom-class`): no alto, o emblema do sorteio (`.jrandom-emblem`, as silhuetas em ouro com a interrogação, `.jfan-mystery`); as classes que podem sair numa fileira de retratos com nome; uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
+- **Classe aleatória** (`.jrandom-class`): no alto, o emblema do sorteio (`.jrandom-emblem`), com as silhuetas em ouro e a interrogação num selo de laca em losango. As classes que podem sair ficam numa fileira de retratos com nome. Uma faixa de chumbo com o baú destaca a relíquia extra acima de **Sortear e começar**.
 
 ## Perfil
 
