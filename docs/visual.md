@@ -150,7 +150,7 @@ Cada vaga aceita também um **vídeo curto em loop** (`.webm` ou `.mp4`, sem som
 - onde a célula pode escolher a forma, ela usa a proporção da arte dentro de uma faixa (`aspect-ratio: clamp(mín, var(--ratio), máx)`);
 - quando o corte passaria do limite, o card **troca de arranjo** pela largura dele, não pela tela.
 
-Nenhuma vaga tem tamanho ou enquadramento próprio no CSS. O código pede a arte por **chave**, e um mapa único (`SCENE_ART` em `prototype/art.ts`) liga a chave ao arquivo e ao foco (em % da imagem; sem entrada, o centro um pouco acima e a chave é o nome do arquivo).
+Para as molduras `.art-frame`, um mapa único (`SCENE_ART` em `prototype/art.ts`) liga a **chave** da arte ao arquivo e ao foco (em % da imagem; sem entrada, o centro um pouco acima e a chave é o nome do arquivo). Os [cards de caminho dos Menus](visual/menus.md#fundos-dos-cards-de-caminho) mantêm o enquadramento no CSS porque as ilustrações entram como fundos decorativos da face.
 
 | Chave | Arquivo | Onde | Sem a imagem |
 |---|---|---|---|
