@@ -67,7 +67,7 @@ A Campanha abre a Ficha completa em janela. A moldura conserva altura e largura 
 
 ## Loja
 
-A Loja abre em janela sobre a mesa e exibe saldo, prateleira, itens, tratamento e treino. A coluna recomenda somente ofertas que cabem no saldo. A relíquia disponível mais cara vem primeiro e abre os detalhes na Loja para confirmar. Tratamento recomendado quando alguém está ferido e treino disponível compram direto pelo atalho. Saldo, HP e pontos refletem a compra na mesa.
+A Loja abre em janela sobre a mesa e exibe saldo, prateleira, itens, tratamento e treino. A coluna recomenda somente ofertas que cabem no saldo. A relíquia disponível mais cara vem primeiro e abre os detalhes na Loja para confirmar. Tratamento recomendado quando alguém está ferido e treino que rende ponto compram direto pelo atalho. Com o corte de pontos do Ninja Experiente ativo, a Loja explica o efeito do treino nos detalhes e o atalho fica oculto. Saldo, HP e pontos refletem a compra na mesa.
 
 ## Baú da relíquia
 

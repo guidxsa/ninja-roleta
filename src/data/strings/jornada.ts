@@ -1120,6 +1120,7 @@ export const jornadaPtBR = {
     recommendedTraining: 'Treino',
     injuredTeam: 'Equipe ferida',
     trainingBenefit: '+1 ponto de talento',
+    trainingCut: 'Este treino reduz o corte de pontos do Ninja Experiente em 1.',
     routeLabel: (label: string, n: number) => `${label}, rota ${n}`,
     sheetBtn: (points: number) => (points ? `Ficha · ${points}` : 'Ficha'),
     treeBtn: 'Árvore',

@@ -46,7 +46,7 @@ export function shopRecommendations(run: JRun): Recommendation[] {
   return [
     ...(relic ? [relic] : []),
     ...(injured && canBuy(run, treatment, data) ? [treatment] : []),
-    ...(canBuy(run, training, data) ? [training] : []),
+    ...(!run.talentCut && canBuy(run, training, data) ? [training] : []),
   ];
 }
 
@@ -71,11 +71,13 @@ export interface NodePreview {
 export function nodePreview(run: JRun, node: MapNode): NodePreview {
   const stage = genericStage(run, data);
   const uniq = (groups: string[][]) => [...new Set(groups.flat())];
+  // Assim como no sorteio, Itachi e Kisame não aparecem no primeiro ciclo do Aventureiro.
+  const rare = stage.rareElite && !(run.difficulty === 'adventurer' && run.cycle === 0) ? [stage.rareElite.enemies] : [];
   const foes =
     node.kind === 'fight'
       ? uniq(node.row < data.j.map.easyRows ? stage.easyFights : stage.fights)
       : node.kind === 'elite'
-        ? uniq(stage.elites)
+        ? uniq([...stage.elites, ...rare])
         : node.kind === 'boss'
           ? [...stage.bosses[run.bossPlan[run.stageIndex] ?? 0]!]
           : [];
