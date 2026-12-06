@@ -236,6 +236,11 @@ const ROOT_TREE_REMOVED: Readonly<Record<string, number>> = {
   tCoreWill: 0,
 };
 
+const ROOT_CORE_TECHNIQUES = [
+  { core: 'tCoreTools', talent: 'tWireTrap', tech: 'jWireTrap' },
+  { core: 'tCoreLeaf', talent: 'tCHurricane', tech: 'jLeafHurricane' },
+];
+
 /**
  * Save de antes da árvore em raízes: a run perde o rascunho (o campo `draft`) e segue na árvore nova. Os talentos
  * comprados ficam; os que saíram somem, e os pontos pagos por eles voltam.
@@ -247,6 +252,14 @@ export function withRootTree(run: JRun): JRun {
   const next: JRun & { draft?: unknown } = { ...old, talents: run.talents.filter((id) => !(id in ROOT_TREE_REMOVED)) };
   delete next.draft;
   next.talentPoints = run.talentPoints + gone.reduce((a, id) => a + ROOT_TREE_REMOVED[id]!, 0);
+  const lost = new Set(ROOT_CORE_TECHNIQUES
+    .filter(({ core, talent }) => gone.includes(core) && !next.talents.includes(talent))
+    .map(({ tech }) => tech));
+  if (lost.size) {
+    next.learned = run.learned.filter((id) => !lost.has(id));
+    next.moveset = run.moveset.filter((id) => !lost.has(id));
+    if (run.moveset.length && !next.moveset.length) next.moveset = heroMovable(next, jornadaData).slice(0, MOVESET_SIZE);
+  }
   return next;
 }
 

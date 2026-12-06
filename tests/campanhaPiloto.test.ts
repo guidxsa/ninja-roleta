@@ -38,6 +38,13 @@ describe('Mesa do estrategista: dica do nó', () => {
     expect(nodePreview(r, unknown).reward).toBe(S.jornada.map.unknownDesc);
   });
 
+  it('inclui Itachi e Kisame apenas quando a elite rara pode sair', () => {
+    const r = { ...run(), stageIndex: 2 };
+    const elite = { id: 'elite', row: 0, col: 0, kind: 'elite' as const, next: [] };
+    expect(nodePreview(r, elite).foes).not.toContain('itachi');
+    expect(nodePreview({ ...r, difficulty: 'expert' }, elite).foes).toEqual(expect.arrayContaining(['itachi', 'kisame']));
+  });
+
   it('a rota leva número só quando há dois destinos do mesmo tipo', () => {
     const a = { id: 'a', row: 0, col: 0, kind: 'fight' as const, next: [] };
     const b = { id: 'b', row: 0, col: 1, kind: 'fight' as const, next: [] };
@@ -150,6 +157,12 @@ describe('coluna da mesa (campanha-coluna)', () => {
     expect(recs[0]?.kind).toBe('relic');
     expect(recs.some((p) => p.kind === 'treatment')).toBe(false);
     expect(recs.every((p) => p.price <= r.ryo)).toBe(true);
+  });
+
+  it('omite o treino enquanto houver corte de pontos de talento', () => {
+    const r = { ...run(), ryo: 5000, talentCut: 1 };
+    expect(shopRecommendations(r).some((p) => p.kind === 'training')).toBe(false);
+    expect(shopRecommendations({ ...r, talentCut: 0 }).some((p) => p.kind === 'training')).toBe(true);
   });
 });
 
