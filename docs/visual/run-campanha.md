@@ -2,7 +2,7 @@
 
 Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja e as recompensas. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
 
-> **Em conversão.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. O piloto (tarefa `campanha-piloto`, 05/12/2026) converteu a **Mesa do estrategista**, a **Ficha da equipe** e o **baú da relíquia**. A conversão da loja, dos materiais do moveset, das paradas, do palco da revelação e do fim fica para tarefas próprias. A loja ainda usa papel. A forma da Campanha é o losango de carta.
+> **Em conversão.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. A **Mesa do estrategista**, a **Ficha da equipe**, o **baú da relíquia** e a **revelação da equipe** já usam a nova base. A conversão da loja, dos materiais do moveset, das paradas e do fim fica para tarefas próprias. A loja ainda usa papel. A forma da Campanha é o losango de carta.
 
 ## Resumo
 
@@ -52,7 +52,9 @@ A trilha da História ainda usa o layout antigo de colunas (a conversão é da t
 
 ## Revelação da equipe
 
-No desktop, o título, o retrato com o carimbo, os apoios e o botão **Continuar** ficam como um conjunto centrado na área de jogo entre a navegação lateral e o rodapé. O botão tem largura própria, próxima à da equipe. O segundo elemento ou a relíquia bônus entram no mesmo fluxo, que pode rolar se faltar altura. No celular, a apresentação segue em coluna.
+A equipe se apresenta numa placa de chumbo chanfrada, com filete dourado. O retrato do líder é a peça principal, com o carimbo no canto. Nome e apoios usam a fonte do HUD. Os dois apoios têm retratos com o mesmo tamanho e aparecem lado a lado abaixo do líder. A relíquia bônus, quando houver, entra entre a apresentação do líder e os apoios.
+
+No desktop, a placa fica centrada na área de jogo entre a navegação lateral e o rodapé. O retrato do líder chega a 200 px em Full HD e a 360 px em 4K, conforme a altura útil. Os apoios e o carimbo acompanham a escala. **Continuar** tem largura própria, próxima à da equipe. No celular, a placa segue em coluna, o botão ocupa a largura disponível e a página rola caso falte altura.
 
 ## Ficha da equipe
 
@@ -78,6 +80,5 @@ Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da
 
 ## Em aberto
 
-- O estudo propõe levar o palco do baú à revelação da classe (`jornada.path.reveal*`).
 - A loja, o moveset, as paradas e o fim da run ainda não foram convertidos (tarefas próprias).
 - Os estágios `g1`, `g2` e `g3` ainda usam imagens provisórias ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

@@ -216,6 +216,55 @@
 .jreveal-team .portrait-md { width: 64px; height: 64px; }
 .jreveal-team b { font: 700 var(--fs-md)/1.1 var(--font-hud); letter-spacing: .04em; }
 @media (prefers-reduced-motion: reduce) { .jreveal-seal, .jreveal-team li { animation: none; } }
+
+/* Placa da equipe: o líder é o foco, com o elemento no selo e os apoios na mesma escala. */
+.jreveal-path {
+  --reveal-lead: clamp(128px, 24svh, 168px);
+  --reveal-support: calc(68 * var(--ui-unit));
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: var(--sp-2);
+  width: min(100%, calc(510 * var(--ui-unit)));
+  margin-inline: auto;
+  padding: var(--sp-4);
+}
+.jreveal-path::before, .jreveal-path::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  clip-path: var(--recorte-placa);
+}
+.jreveal-path::before { inset: 0; background: var(--filete); }
+.jreveal-path::after { inset: 1px; background: var(--grain), var(--chumbo-placa); }
+.jreveal-path > h2 { margin: 0 0 var(--sp-2); }
+.jreveal-path > h3:not(.jreveal-name) { margin: var(--sp-1) 0 0; color: var(--gold-2); font-size: var(--fs-md); }
+.jreveal-path > p { margin: 0; max-width: 100%; }
+.jreveal-path .jreveal-stage { margin: 0 auto var(--sp-1); }
+.jreveal-path .portrait-lg, .jreveal-path .jreveal-team .portrait-md { border-color: var(--filete); }
+.jreveal-path .portrait-lg { width: var(--reveal-lead); height: var(--reveal-lead); }
+.jreveal-path .jreveal-seal {
+  --s: min(calc(72 * var(--ui-unit)), calc(var(--reveal-lead) * .39));
+  right: calc(-.28 * var(--s)); bottom: calc(-.11 * var(--s));
+  box-shadow: 0 0 0 3px var(--chumbo-placa), 3px 4px 0 3px var(--shadow-soft);
+}
+.jreveal-path .jreveal-name { margin: 0; font: 700 var(--fs-4xl)/1.1 var(--font-hud); }
+.jreveal-path .jrcard.reveal { width: min(100%, calc(385 * var(--ui-unit))); margin: 0; }
+.jreveal-path .jreveal-team {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sp-2);
+  width: min(100%, calc(310 * var(--ui-unit)));
+  margin: var(--sp-2) 0 var(--sp-1);
+}
+.jreveal-path .jreveal-team li { gap: var(--sp-1); }
+.jreveal-path .jreveal-team .portrait-md { width: var(--reveal-support); height: var(--reveal-support); }
+.jreveal-path .jreveal-team b { max-width: 100%; overflow-wrap: anywhere; letter-spacing: 0; }
+.jreveal-path > .btn { width: 100%; }
+
 /* Elemento do Comum: sortear, os 5 elementos ou o prodígio. */
 .jel-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .jel-pick[hidden] { display: none; }
@@ -628,7 +677,15 @@
     align-items: safe center;
     padding-block: var(--sp-5);
   }
-  .jreveal-path { gap: var(--sp-3); }
+  body.mode-jornada main > .screen.jreveal-path { max-width: calc(510 * var(--ui-unit)); }
+  .jreveal-path {
+    --reveal-lead: clamp(144px, 26svh, calc(200 * var(--ui-unit)));
+    --reveal-support: clamp(60px, 10svh, calc(78 * var(--ui-unit)));
+    padding: var(--sp-5);
+  }
+  .jreveal-path > h2 { font-size: var(--fs-5xl); }
+  .jreveal-path .jreveal-name { font-size: var(--fs-5xl); }
+  .jreveal-path .jreveal-team b { font-size: var(--fs-lg); }
   .jreveal-path > .btn {
     align-self: center;
     width: min(100%, calc(264 * var(--ui-unit)));
