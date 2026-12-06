@@ -1,0 +1,1 @@
+**Carta de Campo da Campanha.** O mapa e a legenda agora usam o papel creme do jogo, as rotas abertas ganharam selos dourados com contorno mais forte e o cabeçalho do estágio virou uma placa de chumbo.

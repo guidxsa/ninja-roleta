@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Papel e cabeçalho da Carta de Campo (tarefa campanha-mapa-papel)
+
+O usuário escolheu o papel creme do jogo para a carta e o chumbo escuro para o cabeçalho da mesa. No acabamento da [tarefa](tarefas/campanha-mapa-papel.md), o nome do estágio ganhou a fonte HUD das placas e as escolhas abertas receberam ouro mais saturado e contorno escuro mais espesso. No UI Lab, o menor contraste entre o contorno de uma escolha e o fundo da carta passou de 5,39:1 para 8,33:1. Nos selos futuros, passou de 2,63:1 para 3,62:1, e nos descartados, de 1,38:1 para 3,18:1. O cabeçalho da Trilha da História ficou idêntico na captura a 1280 px. A tarefa foi visual e dispensou simulação de jogo.
+
 ## Coluna da mesa: lógica, carga e contraste (PR campanha-coluna, 05/12/2026)
 
 Tarefa [campanha-coluna](tarefas/campanha-coluna.md), depois da revisão do usuário no staging. A coluna do PC ganhou uma barra de ações fixa (Árvore, Moveset, Loja); saíram o botão Ficha, os botões dentro das páginas da Ficha fixa e a loja embutida no pé da coluna (a Loja abre a tela da loja). O detector do Impeccable não abriu o navegador nesta máquina; a auditoria de contraste foi a mesma conta do WCAG na página renderizada: 12 textos abaixo do AA no mapa (abas da equipe de 1,05 a 3,7:1, rótulos dos atributos 1,95:1, o "?" 1,8:1) e 2 na janela, todos corrigidos (0 abaixo do AA). O rodapé do moveset perdeu o papel e a serra herdados da ficha da árvore. Sem regra nem número: sem simulação.

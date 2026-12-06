@@ -7,19 +7,39 @@
 /* ---------- Mesa do estrategista ---------- */
 .jtable { display: flex; flex-direction: column; gap: var(--sp-2); }
 .jtable-sheet { display: none; }
+.jtable .jstage-title {
+  background: var(--chumbo-fundo);
+  border: 1px solid var(--filete);
+  color: var(--text);
+}
+.jtable .jstage-name small, .jtable .jstage-name .jb-prompt { color: var(--gold-2); }
+.jtable .jstage-name h2 {
+  color: var(--text);
+  font: 700 clamp(var(--fs-xl), 1.5vw, var(--fs-3xl))/1.1 var(--font-hud);
+  text-align: left;
+}
+.jtable .jstage-name .jb-prompt {
+  font: 600 var(--fs-xs)/1.2 var(--font-hud);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.jtable .jstage-meta .jgiveup {
+  min-height: var(--tap);
+  color: var(--text);
+  font-size: var(--fs-xs);
+}
+.jtable .jstage-meta .jgiveup:hover { color: var(--accent-ink); }
 .jtable-main {
-  /* Tintas e papéis da carta de campo. */
-  --map-art: #a6a7b2;
-  --chart-ink: #25262f;
-  --chart-stain: #4f4d64;
-  --chart-seal: #c0c0c8;
-  --chart-note: #c4c1b9;
-  --chart-faded: #52515d;
-  --chart-elite: #5b3247;
-  --chart-rest: #304937;
-  --chart-treasure: #584421;
-  --chart-lacquer: #831c2a;
-  --chart-route: #4d1725;
+  /* Tintas da carta de campo sobre o papel Shinobi. */
+  --chart-ink: var(--paper-ink);
+  --chart-stain: var(--sh-terra-11);
+  --chart-seal: var(--sh-papel-3);
+  --chart-faded: var(--sh-tinta-1);
+  --chart-elite: var(--sh-uva-1);
+  --chart-rest: var(--sh-folha-1);
+  --chart-treasure: var(--sh-tinta-4);
+  --chart-lacquer: var(--sh-laca-5);
+  --chart-route: var(--sh-laca-9);
   --chart-margin: var(--sp-3);
   display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; min-height: 0;
 }
@@ -34,10 +54,10 @@
   height: calc(var(--rows) * 36px + 64px);
   border: 1px solid var(--chart-ink);
   background:
-    radial-gradient(ellipse at 15% 13%, color-mix(in srgb, var(--chart-stain) 20%, transparent), transparent 39%),
-    radial-gradient(ellipse at 88% 70%, color-mix(in srgb, var(--chart-stain) 17%, transparent), transparent 36%),
-    radial-gradient(ellipse at 18% 96%, color-mix(in srgb, var(--chart-stain) 15%, transparent), transparent 29%),
-    var(--map-art);
+    radial-gradient(ellipse at 15% 13%, color-mix(in srgb, var(--chart-stain) 14%, transparent), transparent 39%),
+    radial-gradient(ellipse at 88% 70%, color-mix(in srgb, var(--chart-stain) 11%, transparent), transparent 36%),
+    radial-gradient(ellipse at 18% 96%, color-mix(in srgb, var(--chart-stain) 9%, transparent), transparent 29%),
+    var(--shinobi-paper);
 }
 .jtable .jmap::before {
   content: ''; position: absolute; inset: 4px; pointer-events: none;
@@ -96,10 +116,10 @@
 }
 .jtable .jmap .jnode-map::after { width: calc(var(--seal-size) - 3px); background: var(--seal-fill); }
 .jtable .jmap .jnode-map > .ico { width: 51%; height: 51%; }
-.jtable .jmap .jnode-map.ahead { --seal-fill: color-mix(in srgb, var(--chart-seal) 60%, var(--map-art)); }
+.jtable .jmap .jnode-map.ahead { --seal-fill: color-mix(in srgb, var(--chart-seal) 60%, var(--sh-papel-7)); }
 .jtable .jmap .jnode-map.dead {
-  --seal-stroke: color-mix(in srgb, var(--chart-faded) 47%, var(--map-art));
-  --seal-fill: var(--map-art);
+  --seal-stroke: var(--sh-terra-11);
+  --seal-fill: var(--sh-papel-7);
   color: var(--chart-faded);
 }
 .jtable .jmap .jnode-map.dead .jq { color: var(--chart-ink); }
@@ -108,14 +128,13 @@
 }
 .jtable .jmap .jnode-map.choice {
   --seal-size: var(--map-choice-mark);
-  --seal-stroke: var(--chart-ink); --seal-fill: var(--gold-2);
+  --seal-stroke: var(--chart-ink); --seal-fill: var(--sh-ouro-4);
   width: max(var(--tap), var(--seal-size)); height: max(var(--tap), var(--seal-size));
   min-width: 44px; min-height: 44px; color: var(--chart-ink);
 }
-.jtable .jmap .jnode-map.choice::before { box-shadow: inset -3px -3px 0 var(--gold-deep); }
 .jtable .jmap .jnode-map.choice::after {
-  width: calc(var(--seal-size) - 6px);
-  box-shadow: inset 0 0 0 2px var(--gold);
+  width: calc(var(--seal-size) - 8px);
+  translate: -50% calc(-50% - 1px);
 }
 .jtable .jmap .jnode-map.choice > .ico { width: calc(var(--seal-size) / 2); height: calc(var(--seal-size) / 2); }
 .jtable .jmap .jnode-map.choice:hover { --seal-fill: var(--primary-ink); }
@@ -131,6 +150,7 @@
   width: calc(var(--seal-size) - 7px); aspect-ratio: 1; clip-path: var(--forma-campanha);
   background: var(--chart-ink);
 }
+.jtable .jmap .jnode-map.k-boss.choice .jmap-boss-face { width: calc(var(--seal-size) - 16px); }
 .jtable .jmap .jmap-boss-face .portrait { width: 100%; height: 100%; border: 0; box-shadow: none; }
 .jmap-boss-name {
   position: absolute; left: calc(50% + var(--seal-size) / 2 + var(--sp-2)); top: 50%; translate: 0 -50%;
@@ -170,7 +190,7 @@
 
 .jtable-legend {
   position: relative; padding: var(--sp-2) var(--sp-3);
-  background: var(--chart-note); color: var(--chart-ink);
+  background: var(--shinobi-paper); color: var(--chart-ink);
   border: 1px solid var(--chart-faded); box-shadow: 2px 2px 0 var(--chumbo-fundo);
 }
 .jtable-legend h3 { margin: 0 0 var(--sp-1); font: 700 var(--fs-xl)/1 var(--font-hand); }
@@ -184,7 +204,7 @@
 .jlegend-symbol { position: relative; isolation: isolate; display: grid; place-items: center; width: 21px; flex: none; color: var(--chart-type, var(--chart-ink)); }
 .jlegend-symbol::before {
   content: ''; position: absolute; width: 21px; aspect-ratio: 1; z-index: -1;
-  clip-path: var(--forma-campanha); background: color-mix(in srgb, currentColor 17%, var(--chart-note));
+  clip-path: var(--forma-campanha); background: color-mix(in srgb, currentColor 17%, var(--chart-seal));
 }
 .jlegend-symbol .ico { width: 12px; height: 12px; }
 
