@@ -50,7 +50,7 @@ export const journeyCardExperiments: Scenario[] = modes.flatMap(({ id, name, mod
           ? playUntil(storyRun(1), 'writtenTest')
           : playUntil(pathRun(7), run => run.stageIndex === 1));
         if (mode === 'generic' && variant === 'atual') {
-          saveRun(storage, playUntil(pathRun(7, 'expert'), run => run.stageIndex === 2));
+          saveRun(storage, playUntil(pathRun(1, 'expert'), run => run.stageIndex === 2));
         }
       },
     } : {}),

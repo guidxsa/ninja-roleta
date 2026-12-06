@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Trilhas do mapa sem cruzar (tarefa campanha-mapa-trilhas, 06/12/2026)
+
+O usuário pediu trilhas sem cruzamento, sem volta, com os nós da mesma linha na mesma altura e de comprimento parecido. O gerador (`src/core/jornada/map.ts`) passou a ligar cada nó só à sua coluna ou à vizinha, sem cruzar; a carta perdeu o desvio fixo e ganhou uma grade com o passo entre colunas de 1,2 vez o passo entre linhas. Teste com 2000 seeds: nenhum cruzamento, toda trilha sobe uma linha e anda no máximo uma coluna. No UI Lab, a trilha mais longa (fora o chefe) tem 1,56 vez a mais curta a 360, 390, 1280 e 1920 px. Simulação `sim:jornada -- 300 2`, antes → depois: Comum 75 → 81% (Aventureiro) e 55 → 48% (Experiente); Prodígio 74 → 74% e 52 → 52%; Uchiha 73 → 69% e 46 → 46%; Hyuuga 81 → 80% e 50 → 48%. `check:meta` ok (Jornada 74% e 44%). O Comum no Aventureiro ficou 1 ponto acima da faixa nesta amostra; nada foi compensado.
+
 ## Papel e cabeçalho da Carta de Campo (tarefa campanha-mapa-papel)
 
 O usuário escolheu o papel creme do jogo para a carta e o chumbo escuro para o cabeçalho da mesa. No acabamento da [tarefa](tarefas/campanha-mapa-papel.md), o nome do estágio ganhou a fonte HUD das placas e as escolhas abertas receberam ouro mais saturado e contorno escuro mais espesso. No UI Lab, o menor contraste entre o contorno de uma escolha e o fundo da carta passou de 5,39:1 para 8,33:1. Nos selos futuros, passou de 2,63:1 para 3,62:1, e nos descartados, de 1,38:1 para 3,18:1. O cabeçalho da Trilha da História ficou idêntico na captura a 1280 px. A tarefa foi visual e dispensou simulação de jogo.
