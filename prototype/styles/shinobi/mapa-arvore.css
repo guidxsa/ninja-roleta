@@ -27,102 +27,6 @@
   color: var(--shinobi-muted);
   font-size: 12px;
 }
-.jmap-screen .jtrail-map {
-  border: 1px solid var(--shinobi-edge);
-  box-shadow: var(--shinobi-shadow);
-}
-.jmap-screen .jtrail-map > .jmap {
-  background:
-    linear-gradient(var(--map-wash, color-mix(in srgb, var(--sh-papel-4) 9%, transparent)), var(--map-wash, color-mix(in srgb, var(--sh-papel-4) 9%, transparent))),
-    url('img/shinobi/mapa-paisagem.webp') center/100% 100% no-repeat,
-    var(--shinobi-paper);
-  border: 0;
-  margin: 0;
-}
-.jmap-screen {
-  --map-wash: color-mix(in srgb, var(--sh-tinta-4) 13%, transparent);
-}
-.jmap-screen .jtrail-map .jmap::before,
-.jmap-screen .jtrail-map .jmap::after {
-  display: none;
-}
-.jmap-screen .jmap-lines path {
-  stroke: var(--paper-muted);
-  stroke-width: 2;
-  opacity: 0.6;
-}
-.jmap-screen .jmap-lines .dead {
-  opacity: 0.24;
-  stroke-dasharray: 3 4;
-}
-.jmap-screen .jmap-lines .walked {
-  stroke: var(--sh-laca-10);
-  stroke-width: 4;
-  opacity: 1;
-}
-.jmap-screen .jmap-lines .open {
-  stroke: var(--sh-laca-2);
-  stroke-width: 3.5;
-  opacity: 1;
-}
-.jmap-screen .jnode-map:not(.k-boss) {
-  border-radius: 50%;
-  border: 1.6px solid var(--shinobi-muted);
-  background: var(--sh-papel-7);
-  color: var(--shinobi-ink);
-  box-shadow: 0 1px 2px color-mix(in srgb, var(--sh-tinta-2) 33%, transparent);
-  transform: translate(-50%, -50%);
-  opacity: 0.93;
-}
-.jmap-screen .jnode-map:not(.k-boss) > * {
-  transform: none;
-}
-.jmap-screen .jnode-map .jq {
-  color: inherit;
-}
-.jmap-screen .jnode-map:not(.k-boss)::before {
-  display: none;
-}
-.jmap-screen .jnode-map.choice {
-  border: 2px solid var(--sh-laca-10);
-  background: var(--sh-papel-6);
-  outline: 3px solid var(--sh-terra-6);
-  outline-offset: 2px;
-  animation: none;
-}
-.jmap-screen .jnode-map.done {
-  background: var(--sh-laca-8);
-  color: var(--sh-papel-1);
-}
-.jmap-screen .jnode-map.dead {
-  opacity: 0.48;
-}
-.jmap-screen .jnode-map.k-boss {
-  border-color: var(--sh-laca-2);
-  box-shadow:
-    0 0 0 2px var(--sh-papel-8),
-    0 0 0 4px var(--sh-laca-4);
-}
-.jmap-screen .jlegend-chips {
-  padding: 6px 4px;
-  background: var(--shinobi-paper);
-  border: 1px solid var(--shinobi-edge);
-  gap: 4px 6px;
-}
-.jmap-screen .jlegend-chip {
-  border: none;
-  background: transparent;
-  color: var(--sh-tinta-3);
-  text-transform: none;
-  letter-spacing: 0;
-  font: 600 13px/1.12 var(--shinobi-serif);
-}
-.jmap-screen .jlegend-chip.k-boss {
-  color: var(--sh-laca-6);
-}
-.jmap-screen .jlegend-chip.k-rest {
-  color: var(--sh-folha-1);
-}
 @media (min-width: 1280px) and (min-height: 560px) {
   .jtrail-screen.jmap-screen {
     grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.46fr) minmax(230px, 0.63fr);
@@ -232,33 +136,6 @@
   }
   .jmap-screen .jmap-boss b {
     font-size: 14px;
-  }
-  .jmap-screen .jtrail-map {
-    order: 3;
-    overflow: auto;
-    max-height: clamp(290px, 49dvh, 630px);
-    scrollbar-width: thin;
-  }
-  .jmap-screen .jtrail-map > .jmap {
-    height: max(clamp(290px, 49dvh, 630px), calc(var(--rows) * 42px + 50px));
-  }
-  .jmap-screen .jmap-field {
-    inset: 32px 15px 27px;
-  }
-  .jmap-screen .jnode-map:not(.k-boss) {
-    width: 31px;
-    height: 31px;
-  }
-  .jmap-screen .jnode-map.k-boss {
-    width: 39px;
-    height: 39px;
-  }
-  .jmap-screen .jnode-map .ico {
-    width: 17px;
-    height: 17px;
-  }
-  .jmap-screen .jlegend-chips {
-    order: 4;
   }
   .jmap-screen .map-destinations {
     order: 5;

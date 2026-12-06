@@ -1,8 +1,8 @@
 // Mesa do estrategista (docs/visual/run-campanha.md#mesa-do-estrategista; tarefa campanha-piloto): o mapa do estágio
 // da Campanha. No PC, a Ficha da equipe fixa à esquerda e a carta do mapa sobre a mesa; o que vem pela frente (quem
-// pode aparecer, o chefe, o que cada parada dá) mora na dica de cada nó. Embaixo, a faixa dos destinos e a legenda.
+// pode aparecer, o chefe, o que cada parada dá) mora na dica de cada nó. A legenda fica na carta ou abaixo dos destinos.
 // No celular, a barra da run (retratos com o anel de vida, ryō e Ficha) fica no lugar da coluna.
-import { genericStage, memberSheet, memberState, nextFightTeam, nodeChoices, stageScene, type JRun } from '../../src/core/jornada/run';
+import { genericStage, memberSheet, memberState, nextFightTeam, nodeChoices, type JRun } from '../../src/core/jornada/run';
 import { reachableFrom, type MapNode } from '../../src/core/jornada/map';
 import { jornadaData as data } from '../../src/data/jornada';
 import { ptBR as S } from '../../src/data/strings/ptBR';
@@ -75,7 +75,8 @@ export function routeNumbers(destinations: readonly MapNode[]): Map<string, numb
 // Peças
 
 const portraitSpec = (id: string, run: JRun) => (run.skin && id === run.hero ? `ninja:${run.skin}` : (data.characters[id]?.portrait ?? 'ninja:common'));
-const nodeSymbol = (k: string) => (k === 'unknown' ? '<b class="jq">?</b>' : icon(STOP_ICONS[k]!));
+const nodeSymbol = (k: string) => (k === 'unknown' ? '<b class="jq" aria-hidden="true">?</b>' : icon(STOP_ICONS[k]!));
+const routeMark = (number: number | undefined) => number ? `<small class="route-number" aria-hidden="true">${number}</small>` : '';
 
 /** Dica do nó: o tipo, quem pode aparecer (ou quem espera) e o que dá. */
 function nodeTip(run: JRun, node: MapNode, state: string): string {
@@ -103,7 +104,7 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
   const pos = (n: MapNode) => {
     const j = n.kind === 'boss' ? { x: 0, y: 0 } : nodeJitter(n.id);
     const lift = n.kind === 'boss' ? 0.15 : 0.5;
-    return { x: ((n.col + 0.5) / map.cols) * 100 + j.x, y: (map.rows - 1 - n.row + lift + j.y / 74) * rowPct };
+    return { x: n.kind === 'boss' ? 50 : ((n.col + 0.5) / map.cols) * 100 + j.x, y: (map.rows - 1 - n.row + lift + j.y / 74) * rowPct };
   };
   const fmt = (v: number) => v.toFixed(2);
   const byId = new Map(map.nodes.map((n) => [n.id, n]));
@@ -120,37 +121,53 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
       }),
     )
     .join('');
-  const boss = genericStage(run, data).bosses[run.bossPlan[run.stageIndex] ?? 0]!;
+  const stage = genericStage(run, data);
+  const boss = stage.bosses[run.bossPlan[run.stageIndex] ?? 0]!;
+  const bossName = esc(boss.map((id) => J.names[id] ?? id).join(' e '));
   const nodes = map.nodes
     .map((n) => {
       const st = done.has(n.id) ? 'done' : choices.has(n.id) ? 'choice' : ahead.has(n.id) ? 'ahead' : 'dead';
-      const inner = n.kind === 'boss' ? fighterPortrait(boss[0]!, data.enemies[boss[0]!]!.portrait, 'sm') : done.has(n.id) ? icon('check') : nodeSymbol(n.kind);
+      const inner = n.kind === 'boss'
+        ? `<span class="jmap-boss-face">${fighterPortrait(boss[0]!, data.enemies[boss[0]!]!.portrait, 'sm')}</span><span class="jmap-boss-name" aria-hidden="true">${bossName}</span>${st === 'done' ? icon('check', 'jmap-boss-check') : ''}`
+        : st === 'done'
+          ? icon('check')
+          : nodeSymbol(n.kind);
       const p = pos(n);
-      const label = n.kind === 'boss' ? `${nodeKindName(n.kind)}: ${boss.map((id) => J.names[id] ?? id).join(' e ')}` : nodeKindName(n.kind);
+      const label = n.kind === 'boss' ? `${nodeKindName(n.kind)}: ${bossName}` : esc(nodeKindName(n.kind));
       const number = numbers.get(n.id);
-      return `<button class="jnode-map k-${n.kind} ${st}" style="left:${fmt(p.x)}%;top:${fmt(p.y)}%" data-node="${n.id}" aria-label="${esc(label)}${number ? ', rota ' + number : ''}" ${st === 'choice' ? '' : 'aria-disabled="true"'}${st === 'done' ? '' : nodeTip(run, n, st)}>${inner}${number ? `<small class="route-number" aria-hidden="true">${number}</small>` : ''}</button>`;
+      return `<button class="jnode-map k-${n.kind} ${st}" style="left:${fmt(p.x)}%;top:${fmt(p.y)}%" data-node="${n.id}" aria-label="${label}${number ? ', rota ' + number : ''}" ${st === 'choice' ? '' : 'aria-disabled="true"'}${st === 'done' ? '' : nodeTip(run, n, st)}>${inner}${routeMark(number)}</button>`;
     })
     .join('');
   const here = last ? pos(byId.get(last)!) : { x: 50, y: 100 };
-  return `<div class="jtrail-map jtable-card"><div class="jmap jscene scene-${stageScene(run, data)}" style="--rows:${map.rows}"><div class="jmap-field">
+  return `<div class="jtrail-map jtable-card"><div class="jmap" style="--rows:${map.rows}">
+    <div class="jmap-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    ${icon('compass', 'jmap-compass')}
+    <span class="jmap-stamp" aria-hidden="true">${esc(J.stages[stage.id] ?? '')}</span>
+    <div class="jmap-field">
       <svg class="jmap-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${paths}</svg>${nodes}
-      <span class="jmap-hero" style="left:${fmt(here.x)}%;top:${fmt(here.y)}%" aria-hidden="true">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>
-    </div></div></div>`;
+      <span class="jmap-hero${last ? ' is-on-route' : ''}" style="left:${fmt(here.x)}%;top:${fmt(here.y)}%" aria-hidden="true">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>
+    </div>
+  </div></div>`;
 }
 
-/** Faixa de baixo: os destinos abertos (o mesmo número no nó e no botão) e a legenda dos tipos. */
+/** Faixa de baixo: os destinos abertos (o mesmo número no nó e no botão). */
 function destStrip(run: JRun, destinations: MapNode[], numbers: Map<string, number>): string {
   const buttons = destinations
     .map((node, index) => {
       const label = nodeKindName(node.kind);
       const number = numbers.get(node.id);
-      return `<button type="button" class="btn primary map-destination" data-node="${node.id}" aria-label="${label}, rota ${index + 1}"${nodeTip(run, node, 'choice')}>${nodeSymbol(node.kind)} ${label}${number ? ' · ' + number : ''}</button>`;
+      return `<button type="button" class="btn primary map-destination" data-node="${node.id}" aria-label="${label}, rota ${index + 1}"${nodeTip(run, node, 'choice')}>${nodeSymbol(node.kind)} <span>${label}</span>${routeMark(number)}</button>`;
     })
     .join('');
-  const legend = ['fight', 'elite', 'unknown', 'rest', 'treasure', 'boss']
-    .map((k) => `<span class="jlegend-chip k-${k}"${tip(nodeKindName(k), nodeKindDesc(k))}>${nodeSymbol(k)}${nodeKindName(k)}</span>`)
+  return `<div class="jtable-dest"><nav class="map-destinations" aria-label="${M.choose}">${buttons}</nav></div>`;
+}
+
+function mapLegend(nodes: readonly MapNode[]): string {
+  const kinds = new Set(nodes.map((node) => node.kind));
+  const legend = [...kinds]
+    .map((kind) => `<li class="jlegend-chip k-${kind}" tabindex="0"${tip(nodeKindName(kind), nodeKindDesc(kind))}><span class="jlegend-symbol">${nodeSymbol(kind)}</span>${nodeKindName(kind)}</li>`)
     .join('');
-  return `<div class="jtable-dest"><nav class="map-destinations" aria-label="${M.choose}">${buttons}</nav><div class="jlegend-chips" aria-label="${U.legend}">${legend}</div></div>`;
+  return `<aside class="jtable-legend" aria-label="${U.legend}"><h3>${U.legend}</h3><ul class="jlegend-chips" role="list">${legend}</ul></aside>`;
 }
 
 /** Barra da run do celular: retratos com o anel de vida, ryō, a loja e a Ficha (com os pontos de talento). */
@@ -203,5 +220,6 @@ export function tableView(host: JornadaHost, run: JRun, title: string, sheet: st
       <div data-runbar>${runBar(host, run)}</div>
       ${mapCard(run, destinations, numbers)}
       ${destStrip(run, destinations, numbers)}
+      ${mapLegend(run.map!.nodes)}
     </div>`;
 }

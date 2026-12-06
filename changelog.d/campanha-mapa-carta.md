@@ -1,0 +1,1 @@
+**Carta de Campo da Campanha.** O mapa ganhou papel frio, selos em losango e uma legenda sempre à vista. No desktop, o percurso inteiro cabe na tela com selos maiores. No celular, os próximos destinos têm uma área de toque maior. As rotas percorridas ficam em vermelho, e os próximos destinos aparecem em dourado com números quando são do mesmo tipo.

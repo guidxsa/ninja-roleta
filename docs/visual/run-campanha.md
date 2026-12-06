@@ -10,7 +10,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 |---|---|
 | **Finalidade** | Planejar a rota e a build: ver para onde ir, o que se ganha e o que vem pela frente |
 | **Modo (Impeccable)** | *Operate* (decisão com informação à vista) |
-| **Identidade** | A mesa de chumbo do estrategista, com a carta do mapa em papel sobre ela (relevo, rosa dos ventos, nós em forma de carimbo); a Ficha da equipe ao lado |
+| **Identidade** | A mesa de chumbo do estrategista com a Carta de Campo presa nos cantos: papel frio, nós em selos de losango, rosa dos ventos e uma nota de legenda. A Ficha da equipe fica ao lado |
 | **Herda da Base** | Materiais (a carta do mapa é papel, como objeto do mundo; mesa, Ficha e baú são chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
 | **Pode quebrar** | A carta do mapa usa cor fixa de objeto do mundo (`--map-art`) |
 | **Código** | `prototype/jornada/mapTable.ts` (mesa), `teamSheet.ts` (Ficha), `relicChest.ts` (baú), `index.ts` (trilha, paradas), `prototype/pager.ts` (páginas da Ficha, comum ao Arcade); estilos `jornada-run.css`, `jornada.css`, `shinobi/mapa-arvore.css` (a carta) |
@@ -25,11 +25,11 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 ## Mesa do estrategista
 
-O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). A tela cabe na janela no desktop, e só a carta e a coluna da Ficha rolam por dentro.
+O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta encaixa na altura da mesa e mostra todas as linhas de uma vez. A coluna da Ficha rola por dentro.
 
-- **PC (notebook e widescreen)**: a coluna da esquerda tem uma lógica só (tarefa `campanha-coluna`): no alto, a **barra de ações**, sempre com Árvore (com os pontos de talento num selo), Moveset e Loja, nessa ordem, do mesmo tamanho, com o ícone em cima do nome; embaixo, a **Ficha da equipe** inteira (abas, alto fixo e páginas), **sem botões dentro das páginas**. Não há botão Ficha (a Ficha já está na coluna) nem loja embutida: a Loja abre a tela da loja em qualquer largura. À direita, a mesa: o **título do estágio** com o Abandonar, a **carta** e, embaixo, a **faixa dos destinos** com a legenda. Não há coluna da direita.
+- **PC (notebook e widescreen)**: a coluna da esquerda tem uma lógica só (tarefa `campanha-coluna`): no alto, a **barra de ações**, sempre com Árvore (com os pontos de talento num selo), Moveset e Loja, nessa ordem, do mesmo tamanho, com o ícone em cima do nome; embaixo, a **Ficha da equipe** inteira (abas, alto fixo e páginas), **sem botões dentro das páginas**. Não há botão Ficha (a Ficha já está na coluna) nem loja embutida: a Loja abre a tela da loja em qualquer largura. À direita, a mesa reúne o **título do estágio** com o Abandonar, a **carta** com a legenda presa na borda direita e a **faixa dos destinos** embaixo.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
-- **Celular**: título, **barra da run** (retratos da equipe com o anel de vida, ryō, Loja e Ficha · N, com os pontos de talento), a carta e, embaixo, os destinos e a legenda. Sem rolagem horizontal a 360px.
+- **Celular**: título, **barra da run** (retratos da equipe com o anel de vida, ryō, Loja e Ficha · N, com os pontos de talento), a carta, os destinos e a legenda sempre aberta em duas colunas. A carta ocupa toda a largura da mesa a partir de 360px.
 
 ## Trilha (História)
 
@@ -42,10 +42,12 @@ A trilha da História ainda usa o layout antigo de colunas (a conversão é da t
 
 ## Carta do mapa
 
-- Papel com relevo por região (`--map-art`), rosa dos ventos e nós em forma de carimbo. A carta tem margem interna: nenhum símbolo toca a borda.
-- A carta estica até a área da mesa (nós em % de um campo interno com margem) e só rola abaixo de 40px por linha no desktop; no celular, ocupa 56% da altura e rola abaixo de 34px por linha.
+- Papel liso de tom médio e frio (`--map-art`), com manchas suaves de tinta, moldura presa nos cantos à mesa de chumbo, rosa dos ventos e um carimbo discreto com o nome do estágio. As trilhas e os selos têm mais peso visual que as manchas.
+- Todas as [linhas do mapa](../jornada/run.md#mapa-ramificado) ocupam um campo interno com margem. No desktop, o campo acompanha a altura da carta e reserva espaço para a legenda na lateral. No celular, a carta cresce com o número de linhas e acompanha a rolagem da página.
+- Os nós são selos em losango. A rota percorrida é vermelha, com marcas de verificação. As escolhas abertas são douradas, com contorno e sombra dura. Os caminhos futuros e os descartados têm menos destaque. No topo, o selo maior reúne o retrato e o nome do chefe.
+- No celular, as escolhas abertas têm área de toque de pelo menos 44 × 44 px. No desktop, o selo de escolha mede 44 px e os selos comuns crescem com a altura da carta até 36 px.
 - Os botões da faixa correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número de rota liga cada botão ao seu nó.
-- O nó ativo se marca com anel e sombra dura, sem brilho.
+- A nota **Legenda**, com título manuscrito, mostra o ícone e o nome de cada tipo presente no mapa. Cada item oferece a dica do tipo. A nota fica presa na direita no desktop e ocupa duas colunas abaixo dos destinos no celular.
 
 ## Ficha da equipe
 
