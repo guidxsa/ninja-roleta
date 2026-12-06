@@ -957,4 +957,4 @@ Pedido do usuário: as trilhas com espaço e sem parecerem coladas, como na refe
 | Uchiha | 69 → 68 | 46 → 42 | 71 → 67 | 46 → 47 |
 | Hyuuga | 80 → 82 | 48 → 51 | 81 → 83 | 51 → 48 |
 
-Na seed 3, com 600 runs, todas as classes ficam no alvo; as quedas da seed 2 no Experiente são ruído. O `check:meta` passa (Jornada 76% e 46%).
+Na seed 3, com 600 runs, todas as classes ficam na faixa do Ninja Experiente. No Aventureiro, Uchiha ficou em 67% e Hyuuga em 83%, fora da faixa de 70–80%. O `check:meta` passou essa rodada com os agregados da Jornada em 76% e 46%. Os números ficaram para a revisão de balanceamento.

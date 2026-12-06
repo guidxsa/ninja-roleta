@@ -253,9 +253,9 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   const onResize = () => render();
   window.addEventListener('resize', onResize);
 
-  const open = (id: string, fromMap: boolean) => {
+  const open = (id: string, fromMap: boolean, fromRoute: boolean) => {
     const n = byId.get(id);
-    if (!n || look(n) === 'fog') return;
+    if (!n || (look(n) === 'fog' && !fromRoute)) return;
     if (selected === id) return close();
     // A rota pode apontar para fora do ramo aberto: volta ao mapa inteiro.
     if (!fromMap && sector && !familyOf(n, data.talents).includes(sector)) sector = null;
@@ -268,7 +268,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
     const back = selected;
     selected = null;
     render();
-    body.querySelector<HTMLElement>(`.jt-plot [data-node="${back}"]`)?.focus({ preventScroll: true });
+    body.querySelector<HTMLElement>(`.jt-plot [data-node="${back}"], .jt-rroute-go[data-node="${back}"]`)?.focus({ preventScroll: true });
   };
 
   return new Promise((resolve) => {
@@ -281,7 +281,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
         root.remove();
         return resolve(run);
       }
-      if (t.dataset.node) return open(t.dataset.node, Boolean(t.closest('.jt-plot')));
+      if (t.dataset.node) return open(t.dataset.node, Boolean(t.closest('.jt-plot')), t.classList.contains('jt-rroute-go'));
       if (t.dataset.goto) {
         sector = sector === t.dataset.goto ? null : t.dataset.goto;
         selected = null;
