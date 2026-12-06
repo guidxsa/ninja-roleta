@@ -1,6 +1,6 @@
 // Árvore de talentos da Jornada (docs/jornada/talentos.md#na-tela): tela cheia com o tema da classe, selos ligados
 // por traços de pincel e um cartão com o talento escolhido. No celular, um ramo por vez em abas; no PC, todos lado a lado.
-// A árvore em raízes (o Comum) tem tela própria: o mapa em círculo de rootTreeScreen.ts.
+// A Campanha usa a tela compartilhada em raízes de rootTreeScreen.ts.
 import { branchScenery } from './branchScenery';
 import type { JRun } from '../../src/core/jornada/run';
 import { buyTalent, heroMods, talentContext, talentLearns, talentTreeComplete } from '../../src/core/jornada/run';
@@ -80,7 +80,7 @@ export const nodeText = (run: JRun, n: TalentNode) => {
 };
 
 export function talentTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string): Promise<JRun> {
-  if (data.talents.some((n) => n.owner === run0.hero && n.center)) return rootTreeScreen(host, run0, heroTitle);
+  if (data.talents.some((n) => n.owner === run0.hero && (run0.mode === 'generic' || n.center))) return rootTreeScreen(host, run0, heroTitle);
   let run = run0;
   let just: string | null = null;
   const nodes = data.talents.filter((n) => n.owner === run.hero);
