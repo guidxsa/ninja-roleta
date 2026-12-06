@@ -1,4 +1,4 @@
-// Tela da árvore em raízes (o Comum), docs/visual/componentes/arvore-talentos.md#árvore-em-raízes-comum. Uma tela só:
+// Tela compartilhada das árvores em raízes, docs/visual/componentes/arvore-talentos.md#árvore-em-raízes. Uma tela só:
 // o mapa em círculo, fixo e inteiro no quadro; o recorte de um ramo (fileiras com alvos grandes); a legenda dos ramos e
 // dos estados; a rota sugerida; e a ficha do talento embaixo. No PC, ramos, legenda e rota numa coluna à esquerda.
 // Desenho do estudo do Codex (aprovado pelo usuário em 05/12/2026); as contas de posição ficam em rootTree.ts.
@@ -32,6 +32,7 @@ const T = S.jornada.talents;
 const R = T.roots;
 /** Celular e PC: a mesma lógica, composição própria (a quebra do estudo). */
 const PHONE = '(max-width: 899px)';
+const COARSE_POINTER = '(pointer: coarse)';
 /** Rota sugerida ligada ou desligada: vale para a sessão inteira, entre aberturas da árvore. */
 let showRoute = true;
 
@@ -52,6 +53,8 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   let filter: string | null = null;
   const owner = run.hero;
   const nodes = data.talents.filter((n) => n.owner === owner);
+  const hasCenter = nodes.some((n) => n.center);
+  const kinds = hasCenter ? R.kinds : R.signatureKinds;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const branches = rootBranches(owner, data.talents);
   const theme = themeOf(owner);
@@ -65,17 +68,24 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   const onRoute = (id: string) => showRoute && Boolean(route?.path.includes(id));
   const matches = (id: string) => !filter || (filter === 'route' ? onRoute(id) : filter === look(byId.get(id)!));
   const emblem = () => crest(theme.crest) || clanSymbol(theme.crest);
+  const branchSymbol = (b: string) => icon(branchIcon(b, element), b === 'sharingan' ? 'jt-sharingan-icon' : '');
 
   /** Ícone do selo: o do ramo; nas combinações, os dos ramos que ela junta; no centro, o emblema da classe. */
   const symbols = (n: TalentNode) => {
     if (n.center) return emblem();
-    const list = familyOf(n, data.talents).map((b) => icon(branchIcon(b, element)));
+    const list = familyOf(n, data.talents).map(branchSymbol);
     return list.length === 1 ? list[0]! : `<span class="jt-ricons${list.length > 2 ? ' trio' : ''}">${list.join('')}</span>`;
   };
+  // As classes com assinaturas têm uma etapa a mais em cada ramo. A forma do selo segue o tipo do talento.
+  const sealTier = (n: TalentNode) => {
+    if (hasCenter) return Math.min(n.tier, 7);
+    if (n.requiresAll) return n.tier === 7 ? 6 : 5;
+    return n.capstone ? 4 : Math.min(n.tier, 3);
+  };
   const seal = (n: TalentNode | null, lk: string, body = '') =>
-    `<span class="jt-rseal look-${lk}${n ? ` tier-${Math.min(n.tier, 7)}` : ''}" aria-hidden="true"><span>${body}</span></span>`;
+    `<span class="jt-rseal look-${lk}${n ? ` tier-${sealTier(n)}` : ''}" aria-hidden="true"><span>${body}</span></span>`;
 
-  const root = h(`<div class="jtree-screen jt-rooted ${theme.cls}" role="dialog" aria-label="${T.title}"${themeStyle(run)}><div class="jt-body">
+  const root = h(`<div class="jtree-screen jt-rooted ${theme.cls}${hasCenter ? '' : ' jt-signature-tree'}" role="dialog" aria-label="${T.title}"${themeStyle(run)}><div class="jt-body">
     <div class="jt-headbox"></div>
     <div class="jt-rlayout">
       <section class="jt-rmap"><header class="jt-rmap-head"><div><h3 class="jt-rview-title"></h3><small class="jt-rview-help"></small></div>
@@ -109,17 +119,17 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   function controls() {
     body.querySelector('.jt-headbox')!.innerHTML = headView();
     body.querySelector('.jt-rview-title')!.textContent = sector ? (T.branches[sector] ?? sector) : R.map;
-    body.querySelector('.jt-rview-help')!.textContent = phone() ? (sector ? R.branchHelpPhone : R.mapHelpPhone) : sector ? R.branchHelpPc : R.mapHelpPc;
+    body.querySelector('.jt-rview-help')!.textContent = phone() ? (sector ? R.branchHelpPhone : R.mapHelpPhone) : sector ? (hasCenter ? R.branchHelpPc : R.signatureHelp) : R.mapHelpPc;
     body.querySelector<HTMLElement>('[data-overview]')!.hidden = !sector;
     body.querySelector('[data-route]')!.setAttribute('aria-pressed', String(showRoute));
     body.querySelector('.jt-rbranches')!.innerHTML = branches
       .map((b) => {
-        // Etapas do ramo: raiz, bifurcação (um dos lados), meio e avançado.
-        const own = nodes.filter((n) => n.branch === b && !n.requiresAll && n.tier <= 4);
+        // Conta uma etapa por fileira, incluindo o talento final quando ele tem fileira própria.
+        const own = nodes.filter((n) => n.branch === b && !n.requiresAll);
         const tiers = [...new Set(own.map((n) => n.tier))];
         const got = tiers.filter((t) => own.some((n) => n.tier === t && look(n) === 'owned')).length;
         const can = own.some((n) => look(n) === 'available');
-        return `<button type="button" class="jt-rbranch${can ? ' can' : ''}" data-goto="${b}" aria-pressed="${sector === b}">${icon(branchIcon(b, element))}<span>${T.branches[b] ?? b}</span><small aria-label="${R.stages(got, tiers.length)}">${got}/${tiers.length}</small></button>`;
+        return `<button type="button" class="jt-rbranch${can ? ' can' : ''}" data-goto="${b}" aria-pressed="${sector === b}">${branchSymbol(b)}<span>${T.branches[b] ?? b}</span><small aria-label="${R.stages(got, tiers.length)}">${got}/${tiers.length}</small></button>`;
       })
       .join('');
     body.querySelector('.jt-rkey')!.innerHTML = Object.entries(R.looks)
@@ -136,6 +146,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
     const hgt = plot.clientHeight;
     if (!w || !hgt) return;
     const small = phone();
+    const compactTargets = small || (!hasCenter && matchMedia(COARSE_POINTER).matches);
     const focused = plot.contains(document.activeElement) ? (document.activeElement as HTMLElement).dataset.node : null;
     const full = sector ? null : fullMap(owner, data.talents, w, hgt, small);
     const part = sector ? branchMap(owner, data.talents, sector, w, hgt) : null;
@@ -150,6 +161,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
       .map((e) => {
         const cls = ['edge'];
         if (e.combo) cls.push('combo');
+        if (!hasCenter && look(byId.get(e.from)!) === 'fog' && look(byId.get(e.to)!) === 'fog') cls.push('fog');
         if (owned(e.from) && owned(e.to)) cls.push('on');
         if (look(byId.get(e.from)!) === 'excluded' || look(byId.get(e.to)!) === 'excluded') cls.push('closed');
         if (onRoute(e.to) && (onRoute(e.from) || owned(e.from))) cls.push('is-route');
@@ -164,21 +176,24 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
           .filter((n) => pos.has(n.id) && look(n) !== 'fog')
           .map((n) => `<span class="jt-rname" aria-hidden="true" ${xy({ x: pos.get(n.id)!.x, y: pos.get(n.id)!.y + 26 })}>${name(n.id)}</span>`)
           .join('');
-    const rowNames = part ? part.rows.map((r) => `<span class="jt-rrow" aria-hidden="true" ${xy({ x: small ? 36 : 84, y: r.y })}>${R.kinds[r.tier]}</span>`).join('') : '';
+    const rowNames = part ? part.rows.map((r) => `<span class="jt-rrow" aria-hidden="true" ${xy({ x: small ? 36 : 84, y: r.y })}>${kinds[r.tier]}</span>`).join('') : '';
+    const centerMark = full && !hasCenter
+      ? `<span class="jt-rnode mark jt-rcrest" aria-hidden="true" ${xy(full.center)}>${emblem()}</span>`
+      : '';
     const seals = nodes
       .filter((n) => pos.has(n.id))
       .map((n) => {
         const lk = look(n);
         const p = pos.get(n.id)!;
         const dim = matches(n.id) ? '' : ' dim';
-        const tappable = lk !== 'fog' && (part !== null || tappableInFullMap(n, small));
+        const tappable = lk !== 'fog' && (part !== null || tappableInFullMap(n, compactTargets));
         const marks = `${onRoute(n.id) ? ' is-route' : ''}${n.id === selected ? ' sel' : ''}${n.id === just ? ' just' : ''}${dim}`;
         if (!tappable) return `<span class="jt-rnode mark${marks}" ${xy(p)}>${seal(n, lk, lk === 'fog' && !n.center ? '' : symbols(n))}</span>`;
         return `<button type="button" class="jt-rnode${marks}" data-node="${n.id}" aria-pressed="${n.id === selected}" aria-label="${esc(name(n.id))} · ${R.looks[lk]![0]}" title="${esc(name(n.id))}" ${xy(p)}>${seal(n, lk, symbols(n))}</button>`;
       })
       .join('');
     plot.classList.toggle('is-sector', Boolean(sector));
-    plot.innerHTML = `<svg class="jt-rchart" viewBox="0 0 ${w} ${hgt}" aria-hidden="true">${deco}${edges}</svg>${labels}${rowNames}${seals}`;
+    plot.innerHTML = `<svg class="jt-rchart" viewBox="0 0 ${w} ${hgt}" aria-hidden="true">${deco}${edges}</svg>${labels}${rowNames}${centerMark}${seals}`;
     if (focused) plot.querySelector<HTMLElement>(`[data-node="${focused}"]`)?.focus({ preventScroll: true });
   }
 
@@ -215,7 +230,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
       ? `<button type="button" class="btn primary big" data-buy data-learn>${rank ? T.rankUp(rank + 1, T.cost(cost)) : T.learn(T.cost(cost))}</button>`
       : '';
     const status = `${onRoute(n.id) ? `${R.onRoute} · ` : ''}${rank >= max ? (max > 1 ? R.maxed : R.learned) : R.looks[lk]![0]}${rank && rank < max && !canLearn ? ` · ${R.noPointsUp}` : ''}`;
-    detail.innerHTML = `<div class="jt-rdetail-head">${seal(n, lk, symbols(n))}<div class="jt-rdetail-name"><h3 tabindex="-1">${txt.name}</h3><small>${R.kinds[Math.min(n.tier, 7)]}${origin}</small></div>
+    detail.innerHTML = `<div class="jt-rdetail-head">${seal(n, lk, symbols(n))}<div class="jt-rdetail-name"><h3 tabindex="-1">${txt.name}</h3><small>${kinds[Math.min(n.tier, 7)]}${origin}</small></div>
         <button type="button" class="btn small" data-dismiss data-esc-close aria-label="${R.dismiss}" title="${R.dismiss}">${icon('close')}</button></div>
       <div class="jt-rdetail-copy"><p>${effectOnly(txt.desc)}</p>${max > 1 ? `<p class="jt-rank">${T.rank(rank, max)}${txt.rank ? ` · ${txt.rank}` : ''}</p>` : ''}${powerLine(n)}</div>
       <div class="jt-rdetail-links"><p><b>${R.asks}</b> ${asks.length ? need + asks.join(' · ') : R.none}</p><p><b>${R.opens}</b> ${opens.join(' · ') || R.end}</p>${

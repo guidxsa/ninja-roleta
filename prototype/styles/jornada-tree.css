@@ -328,11 +328,14 @@
   height: clamp(300px, calc(100svh - 500px), 380px);
 }
 .jt-plot.is-sector { height: clamp(402px, calc(100svh - 370px), 490px); }
+.jt-signature-tree .jt-plot.is-sector { min-height: calc(540 * var(--ui-unit)); }
 .jt-rchart { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .jt-rchart .ring { fill: none; stroke: var(--jt-engraving); }
 .jt-rchart .rim { stroke: var(--filete); }
+.jt-signature-tree .jt-rchart .rim { stroke: color-mix(in srgb, var(--tree) 57%, var(--gold-2)); }
 .jt-rchart .edge { stroke: var(--jt-engraving); stroke-width: 1.5; }
 .jt-rchart .edge.combo { stroke-dasharray: 4 4; }
+.jt-signature-tree .jt-rchart .edge.fog { opacity: .62; }
 .jt-rchart .edge.on { stroke: var(--gold); stroke-width: 2; }
 .jt-rchart .edge.closed { stroke: var(--steel); stroke-dasharray: 2 5; opacity: .65; }
 .jt-rchart .edge.is-route { stroke: var(--accent-text); stroke-width: 2.5; stroke-dasharray: 5 5; opacity: 1; }
@@ -388,6 +391,16 @@
   cursor: pointer;
 }
 .jt-rnode.mark { z-index: 1; width: auto; height: auto; pointer-events: none; }
+.jt-rnode.jt-rcrest {
+  width: calc(38 * var(--ui-unit));
+  height: calc(38 * var(--ui-unit));
+  border: 1px solid color-mix(in srgb, var(--tree) 55%, var(--filete));
+  border-radius: 50%;
+  background: var(--chumbo-fundo);
+  color: color-mix(in srgb, var(--tree) 63%, var(--text));
+}
+.jt-rcrest svg { width: 74%; height: 74%; }
+.jt-sharingan-icon > circle:first-child { fill: currentColor; }
 .jt-rnode:not(.mark):is(:hover, :focus-visible, .sel) { z-index: 3; opacity: 1; }
 .jt-rnode:focus-visible { outline: none; }
 .jt-rseal {
@@ -623,9 +636,11 @@
     display: grid;
     grid-template-columns: clamp(216px, 19.25vw, 246px) minmax(0, 1fr);
     /* O quadro acompanha a janela. A segunda linha reserva a faixa da ficha vazia. */
-    grid-template-rows: clamp(472px, calc(100svh - 252px), 720px) minmax(144px, auto);
+    --jt-map-height: clamp(472px, calc(100svh - 252px), 720px);
+    grid-template-rows: max(var(--jt-map-height), var(--jt-sector-size, 0px)) minmax(144px, auto);
     gap: var(--sp-3);
   }
+  .jt-signature-tree .jt-rlayout:has(.jt-plot.is-sector) { --jt-sector-size: calc(620 * var(--ui-unit)); }
   .jt-rside { grid-area: 1 / 1 / -1 / 2; display: flex; flex-direction: column; gap: var(--sp-3); }
   .jt-rmap { grid-area: 1 / 2 / 2 / 3; display: grid; grid-template-rows: auto minmax(0, 1fr); }
   .jt-rmap-head h3 { font-size: var(--fs-4xl); }
@@ -669,6 +684,10 @@
     .jt-plot:not(.is-sector) .jt-ricons.trio .ico { width: 7px; height: 7px; }
     .jt-plot:not(.is-sector) .jt-rseal.tier-7 { --size: 30px; }
     .jt-plot:not(.is-sector) .jt-rseal.tier-7 svg { width: 23px; height: 23px; }
+    .jt-signature-tree .jt-plot:not(.is-sector) button.jt-rnode:has(.jt-rseal:not(.tier-1)) { width: 26px; height: 26px; }
+    .jt-signature-tree .jt-plot:not(.is-sector) button .jt-rseal:not(.tier-1) { --size: 20px; }
+    .jt-signature-tree .jt-plot:not(.is-sector) button .jt-rseal:not(.tier-1) > span > .ico { width: 14px; height: 14px; }
+    .jt-signature-tree .jt-plot:not(.is-sector) .jt-ricons .ico { width: 8px; height: 8px; }
   }
 }
 
@@ -683,7 +702,8 @@
     /* 44 de alvo + 16 de respiro no cabeçalho, mais 48 de margens e intervalos. */
     --jt-frame-space: calc(108 * var(--ui-unit));
     grid-template-columns: calc(320 * var(--ui-unit)) minmax(0, 1fr);
-    grid-template-rows: calc(100svh - var(--jt-frame-space) - var(--jt-detail-space)) minmax(var(--jt-detail-space), auto);
+    --jt-map-height: calc(100svh - var(--jt-frame-space) - var(--jt-detail-space));
+    grid-template-rows: max(var(--jt-map-height), var(--jt-sector-size, 0px)) minmax(var(--jt-detail-space), auto);
   }
   .jt-rdetail { grid-template-rows: auto 1fr; }
   .jt-rdetail-name h3 { width: fit-content; }

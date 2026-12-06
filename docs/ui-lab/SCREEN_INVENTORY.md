@@ -160,6 +160,7 @@ Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jorna
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
 | `jornada.talents` | Árvore de talentos (sobreposição) | `talentTreeScreen()` em `talentTree.ts` | Botão Talentos no HUD | Run, `data.talents`, conquistas | Por nó: `owned`, `upgradable`, `maxed`, `available`, `noPoints`, `locked`, `excluded`, `stageLocked`, `storyLocked`, `accountLocked`, `hidden`; abas por ramo; combinações entre ramos; tema por herói (5 temas) e cor do elemento no Comum; tinta ao comprar | `jtree-screen` em tela cheia | Não / não |
+| `jornada.talents:prodigy`, `:hyuuga`, `:uchiha` | Árvores da Campanha em raízes | `rootTreeScreen()` | Botão Árvore | Run real no 2º estágio | Mapa inteiro, recortes, combinações, assinaturas, estados e brasão de cada classe. No Hyuuga, duas raízes de casa espelhadas | `jt-rooted` em tela cheia | Não / não |
 | `jornada.moveset` | Moveset (sobreposição) | `movesetScreen()` em `moveset.ts` | Botão Moveset no HUD | Técnicas conhecidas, ativas | Slots vazios/cheios; aviso de cheio; grupos kit, elemento, talentos | `jtree-screen` | Não / não |
 | `jornada.hud` | HUD da run | `hud()` | Trilha, mapa, descanso | Run | Badge de pontos de talento; Vontade do Fogo; bolsa; relíquias dobráveis | Coluna esquerda no PC | Não / não |
 | `roleta.levelup` / `roleta.upgrade` | (ver Roleta) | | | | | | |
