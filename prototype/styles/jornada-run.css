@@ -88,6 +88,13 @@
   --map-boss-mark: 42px;
   inset: 33px var(--chart-margin) 32px;
 }
+/* Grade das trilhas (campanha-mapa-trilhas): o campo tem a proporção da grade (--map-wu × --map-hu, em passos de
+   linha), centrado na carta, para a diagonal e a vertical terem quase o mesmo tamanho. No celular, o passo é fixo. */
+.jtable .jtable-card > .jmap { --map-step: 52px; height: calc(var(--map-hu, 12) * var(--map-step) + 65px); }
+.jtable .jmap-field {
+  --field-w: min(calc(100% - 2 * var(--chart-margin)), calc(var(--map-wu, 4.8) * var(--map-step)));
+  left: calc(50% - var(--field-w) / 2); right: auto; width: var(--field-w);
+}
 .jtable .jmap-lines path { stroke: var(--chart-faded); stroke-width: 1.3; stroke-dasharray: 2 4; opacity: .82; }
 .jtable .jmap-lines .dead { opacity: .34; }
 .jtable .jmap .jmap-lines .open { stroke: var(--chart-treasure); stroke-width: 2; stroke-dasharray: 4 3; opacity: 1; animation: none; }
@@ -239,7 +246,6 @@
 }
 
 @media (pointer: coarse) and (max-width: 899px), (pointer: coarse) and (max-height: 559px) {
-  .jtable .jtable-card > .jmap { height: calc(var(--rows) * var(--tap) + 64px); }
   .jtable .jmap .jnode-map:not(.k-boss) { width: var(--tap); height: var(--tap); }
   .jtable .jmap .jnode-map:not(.choice) > .ico { width: 12px; height: 12px; }
 }
@@ -280,7 +286,11 @@
     --map-mark: clamp(22px, 6.4cqh, 36px);
     --map-choice-mark: 44px;
     --map-boss-mark: clamp(35px, 8.7cqh, 62px);
-    inset: clamp(27px, 6.8cqh, 51px) calc(var(--chart-legend-width) + var(--sp-4)) 24px var(--chart-margin);
+    --field-top: clamp(27px, 6.8cqh, 51px);
+    --field-room: calc(100cqw - var(--chart-legend-width) - var(--sp-4) - var(--chart-margin));
+    --field-w: min(var(--field-room), calc((100cqh - var(--field-top) - 24px) * var(--map-wu, 4.8) / var(--map-hu, 12)));
+    inset: var(--field-top) auto 24px calc(var(--chart-margin) + (var(--field-room) - var(--field-w)) / 2);
+    width: var(--field-w);
   }
   .jtable .jmap .jnode-map .jq { font-size: var(--fs-md); }
   .jtable-dest { grid-area: 3 / 1; }

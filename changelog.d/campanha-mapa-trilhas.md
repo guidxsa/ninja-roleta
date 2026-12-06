@@ -1,0 +1,1 @@
+**Trilhas do mapa sem cruzar.** No mapa da Campanha, as trilhas não se cruzam mais e sempre sobem para a mesma coluna ou a vizinha. Os nós de cada linha ficam alinhados, e os caminhos têm quase o mesmo tamanho.

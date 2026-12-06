@@ -87,12 +87,15 @@ function nodeTip(run: JRun, node: MapNode, state: string): string {
   return tip(p.title, `${foes}<span class="tip-line"><b>${M.tipReward}:</b> ${p.reward}</span>${where}`);
 }
 
-/** Deslocamento fixo de cada nó (pelo id, sem sortear): o mapa não parece uma grade. */
-function nodeJitter(id: string): { x: number; y: number } {
-  let h = 7;
-  for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
-  return { x: ((h & 0xff) / 255 - 0.5) * 7, y: (((h >> 8) & 0xff) / 255 - 0.5) * 16 };
-}
+/**
+ * Grade da carta (tarefa campanha-mapa-trilhas): cada linha numa altura só e as colunas em passo fixo, sem desvio. O
+ * passo entre colunas é `MAP_COL_STEP` vezes o passo entre linhas, para a diagonal e a vertical terem quase o mesmo
+ * tamanho; o chefe fica `MAP_BOSS_GAP` linhas acima da penúltima. A carta lê `--map-wu` e `--map-hu` (largura e altura
+ * da grade, em passos de linha) para dar ao campo essa proporção.
+ */
+const MAP_COL_STEP = 1.2;
+const MAP_BOSS_GAP = 1.3;
+const MAP_PAD = 0.5;
 
 /** A carta do mapa sobre a mesa: de baixo para cima, chefe no topo, rota feita em pincelada e o herói na posição atual. */
 function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number>): string {
@@ -100,11 +103,11 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
   const choices = new Set(destinations.map((node) => node.id));
   const done = new Set(run.path);
   const ahead = reachableFrom(map, [...choices]);
-  const rowPct = 100 / map.rows;
+  const hu = MAP_PAD * 2 + MAP_BOSS_GAP + (map.rows - 2);
+  const wu = map.cols * MAP_COL_STEP;
   const pos = (n: MapNode) => {
-    const j = n.kind === 'boss' ? { x: 0, y: 0 } : nodeJitter(n.id);
-    const lift = n.kind === 'boss' ? 0.15 : 0.5;
-    return { x: n.kind === 'boss' ? 50 : ((n.col + 0.5) / map.cols) * 100 + j.x, y: (map.rows - 1 - n.row + lift + j.y / 74) * rowPct };
+    const y = n.kind === 'boss' ? MAP_PAD : MAP_PAD + MAP_BOSS_GAP + (map.rows - 2 - n.row);
+    return { x: n.kind === 'boss' ? 50 : ((n.col + 0.5) / map.cols) * 100, y: (y / hu) * 100 };
   };
   const fmt = (v: number) => v.toFixed(2);
   const byId = new Map(map.nodes.map((n) => [n.id, n]));
@@ -139,7 +142,7 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
     })
     .join('');
   const here = last ? pos(byId.get(last)!) : { x: 50, y: 100 };
-  return `<div class="jtrail-map jtable-card"><div class="jmap" style="--rows:${map.rows}">
+  return `<div class="jtrail-map jtable-card"><div class="jmap" style="--rows:${map.rows};--map-wu:${fmt(wu)};--map-hu:${fmt(hu)}">
     <div class="jmap-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     ${icon('compass', 'jmap-compass')}
     <span class="jmap-stamp" aria-hidden="true">${esc(J.stages[stage.id] ?? '')}</span>
