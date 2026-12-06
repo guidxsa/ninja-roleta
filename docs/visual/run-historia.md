@@ -1,6 +1,6 @@
 # Contrato visual: Run da História
 
-Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-e-mapa).
+Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-história). A **Ficha da equipe** (abas da equipe e as páginas Técnicas, Talentos e Bolsa) é a mesma da Campanha ([Ficha da equipe](run-campanha.md#ficha-da-equipe)).
 
 > **A converter neste lote.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. Aqui, o que ainda é papel: o pergaminho da cena, as opções em tira, a tira do nome de quem está em cena, a tira do capítulo, os painéis da trilha e o descanso. Na conversão, a História ganha a forma do requadro de mangá. Até a tarefa desta superfície, este contrato descreve a tela como ela está, e o que diz papel aqui vale só para ela.
 
@@ -37,6 +37,7 @@ Um componente só (`prototype/jornada/scene.ts`) para evento, vitória, lição,
 - **Desktop**: **local ao fundo, evento à frente**. O quadro de mangá vira o palco inteiro (até 1560px, na altura da janela). O pergaminho grande fica **centrado**, com título, texto e opções em tamanho de desktop. Quem está em cena fica pequeno na margem esquerda (até 170px). Nos picos, o carimbo grande fica no canto de cima do pergaminho. Quando o conteúdo passa da altura, o palco cresce e a página rola.
 - **Celular e tablet em pé**: o quadro com a arte fica no alto, seguido pelo pergaminho e pelas ações.
 - **Paradas e recompensas no desktop**: descanso, tesouro, relíquia de história e escolha da relíquia do chefe usam o mesmo palco. Ao fundo vai a arte do arco atual, escurecida por igual em 35%, com vinheta apenas nas bordas (`.jstage-bg.jstage-arc` em `.jstaged`). A alternativa é o cenário desenhado do local. O conteúdo fica centrado na frente, com títulos e avisos sobre papel próprio. No celular, essas paradas usam o fundo grafite.
+- **Tesouro**: usa o mesmo [baú de uma relíquia](run-campanha.md#baú-da-relíquia) da Campanha.
 - **Descanso**: as duas escolhas (Descansar e Treinar) vêm primeiro, como tiras de papel com o filete vermelho, no estilo das opções da cena. A equipe fica embaixo, para conferir.
 - **Abertura do Time 7**: a tira de papel do capítulo (`.chapter-banner`) traz o número do arco no selo e o nome em letra de mão, lado a lado como na trilha. Kakashi aparece no telhado e as escolhas ficam no pergaminho. A pintura é uma vista contínua da vila, com um só sol e o símbolo da Folha no prédio à esquerda.
 - **Fim da run**: usa a composição do [relatório de missão](../visual.md#cartões-e-peças-comuns-das-runs).

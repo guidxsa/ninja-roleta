@@ -15,29 +15,9 @@ A árvore **reinicia a cada run** e custa pontos de talento ([progressao.md](pro
 - O Modo Sennin ficou de fora: é pós-timeskip, e a run termina no Vale do Fim. No lugar entrou o ramo da Kyuubi.
 - Nós que só existem com um elemento (`requiresElement`) ficam escondidos para quem não tem o elemento (o ramo Raio do Uchiha saiu na v0.86.0).
 
-## Rascunho
+## Rascunho (saiu)
 
-Implementado na v0.93.0, primeiro no **Comum** (as outras classes e o Naruto seguem a árvore em ordem por enquanto). Proposta e próximos passos em [proposta-arvore.md](proposta-arvore.md); números em `talentDraft` (`src/data/jornada/balance.ts`), código em `src/core/jornada/draft.ts`.
-
-- **Núcleo**: no começo da run, antes da primeira parada, o protagonista escolhe um entre **3 núcleos** sorteados pela seed (um de dano, um de apoio e um livre). O núcleo é de graça e vale a run toda: dá a técnica do estilo e uma versão fraca da regra final (a raiz do ramo vinha junto até a v0.93.1; agora sai no rascunho como os outros nós, e só o Elemento e a Determinação trazem um nó junto, por `coreGrants`: o Nível II e o +25% de XP). Os outros núcleos ficam fechados.
-- **Oferta**: a árvore não se compra mais em ordem. A tela mostra **3 talentos** sorteados que dá para aprender ou subir (**4** com 3 pontos ou mais guardados), e só eles se compram. O primeiro cartão é do ramo do núcleo enquanto houver. Os outros saem por peso: 1, +3 se for do ramo do núcleo, +1 por tag em comum com as relíquias da run, +2 se for combinação ou talento final. A oferta sai da seed e do número de compras: reabrir a tela mostra a mesma, e ela muda a cada compra.
-- **Trocar**: uma troca grátis por estágio (de cada ciclo) sorteia outra oferta.
-- **Sem ordem no ramo**: no rascunho, os nós não pedem o anterior. Continuam valendo a **bifurcação** (escolher um lado fecha o outro) e as **combinações** e **assinaturas** (pedem os nós indicados).
-- **Talento final**: pede **4 talentos do ramo** (sem contar o núcleo, o final e as combinações), de qualquer linha.
-- **Tags**: saem dos bônus do talento e da relíquia (`modTags`): taijutsu, ninjutsu, genjutsu, clones, controle, equipe, defesa e crítico. Nenhuma relíquia precisa de tag escrita à mão.
-- **Na tela**: o núcleo aparece no cabeçalho da árvore; a oferta fica acima dos ramos, com o botão **Trocar (n)**. A árvore vira o registro da build: o que dá para comprar e não está na oferta mostra "Aparece no rascunho", e o final mostra quanto falta (por exemplo, 2/4).
-- Save antigo (sem o campo `draft`) segue na árvore em ordem. O prodígio (o Comum que escolhe ficar sem elemento) não usa rascunho.
-
-### Núcleos do Comum
-
-| Núcleo | Tipo | Ganha de graça |
-|---|---|---|
-| Elemento | dano | O Nível II do elemento; o ninjutsu ignora 10% da resistência |
-| Ferramentas | apoio | A Armadilha de fios; inimigo atordoado leva +15% de dano da equipe |
-| Estilo da Folha | dano | O Furacão da Folha; cada golpe seguido de taijutsu +3% |
-| Clones | apoio | Começa as lutas com 1 clone; com clone de pé, −10% de acerto dos inimigos |
-| Equipe | apoio | +5% de HP máximo dos suportes; escudo de 4% na equipe |
-| Determinação | dano | Determinação (+25% de XP); 1 de HP por rodada; +10% de dano abaixo da metade do HP |
+O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo da run (um entre três sorteados) e uma **oferta** de 3 talentos sorteados, os únicos que se compravam. Saiu do código com a [árvore em raízes](#comum-campanha) (decisão do usuário: o sorteio ficou "mal executado e replicável"). Save antigo com rascunho carrega sem ele: os talentos comprados continuam, o núcleo e os nós que saíram somem, e os pontos pagos por eles voltam. A Armadilha de fios e o Furacão da Folha continuam disponíveis quando o save do Comum tem o talento que os ensina. Se vieram só do núcleo removido, saem das técnicas aprendidas e do moveset, inclusive em saves já migrados pelo preview (`withRootTree`, `src/state/jornadaSave.ts`). Histórico em [registro.md](../registro.md).
 
 ## Árvore completa
 
@@ -141,9 +121,23 @@ No código: `requiresAll` no nó (`src/core/jornada/talents.ts`); as regras dos 
 
 ## Comum (Campanha)
 
-Refeita na v0.84.0, no molde do Naruto: o ninja que faz de tudo. Desde a v0.93.0 se compra pelo [rascunho](#rascunho), com um núcleo por ramo. **Seis ramos em anel**, cada um com raiz, **bifurcação**, junção, um nó a mais e um **talento final** que muda uma regra; **seis combinações** ligam ramos vizinhos e **três assinaturas** premiam combos fortes. Um ramo custa 10 pontos; a árvore toda, uns 80, e uma run rende ~18: dá para fechar um ramo e meio, ou montar um combo. O ramo Elemento ensina as técnicas do elemento sorteado ([classes.md](classes.md#elemento-escolher-ou-sortear)).
+Refeita na v0.84.0, no molde do Naruto: o ninja que faz de tudo. Desde a árvore em raízes (depois da v0.98.1; protótipo em [proposta-arvore.md](proposta-arvore.md)) é uma **árvore invertida**: começa em seis pontos distintos e, quanto mais avançado o talento, mais ramos ele junta. O ramo Elemento ensina as técnicas do elemento sorteado ([classes.md](classes.md#elemento-escolher-ou-sortear)).
 
-| Ramo | Estilo | Bifurcação | Talento final (a regra que muda) |
+| Anel | Talentos | Pede | Custo |
+|---|---|---|---|
+| Raiz | a primeira de cada ramo | nada: as seis abertas desde o começo | 1 |
+| Bifurcação | dois lados por ramo (escolher um fecha o outro) | a raiz | 2 |
+| Meio | o terceiro nó do ramo | um lado da bifurcação | 2 |
+| Avançado | o talento final do ramo, que muda uma regra | o meio | 3 |
+| Encontro | seis, um entre cada par de ramos vizinhos | **os avançados** dos dois ramos | 3 |
+| Confluência | três, cada uma junta três ramos | os dois encontros vizinhos | 4 |
+| Centro | **Caminho ninja** | **duas** das três confluências | 5 |
+
+- Um ramo custa 8 pontos; dois ramos e o encontro deles, 19. Uma run rende ~18: fecha dois ramos, e o encontro sai perto do fim ou no [modo infinito](run.md#modo-infinito), como a confluência e o centro.
+- **Ninja Experiente**: o Comum não ganha o **primeiro ponto de talento** da run (`expertTalentCut`, `src/data/jornada/balance.ts`; escolhido pelo usuário para a vitória do bot voltar à meta).
+- Os seis ramos em anel, na ordem: Elemento, Ferramentas, Estilo da Folha, Clones, Equipe e Determinação (o último é vizinho do primeiro).
+
+| Ramo | Estilo | Bifurcação | Avançado (a regra que muda) |
 |---|---|---|---|
 | Elemento | poder | Afinidade (dano) ou Fluxo de chakra (custo e efeito) | O ninjutsu **ignora 30% da resistência** |
 | Ferramentas | controle | Selo explosivo (área) ou Armadilha de fios (atordoar) | Inimigo atordoado leva **+40% de dano de toda a equipe** |
@@ -158,56 +152,60 @@ Refeita na v0.84.0, no molde do Naruto: o ninja que faz de tudo. Desde a v0.93.0
 | Elemento | Afinidade **ou** | 2 | | +15% de dano de ninjutsu; a barreira do elemento (o raio não tem) |
 | Elemento | Fluxo de chakra | 2 | | Técnicas custam 1 a menos; +10% de chance de efeito |
 | Elemento | Nível III | 2 | | Aprende o nível III do elemento; +25% de dano de ninjutsu (v0.88.3) |
-| Elemento | Natureza dominada | 2 | | Os efeitos que você aplica duram 1 turno a mais |
-| Elemento | **Mestre do elemento** (final) | 3 | | Ninjutsu ignora 30% da resistência; técnicas custam 1 a menos |
+| Elemento | **Mestre do elemento** (avançado) | 3 | | Ninjutsu ignora 30% da resistência; técnicas custam 1 a menos |
 | Ferramentas | Kunai afiada | 1 | | +2 de dano no taijutsu |
 | Ferramentas | Selo explosivo **ou** | 2 | 2 (+1) | Aprende o Selo explosivo (todos os inimigos). Nível 2: +25% de dano |
 | Ferramentas | Armadilha de fios | 2 | | Aprende a Armadilha de fios; os efeitos duram 1 turno a mais |
 | Ferramentas | Bolsa ninja | 2 | | Kits rendem +25%; começa as lutas com +5 de chakra; +20% de dano de taijutsu, +5% de acerto e +10% de dano (v0.88.3) |
-| Ferramentas | Arsenal | 2 | | Selo e Armadilha custam 2 a menos; +10% de chance de efeito |
-| Ferramentas | **Mestre das armadilhas** (final) | 3 | | Inimigo atordoado leva +40% de dano da equipe |
+| Ferramentas | **Mestre das armadilhas** (avançado) | 3 | | Inimigo atordoado leva +40% de dano da equipe |
 | Estilo da Folha | Treino básico | 1 | | +1 de dano no taijutsu; +5% de acerto |
 | Estilo da Folha | Furacão da Folha **ou** | 2 | 3 (+1 cada) | Aprende o Furacão da Folha (2 golpes, sem chakra). Cada nível: +15% de dano |
 | Estilo da Folha | Punho firme | 2 | | O taijutsu ignora 20% da resistência |
-| Estilo da Folha | Ritmo de luta | 2 | | Cada golpe de taijutsu que acerta devolve 1 de chakra |
-| Estilo da Folha | Reflexos | 2 | | Esquiva 6%; +5% de crítico |
-| Estilo da Folha | **Combo da Folha** (final) | 3 | | Taijutsu +1 golpe; cada golpe seguido +7% (até +30%) |
+| Estilo da Folha | Ritmo de luta | 2 | | Recupera 1 de chakra por uso de taijutsu com pelo menos um acerto ([regra](combate.md#acerto-e-dano)) |
+| Estilo da Folha | **Combo da Folha** (avançado) | 3 | | Taijutsu +1 golpe; cada golpe seguido +7% (até +30%) |
 | Clones | Bunshin aprimorado | 1 | | O clone custa 1 de chakra a menos |
 | Clones | Kawarimi **ou** | 2 | | Esquiva 12% |
 | Clones | Clone de ataque | 2 | | O clone bate junto com 25% do dano de um golpe |
 | Clones | Multiclones | 2 | | O clone sai com 1 a mais; começa as lutas com 2 clones; +10% de dano (v0.88.3) |
-| Clones | Clone explosivo | 2 | | Quem acerta um clone leva 4 de dano |
-| Clones | **Ilusão perfeita** (final) | 3 | | Com clone de pé, −25% de acerto dos inimigos; limite de clones +1 |
+| Clones | **Ilusão perfeita** (avançado) | 3 | | Com clone de pé, −25% de acerto dos inimigos; limite de clones +1 |
 | Equipe | Trabalho em equipe | 1 | | +8% de HP máximo dos suportes |
 | Equipe | Comando **ou** | 2 | | A equipe causa +10% de dano |
 | Equipe | Cuidado | 2 | | Curas na equipe rendem +25% |
 | Equipe | Primeiros socorros | 2 | | Aprende Reanimação |
-| Equipe | Formação | 2 | | A equipe começa as lutas com escudo de 8% |
-| Equipe | **Líder nato** (final) | 3 | | Uma vez por luta, cada integrante fica com 1 de HP em vez de cair |
+| Equipe | **Líder nato** (avançado) | 3 | | Uma vez por luta, cada integrante fica com 1 de HP em vez de cair |
 | Determinação | Determinação | 1 | | +25% de XP |
 | Determinação | Garra **ou** | 2 | | +25% de dano abaixo da metade do HP |
 | Determinação | Teimosia | 2 | | 2 de HP por rodada; Defender cura 8% |
 | Determinação | Trabalho duro | 2 | | +10% de dano |
-| Determinação | Resiliência | 2 | | Esquiva 6%; 1 de HP por rodada |
-| Determinação | **Vontade do Fogo** (final) | 3 | | Uma vez por luta fica com 1 de HP, recupera 25% e fica firme |
+| Determinação | **Vontade do Fogo** (avançado) | 3 | | Uma vez por luta fica com 1 de HP, recupera 25% e fica firme |
 
-### Combinações e assinaturas do Comum
+O quarto nó de cada ramo (Natureza dominada, Arsenal, Reflexos, Clone explosivo, Formação e Resiliência) saiu com a árvore em raízes, para dois ramos e um encontro caberem numa run.
 
-As combinações (2 pontos) pedem a junção dos dois ramos vizinhos, em anel. As assinaturas (3 pontos) pedem o talento final de um ramo e a junção do outro: são os combos fortes entre si.
+### Encontros, confluências e centro do Comum
 
 | Tipo | Talento | Pede | Efeito |
 |---|---|---|---|
-| Combinação | Selo elemental | Nível III e Bolsa ninja | Selo e Armadilha +20% de dano; +10% de chance de efeito |
-| Combinação | Kunai e punho | Bolsa ninja e Ritmo de luta | +3 de dano no taijutsu; +5% de crítico |
-| Combinação | Sombra da Folha | Ritmo de luta e Multiclones | O clone bate junto com 35% do dano |
-| Combinação | Cobertura | Multiclones e Primeiros socorros | Cada integrante começa as lutas com 1 clone |
-| Combinação | Laço de aço | Primeiros socorros e Trabalho duro | Abaixo da metade do HP, cada integrante causa +15% |
-| Combinação | Chama interior | Trabalho duro e Nível III | +15% de dano abaixo da metade do HP; técnicas custam 1 a menos |
-| Assinatura | **Explosão em cadeia** | Mestre das armadilhas e Nível III | Ninjutsu em inimigo atordoado espalha 50% do dano nos outros. *A armadilha prende, o elemento castiga em área.* |
-| Assinatura | **Mil golpes** | Combo da Folha e Multiclones | Cada clone de pé dá 1 golpe a mais ao taijutsu (até +2). *O combo vira uma sequência enorme.* |
-| Assinatura | **Nunca sozinho** | Vontade do Fogo e Primeiros socorros | Ao ficar de pé com 1 de HP, o resto da equipe recupera 15%. *Vira o jogo na beira da derrota.* |
+| Encontro | Selo elemental | Mestre do elemento e Mestre das armadilhas | Selo e Armadilha +20% de dano; +10% de chance de efeito |
+| Encontro | Kunai e punho | Mestre das armadilhas e Combo da Folha | +3 de dano no taijutsu; +5% de crítico |
+| Encontro | Sombra da Folha | Combo da Folha e Ilusão perfeita | O clone bate junto com 35% do dano |
+| Encontro | Cobertura | Ilusão perfeita e Líder nato | Cada integrante começa as lutas com 1 clone |
+| Encontro | Laço de aço | Líder nato e Vontade do Fogo | Abaixo da metade do HP, cada integrante causa +15% |
+| Encontro | Chama interior | Vontade do Fogo e Mestre do elemento | +15% de dano abaixo da metade do HP; técnicas custam 1 a menos |
+| Confluência | **Explosão em cadeia** | Selo elemental e Kunai e punho (Elemento, Ferramentas e Estilo da Folha) | Ninjutsu em inimigo atordoado espalha 50% do dano nos outros. *A armadilha prende, o elemento castiga em área.* |
+| Confluência | **Mil golpes** | Sombra da Folha e Cobertura (Estilo da Folha, Clones e Equipe) | Cada clone de pé dá 1 golpe a mais ao taijutsu (até +2). *O combo vira uma sequência enorme.* |
+| Confluência | **Nunca sozinho** | Laço de aço e Chama interior (Equipe, Determinação e Elemento) | Ao ficar de pé com 1 de HP, o resto da equipe recupera 15%. *Vira o jogo na beira da derrota.* |
+| Centro | **Caminho ninja** | duas das três confluências | +15% de dano; +10% de HP máximo dos suportes (efeito provisório, [decisoes.md](../decisoes.md)) |
 
-No código: os talentos finais e as assinaturas usam campos de `FighterMods` (`typePen`, `cloneEnemyAccuracy`, `taijutsuExtraHits`, `taijutsuHitsPerClone`, `comboStepPct`, `taijutsuHitChakra`, `cloneStrikePct`, `stunnedSplashPct`, `surviveHealPct`, `surviveTeamHealPct`), com testes em `tests/balanceamento.test.ts`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=commonNinja`.
+### Rota sugerida
+
+Na árvore em raízes, a tela sugere uma rota (ligada por padrão; o jogador desliga e a escolha vale até fechar o jogo):
+
+- O alvo é o encontro, a confluência ou o centro mais barato de completar, contando o que falta comprar até ele. No empate, vence o que liga mais ramos.
+- A rota nunca escolhe ramo novo: só vale alvo cujos ramos o jogador já começou (tem a raiz). No começo da run, sem dois ramos vizinhos começados, não há rota.
+- O caminho não passa por talento fechado (o outro lado da bifurcação já escolhido). No centro, que pede duas das três confluências, a rota conta só as duas mais baratas.
+- É só dica: não compra nada nem trava outro talento. No código: `suggestedRoute` em `src/core/jornada/talents.ts`, com testes em `tests/raizes.test.ts`.
+
+No código: `requiresAll` diz o que o talento junta, e `requiresCount` (só no centro) quantos deles bastam; `center` marca o centro. Os avançados e as confluências usam campos de `FighterMods` (`typePen`, `cloneEnemyAccuracy`, `taijutsuExtraHits`, `taijutsuHitsPerClone`, `comboStepPct`, `taijutsuHitChakra`, `cloneStrikePct`, `stunnedSplashPct`, `surviveHealPct`, `surviveTeamHealPct`), com testes em `tests/balanceamento.test.ts` e a árvore em `tests/raizes.test.ts`. Builds: `npm run sim:jornada -- 300 2 --ramos --classe=commonNinja`.
 
 ## Prodígio (Campanha)
 

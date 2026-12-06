@@ -201,7 +201,7 @@ describe('Fase 6 · árvore do Comum (C2, v0.84.0)', () => {
   const tree = data.talents.filter((t) => t.owner === 'commonNinja');
   const foe = (over: Partial<FighterSeed> = {}): FighterSeed => ({ ...hero(), defId: 'gatoThug', protagonist: false, techniques: ['jeClub'], ai: 'brute', ...over });
 
-  it('seis ramos em anel, cada um com bifurcação e talento final; seis combinações e três assinaturas', () => {
+  it('seis ramos em anel, cada um com bifurcação e avançado; seis encontros, três confluências e o centro', () => {
     expect(branchesOf('commonNinja', data.talents)).toEqual(['element', 'tools', 'leafStyle', 'clones', 'team', 'will']);
     for (const b of branchesOf('commonNinja', data.talents)) {
       const nodes = tree.filter((t) => t.branch === b && !t.requiresAll);
@@ -209,7 +209,7 @@ describe('Fase 6 · árvore do Comum (C2, v0.84.0)', () => {
       expect(nodes.filter((t) => t.excludes?.length), b).toHaveLength(2);
     }
     const combos = tree.filter((t) => t.requiresAll);
-    expect(combos).toHaveLength(9);
+    expect(combos).toHaveLength(10);
     for (const c of combos) for (const id of c.requiresAll!) expect(tree.some((t) => t.id === id), `${c.id} → ${id}`).toBe(true);
     for (const t of tree) expect(ptBR.jornada.talents.list[t.id], t.id).toBeTruthy();
   });

@@ -1,6 +1,6 @@
 // Cenários da Jornada com run em andamento. A run chega à parada jogando pelas regras reais (fixtures/jornada.ts);
 // as paradas do fim da História usam a seed 2 porque o bot da fixture não gasta talentos e cai antes com a 7.
-import { canContinueCycle, continueCycle, currentStop, newGenericRun, choosingNode, stopScene, type JRun } from '../../../src/core/jornada/run';
+import { canContinueCycle, continueCycle, currentStop, memberState, newGenericRun, choosingNode, stopScene, type JRun } from '../../../src/core/jornada/run';
 import { isFight } from '../../../src/core/jornada/trail';
 import { jornadaData as data } from '../../../src/data/jornada/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
@@ -30,7 +30,7 @@ import { movesetScreen } from '../../jornada/moveset';
 import { relicsModal } from '../../jornada/relics';
 import { sceneScreen } from '../../jornada/scene';
 import { openJornadaSheet } from '../../jornada/sheet';
-import { coreChoiceScreen, talentTreeScreen } from '../../jornada/talentTree';
+import { talentTreeScreen } from '../../jornada/talentTree';
 import { battleSetup } from '../../../src/core/jornada/run';
 import { profiles } from '../fixtures/profiles';
 import { battleAt, downAllies, hpAt, pathRun, playToEnd, playUntil, storyRun, type Until } from '../fixtures/jornada';
@@ -52,6 +52,11 @@ const EASY_SEED = 1;
 const story = (until: Until, seed = 7) => playUntil(storyRun(seed, 'adventurer'), until);
 /** Caminho Ninja jogado até a condição. */
 const path = (until: Until) => playUntil(pathRun(7), until);
+const campaignShopping = (): JRun => {
+  const run = pathRun(7);
+  const hero = memberState(run, run.hero, data);
+  return { ...run, ryo: 500, members: { ...run.members, [run.hero]: { ...hero, hp: Math.ceil(hero.hp / 2) } } };
+};
 
 /** Parada atual pela tela real do jogo (trilha da História ou mapa do Caminho). */
 const stop = (make: () => JRun) => (ctx: LabContext) => playStop(ctx.jornadaHost, withRun(ctx, make()));
@@ -112,10 +117,39 @@ const classMid = (run: JRun): JRun => playUntil(run, (r) => choosingNode(r) && r
  */
 const expertWin = (): JRun => ({ ...playToEnd(pathRun(7)), difficulty: 'expert' });
 
+/**
+ * Queda no modo infinito: segue os ciclos da vitória acima até o bot cair. Com os pontos gastos pelo plano de build
+ * (desde a árvore em raízes), ele passa de alguns ciclos antes da queda.
+ */
+export function infiniteFall(): JRun {
+  let run = expertWin();
+  for (let i = 0; i < 8 && run.status === 'victory'; i++) run = playToEnd(continueCycle(run, data));
+  if (run.status !== 'defeat') throw new Error('fixture: o bot não caiu no modo infinito');
+  return run;
+}
+
+/** Árvore em raízes do Comum: Elemento e Ferramentas até o avançado (o encontro deles abre). */
+const TWO_BRANCHES = ['tElement2', 'tElementPower', 'tElement3', 'tElementMaster', 'tKunaiPro', 'tExplosiveTag', 'tCNinjaPouch', 'tCTrapMaster'];
+/** Os seis ramos até o avançado. */
+const ALL_BRANCHES = [
+  ...TWO_BRANCHES,
+  ...['tCBasicTraining', 'tCHurricane', 'tCFightRhythm', 'tCLeafCombo', 'tCCloneBasics', 'tSubstitution', 'tCMultiClones', 'tCPerfectIllusion'],
+  ...['tCTeamwork', 'tCCommand', 'tFieldMedic', 'tCBornLeader', 'tDetermination', 'tGrit', 'tHardWork', 'tWillOfFire'],
+];
+/** Os seis encontros. */
+const MEETINGS = ['tCElementalSeal', 'tCKunaiFist', 'tCLeafShadow', 'tCCover', 'tCSteelBond', 'tCInnerFlame'];
+
+/** Toca num botão da tela já montada (para os cenários de um passo adiante). */
+const tapIn = (sel: string) => document.querySelector<HTMLElement>(sel)?.click();
+/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir. */
+function afterMount(...steps: (() => void)[]): void {
+  steps.forEach((step, i) => setTimeout(step, 50 + i * 900));
+}
+
 export const jornadaRun: Scenario[] = [
   // Início do Caminho Ninja
   { id: 'jornada.path.reveal', title: 'Revelação: elemento sorteado', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7))) },
-  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com o 2º elemento', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
+  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com Fogo fixo', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
   {
     id: 'jornada.path.reveal:prodigy',
     title: 'Revelação: prodígio sem elemento',
@@ -155,6 +189,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },
   { id: 'jornada.map:mid', title: 'Mapa com rota feita', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.path.length >= 4)) },
   { id: 'jornada.map:stage2', title: 'Mapa do 2º estágio', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.stageIndex === 1)) },
+  { id: 'jornada.map:shopping', title: 'Mapa da Campanha com recomendações de compra', group: 'Jornada', mount: stop(campaignShopping) },
 
   // Avisos
   ...(
@@ -230,10 +265,10 @@ export const jornadaRun: Scenario[] = [
     mount: (ctx) => { const run = withRun(ctx, story('valley', EASY_SEED)); return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run)); },
   },
   { id: 'jornada.talents:path', title: 'Árvore do Comum (cor do elemento)', group: 'Progressão', mount: tree(() => pathRun(7)) },
-  // Rascunho de talentos (v0.93.0): escolha do núcleo no começo e a oferta com pontos (3 cartões; 4 com 3 pontos guardados).
-  { id: 'jornada.talents:core', title: 'Escolha do núcleo (Comum)', group: 'Progressão', mount: (ctx) => coreChoiceScreen(withRun(ctx, pathRun(7, 'adventurer', 'common', false))) },
-  { id: 'jornada.talents:draft', title: 'Rascunho de talentos (Comum, 2 pontos)', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talentPoints: 2 })) },
-  { id: 'jornada.talents:draft-held', title: 'Rascunho com pontos guardados (4 cartões)', group: 'Progressão', mount: tree(() => ({ ...path((r) => r.stageIndex === 1 && choosingNode(r)), talentPoints: 4 })) },
+  { id: 'jornada.talents:raizes-inicio', title: 'Árvore em raízes: começo da run, a árvore inteira na névoa', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [], talentRanks: {}, talentPoints: 1 })) },
+  { id: 'jornada.talents:raizes', title: 'Árvore em raízes: dois ramos fechados e o encontro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...TWO_BRANCHES], talentPoints: 3 })) },
+  { id: 'jornada.talents:raizes-rota', title: 'Árvore em raízes: rota para o encontro na névoa', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: ['tElement2', 'tKunaiPro'], talentPoints: 3 })) },
+  { id: 'jornada.talents:raizes-centro', title: 'Árvore em raízes: duas confluências e o centro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...ALL_BRANCHES, ...MEETINGS, 'tCChainBlast', 'tCNeverAlone'], talentPoints: 5 })) },
   // Classes do Caminho Ninja: cada uma tem árvore e tema próprios. Jogadas até o 2º estágio, para ter pontos e nós comprados.
   { id: 'jornada.talents:uchiha', title: 'Árvore do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'uchiha'))) },
   { id: 'jornada.talents:hyuuga', title: 'Árvore do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'hyuuga'))) },
@@ -253,10 +288,31 @@ export const jornadaRun: Scenario[] = [
     group: 'Recompensas',
     mount: (ctx) => (withRun(ctx, storyRun()), relicReveal(U.eliteRelic, data.relics.find((r) => r.tier === 'rare')!.id, 'forest')),
   },
-  { id: 'jornada.boss-choice', title: 'Escolha do chefe (3 relíquias)', group: 'Recompensas', mount: (ctx) => bossChoiceScreen(withRun(ctx, path((r) => Boolean(r.bossChoice)))) },
+  { id: 'jornada.boss-choice', title: 'Escolha do chefe (3 relíquias)', group: 'Recompensas', mount: (ctx) => bossChoiceScreen(ctx.jornadaHost, withRun(ctx, path((r) => Boolean(r.bossChoice)))) },
+  {
+    id: 'jornada.boss-choice:picked',
+    title: 'Baú do chefe aberto, com um medalhão escolhido',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = bossChoiceScreen(ctx.jornadaHost, withRun(ctx, path((r) => Boolean(r.bossChoice))));
+      afterMount(() => tapIn('.jchest [data-choice="open"]'), () => tapIn('.jchest-medal'));
+      return screen;
+    },
+  },
+  {
+    id: 'jornada.treasure:open',
+    title: 'Tesouro aberto (um medalhão na placa)',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = treasureStop(ctx.jornadaHost, withRun(ctx, story('treasure1')));
+      afterMount(() => tapIn('.jchest [data-choice="open"]'));
+      return screen;
+    },
+  },
 
   // Loja
   { id: 'jornada.shop', title: 'Loja', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, WRITTEN())) },
+  { id: 'jornada.shop:path', title: 'Loja em janela na Campanha', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, campaignShopping())) },
   { id: 'jornada.shop:rich', title: 'Loja com ryō de sobra', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, { ...WRITTEN(), ryo: 5000 })) },
   {
     id: 'jornada.shop:cursed',
@@ -273,7 +329,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.end:story-defeat', title: 'Fim: derrota na História', group: 'Fim da run', mount: end(() => playToEnd(storyRun(7))) },
   { id: 'jornada.end:path-victory', title: 'Fim: Caminho Ninja vencido como Aventureiro', group: 'Fim da run', mount: end(() => playToEnd(pathRun(7))) },
   { id: 'jornada.end:path-victory-expert', title: 'Fim: Caminho Ninja vencido como Ninja Experiente', group: 'Fim da run', mount: end(expertWin) },
-  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito (ciclo 2)', group: 'Fim da run', mount: end(() => playToEnd(continueCycle(expertWin(), data))) },
+  { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito', group: 'Fim da run', mount: end(infiniteFall) },
 
   // Sistemas
   {
@@ -284,6 +340,32 @@ export const jornadaRun: Scenario[] = [
       const run = withRun(ctx, story('demonBrothers'));
       const screen = playStop(ctx.jornadaHost, run);
       openJornadaSheet(ctx.jornadaHost, run);
+      tapIn('.jteam-window [data-page-tab="1"]');
+      return screen;
+    },
+  },
+  {
+    id: 'meta.sheet.jornada:talents',
+    title: 'Ficha da equipe na página Talentos (Campanha)',
+    group: 'Sistemas',
+    profile: profiles.full,
+    mount: (ctx) => {
+      const run = withRun(ctx, classMid(pathRun(7)));
+      const screen = playStop(ctx.jornadaHost, run);
+      openJornadaSheet(ctx.jornadaHost, run, () => {});
+      tapIn('.jteam-window [data-page-tab="2"]');
+      return screen;
+    },
+  },
+  {
+    id: 'meta.sheet.jornada:bag',
+    title: 'Ficha da equipe na página Bolsa (Campanha)',
+    group: 'Sistemas',
+    mount: (ctx) => {
+      const run = withRun(ctx, path((r) => choosingNode(r) && r.stageIndex === 1));
+      const screen = playStop(ctx.jornadaHost, run);
+      openJornadaSheet(ctx.jornadaHost, run, () => {});
+      tapIn('.jteam-window [data-page-tab="3"]');
       return screen;
     },
   },

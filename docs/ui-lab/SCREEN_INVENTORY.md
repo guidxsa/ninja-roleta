@@ -46,7 +46,7 @@ Mecanismos de navegação:
 | Cabeçalho | `installHeaderToggles()` | Instantâneo, Animado, Efeitos, Música, Ficha, Registro |
 | Erro no fluxo | `errorScreen()` | Captura exceção, mostra o aviso e volta ao Portão |
 
-Não há `history.pushState` nem hash: **F5 sempre volta ao Portão** (a História e a Campanha retomam pelo save de cada uma, `jornada_story_v1` e `jornada_path_v1`).
+Não há `history.pushState` nem hash: **F5 sempre volta ao Portão**. A História e a Campanha podem ser retomadas pelo [slot de salvamento correspondente](../jornada/run.md#salvamento).
 
 ### Páginas HTML independentes
 
@@ -110,7 +110,7 @@ Fluxo: Portão → lobby → nome → origem → (mapa → evento → luta → r
 ### 2.3 Jornada
 
 Fluxo: Portão → História (perspectiva) ou Campanha (preparação e revelação) → paradas → fim. Continuar retoma diretamente a parada salva.
-Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jornada_story_v1` e `jornada_path_v1`). Duas variantes de run com telas diferentes:
+Tudo em `prototype/jornada/`, com [runs salvas](../jornada/run.md#salvamento) a cada parada. Duas variantes de run com telas diferentes:
 **História** (`mode: 'canon'`, trilha linear de paradas) e **Caminho Ninja** (`mode: 'generic'`, mapa de nós).
 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
@@ -123,9 +123,9 @@ Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jorna
 | `jornada.experimento.campanha` | Experimentos de entrada da Campanha | `journeyCardExperiments` | Catálogo do UI Lab | Perfil, recorde e saves por dificuldade | Em `:atual`, Aventureiro e Ninja Experiente têm capitulos e barras de progresso próprios no carrossel. O catálogo mantém os experimentos anteriores. | Pergaminhos com os leques de classes e os fundos de mapa | Não / sim |
 | `jornada.path.menu` | Cardápio de classes | `classMenuDialog()` | Card Escolher a classe | Conquistas (Uchiha/Hyuuga) | Classes abertas ou travadas (`:locked`); retrato e descrição da escolhida; elemento só no Comum, sem Sortear; Prodígio no Comum sem elemento | Janela maior, lista e destaque lado a lado no PC | Sim (2 cliques) / não |
 | `jornada.path.random` | Classe aleatória | `randomClassDialog()` | Card Classe aleatória | Conquistas (classes liberadas) | O que pode sair (retratos) e a recompensa; Sortear e começar leva à revelação "Sorteio da classe" com a relíquia | Janela | Sim (2 cliques) / não |
-| `jornada.path.reveal` | Revelação do herói | `revealScreen()` | Começar a Campanha | Run nova (RNG) | Elemento sorteado vs escolhido; prodígio sem elemento; Hyuuga sem elemento; 2º elemento do Uchiha; relíquia bônus de quem sorteou | Coluna centralizada | Não / não |
+| `jornada.path.reveal` | Revelação do herói | `revealScreen()` | Começar a Campanha | Run nova (RNG) | Elemento sorteado vs escolhido; prodígio sem elemento; Hyuuga sem elemento; Uchiha com Fogo fixo; relíquia bônus de quem sorteou | Coluna centralizada | Não / não |
 | `jornada.trail` | Trilha da História (parada atual) | `playStop()` (ramo canon) | Cada parada da História | Run, `stages`, arte do arco | Próxima parada é luta (inimigos, IA, objetivo especial) ou não; faixa "O que mudou" no topo depois de evento; equipe da luta; dica rotativa; legenda; chip de ciclo; loja fixa só no widescreen | Celular: coluna. PC: `jcol-l` (HUD) + trilha + `jcol-r`. WIDE: loja acoplada (`dockShop`). Seções dobráveis (`fold.ts`, guardado no aparelho) | Não (só com save) / não |
-| `jornada.map` | Mapa do Caminho Ninja | `mapScreen()` / `mapView()` | Escolha de nó no Caminho Ninja | `run.map` (gerado por seed), `path` | Nós feito, escolha, adiante, morto; chefe no topo com retrato; nó "?" desconhecido; card "Sua run"; loja acoplada no WIDE | Mapa vertical; colunas no PC | Não / não |
+| `jornada.map`, `:shopping` | Mesa da Campanha | `mapScreen()` / `tableView()` | Escolha de destino | `run.map`, caminho, equipe e saldo | Nós, destinos numerados, legenda com filtro, resumo da equipe, Ficha completa e recomendações em `:shopping` | Mapa vertical; colunas no PC | Não / não |
 | `jornada.notice` | Cena de aviso | `notice()` + `sceneScreen()` em `jornada/scene.ts` | Estágio concluído, ciclo novo, vitória, lição, tentar de novo, nó desconhecido revelado | Local, rosto, selo | Selos: `stage`, `cycle`, `victory`, `lesson`, `retry`, `unknown` (dourado em vitória/estágio); linhas entram uma a uma | Cena com retrato | Não / não |
 | `jornada.end` | Relatório de missão (fim) | `endScreen()` + `missionReport()` | Fim da run ou do ciclo | Run inteira | Vitória História (texto pelo flag do final), vitória do Ninja Experiente com opção de seguir (`:path-victory-expert`), queda no infinito, derrota; trilha de paradas só na História; talentos finais só se houver; chip de recorde | Cena com relatório em grade. Se houver próximo ciclo, a pergunta fecha o pergaminho acima de Seguir e Voltar ao início | Não / não |
 
@@ -160,6 +160,7 @@ Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jorna
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
 | `jornada.talents` | Árvore de talentos (sobreposição) | `talentTreeScreen()` em `talentTree.ts` | Botão Talentos no HUD | Run, `data.talents`, conquistas | Por nó: `owned`, `upgradable`, `maxed`, `available`, `noPoints`, `locked`, `excluded`, `stageLocked`, `storyLocked`, `accountLocked`, `hidden`; abas por ramo; combinações entre ramos; tema por herói (5 temas) e cor do elemento no Comum; tinta ao comprar | `jtree-screen` em tela cheia | Não / não |
+| `jornada.talents:prodigy`, `:hyuuga`, `:uchiha` | Árvores da Campanha em raízes | `rootTreeScreen()` | Botão Árvore | Run real no 2º estágio | Mapa inteiro, recortes, combinações, assinaturas, estados e brasão de cada classe. No Hyuuga, duas raízes de casa espelhadas | `jt-rooted` em tela cheia | Não / não |
 | `jornada.moveset` | Moveset (sobreposição) | `movesetScreen()` em `moveset.ts` | Botão Moveset no HUD | Técnicas conhecidas, ativas | Slots vazios/cheios; aviso de cheio; grupos kit, elemento, talentos | `jtree-screen` | Não / não |
 | `jornada.hud` | HUD da run | `hud()` | Trilha, mapa, descanso | Run | Badge de pontos de talento; Vontade do Fogo; bolsa; relíquias dobráveis | Coluna esquerda no PC | Não / não |
 | `roleta.levelup` / `roleta.upgrade` | (ver Roleta) | | | | | | |
@@ -180,7 +181,8 @@ Tudo em `prototype/jornada/`, run salva a cada parada, num save por modo (`jorna
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
 | `jornada.shop` | Loja (sobreposição) | `shopScreen()` + `shopPanel()` | Botão Loja no HUD (celular e PC) | `shopOffer`, ryō, inflação, maldição | Prateleira com relíquia destacada, vendida ou sem dinheiro; atualizar prateleira (habilitado ou não); bolsa cheia; treino some com árvore completa; Purificar só amaldiçoado; chip de inflação (some em 0%) e de maldição | `jtree-screen` | Não / não |
-| `jornada.shop.dock` | Loja acoplada | `dockShop()` | Trilha e mapa, só `WIDE` | idem | Aparece e some ao cruzar 1280px (`matchMedia`) | Só widescreen | Não / não |
+| `jornada.shop:path` | Loja da Campanha | `shopScreen()` + `shopPanel()` | Botão Loja ou relíquia recomendada | Prateleira e saldo da run de Campanha | Detalhe da relíquia, compras, saldo e retorno à mesa | Janela de chumbo | Não / não |
+| `jornada.shop.dock` | Loja acoplada | `dockShop()` | Trilha da História, só `WIDE` | idem | Aparece e some ao cruzar 1280px (`matchMedia`) | Só widescreen | Não / não |
 
 ### 2.9 Encerramento da run
 
