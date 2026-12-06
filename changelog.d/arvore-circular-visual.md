@@ -1,1 +1,0 @@
-**Selos na árvore do Comum.** Os talentos aprendidos aparecem em ouro e os que você pode aprender em vermelho. A rota sugerida segue um traço vermelho sobre a mesa de chumbo, e o detalhe mostra o que cada talento pede e abre com o botão Aprender sempre à vista.
