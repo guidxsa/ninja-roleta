@@ -237,8 +237,8 @@ const ROOT_TREE_REMOVED: Readonly<Record<string, number>> = {
 };
 
 const ROOT_CORE_TECHNIQUES = [
-  { core: 'tCoreTools', talent: 'tWireTrap', tech: 'jWireTrap' },
-  { core: 'tCoreLeaf', talent: 'tCHurricane', tech: 'jLeafHurricane' },
+  { talent: 'tWireTrap', tech: 'jWireTrap' },
+  { talent: 'tCHurricane', tech: 'jLeafHurricane' },
 ];
 
 /**
@@ -248,13 +248,16 @@ const ROOT_CORE_TECHNIQUES = [
 export function withRootTree(run: JRun): JRun {
   const old = run as JRun & { draft?: unknown };
   const gone = run.talents.filter((id) => id in ROOT_TREE_REMOVED);
-  if (old.draft === undefined && !gone.length) return run;
+  // O preview anterior já apagava o núcleo. A compra do talento é a fonte dessas técnicas no Comum.
+  const lost = new Set(run.mode === 'generic' && run.hero === 'commonNinja'
+    ? ROOT_CORE_TECHNIQUES.filter(({ talent, tech }) =>
+      !run.talents.includes(talent) && (run.learned.includes(tech) || run.moveset.includes(tech)),
+    ).map(({ tech }) => tech)
+    : []);
+  if (old.draft === undefined && !gone.length && !lost.size) return run;
   const next: JRun & { draft?: unknown } = { ...old, talents: run.talents.filter((id) => !(id in ROOT_TREE_REMOVED)) };
   delete next.draft;
   next.talentPoints = run.talentPoints + gone.reduce((a, id) => a + ROOT_TREE_REMOVED[id]!, 0);
-  const lost = new Set(ROOT_CORE_TECHNIQUES
-    .filter(({ core, talent }) => gone.includes(core) && !next.talents.includes(talent))
-    .map(({ tech }) => tech));
   if (lost.size) {
     next.learned = run.learned.filter((id) => !lost.has(id));
     next.moveset = run.moveset.filter((id) => !lost.has(id));

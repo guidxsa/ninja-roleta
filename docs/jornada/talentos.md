@@ -17,7 +17,7 @@ A árvore **reinicia a cada run** e custa pontos de talento ([progressao.md](pro
 
 ## Rascunho (saiu)
 
-O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo da run (um entre três sorteados) e uma **oferta** de 3 talentos sorteados, os únicos que se compravam. Saiu do código com a [árvore em raízes](#comum-campanha) (decisão do usuário: o sorteio ficou "mal executado e replicável"). Save antigo com rascunho carrega sem ele: os talentos comprados continuam, o núcleo e os nós que saíram somem, e os pontos pagos por eles voltam. A Armadilha de fios e o Furacão da Folha continuam disponíveis quando o save tem o talento que os ensina. Se vieram só do núcleo removido, também saem do moveset (`withRootTree`, `src/state/jornadaSave.ts`). Histórico em [registro.md](../registro.md).
+O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo da run (um entre três sorteados) e uma **oferta** de 3 talentos sorteados, os únicos que se compravam. Saiu do código com a [árvore em raízes](#comum-campanha) (decisão do usuário: o sorteio ficou "mal executado e replicável"). Save antigo com rascunho carrega sem ele: os talentos comprados continuam, o núcleo e os nós que saíram somem, e os pontos pagos por eles voltam. A Armadilha de fios e o Furacão da Folha continuam disponíveis quando o save do Comum tem o talento que os ensina. Se vieram só do núcleo removido, saem das técnicas aprendidas e do moveset, inclusive em saves já migrados pelo preview (`withRootTree`, `src/state/jornadaSave.ts`). Histórico em [registro.md](../registro.md).
 
 ## Árvore completa
 
@@ -161,7 +161,7 @@ Refeita na v0.84.0, no molde do Naruto: o ninja que faz de tudo. Desde a árvore
 | Estilo da Folha | Treino básico | 1 | | +1 de dano no taijutsu; +5% de acerto |
 | Estilo da Folha | Furacão da Folha **ou** | 2 | 3 (+1 cada) | Aprende o Furacão da Folha (2 golpes, sem chakra). Cada nível: +15% de dano |
 | Estilo da Folha | Punho firme | 2 | | O taijutsu ignora 20% da resistência |
-| Estilo da Folha | Ritmo de luta | 2 | | Cada golpe de taijutsu que acerta devolve 1 de chakra |
+| Estilo da Folha | Ritmo de luta | 2 | | Recupera 1 de chakra por uso de taijutsu com pelo menos um acerto ([regra](combate.md#acerto-e-dano)) |
 | Estilo da Folha | **Combo da Folha** (avançado) | 3 | | Taijutsu +1 golpe; cada golpe seguido +7% (até +30%) |
 | Clones | Bunshin aprimorado | 1 | | O clone custa 1 de chakra a menos |
 | Clones | Kawarimi **ou** | 2 | | Esquiva 12% |

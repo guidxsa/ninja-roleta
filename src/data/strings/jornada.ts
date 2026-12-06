@@ -714,7 +714,7 @@ export const jornadaPtBR = {
       tCBasicTraining: { name: 'Treino básico', desc: '+1 de dano no taijutsu e +5% de acerto.' },
       tCHurricane: { name: 'Furacão da Folha', desc: 'Aprende o Furacão da Folha (2 golpes, sem chakra).', rank: 'Cada nível: +15% de dano.' },
       tCFirmFist: { name: 'Punho firme', desc: 'O taijutsu ignora 20% da resistência.' },
-      tCFightRhythm: { name: 'Ritmo de luta', desc: 'Cada golpe de taijutsu que acerta devolve 1 de chakra.' },
+      tCFightRhythm: { name: 'Ritmo de luta', desc: 'Recupera 1 de chakra por uso de taijutsu com pelo menos um acerto.' },
       tCLeafCombo: { name: 'Combo da Folha', desc: 'Avançado: as técnicas de taijutsu ganham 1 golpe, e cada golpe seguido que acerta bate +7% (até +30%).' },
       tCCloneBasics: { name: 'Bunshin aprimorado', desc: 'O seu clone custa 1 de chakra a menos.' },
       tSubstitution: { name: 'Kawarimi', desc: 'Esquiva 12% dos golpes.' },

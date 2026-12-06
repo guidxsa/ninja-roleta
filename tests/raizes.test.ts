@@ -24,6 +24,24 @@ it.each([
   const purchased = withRootTree({ ...old, talents: [core, talent] });
   expect(purchased.learned).toContain(tech);
   expect(purchased.moveset).toContain(tech);
+  expect(withRootTree(purchased)).toBe(purchased);
+});
+
+it.each(['jWireTrap', 'jLeafHurricane'])('limpa %s também de um save já convertido no preview', (tech) => {
+  const run = newGenericRun(4, 'adventurer', 'common', data);
+  const baseTechnique = run.moveset[0]!;
+  const preview = { ...run, learned: [tech], moveset: [baseTechnique, tech] };
+  const converted = withRootTree(preview);
+  expect(converted.learned).toEqual([]);
+  expect(converted.moveset).toEqual([baseTechnique]);
+  expect(converted.talentPoints).toBe(preview.talentPoints);
+  expect(withRootTree(converted)).toBe(converted);
+});
+
+it('preserva a Armadilha de fios aprendida na árvore do Uchiha', () => {
+  const run = newGenericRun(4, 'adventurer', 'uchiha', data);
+  const saved = { ...run, talents: ['tUSteelWire'], learned: ['jWireTrap'], moveset: ['jWireTrap'] };
+  expect(withRootTree(saved)).toBe(saved);
 });
 
 /** Um ramo inteiro, da raiz ao avançado, pelo lado esquerdo da bifurcação. */
