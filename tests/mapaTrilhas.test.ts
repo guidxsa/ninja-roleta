@@ -68,4 +68,15 @@ describe('mapa da Campanha: trilhas', () => {
     expect([...sizes].sort()).toEqual([2, 3, 4]);
     expect(splits).toBeGreaterThan(200);
   });
+
+  it('com 7 colunas, os ramos usam a largura: na maioria dos mapas, os nós ocupam pelo menos 5 colunas', () => {
+    // Tarefa campanha-mapa-espaco: no PC, o mapa se espalha pela carta em vez de ficar numa faixa estreita.
+    expect(data.j.map.cols).toBe(7);
+    let wide = 0;
+    for (let s = 0; s < 500; s++) {
+      const cols = new Set(check(s).map.nodes.filter((n) => n.kind !== 'boss').map((n) => n.col));
+      if (cols.size >= 5) wide++;
+    }
+    expect(wide).toBeGreaterThan(450);
+  });
 });

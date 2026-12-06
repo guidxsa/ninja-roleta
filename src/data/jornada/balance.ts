@@ -120,7 +120,7 @@ export const jornadaBalance = {
   // Mapa ramificado do Caminho Ninja (docs/jornada/run.md#mapa-ramificado). 12 linhas: começo, 10 do meio, chefe.
   map: {
     rows: 12,
-    cols: 4,
+    cols: 7,
     treasureRow: 6,
     eliteFromRow: 2,
     // Linhas do começo com lutas leves ('easyFights').

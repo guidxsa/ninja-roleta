@@ -1,0 +1,1 @@
+**Mapa da Campanha com mais espaço.** O mapa passa a ter 7 colunas e se espalha pela carta, sobretudo no PC. Os nós ficam mais afastados, com um desvio leve que tira o aspecto de diagrama, e a carta do PC rola por dentro e abre no herói. As trilhas continuam sem cruzar e sempre subindo.

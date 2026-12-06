@@ -945,3 +945,16 @@ Pedido do usuário: o jokenpô do Arcade repete no empate, como o minijogo da Ca
 | **Média** | **80,0 → 83,4** | **51,1 → 53,4** |
 
 Na seed 7, as sete origens fora o Comum vão de 80,4 para 82,7 no Aventureiro e de 50,7 para 53,4 no Ninja Experiente: o efeito é de cerca de +2 a +3 pontos, e o resto da diferença por origem é ruído do sorteio. O `check:meta` passa (Arcade 83% e 57%). A meta por origem continua esperando a revisão do usuário ([decisões](decisoes.md), item 54).
+
+## Mapa da Campanha com 7 colunas (tarefa campanha-mapa-espaco, 06/12/2026)
+
+Pedido do usuário: as trilhas com espaço e sem parecerem coladas, como na referência dele, e o PC explorando mais a largura. Entre linhas maiores, colunas mais largas e 7 colunas, ele escolheu as 7 colunas. O mapa passa de 4 para 7 colunas (`src/data/jornada/balance.ts`), e a segunda saída de um nó só abre se a linha de cima continuar com no máximo 4 nós. O desenho ganha um desvio fixo por nó, a carta do PC rola por dentro e abre no herói, e a trilha mais longa vai até 2 vezes a mais curta (era 1,6), aprovado no contrato. Save antigo continua com o mapa de 4 colunas. Nada foi compensado. Vitória do bot (`sim:jornada`, antes → depois):
+
+| Classe | Aventureiro, seed 2 (300) | Experiente, seed 2 (300) | Aventureiro, seed 3 (600) | Experiente, seed 3 (600) |
+|---|---|---|---|---|
+| Comum | 81 → 78 | 48 → 44 | 76 → 78 | 53 → 48 |
+| Prodígio | 74 → 74 | 52 → 45 | 75 → 74 | 50 → 51 |
+| Uchiha | 69 → 68 | 46 → 42 | 71 → 67 | 46 → 47 |
+| Hyuuga | 80 → 82 | 48 → 51 | 81 → 83 | 51 → 48 |
+
+Na seed 3, com 600 runs, todas as classes ficam no alvo; as quedas da seed 2 no Experiente são ruído. O `check:meta` passa (Jornada 76% e 46%).

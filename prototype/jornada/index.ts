@@ -84,7 +84,7 @@ import { relicIcon } from './relicIcons';
 import { talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
 import { relicChest } from './relicChest';
-import { buildButtons as buildButtonsHtml, runBar as runBarHtml, STOP_ICONS, tableView } from './mapTable';
+import { buildButtons as buildButtonsHtml, runBar as runBarHtml, centerHero, STOP_ICONS, tableView } from './mapTable';
 import { openJornadaSheet as openTeamSheet, teamSheetHtml, wireTeamTabs } from './teamSheet';
 import { prefersStill, WIDE } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
@@ -1132,6 +1132,7 @@ export async function mapScreen(host: JornadaHost, run: JRun): Promise<JRun> {
   // Ficha fixa sem os botões das páginas: a barra de ações da coluna já leva à árvore, ao moveset e à loja.
   const view = () => tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose), teamSheetHtml(host, cur, cur.hero, false));
   const root = show(h(`<div class="screen jmap-screen jtable">${view()}</div>`));
+  centerHero(root);
   const slot = root.querySelector<HTMLElement>('[data-team-slot]')!;
   wireTeamTabs(slot, host, () => cur, false);
   const refreshHud = () => {
