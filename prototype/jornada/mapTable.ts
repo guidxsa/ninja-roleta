@@ -75,7 +75,8 @@ export function routeNumbers(destinations: readonly MapNode[]): Map<string, numb
 // Peças
 
 const portraitSpec = (id: string, run: JRun) => (run.skin && id === run.hero ? `ninja:${run.skin}` : (data.characters[id]?.portrait ?? 'ninja:common'));
-const nodeSymbol = (k: string) => (k === 'unknown' ? '<b class="jq" aria-hidden="true">?</b>' : icon(STOP_ICONS[k]!));
+const CHART_ICONS: Record<string, string> = { ...STOP_ICONS, elite: 'mapWarning', treasure: 'mapChest' };
+const nodeSymbol = (k: string) => (k === 'unknown' ? '<b class="jq" aria-hidden="true">?</b>' : icon(CHART_ICONS[k]!));
 const routeMark = (number: number | undefined) => number ? `<small class="route-number" aria-hidden="true">${number}</small>` : '';
 
 /** Dica do nó: o tipo, quem pode aparecer (ou quem espera) e o que dá. */
