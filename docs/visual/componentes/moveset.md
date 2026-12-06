@@ -22,6 +22,7 @@ Herda a [Base](../../visual.md). Vale para a tela do moveset, o cartão de técn
 
 - **Cartão de técnica** (`techCard`): um desenho só para o moveset e a ficha. Traz o ícone quadrado na cor do elemento ou do tipo, o nome e os números principais (dano com os bônus, cura, escudo, clones, custo). Na ficha, vai sobre papel, com o tipo antes dos números.
 - **Vagas do moveset**: são selos, não cartões.
+- **Tipografia da tela**: o título da placa, a ação **Salvar**, os rótulos, os nomes das técnicas e os números usam `--font-hud`. A frase de ajuda ao lado de **Salvar** usa `--font-body`.
 - **Botão de técnica na luta** (`.jmove`): fica à parte de propósito, porque carrega estado (espera, bloqueio, vantagem de elemento). Ícone, nome e números principais; efeito, regra e motivo de bloqueio vão na dica ([Combate](../combate.md)).
 
 ## Em aberto

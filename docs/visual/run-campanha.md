@@ -2,7 +2,7 @@
 
 Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja e as recompensas. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
 
-> **Em conversão.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. O piloto (tarefa `campanha-piloto`, 05/12/2026) converteu a **Mesa do estrategista**, a **Ficha da equipe** e o **baú da relíquia**. A loja, o moveset, as paradas, a revelação da classe e o fim ficam para tarefas próprias. A loja ainda usa papel. A forma da Campanha é o losango de carta.
+> **Em conversão.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. O piloto (tarefa `campanha-piloto`, 05/12/2026) converteu a **Mesa do estrategista**, a **Ficha da equipe** e o **baú da relíquia**. A conversão da loja, dos materiais do moveset, das paradas, do palco da revelação e do fim fica para tarefas próprias. A loja ainda usa papel. A forma da Campanha é o losango de carta.
 
 ## Resumo
 
@@ -24,7 +24,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 ## Mesa do estrategista
 
-O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta ocupa a altura da mesa e rola por dentro quando a mesa é baixa, abrindo com o herói no meio. A coluna da Ficha rola por dentro.
+O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta ocupa a altura da mesa. Em Full HD, o chefe e os destinos ficam visíveis ao mesmo tempo. Em mesas baixas, a carta pode rolar por dentro, abrindo junto ao herói. A coluna da Ficha rola por dentro.
 
 - **PC (notebook e widescreen)**: a coluna da esquerda tem uma lógica só (tarefa `campanha-coluna`): no alto, a **barra de ações**, sempre com Árvore (com os pontos de talento num selo), Moveset e Loja, nessa ordem, do mesmo tamanho, com o ícone em cima do nome; embaixo, a **Ficha da equipe** inteira (abas, alto fixo e páginas), **sem botões dentro das páginas**. Não há botão Ficha (a Ficha já está na coluna) nem loja embutida: a Loja abre a tela da loja em qualquer largura. À direita, a mesa reúne o **título do estágio** com o Abandonar, a **carta** com a legenda presa na borda direita e a **faixa dos destinos** embaixo.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
@@ -43,12 +43,16 @@ A trilha da História ainda usa o layout antigo de colunas (a conversão é da t
 ## Carta do mapa
 
 - Papel creme do jogo (`--shinobi-paper`, textura `papel-continuo`), com manchas discretas de tinta sépia, moldura presa nos cantos à mesa de chumbo, rosa dos ventos e um carimbo com o nome do estágio.
-- As [linhas do mapa](../jornada/run.md#mapa-ramificado), em 7 colunas, ficam numa **grade** com um desvio fixo por nó (um hash do id, até 10% do passo entre colunas e 5% do passo entre linhas), para não parecerem coladas: cada linha fica praticamente numa altura só, e o chefe 1,3 linha acima da penúltima. O campo tem a proporção da grade (`--map-wu` × `--map-hu`, postos pela carta), fica centrado na carta e o mapa se centra pelas colunas que usa. No desktop, as linhas têm pelo menos 72 px, as colunas são 1,25 vez mais largas (`--map-col-ratio`) e a carta rola por dentro quando a mesa é baixa, abrindo com o herói no meio; a legenda fica numa margem. No celular, o passo entre linhas é de 60 px, e a carta cresce com as linhas e acompanha a rolagem da página (tarefa campanha-mapa-espaco).
+- As [linhas do mapa](../jornada/run.md#mapa-ramificado), em 7 colunas, ficam numa **grade** com um desvio fixo por nó (um hash do id, até 10% do passo entre colunas e 5% do passo entre linhas), para não parecerem coladas. Cada linha fica praticamente numa altura só, e o chefe fica 1,3 linha acima da penúltima. O mapa se centra pelas colunas que usa. No desktop, o campo usa a altura da carta e as proporções da grade (`--map-wu` e `--map-hu`), com margem reservada para a legenda. O passo entre colunas mira 1,25 vez o passo entre linhas, com piso de largura onde houver espaço. A carta só rola por dentro quando faltar a altura necessária para manter os selos separados. No celular, o passo entre linhas é de 60 px, e a carta cresce com as linhas e acompanha a rolagem da página.
 - As trilhas nunca se cruzam nem descem: cada uma sobe uma linha, para a mesma coluna ou a vizinha. Fora as ligações com o chefe, a mais longa tem no máximo 2 vezes a mais curta (tarefas campanha-mapa-trilhas e campanha-mapa-espaco).
 - Os nós são selos em losango. A rota percorrida é vermelha, com marcas de verificação. As escolhas abertas têm ouro mais saturado, contorno escuro reforçado e sombra dura na borda inferior. Os selos futuros e descartados têm menos destaque e contraste mínimo de 3:1. No topo, o selo maior reúne o retrato e o nome do chefe. A tinta dos símbolos, das interrogações, dos números de rota e do nome do chefe tem contraste de pelo menos 4,5:1.
-- No celular, as escolhas abertas têm área de toque de pelo menos 44 × 44 px. No desktop, o selo de escolha mede 44 px e os selos comuns crescem com a altura da carta até 36 px.
+- As escolhas abertas têm alvo de pelo menos 44 × 44 px. No desktop, selos comuns, escolhas, chefe e marcador do herói acompanham a unidade da interface em monitores grandes. Os ícones de Elite e Tesouro usam traço vazado, com a pontuação e o fecho na mesma tinta da silhueta, na carta e na legenda.
 - Os botões da faixa correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número de rota liga cada botão ao seu nó.
-- A nota **Legenda** é uma placa de chumbo com grão de sumi e filete dourado fino. O título usa a fonte do HUD em dourado (`--gold-2`) e os rótulos usam marfim (`--text`), ambos com contraste de pelo menos 4,5:1. Cada item mostra o ícone na cor do tipo de parada, o nome e a respectiva dica. A nota fica presa à borda direita da carta no desktop e ocupa duas colunas abaixo dos destinos no celular.
+- A nota **Legenda** é uma placa de chumbo com grão de sumi e filete dourado fino. O título usa a fonte do HUD em dourado (`--gold-2`) e os rótulos usam marfim (`--text`), ambos com contraste de pelo menos 4,5:1. Cada item mostra o ícone na cor do tipo de parada, o nome e a respectiva dica. Símbolos, rótulos e espaçamento crescem juntos. A nota fica presa à borda direita da carta no desktop e ocupa duas colunas abaixo dos destinos no celular.
+
+## Revelação da equipe
+
+No desktop, o título, o retrato com o carimbo, os apoios e o botão **Continuar** ficam como um conjunto centrado na área de jogo entre a navegação lateral e o rodapé. O botão tem largura própria, próxima à da equipe. O segundo elemento ou a relíquia bônus entram no mesmo fluxo, que pode rolar se faltar altura. No celular, a apresentação segue em coluna.
 
 ## Ficha da equipe
 
@@ -74,6 +78,6 @@ Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da
 
 ## Em aberto
 
-- A revelação da classe (`jornada.path.reveal*`) não tem regra visual escrita além das peças comuns; o estudo propõe o mesmo palco do baú.
+- O estudo propõe levar o palco do baú à revelação da classe (`jornada.path.reveal*`).
 - A loja, o moveset, as paradas e o fim da run ainda não foram convertidos (tarefas próprias).
 - Os estágios `g1`, `g2` e `g3` ainda usam imagens provisórias ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

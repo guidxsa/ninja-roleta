@@ -623,4 +623,15 @@
   body.mode-jornada main > .screen:not(.gate, .jtrail-screen, .jtable, .jbattle, .jrboss, .jcene, .jstaged) {
     width: 100%; max-width: clamp(560px, 46vw, 860px); margin-left: auto; margin-right: auto;
   }
+  body.mode-jornada main:has(> .jreveal-path) {
+    display: grid;
+    align-items: safe center;
+    padding-block: var(--sp-5);
+  }
+  .jreveal-path { gap: var(--sp-3); }
+  .jreveal-path > .btn {
+    align-self: center;
+    width: min(100%, calc(264 * var(--ui-unit)));
+    margin-top: var(--sp-2);
+  }
 }

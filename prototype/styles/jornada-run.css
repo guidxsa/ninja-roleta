@@ -95,10 +95,18 @@
   --field-w: min(calc(100% - 2 * var(--chart-margin)), calc(var(--map-wu, 4.8) * var(--map-step)));
   left: calc(50% - var(--field-w) / 2); right: auto; width: var(--field-w);
 }
-.jtable .jmap-lines path { stroke: var(--chart-faded); stroke-width: 1.3; stroke-dasharray: 2 4; opacity: .82; }
+.jtable .jmap-lines path {
+  stroke: var(--chart-faded); stroke-width: calc(1.3 * var(--ui-unit));
+  stroke-dasharray: calc(2 * var(--ui-unit)) calc(4 * var(--ui-unit)); opacity: .82;
+}
 .jtable .jmap-lines .dead { opacity: .34; }
-.jtable .jmap .jmap-lines .open { stroke: var(--chart-treasure); stroke-width: 2; stroke-dasharray: 4 3; opacity: 1; animation: none; }
-.jtable .jmap .jmap-lines .walked { stroke: var(--chart-lacquer); stroke-width: 3; stroke-dasharray: none; opacity: 1; filter: none; }
+.jtable .jmap .jmap-lines .open {
+  stroke: var(--chart-treasure); stroke-width: calc(2 * var(--ui-unit));
+  stroke-dasharray: calc(4 * var(--ui-unit)) calc(3 * var(--ui-unit)); opacity: 1; animation: none;
+}
+.jtable .jmap .jmap-lines .walked {
+  stroke: var(--chart-lacquer); stroke-width: calc(3 * var(--ui-unit)); stroke-dasharray: none; opacity: 1; filter: none;
+}
 
 .jtable .k-fight, .jtable .k-unknown, .jtable .k-event { --chart-type: var(--chart-ink); }
 .jtable .k-elite { --chart-type: var(--chart-elite); }
@@ -122,7 +130,7 @@
   background: var(--seal-stroke); pointer-events: none; z-index: -1;
 }
 .jtable .jmap .jnode-map::after { width: calc(var(--seal-size) - 3px); background: var(--seal-fill); }
-.jtable .jmap .jnode-map > .ico { width: 51%; height: 51%; }
+.jtable .jmap .jnode-map > .ico { width: calc(var(--seal-size) * .62); height: calc(var(--seal-size) * .62); }
 .jtable .jmap .jnode-map.ahead { --seal-fill: color-mix(in srgb, var(--chart-seal) 60%, var(--sh-papel-7)); }
 .jtable .jmap .jnode-map.dead {
   --seal-stroke: var(--sh-terra-11);
@@ -143,7 +151,7 @@
   width: calc(var(--seal-size) - 8px);
   translate: -50% calc(-50% - 1px);
 }
-.jtable .jmap .jnode-map.choice > .ico { width: calc(var(--seal-size) / 2); height: calc(var(--seal-size) / 2); }
+.jtable .jmap .jnode-map.choice > .ico { width: calc(var(--seal-size) * .54); height: calc(var(--seal-size) * .54); }
 .jtable .jmap .jnode-map.choice:hover { --seal-fill: var(--primary-ink); }
 .jtable .jmap .jnode-map:focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 1px; z-index: 4; }
 .jtable .jmap .jnode-map.k-boss {
@@ -170,7 +178,8 @@
 .jtable .jmap-hero { animation: none; }
 .jtable .jmap-hero.is-on-route { transform: translate(22%, -70%); }
 .jtable .jmap-hero .portrait {
-  display: block; width: 25px; height: 25px; border: 1px solid var(--chart-ink); border-radius: 0;
+  display: block; width: calc(25 * var(--ui-unit)); height: calc(25 * var(--ui-unit));
+  border: 1px solid var(--chart-ink); border-radius: 0;
   box-shadow: 1px 1px 0 var(--chart-ink);
 }
 
@@ -180,11 +189,11 @@
   justify-content: center; min-width: 0; min-height: var(--tap); padding-inline: var(--sp-1); gap: var(--sp-1);
   font: 700 var(--fs-sm)/1 var(--font-hud); color: var(--primary-ink);
 }
-.jtable .map-destination > .ico { width: 16px; height: 16px; }
+.jtable .map-destination > .ico { width: var(--fs-lg); height: var(--fs-lg); }
 .jtable .jmap .jnode-map .jq, .jtable-main .jq { color: inherit; font: 700 var(--fs-xs)/1 var(--font-hud); }
 .jtable .map-destination .jq { font-size: var(--fs-md); }
 .jtable :is(.jnode-map, .map-destination) .route-number {
-  display: grid; place-items: center; min-width: 16px; height: 16px;
+  display: grid; place-items: center; min-width: var(--fs-xl); height: var(--fs-xl);
   border: 1px solid var(--gold); border-radius: 0; background: var(--chart-ink); color: var(--primary-ink);
   font: 700 var(--fs-xs)/1 var(--font-hud);
 }
@@ -193,7 +202,7 @@
   --route-offset: calc((100% - max(var(--tap), var(--seal-size))) / 2 - 2px);
   position: absolute; right: var(--route-offset); top: var(--route-offset);
 }
-.jtable .map-destination .route-number { position: static; }
+.jtable .map-destination .route-number { position: static; justify-self: center; }
 
 .jtable-legend {
   position: relative; isolation: isolate; padding: var(--sp-2) var(--sp-3);
@@ -217,17 +226,17 @@
 }
 .jtable .jlegend-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); list-style: none; margin: 0; padding: 0; }
 .jtable .jlegend-chip {
-  display: flex; gap: var(--sp-2); align-items: center; min-height: 28px; padding: 0;
+  display: flex; gap: var(--sp-2); align-items: center; min-height: calc(32 * var(--ui-unit)); padding: 0;
   background: none; color: var(--text); border: 0;
-  font: 700 var(--fs-sm)/1.15 var(--font-hud); letter-spacing: normal; text-transform: none;
+  font: 700 var(--fs-md)/1.2 var(--font-hud); letter-spacing: normal; text-transform: none;
 }
 .jtable .jlegend-chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
-.jlegend-chip.k-elite { --legend-icon: color-mix(in srgb, var(--sh-uva-1), var(--text)); }
+.jlegend-chip.k-elite { --legend-icon: color-mix(in srgb, var(--text) 60%, var(--sh-uva-1)); }
 .jlegend-chip.k-rest { --legend-icon: var(--good); }
 .jlegend-chip:is(.k-treasure, .k-shop) { --legend-icon: var(--gold-2); }
 .jlegend-chip.k-boss { --legend-icon: var(--accent-text); }
 .jlegend-symbol {
-  --legend-seal-size: 21px;
+  --legend-seal-size: calc(25 * var(--ui-unit));
   position: relative; isolation: isolate; display: grid; place-items: center;
   width: var(--legend-seal-size); flex: none; color: var(--legend-icon, var(--text));
 }
@@ -239,7 +248,8 @@
   width: calc(var(--legend-seal-size) - 2px);
   background: color-mix(in srgb, var(--filete) 12%, var(--chumbo-placa));
 }
-.jlegend-symbol .ico { width: 12px; height: 12px; }
+.jlegend-symbol .ico { width: var(--fs-lg); height: var(--fs-lg); }
+.jtable .jlegend-symbol .jq { font-size: var(--fs-md); }
 
 @media (pointer: coarse) {
   .jtable .jlegend-chip { min-height: var(--tap); }
@@ -247,7 +257,6 @@
 
 @media (pointer: coarse) and (max-width: 899px), (pointer: coarse) and (max-height: 559px) {
   .jtable .jmap .jnode-map:not(.k-boss) { width: var(--tap); height: var(--tap); }
-  .jtable .jmap .jnode-map:not(.choice) > .ico { width: 12px; height: 12px; }
 }
 
 /* Barra da run (celular): retratos com o anel de vida, ryō, loja e Ficha. */
@@ -276,24 +285,29 @@
   .jtable-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   .jtable [data-runbar] { display: none; }
   .jtable-main {
-    --chart-legend-width: clamp(112px, 11vw, 166px);
-    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    --chart-legend-width: clamp(128px, 11vw, calc(184 * var(--ui-unit)));
+    display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
   }
   .jtable-main > .jstage-title { grid-row: 1; grid-column: 1; }
   .jtable .jtable-card { grid-area: 2 / 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
-  /* Espaço no PC (campanha-mapa-espaco): 7 colunas, linhas a pelo menos 72 px e colunas 1,25 vez mais largas que as
-     linhas, para a grade ocupar a carta; a carta rola por dentro quando a mesa é baixa. */
-  .jtable .jtable-card > .jmap { --map-col-ratio: 1.25; height: max(100%, calc(var(--map-hu, 12) * 72px + 75px)); }
+  /* A carta usa a altura da mesa até o piso que mantém os selos separados. */
+  .jtable .jtable-card > .jmap {
+    --map-line-min: calc(46 * var(--ui-unit));
+    height: max(100%, calc(var(--map-hu, 12) * var(--map-line-min) + 64px));
+  }
   .jtable .jmap-field {
-    --map-mark: clamp(22px, 6.4cqh, 36px);
-    --map-choice-mark: 44px;
-    --map-boss-mark: clamp(35px, 8.7cqh, 62px);
-    --field-top: clamp(27px, 6.8cqh, 51px);
-    --field-room: calc(100cqw - var(--chart-legend-width) - var(--sp-4) - var(--chart-margin));
-    --field-w: min(var(--field-room), calc((100cqh - var(--field-top) - 24px) * var(--map-wu, 4.8) * var(--map-col-ratio, 1) / var(--map-hu, 12)));
-    inset: var(--field-top) auto 24px calc(var(--chart-margin) + (var(--field-room) - var(--field-w)) / 2);
+    --map-mark: calc(34 * var(--ui-unit));
+    --map-choice-mark: calc(44 * var(--ui-unit));
+    --map-boss-mark: calc(58 * var(--ui-unit));
+    --field-top: clamp(var(--sp-4), 4cqh, calc(51 * var(--ui-unit)));
+    --field-bottom: calc(26 * var(--ui-unit));
+    --field-room: calc(100cqw - var(--chart-legend-width) - var(--sp-3) - 2 * var(--chart-margin));
+    --field-step: calc((100cqh - var(--field-top) - var(--field-bottom)) / var(--map-hu, 12));
+    --field-w: min(var(--field-room), calc(var(--map-wu, 4.8) * max(68px, 1.25 * var(--field-step))));
+    inset: var(--field-top) auto var(--field-bottom) calc(var(--chart-margin) + (var(--field-room) - var(--field-w)) / 2);
     width: var(--field-w);
   }
+  .jtable .jmap-boss-name { font-size: var(--fs-md); }
   .jtable .jmap .jnode-map .jq { font-size: var(--fs-md); }
   .jtable-dest { grid-area: 3 / 1; }
   .jtable-legend {
@@ -302,6 +316,7 @@
     padding-block-start: var(--sp-3);
   }
   .jtable .jlegend-chips { grid-template-columns: minmax(0, 1fr); }
+  .jtable .jlegend-chip { font-size: var(--fs-lg); }
   .jtable .map-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--sp-2); }
 }
 .jtable-build { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }

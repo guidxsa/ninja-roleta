@@ -1,0 +1,1 @@
+**Campanha mais legível.** A tela da equipe fica centralizada no desktop, o mapa cabe inteiro em Full HD, os símbolos e a legenda ganham escala em monitores grandes e o Moveset adota a tipografia Shinobi.
