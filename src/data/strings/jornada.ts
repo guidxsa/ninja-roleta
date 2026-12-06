@@ -1111,6 +1111,8 @@ export const jornadaPtBR = {
     tipAhead: 'Mais à frente.',
     runBar: 'Equipe da run',
     sheetBtn: (points: number) => (points ? `Ficha · ${points}` : 'Ficha'),
+    treeBtn: 'Árvore',
+    actions: 'Ações da run',
     talentsBtn: (points: number) => (points ? `Talentos · ${points} ${points === 1 ? 'ponto' : 'pontos'}` : 'Talentos'),
   },
   events: {

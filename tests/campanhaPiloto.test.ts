@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { newGenericRun, newRun, nodeChoices, type JRun } from '../src/core/jornada/run';
 import { jornadaData as data } from '../src/data/jornada';
 import { ptBR as S } from '../src/data/strings/ptBR';
-import { nodePreview, routeNumbers } from '../prototype/jornada/mapTable';
+import { ACTIONS, nodePreview, routeNumbers } from '../prototype/jornada/mapTable';
 import { memberPages, talentProgress } from '../prototype/jornada/teamSheet';
 import { canTake, chestOpenUp, chestPick, chestStart, chestTake } from '../prototype/jornada/relicChest';
 import { nextPage, prevPage, savedPage } from '../prototype/pager';
@@ -120,5 +120,21 @@ describe('pager comum', () => {
     expect(savedPage('k', 3, store)).toBe(3);
     expect(savedPage('k', 1, store)).toBe(1);
     expect(savedPage('k', 2, null)).toBe(1);
+  });
+});
+
+describe('coluna da mesa (campanha-coluna)', () => {
+  it('a barra de ações tem sempre árvore, moveset e loja, nessa ordem, e não tem Ficha', () => {
+    expect([...ACTIONS]).toEqual(['talents', 'moveset', 'shop']);
+    expect(ACTIONS).not.toContain('sheet' as never);
+  });
+
+  it('a Ficha fixa da mesa não tem botões nas páginas; a janela tem', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync('prototype/jornada/index.ts', 'utf8');
+    const map = src.slice(src.indexOf('export async function mapScreen'));
+    expect(map).toMatch(/teamSheetHtml\(host, cur, cur\.hero, false\)/);
+    expect(map).not.toMatch(/teamSheetHtml\([^)]*true\)/);
+    expect(map).not.toContain('dockShop(');
   });
 });

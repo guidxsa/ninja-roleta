@@ -1,0 +1,1 @@
+**Mesa da Campanha mais limpa.** No PC, a coluna da esquerda tem uma barra fixa com Árvore, Moveset e Loja, e a Ficha da equipe embaixo, sem botões soltos nem a loja no pé. Os textos da Ficha ficaram legíveis sobre o fundo escuro, e o rodapé do moveset perdeu o pedaço de pergaminho.

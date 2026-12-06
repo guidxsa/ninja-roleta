@@ -2,6 +2,11 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Coluna da mesa: lógica, carga e contraste (PR campanha-coluna, 05/12/2026)
+
+Tarefa [campanha-coluna](tarefas/campanha-coluna.md), depois da revisão do usuário no staging. A coluna do PC ganhou uma barra de ações fixa (Árvore, Moveset, Loja); saíram o botão Ficha, os botões dentro das páginas da Ficha fixa e a loja embutida no pé da coluna (a Loja abre a tela da loja). O detector do Impeccable não abriu o navegador nesta máquina; a auditoria de contraste foi a mesma conta do WCAG na página renderizada: 12 textos abaixo do AA no mapa (abas da equipe de 1,05 a 3,7:1, rótulos dos atributos 1,95:1, o "?" 1,8:1) e 2 na janela, todos corrigidos (0 abaixo do AA). O rodapé do moveset perdeu o papel e a serra herdados da ficha da árvore. Sem regra nem número: sem simulação.
+- **Decidido sozinho:** a barra mostra "Árvore" com os pontos num selo (o nome inteiro não cabia na coluna de 320px). O mapa em si espera o estudo de versões do Codex.
+
 ## Piloto da run da Campanha: mapa, Ficha e baú (PR campanha-piloto, 05/12/2026)
 
 Tarefa [campanha-piloto](tarefas/campanha-piloto.md), a estrutura das três peças escolhidas pelo usuário no [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9) ([decisoes.md](decisoes.md), item 56): a Mesa do estrategista (caminho A), a Ficha da equipe em 3 páginas (também na História) e o baú da relíquia do chefe e do tesouro. Contrato visual em [run-campanha.md](visual/run-campanha.md). Sem regra nem número novo: sem simulação.

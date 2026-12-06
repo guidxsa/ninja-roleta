@@ -47,13 +47,14 @@
   .jtable .jtable-card > .jmap { height: max(100%, calc(var(--rows, 12) * 40px + 104px)); }
   .jtable-dest { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .jtable .map-destination { flex: 0 1 auto; }
-  .jtable .jshop-dock:not([hidden]) { display: block; }
 }
-.jtable-build { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-1); }
-.jtable-build .btn { min-height: var(--tap); justify-content: center; }
-.jtable-build .jtable-shop { grid-column: 1 / -1; }
-/* No widescreen a loja fica aberta na coluna: o botão sai. */
-@media (min-width: 1280px) and (min-height: 560px) { .jtable-build .jtable-shop { display: none; } }
+.jtable-build { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
+/* Ícone em cima e nome embaixo: cabe na coluna de 320px sem cortar; os pontos ficam num selo no canto. */
+.jtable-build .btn {
+  position: relative; flex-direction: column; gap: 2px; min-height: calc(var(--tap) + 8px); min-width: 0;
+  justify-content: center; padding: var(--sp-1); white-space: nowrap;
+}
+.jtable-build .btn > .badge { position: absolute; top: 2px; right: 4px; }
 
 /* ---------- Ficha da equipe ---------- */
 .jteam-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
@@ -140,3 +141,14 @@
   .jrunbar-face .portrait { width: 34px; height: 34px; }
   .jrunbar .btn, .jrunbar .chip { padding-inline: var(--sp-1); }
 }
+
+/* Contraste AA sobre o chumbo (campanha-coluna): a Ficha reaproveita classes da ficha de pergaminho, feitas para papel. */
+:is(.jtable, .jteam-window) .jsheet-tab { color: var(--text); background: var(--surface-2); }
+:is(.jtable, .jteam-window) .jsheet-tab span { color: var(--text); }
+:is(.jtable, .jteam-window) .jsheet-tab small { color: var(--muted); }
+:is(.jtable, .jteam-window) .attr-list li > span { color: var(--muted); }
+.jteam-window .sheet-kicker, .jteam-window .sheet-kicker .kanji { color: var(--gold-2); }
+.jtable .jmap .jnode-map .jq, .jtable .jlegend-chip .jq { color: var(--paper-ink); }
+
+/* Rodapé do moveset sem o papel da árvore (campanha-coluna): a dica fica numa linha ao lado do Salvar. */
+.jmoves-screen .jm-foot > small { flex: none; white-space: nowrap; }
