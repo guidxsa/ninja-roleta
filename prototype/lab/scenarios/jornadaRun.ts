@@ -144,7 +144,7 @@ function afterMount(...steps: (() => void)[]): void {
 export const jornadaRun: Scenario[] = [
   // Início do Caminho Ninja
   { id: 'jornada.path.reveal', title: 'Revelação: elemento sorteado', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7))) },
-  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com o 2º elemento', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
+  { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com Fogo fixo', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
   {
     id: 'jornada.path.reveal:prodigy',
     title: 'Revelação: prodígio sem elemento',
