@@ -189,22 +189,48 @@
 .jtable .map-destination .route-number { position: static; }
 
 .jtable-legend {
-  position: relative; padding: var(--sp-2) var(--sp-3);
-  background: var(--shinobi-paper); color: var(--chart-ink);
-  border: 1px solid var(--chart-faded); box-shadow: 2px 2px 0 var(--chumbo-fundo);
+  position: relative; isolation: isolate; padding: var(--sp-2) var(--sp-3);
+  background: var(--chumbo-placa); color: var(--text);
+  border: 1px solid var(--filete);
 }
-.jtable-legend h3 { margin: 0 0 var(--sp-1); font: 700 var(--fs-xl)/1 var(--font-hand); }
+.jtable-legend::before, .jtable-legend::after {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+}
+.jtable-legend::before {
+  inset: 0; opacity: .17;
+  background: url('img/shinobi/sumi.webp') center / 140px 186px repeat;
+}
+.jtable-legend::after {
+  inset: 2px; border: 1px solid color-mix(in srgb, var(--filete) 36%, transparent);
+}
+.jtable-legend h3 {
+  margin: 0 0 var(--sp-1); color: var(--gold-2);
+  font: 700 var(--fs-md)/1.3 var(--font-hud);
+  text-align: start; text-transform: none; letter-spacing: normal;
+}
 .jtable .jlegend-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); list-style: none; margin: 0; padding: 0; }
 .jtable .jlegend-chip {
   display: flex; gap: var(--sp-2); align-items: center; min-height: 28px; padding: 0;
-  background: none; color: var(--chart-ink); border: 0;
+  background: none; color: var(--text); border: 0;
   font: 700 var(--fs-sm)/1.15 var(--font-hud); letter-spacing: normal; text-transform: none;
 }
-.jtable .jlegend-chip:focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 1px; }
-.jlegend-symbol { position: relative; isolation: isolate; display: grid; place-items: center; width: 21px; flex: none; color: var(--chart-type, var(--chart-ink)); }
-.jlegend-symbol::before {
-  content: ''; position: absolute; width: 21px; aspect-ratio: 1; z-index: -1;
-  clip-path: var(--forma-campanha); background: color-mix(in srgb, currentColor 17%, var(--chart-seal));
+.jtable .jlegend-chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.jlegend-chip.k-elite { --legend-icon: color-mix(in srgb, var(--sh-uva-1), var(--text)); }
+.jlegend-chip.k-rest { --legend-icon: var(--good); }
+.jlegend-chip:is(.k-treasure, .k-shop) { --legend-icon: var(--gold-2); }
+.jlegend-chip.k-boss { --legend-icon: var(--accent-text); }
+.jlegend-symbol {
+  --legend-seal-size: 21px;
+  position: relative; isolation: isolate; display: grid; place-items: center;
+  width: var(--legend-seal-size); flex: none; color: var(--legend-icon, var(--text));
+}
+.jlegend-symbol::before, .jlegend-symbol::after {
+  content: ''; position: absolute; width: var(--legend-seal-size); aspect-ratio: 1; z-index: -1;
+  clip-path: var(--forma-campanha); background: var(--filete);
+}
+.jlegend-symbol::after {
+  width: calc(var(--legend-seal-size) - 2px);
+  background: color-mix(in srgb, var(--filete) 12%, var(--chumbo-placa));
 }
 .jlegend-symbol .ico { width: 12px; height: 12px; }
 
@@ -262,11 +288,6 @@
     grid-area: 2 / 1; justify-self: end; align-self: center; z-index: 2;
     width: var(--chart-legend-width); margin-inline-end: var(--sp-2);
     padding-block-start: var(--sp-3);
-  }
-  .jtable-legend::before {
-    content: ''; position: absolute; top: -5px; left: calc(50% - 10px); width: 20px; height: 7px;
-    border: 1px solid var(--gold-deep); background: var(--gold);
-    box-shadow: 1px 1px 0 var(--chart-ink);
   }
   .jtable .jlegend-chips { grid-template-columns: minmax(0, 1fr); }
   .jtable .map-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--sp-2); }
