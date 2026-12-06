@@ -105,6 +105,13 @@ const tree = (make: () => JRun) => (ctx: LabContext) => {
   return talentTreeScreen(ctx.jornadaHost, run, heroName(ctx.jornadaHost, run));
 };
 
+/** Editor da Campanha aberto com a mesa real ao fundo. */
+const campaignMoveset = (make: () => JRun) => (ctx: LabContext) => {
+  const run = withRun(ctx, make());
+  void playStop(ctx.jornadaHost, run);
+  return movesetScreen(run);
+};
+
 /** Caminho Ninja do Prodígio: o Comum que escolhe ficar sem elemento. */
 const prodigyRun = (): JRun => newGenericRun(7, 'adventurer', 'common', data, new Set(), null, null);
 
@@ -273,11 +280,11 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.talents:uchiha', title: 'Árvore do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'uchiha'))) },
   { id: 'jornada.talents:hyuuga', title: 'Árvore do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'hyuuga'))) },
   { id: 'jornada.talents:prodigy', title: 'Árvore do Prodígio (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(prodigyRun())) },
-  { id: 'jornada.moveset:uchiha', title: 'Moveset do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'adventurer', 'uchiha')))) },
-  { id: 'jornada.moveset:hyuuga', title: 'Moveset do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(pathRun(7, 'adventurer', 'hyuuga')))) },
-  { id: 'jornada.moveset:prodigy', title: 'Moveset do Prodígio (2º estágio)', group: 'Progressão', profile: profiles.full, mount: (ctx) => movesetScreen(withRun(ctx, classMid(prodigyRun()))) },
+  { id: 'jornada.moveset:uchiha', title: 'Moveset do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: campaignMoveset(() => classMid(pathRun(7, 'adventurer', 'uchiha'))) },
+  { id: 'jornada.moveset:hyuuga', title: 'Moveset do Hyuuga (2º estágio)', group: 'Progressão', profile: profiles.full, mount: campaignMoveset(() => classMid(pathRun(7, 'adventurer', 'hyuuga'))) },
+  { id: 'jornada.moveset:prodigy', title: 'Moveset do Prodígio (2º estágio)', group: 'Progressão', profile: profiles.full, mount: campaignMoveset(() => classMid(prodigyRun())) },
   { id: 'jornada.moveset', title: 'Moveset', group: 'Progressão', mount: (ctx) => movesetScreen(withRun(ctx, WRITTEN())) },
-  { id: 'jornada.moveset:path', title: 'Moveset do Caminho Ninja', group: 'Progressão', mount: (ctx) => movesetScreen(withRun(ctx, pathRun(7))) },
+  { id: 'jornada.moveset:path', title: 'Moveset em janela na Campanha', group: 'Progressão', mount: campaignMoveset(() => pathRun(7)) },
 
   // Recompensas
   { id: 'jornada.treasure', title: 'Tesouro fechado', group: 'Recompensas', mount: (ctx) => treasureStop(ctx.jornadaHost, withRun(ctx, story('treasure1'))) },
@@ -332,6 +339,17 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.end:infinite', title: 'Fim: queda no modo infinito', group: 'Fim da run', mount: end(infiniteFall) },
 
   // Sistemas
+  {
+    id: 'meta.sheet.jornada:support',
+    title: 'Ficha do apoio pelo cartão da Campanha',
+    group: 'Sistemas',
+    mount: (ctx) => {
+      const screen = stop(campaignShopping)(ctx);
+      const cards = [...document.querySelectorAll<HTMLButtonElement>('.jtable [data-open="sheet"][data-member]')];
+      cards.filter((card) => card.offsetParent !== null)[1]?.click();
+      return screen;
+    },
+  },
   {
     id: 'meta.sheet.jornada',
     title: 'Ficha da Jornada (abas da equipe)',

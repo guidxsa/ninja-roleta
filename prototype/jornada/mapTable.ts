@@ -234,8 +234,9 @@ export function runBar(host: JornadaHost, run: JRun): string {
       const st = memberState(run, id, data);
       const max = memberSheet(run, id, data).maxHp;
       const hp = max ? Math.max(0, Math.min(100, Math.round((st.hp / max) * 100))) : 0;
-      const name = esc(memberLabel(run, id, host.playerName()));
-      return `<span class="jrunbar-face" style="--hp:${hp}%" role="img" aria-label="${name}: ${S.stats.hp} ${st.hp}/${max}">${fighterPortrait(id, portraitSpec(id, run), 'sm')}</span>`;
+      const name = memberLabel(run, id, host.playerName());
+      const label = esc(`${M.openMemberSheet(name)} · ${S.stats.hp} ${st.hp}/${max}`);
+      return `<button type="button" class="jrunbar-face" data-open="sheet" data-member="${esc(id)}" aria-haspopup="dialog" aria-label="${label}" style="--hp:${hp}%">${fighterPortrait(id, portraitSpec(id, run), 'sm')}</button>`;
     })
     .join('');
   return `<section class="jrunbar" aria-label="${M.runBar}">
@@ -265,15 +266,19 @@ export function buildButtons(run: JRun): string {
 export function campaignSidebar(host: JornadaHost, run: JRun): string {
   const team = [run.hero, ...nextFightTeam(run, data).filter((id) => id !== run.hero)];
   const meter = (kind: 'hp' | 'ck', label: string, current: number, max: number) =>
-    `<div class="jtable-meter ${kind}"><span>${label}</span><b>${current}/${max}</b><meter min="0" max="${max}" value="${current}" aria-label="${label}">${current}/${max}</meter></div>`;
+    `<span class="jtable-meter ${kind}"><span>${label}</span><b>${current}/${max}</b><meter min="0" max="${max}" value="${current}" aria-label="${label}">${current}/${max}</meter></span>`;
   const cards = team.map((id) => {
     const st = memberState(run, id, data);
     const stats = memberSheet(run, id, data);
     const leader = id === run.hero;
+    const name = memberLabel(run, id, host.playerName());
     return `<section class="jtable-member${leader ? ' is-lead' : ''}">
-      ${fighterPortrait(id, portraitSpec(id, run), 'md')}
-      <div class="jtable-member-info"><div class="jtable-member-id"><b>${esc(memberLabel(run, id, host.playerName()))}</b><small>${leader ? `${J.sheet.protagonist} · ${U.level(run.level)}` : J.sheet.support}</small></div>
-      ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}</div>
+      <button type="button" class="jtable-member-trigger" data-open="sheet" data-member="${esc(id)}" aria-haspopup="dialog" aria-label="${esc(M.openMemberSheet(name))}">
+        ${fighterPortrait(id, portraitSpec(id, run), 'md')}
+        <span class="jtable-member-info"><span class="jtable-member-id"><b>${esc(name)}</b><small>${leader ? `${J.sheet.protagonist} · ${U.level(run.level)}` : J.sheet.support}</small></span>
+        ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}</span>
+        ${icon('chevron')}
+      </button>
       ${leader ? buildButtons(run) : ''}
     </section>`;
   }).join('');

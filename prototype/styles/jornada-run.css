@@ -273,9 +273,11 @@
 .jrunbar-team { display: flex; gap: var(--sp-1); margin-inline-end: auto; }
 .jrunbar-face {
   --hp: 100%;
-  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; padding: 0; border: 0;
   background: conic-gradient(var(--good, var(--gold-2)) var(--hp), var(--line) 0);
+  cursor: pointer;
 }
+.jrunbar-face:is(:hover, :focus-visible) { outline: 2px solid var(--gold-2); }
 .jrunbar-face .portrait { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; }
 .jrunbar .btn { min-height: var(--tap); }
 .jrunbar-shop { min-width: var(--tap); justify-content: center; }
@@ -340,13 +342,20 @@
 }
 .jtable-team-head .btn { min-height: var(--tap); }
 .jtable-member {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-2);
-  padding: var(--sp-2); border: 1px solid var(--line-strong); background: var(--chumbo-placa);
+  border: 1px solid var(--line-strong); background: var(--chumbo-placa);
 }
 .jtable-member.is-lead { border-color: var(--filete); background: var(--chumbo-painel); }
-.jtable-member > .portrait { width: calc(49 * var(--ui-unit)); height: calc(49 * var(--ui-unit)); }
-.jtable-member.is-lead > .portrait { width: calc(62 * var(--ui-unit)); height: calc(62 * var(--ui-unit)); }
-.jtable-member .jtable-build { grid-column: 1 / -1; padding-top: var(--sp-2); border-top: 1px solid var(--line-strong); }
+.jtable-member-trigger {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2); width: 100%;
+  padding: var(--sp-2); border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer;
+}
+.jtable-member-trigger:hover { background: var(--surface-2); }
+.jtable-member-trigger:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+.jtable-member-trigger > .ico { width: var(--fs-lg); height: var(--fs-lg); color: var(--gold-2); }
+.jtable-member-trigger > .portrait { width: calc(49 * var(--ui-unit)); height: calc(49 * var(--ui-unit)); }
+.jtable-member.is-lead .jtable-member-trigger > .portrait { width: calc(62 * var(--ui-unit)); height: calc(62 * var(--ui-unit)); }
+.jtable-member-info { min-width: 0; overflow-wrap: anywhere; }
+.jtable-member .jtable-build { margin: 0 var(--sp-2) var(--sp-2); padding-top: var(--sp-2); border-top: 1px solid var(--line-strong); }
 .jtable-member-id, .jtable-meter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--sp-1); }
 .jtable-member-id { font: 700 var(--fs-lg)/1.2 var(--font-hud); }
 .jtable-member-id small { color: var(--muted); }
@@ -491,7 +500,6 @@
 @media (max-width: 400px) {
   .jrunbar { gap: var(--sp-1); padding: var(--sp-1); }
   .jrunbar-team { gap: 2px; }
-  .jrunbar-face { width: 40px; height: 40px; }
   .jrunbar-face .portrait { width: 34px; height: 34px; }
   .jrunbar .btn, .jrunbar .chip { padding-inline: var(--sp-1); }
 }

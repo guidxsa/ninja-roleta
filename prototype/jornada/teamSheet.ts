@@ -281,20 +281,21 @@ export function wireTeamTabs(slot: HTMLElement, host: JornadaHost, get: () => JR
  * Abre a Ficha da equipe em janela, sobre qualquer tela (inclusive no meio da luta). `onOpen` abre a árvore ou o
  * moveset: a janela fecha antes. Sem ele, os botões não aparecem.
  */
-export function openJornadaSheet(host: JornadaHost, run0: JRun, onOpen?: (kind: SheetOpen) => void): void {
+export function openJornadaSheet(host: JornadaHost, run0: JRun, onOpen?: (kind: SheetOpen) => void, member?: string): void {
   if (document.querySelector('.sheet-wrap')) return;
   // Na luta, a run dela (com a bolsa já descontada).
   const battleRun = liveBattleRun?.();
   const run = battleRun ?? run0;
   const campaign = run.mode === 'generic' && !battleRun;
   const actions = Boolean(onOpen) && !battleRun && !campaign;
+  const tab = member && sheetTeam(run).includes(member) ? member : run.hero;
   const heading = campaign
     ? `<header class="jcampaign-team-head"><h2>${F.title}</h2><button class="btn small" data-close aria-label="${S.ui.close}">${icon('close')}</button></header>`
     : `<p class="sheet-kicker"><span class="kanji" aria-hidden="true">忍</span>${F.kicker}</p>`;
   const overlay = h(`<div class="sheet-wrap jteam-window${campaign ? ' jcampaign-team' : ''}" role="dialog" aria-label="${F.title}">
     <div class="jteam-frame">
       ${heading}
-      <div data-team-slot>${teamSheetHtml(host, run, run.hero, actions)}</div>
+      <div data-team-slot>${teamSheetHtml(host, run, tab, actions)}</div>
       ${campaign ? '' : `<button class="btn primary sheet-close" data-close>${S.ui.close}</button>`}
     </div></div>`);
   const slot = overlay.querySelector<HTMLElement>('[data-team-slot]')!;

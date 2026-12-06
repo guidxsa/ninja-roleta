@@ -1114,6 +1114,7 @@ export const jornadaPtBR = {
     runBar: 'Equipe da run',
     teamTitle: 'Equipe',
     fullSheet: 'Ficha completa',
+    openMemberSheet: (name: string) => `Abrir ficha de ${name}`,
     recommendations: 'Recomendações',
     recommendedRelic: 'Relíquia',
     recommendedTreatment: 'Tratamento',
