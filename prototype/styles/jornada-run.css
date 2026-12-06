@@ -7,16 +7,196 @@
 /* ---------- Mesa do estrategista ---------- */
 .jtable { display: flex; flex-direction: column; gap: var(--sp-2); }
 .jtable-sheet { display: none; }
-.jtable-main { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; min-height: 0; }
-.jtable .jtable-card { min-height: 0; }
-.jtable .jtable-card > .jmap { height: max(56dvh, calc(var(--rows, 12) * 34px + 90px)); }
-.jtable-dest { display: flex; flex-direction: column; gap: var(--sp-2); }
-/* A ordem do HTML (título, barra da run, carta, destinos e legenda), por cima das ordens da carta antiga. */
-.jtable .jtable-main > *, .jtable .jtable-dest > * { order: 0; }
-.jtable .jtable-dest > .jlegend-chips { order: 1; }
-.jtable .map-destinations { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: center; }
-.jtable .map-destination { min-height: var(--tap); flex: 1 1 140px; }
-.jtable .jlegend-chips { justify-content: center; }
+.jtable-main {
+  /* Tintas e papéis da carta de campo. */
+  --map-art: #a6a7b2;
+  --chart-ink: #25262f;
+  --chart-stain: #4f4d64;
+  --chart-seal: #c0c0c8;
+  --chart-note: #c4c1b9;
+  --chart-faded: #52515d;
+  --chart-elite: #5b3247;
+  --chart-rest: #304937;
+  --chart-treasure: #584421;
+  --chart-lacquer: #831c2a;
+  --chart-route: #4d1725;
+  --chart-margin: var(--sp-3);
+  display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; min-height: 0;
+}
+.jtable .jtable-card {
+  min-height: 0;
+  padding: var(--sp-2);
+  background: var(--chumbo-fundo);
+  border: 1px solid var(--filete);
+}
+.jtable .jtable-card > .jmap {
+  container-type: size;
+  height: calc(var(--rows) * 36px + 64px);
+  border: 1px solid var(--chart-ink);
+  background:
+    radial-gradient(ellipse at 15% 13%, color-mix(in srgb, var(--chart-stain) 20%, transparent), transparent 39%),
+    radial-gradient(ellipse at 88% 70%, color-mix(in srgb, var(--chart-stain) 17%, transparent), transparent 36%),
+    radial-gradient(ellipse at 18% 96%, color-mix(in srgb, var(--chart-stain) 15%, transparent), transparent 29%),
+    var(--map-art);
+}
+.jtable .jmap::before {
+  content: ''; position: absolute; inset: 4px; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--chart-ink) 52%, transparent);
+}
+.jmap-pins { position: absolute; inset: 1px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; pointer-events: none; }
+.jmap-pins i {
+  display: grid; place-items: center; width: 18px; height: 7px;
+  background: var(--gold); border: 1px solid var(--gold-deep);
+  box-shadow: 1px 1px 0 var(--chart-ink);
+}
+.jmap-pins i:nth-child(even) { justify-self: end; }
+.jmap-pins i:nth-child(n+3) { align-self: end; }
+.jmap-pins i::after { content: ''; width: 3px; height: 3px; background: var(--chart-ink); }
+.jmap .jmap-compass {
+  position: absolute; top: var(--sp-3); right: var(--sp-3); width: clamp(27px, 5vw, 49px); height: auto;
+  color: var(--chart-ink); opacity: .76; pointer-events: none;
+}
+.jmap-stamp {
+  position: absolute; bottom: var(--sp-2); left: var(--sp-3); padding: 2px var(--sp-1);
+  color: var(--chart-route); border: 1px solid currentColor;
+  font: 700 var(--fs-xs)/1 var(--font-hud); letter-spacing: .08em; text-transform: uppercase;
+  rotate: -2deg; pointer-events: none;
+}
+.jtable .jmap-field {
+  --map-mark: 24px;
+  --map-choice-mark: 30px;
+  --map-boss-mark: 42px;
+  inset: 33px var(--chart-margin) 32px;
+}
+.jtable .jmap-lines path { stroke: var(--chart-faded); stroke-width: 1.3; stroke-dasharray: 2 4; opacity: .82; }
+.jtable .jmap-lines .dead { opacity: .34; }
+.jtable .jmap .jmap-lines .open { stroke: var(--chart-treasure); stroke-width: 2; stroke-dasharray: 4 3; opacity: 1; animation: none; }
+.jtable .jmap .jmap-lines .walked { stroke: var(--chart-lacquer); stroke-width: 3; stroke-dasharray: none; opacity: 1; filter: none; }
+
+.jtable .k-fight, .jtable .k-unknown, .jtable .k-event { --chart-type: var(--chart-ink); }
+.jtable .k-elite { --chart-type: var(--chart-elite); }
+.jtable .k-rest { --chart-type: var(--chart-rest); }
+.jtable :is(.k-treasure, .k-shop) { --chart-type: var(--chart-treasure); }
+.jtable .k-boss { --chart-type: var(--chart-route); }
+.jtable .jmap .jnode-map {
+  --seal-stroke: var(--chart-faded);
+  --seal-fill: var(--chart-seal);
+  --seal-size: var(--map-mark);
+  width: var(--seal-size); height: var(--seal-size);
+  border: 0; border-radius: 0; padding: 0; overflow: visible;
+  transform: translate(-50%, -50%);
+  background: transparent; color: var(--chart-type, var(--chart-ink));
+  box-shadow: none; opacity: 1; filter: none; animation: none;
+}
+.jtable .jmap .jnode-map > * { transform: none; }
+.jtable .jmap .jnode-map::before, .jtable .jmap .jnode-map::after {
+  content: ''; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%;
+  width: var(--seal-size); aspect-ratio: 1; clip-path: var(--forma-campanha);
+  background: var(--seal-stroke); pointer-events: none; z-index: -1;
+}
+.jtable .jmap .jnode-map::after { width: calc(var(--seal-size) - 3px); background: var(--seal-fill); }
+.jtable .jmap .jnode-map > .ico { width: 51%; height: 51%; }
+.jtable .jmap .jnode-map.ahead { --seal-fill: color-mix(in srgb, var(--chart-seal) 60%, var(--map-art)); }
+.jtable .jmap .jnode-map.dead {
+  --seal-stroke: color-mix(in srgb, var(--chart-faded) 47%, var(--map-art));
+  --seal-fill: var(--map-art);
+  color: var(--chart-faded);
+}
+.jtable .jmap .jnode-map.dead .jq { color: var(--chart-ink); }
+.jtable .jmap .jnode-map.done {
+  --seal-stroke: var(--chart-route); --seal-fill: var(--chart-lacquer); color: var(--primary-ink);
+}
+.jtable .jmap .jnode-map.choice {
+  --seal-size: var(--map-choice-mark);
+  --seal-stroke: var(--chart-ink); --seal-fill: var(--gold-2);
+  width: max(var(--tap), var(--seal-size)); height: max(var(--tap), var(--seal-size));
+  min-width: 44px; min-height: 44px; color: var(--chart-ink);
+}
+.jtable .jmap .jnode-map.choice::before { box-shadow: inset -3px -3px 0 var(--gold-deep); }
+.jtable .jmap .jnode-map.choice::after {
+  width: calc(var(--seal-size) - 6px);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+.jtable .jmap .jnode-map.choice > .ico { width: calc(var(--seal-size) / 2); height: calc(var(--seal-size) / 2); }
+.jtable .jmap .jnode-map.choice:hover { --seal-fill: var(--primary-ink); }
+.jtable .jmap .jnode-map:focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 1px; z-index: 4; }
+.jtable .jmap .jnode-map.k-boss {
+  --seal-size: var(--map-boss-mark);
+  --seal-stroke: var(--chart-route);
+  width: max(var(--tap), var(--seal-size)); height: max(var(--tap), var(--seal-size));
+}
+.jtable .jmap .jnode-map.k-boss.choice { --seal-stroke: var(--chart-ink); }
+.jmap-boss-face {
+  display: grid; place-items: center;
+  width: calc(var(--seal-size) - 7px); aspect-ratio: 1; clip-path: var(--forma-campanha);
+  background: var(--chart-ink);
+}
+.jtable .jmap .jmap-boss-face .portrait { width: 100%; height: 100%; border: 0; box-shadow: none; }
+.jmap-boss-name {
+  position: absolute; left: calc(50% + var(--seal-size) / 2 + var(--sp-2)); top: 50%; translate: 0 -50%;
+  width: max-content; max-width: clamp(85px, 25cqw, 220px);
+  color: var(--chart-ink); font: 700 var(--fs-sm)/1.08 var(--font-hud); text-align: left;
+}
+.jtable .jmap .jnode-map > .jmap-boss-check {
+  position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; background: var(--chart-lacquer);
+}
+.jtable .jmap-hero { animation: none; }
+.jtable .jmap-hero.is-on-route { transform: translate(22%, -70%); }
+.jtable .jmap-hero .portrait {
+  display: block; width: 25px; height: 25px; border: 1px solid var(--chart-ink); border-radius: 0;
+  box-shadow: 1px 1px 0 var(--chart-ink);
+}
+
+.jtable-dest { background: var(--chumbo-painel); padding: var(--sp-2); border: 1px solid var(--filete); }
+.jtable .map-destinations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); gap: var(--sp-1); }
+.jtable .map-destination {
+  justify-content: center; min-width: 0; min-height: var(--tap); padding-inline: var(--sp-1); gap: var(--sp-1);
+  font: 700 var(--fs-sm)/1 var(--font-hud); color: var(--primary-ink);
+}
+.jtable .map-destination > .ico { width: 16px; height: 16px; }
+.jtable .jmap .jnode-map .jq, .jtable-main .jq { color: inherit; font: 700 var(--fs-xs)/1 var(--font-hud); }
+.jtable .map-destination .jq { font-size: var(--fs-md); }
+.jtable :is(.jnode-map, .map-destination) .route-number {
+  display: grid; place-items: center; min-width: 16px; height: 16px;
+  border: 1px solid var(--gold); border-radius: 0; background: var(--chart-ink); color: var(--primary-ink);
+  font: 700 var(--fs-xs)/1 var(--font-hud);
+}
+.jtable .jnode-map .route-number {
+  /* O número acompanha o selo quando a área de toque é maior que o desenho. */
+  --route-offset: calc((100% - max(var(--tap), var(--seal-size))) / 2 - 2px);
+  position: absolute; right: var(--route-offset); top: var(--route-offset);
+}
+.jtable .map-destination .route-number { position: static; }
+
+.jtable-legend {
+  position: relative; padding: var(--sp-2) var(--sp-3);
+  background: var(--chart-note); color: var(--chart-ink);
+  border: 1px solid var(--chart-faded); box-shadow: 2px 2px 0 var(--chumbo-fundo);
+}
+.jtable-legend h3 { margin: 0 0 var(--sp-1); font: 700 var(--fs-xl)/1 var(--font-hand); }
+.jtable .jlegend-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); list-style: none; margin: 0; padding: 0; }
+.jtable .jlegend-chip {
+  display: flex; gap: var(--sp-2); align-items: center; min-height: 28px; padding: 0;
+  background: none; color: var(--chart-ink); border: 0;
+  font: 700 var(--fs-sm)/1.15 var(--font-hud); letter-spacing: normal; text-transform: none;
+}
+.jtable .jlegend-chip:focus-visible { outline: 2px solid var(--chart-ink); outline-offset: 1px; }
+.jlegend-symbol { position: relative; isolation: isolate; display: grid; place-items: center; width: 21px; flex: none; color: var(--chart-type, var(--chart-ink)); }
+.jlegend-symbol::before {
+  content: ''; position: absolute; width: 21px; aspect-ratio: 1; z-index: -1;
+  clip-path: var(--forma-campanha); background: color-mix(in srgb, currentColor 17%, var(--chart-note));
+}
+.jlegend-symbol .ico { width: 12px; height: 12px; }
+
+@media (pointer: coarse) {
+  .jtable .jlegend-chip { min-height: var(--tap); }
+}
+
+@media (pointer: coarse) and (max-width: 899px), (pointer: coarse) and (max-height: 559px) {
+  .jtable .jtable-card > .jmap { height: calc(var(--rows) * var(--tap) + 64px); }
+  .jtable .jmap .jnode-map:not(.k-boss) { width: var(--tap); height: var(--tap); }
+  .jtable .jmap .jnode-map:not(.choice) > .ico { width: 12px; height: 12px; }
+}
 
 /* Barra da run (celular): retratos com o anel de vida, ryō, loja e Ficha. */
 .jrunbar {
@@ -43,10 +223,33 @@
   }
   .jtable-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-height: 0; overflow-y: auto; scrollbar-width: thin; }
   .jtable [data-runbar] { display: none; }
-  .jtable .jtable-card { flex: 1 1 0; overflow-y: auto; }
-  .jtable .jtable-card > .jmap { height: max(100%, calc(var(--rows, 12) * 40px + 104px)); }
-  .jtable-dest { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .jtable .map-destination { flex: 0 1 auto; }
+  .jtable-main {
+    --chart-legend-width: clamp(112px, 11vw, 166px);
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .jtable-main > .jstage-title { grid-row: 1; grid-column: 1; }
+  .jtable .jtable-card { grid-area: 2 / 1; }
+  .jtable .jtable-card > .jmap { height: 100%; }
+  .jtable .jmap-field {
+    --map-mark: clamp(22px, 6.4cqh, 36px);
+    --map-choice-mark: 44px;
+    --map-boss-mark: clamp(35px, 8.7cqh, 62px);
+    inset: clamp(27px, 6.8cqh, 51px) calc(var(--chart-legend-width) + var(--sp-4)) 24px var(--chart-margin);
+  }
+  .jtable .jmap .jnode-map .jq { font-size: var(--fs-md); }
+  .jtable-dest { grid-area: 3 / 1; }
+  .jtable-legend {
+    grid-area: 2 / 1; justify-self: end; align-self: center; z-index: 2;
+    width: var(--chart-legend-width); margin-inline-end: var(--sp-2);
+    padding-block-start: var(--sp-3);
+  }
+  .jtable-legend::before {
+    content: ''; position: absolute; top: -5px; left: calc(50% - 10px); width: 20px; height: 7px;
+    border: 1px solid var(--gold-deep); background: var(--gold);
+    box-shadow: 1px 1px 0 var(--chart-ink);
+  }
+  .jtable .jlegend-chips { grid-template-columns: minmax(0, 1fr); }
+  .jtable .map-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--sp-2); }
 }
 .jtable-build { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
 /* Ícone em cima e nome embaixo: cabe na coluna de 320px sem cortar; os pontos ficam num selo no canto. */
@@ -148,7 +351,6 @@
 :is(.jtable, .jteam-window) .jsheet-tab small { color: var(--muted); }
 :is(.jtable, .jteam-window) .attr-list li > span { color: var(--muted); }
 .jteam-window .sheet-kicker, .jteam-window .sheet-kicker .kanji { color: var(--gold-2); }
-.jtable .jmap .jnode-map .jq, .jtable .jlegend-chip .jq { color: var(--paper-ink); }
 
 /* Rodapé do moveset sem o papel da árvore (campanha-coluna): a dica fica numa linha ao lado do Salvar. */
 .jmoves-screen .jm-foot > small { flex: none; white-space: nowrap; }
