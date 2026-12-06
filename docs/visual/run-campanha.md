@@ -11,7 +11,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 | **Finalidade** | Planejar a rota e a build: ver para onde ir, o que se ganha e o que vem pela frente |
 | **Modo (Impeccable)** | *Operate* (decisão com informação à vista) |
 | **Identidade** | A mesa de chumbo do estrategista com a Carta de Campo presa nos cantos: papel creme, nós em selos de losango, rosa dos ventos e uma nota de legenda. A Ficha da equipe fica ao lado |
-| **Herda da Base** | Materiais (carta e legenda em papel; cabeçalho, mesa, Ficha e baú em chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
+| **Herda da Base** | Materiais (carta em papel, legenda, cabeçalho, mesa, Ficha e baú em chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
 | **Código** | `prototype/jornada/mapTable.ts` (mesa), `teamSheet.ts` (Ficha), `relicChest.ts` (baú), `index.ts` (trilha, paradas), `prototype/pager.ts` (páginas da Ficha, comum ao Arcade); estilos `jornada-run.css`, `jornada.css`, `shinobi/mapa-arvore.css` (a carta) |
 | **Cenários** | `jornada.map`, `jornada.map:mid`, `jornada.map:stage2`, `meta.sheet.jornada` (`:talents`, `:bag`), `jornada.boss-choice` (`:picked`), `jornada.treasure` (`:open`), `jornada.trail`, `jornada.shop`, `jornada.relic-reveal`, `jornada.path.reveal*`, `jornada.end` |
 
@@ -45,10 +45,10 @@ A trilha da História ainda usa o layout antigo de colunas (a conversão é da t
 - Papel creme do jogo (`--shinobi-paper`, textura `papel-continuo`), com manchas discretas de tinta sépia, moldura presa nos cantos à mesa de chumbo, rosa dos ventos e um carimbo com o nome do estágio.
 - Todas as [linhas do mapa](../jornada/run.md#mapa-ramificado) ficam numa **grade**: cada linha numa altura só, sem desvio, e as colunas em passo fixo de 1,2 vez o passo entre linhas, com o chefe 1,3 linha acima da penúltima. O campo tem a proporção da grade (`--map-wu` × `--map-hu`, postos pela carta) e fica centrado na carta. No desktop, o campo acompanha a altura da carta e sobra papel dos lados, com a legenda numa margem. No celular, o passo entre linhas é de 52 px, e a carta cresce com as linhas e acompanha a rolagem da página.
 - As trilhas nunca se cruzam nem descem: cada uma sobe uma linha, para a mesma coluna ou a vizinha. Fora as ligações com o chefe, a mais longa tem no máximo 1,6 vez a mais curta (tarefa campanha-mapa-trilhas).
-- Os nós são selos em losango. A rota percorrida é vermelha, com marcas de verificação. As escolhas abertas têm ouro mais saturado, contorno escuro reforçado e sombra dura na borda inferior. Os selos futuros e descartados têm menos destaque e contraste mínimo de 3:1. No topo, o selo maior reúne o retrato e o nome do chefe. A tinta dos símbolos, das interrogações, dos números de rota, do nome do chefe e da legenda tem contraste de pelo menos 4,5:1.
+- Os nós são selos em losango. A rota percorrida é vermelha, com marcas de verificação. As escolhas abertas têm ouro mais saturado, contorno escuro reforçado e sombra dura na borda inferior. Os selos futuros e descartados têm menos destaque e contraste mínimo de 3:1. No topo, o selo maior reúne o retrato e o nome do chefe. A tinta dos símbolos, das interrogações, dos números de rota e do nome do chefe tem contraste de pelo menos 4,5:1.
 - No celular, as escolhas abertas têm área de toque de pelo menos 44 × 44 px. No desktop, o selo de escolha mede 44 px e os selos comuns crescem com a altura da carta até 36 px.
 - Os botões da faixa correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número de rota liga cada botão ao seu nó.
-- A nota **Legenda** usa o mesmo papel da carta. O título é manuscrito e cada item mostra o ícone e o nome do tipo de parada com a respectiva dica. A nota fica presa na direita no desktop e ocupa duas colunas abaixo dos destinos no celular.
+- A nota **Legenda** é uma placa de chumbo com grão de sumi e filete dourado fino. O título usa a fonte do HUD em dourado (`--gold-2`) e os rótulos usam marfim (`--text`), ambos com contraste de pelo menos 4,5:1. Cada item mostra o ícone na cor do tipo de parada, o nome e a respectiva dica. A nota fica presa à borda direita da carta no desktop e ocupa duas colunas abaixo dos destinos no celular.
 
 ## Ficha da equipe
 
