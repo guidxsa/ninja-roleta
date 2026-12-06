@@ -220,7 +220,7 @@ Fixtures descrevem **estado**, nunca regra. Elas escolhem onde a run está, quan
 | Tipo | Arquivo | Como monta | Exemplo |
 |---|---|---|---|
 | **Construtor** (preferido) | `fixtures/roleta.ts`, `fixtures/jornada.ts` | Função tipada que chama o core com seed fixa e aplica um ajuste parcial | `roletaCamp({ lineage: 'uchiha', level: 5, step: 2 })`, `jornadaRun({ campaign: 'naruto', stage: 1, stop: 3, ryo: 400 })` |
-| **Captura** | `fixtures/saves/*.json` | Run da Jornada copiada do jogo (`jornada_story_v1` ou `jornada_path_v1`), lida por `loadJornada` (normaliza e migra) | Estado difícil de montar à mão: final da História, árvore quase completa |
+| **Captura** | `fixtures/saves/*.json` | Run copiada do [slot de salvamento correspondente](../jornada/run.md#salvamento), lida por `loadJornada` (normaliza e migra) | Estado difícil de montar à mão: final da História, árvore quase completa |
 | **Perfil** | `fixtures/profiles.ts` | `emptyProfile()` + `unlockAchievements`/`discoverRelics` com data fixa | `profiles.empty`, `profiles.mid`, `profiles.full` |
 
 Construtores ficam em TypeScript, não em JSON solto: quando o tipo `JRun` ou `PlayerState` muda, o `typecheck` aponta a

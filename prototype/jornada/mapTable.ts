@@ -1,8 +1,8 @@
 // Mesa do estrategista (docs/visual/run-campanha.md#mesa-do-estrategista; tarefa campanha-piloto): o mapa do estágio
-// da Campanha. No PC, a Ficha da equipe fixa à esquerda e a carta do mapa sobre a mesa; o que vem pela frente (quem
+// da Campanha. No PC, o resumo da equipe fica à esquerda e a carta do mapa sobre a mesa; o que vem pela frente (quem
 // pode aparecer, o chefe, o que cada parada dá) mora na dica de cada nó. A legenda fica na carta ou abaixo dos destinos.
 // No celular, a barra da run (retratos com o anel de vida, ryō e Ficha) fica no lugar da coluna.
-import { genericStage, memberSheet, memberState, nextFightTeam, nodeChoices, type JRun } from '../../src/core/jornada/run';
+import { canBuy, genericStage, memberSheet, memberState, membersSeen, nextFightTeam, nodeChoices, shopOffer, type JRun, type Purchase } from '../../src/core/jornada/run';
 import { reachableFrom, type MapNode } from '../../src/core/jornada/map';
 import { jornadaData as data } from '../../src/data/jornada';
 import { ptBR as S } from '../../src/data/strings/ptBR';
@@ -11,6 +11,7 @@ import { esc } from '../dom';
 import { tip } from '../tooltip';
 import type { JornadaHost } from './host';
 import { memberLabel } from './battle';
+import { relicName, relicSlot } from './relics';
 
 const J = S.jornada;
 const U = J.ui;
@@ -29,6 +30,25 @@ export const STOP_ICONS: Record<string, string> = {
 
 export const nodeKindName = (k: string) => (k === 'unknown' ? M.unknown : (J.stopKinds[k] ?? k));
 export const nodeKindDesc = (k: string) => (k === 'unknown' ? M.unknownDesc : (J.stopKindDesc[k] ?? ''));
+
+type Recommendation = Exclude<Purchase, { kind: 'item' }>;
+
+/** A mesma prateleira e os mesmos preços da janela, em ordem de recomendação. */
+export function shopRecommendations(run: JRun): Recommendation[] {
+  const offer = shopOffer(run, data);
+  const relic = offer.relics
+    .map((r) => ({ kind: 'relic' as const, ...r }))
+    .filter((r) => canBuy(run, r, data))
+    .sort((a, b) => b.price - a.price)[0];
+  const treatment = { kind: 'treatment' as const, price: offer.treatment };
+  const training = { kind: 'training' as const, price: offer.training };
+  const injured = membersSeen(run, data).some((id) => memberState(run, id, data).hp < memberSheet(run, id, data).maxHp);
+  return [
+    ...(relic ? [relic] : []),
+    ...(injured && canBuy(run, treatment, data) ? [treatment] : []),
+    ...(canBuy(run, training, data) ? [training] : []),
+  ];
+}
 
 // ---------------------------------------------------------------------------
 // Modelo (sem DOM)
@@ -169,7 +189,7 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
       const p = pos(n);
       const label = n.kind === 'boss' ? `${nodeKindName(n.kind)}: ${bossName}` : esc(nodeKindName(n.kind));
       const number = numbers.get(n.id);
-      return `<button class="jnode-map k-${n.kind} ${st}" style="left:${fmt(p.x)}%;top:${fmt(p.y)}%" data-node="${n.id}" aria-label="${label}${number ? ', rota ' + number : ''}" ${st === 'choice' ? '' : 'aria-disabled="true"'}${st === 'done' ? '' : nodeTip(run, n, st)}>${inner}${routeMark(number)}</button>`;
+      return `<button class="jnode-map k-${n.kind} ${st}" style="left:${fmt(p.x)}%;top:${fmt(p.y)}%" data-node="${n.id}" data-kind="${n.kind}" aria-label="${number ? M.routeLabel(label, number) : label}" ${st === 'choice' ? '' : 'aria-disabled="true"'}${st === 'done' ? '' : nodeTip(run, n, st)}>${inner}${routeMark(number)}</button>`;
     })
     .join('');
   const here = last ? pos(byId.get(last)!) : { x: 50, y: 100 };
@@ -187,10 +207,10 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
 /** Faixa de baixo: os destinos abertos (o mesmo número no nó e no botão). */
 function destStrip(run: JRun, destinations: MapNode[], numbers: Map<string, number>): string {
   const buttons = destinations
-    .map((node, index) => {
+    .map((node) => {
       const label = nodeKindName(node.kind);
       const number = numbers.get(node.id);
-      return `<button type="button" class="btn primary map-destination" data-node="${node.id}" aria-label="${label}, rota ${index + 1}"${nodeTip(run, node, 'choice')}>${nodeSymbol(node.kind)} <span>${label}</span>${routeMark(number)}</button>`;
+      return `<button type="button" class="btn primary map-destination" data-node="${node.id}" aria-label="${number ? M.routeLabel(label, number) : label}"${nodeTip(run, node, 'choice')}><span class="map-destination-label">${nodeSymbol(node.kind)} <span>${label}</span>${routeMark(number)}</span></button>`;
     })
     .join('');
   return `<div class="jtable-dest"><nav class="map-destinations" aria-label="${M.choose}">${buttons}</nav></div>`;
@@ -199,7 +219,7 @@ function destStrip(run: JRun, destinations: MapNode[], numbers: Map<string, numb
 function mapLegend(nodes: readonly MapNode[]): string {
   const kinds = new Set(nodes.map((node) => node.kind));
   const legend = [...kinds]
-    .map((kind) => `<li class="jlegend-chip k-${kind}" tabindex="0"${tip(nodeKindName(kind), nodeKindDesc(kind))}><span class="jlegend-symbol">${nodeSymbol(kind)}</span>${nodeKindName(kind)}</li>`)
+    .map((kind) => `<li><button type="button" class="jlegend-chip k-${kind}" data-map-filter="${kind}" aria-pressed="false"${tip(nodeKindName(kind), nodeKindDesc(kind))}><span class="jlegend-symbol">${nodeSymbol(kind)}</span>${nodeKindName(kind)}</button></li>`)
     .join('');
   return `<aside class="jtable-legend" aria-label="${U.legend}"><h3>${U.legend}</h3><ul class="jlegend-chips" role="list">${legend}</ul></aside>`;
 }
@@ -221,34 +241,60 @@ export function runBar(host: JornadaHost, run: JRun): string {
     <span class="chip jrunbar-ryo">${icon('coin')} ${U.ryo(run.ryo)}</span>
     <button type="button" class="btn small jrunbar-shop" data-open="shop" aria-label="${U.shopBtn}"${tip(U.shopBtn, U.shopTip)}>${icon('tag')}</button>
     <button type="button" class="btn small jrunbar-sheet" data-open="sheet">${icon('book')} ${M.sheetBtn(run.talentPoints)}</button>
-  </section>`;
+  </section>${buildButtons(run)}`;
 }
 
 /**
- * Barra de ações da coluna fixa (PC): sempre a árvore (com os pontos de talento), o moveset e a loja, nessa ordem e do
- * mesmo tamanho. A Ficha já está inteira na coluna: não há botão Ficha aqui.
+ * Ações do líder, abaixo do retrato no desktop e da barra da run no celular.
  */
-export const ACTIONS = ['talents', 'moveset', 'shop'] as const;
+export const ACTIONS = ['talents', 'moveset'] as const;
 export function buildButtons(run: JRun): string {
   const n = run.talentPoints;
-  const label: Record<(typeof ACTIONS)[number], string> = { talents: M.treeBtn, moveset: U.movesetBtn, shop: U.shopBtn };
-  const ico: Record<(typeof ACTIONS)[number], string> = { talents: 'scroll', moveset: 'swords', shop: 'tag' };
+  const label: Record<(typeof ACTIONS)[number], string> = { talents: M.treeBtn, moveset: U.movesetBtn };
+  const ico: Record<(typeof ACTIONS)[number], string> = { talents: 'scroll', moveset: 'swords' };
   return `<nav class="jtable-build" aria-label="${M.actions}">${ACTIONS.map((k) => {
     const badge = k === 'talents' && n ? ` <span class="badge" aria-hidden="true">${n}</span>` : '';
     const aria = k === 'talents' && n ? ` aria-label="${M.talentsBtn(n)}"` : '';
-    const hint = k === 'shop' ? tip(U.shopBtn, U.shopTip) : k === 'talents' && n ? tip(M.treeBtn, M.talentsBtn(n)) : '';
+    const hint = k === 'talents' && n ? tip(M.treeBtn, M.talentsBtn(n)) : '';
     return `<button type="button" class="btn small" data-open="${k}"${aria}${hint}>${icon(ico[k])} <span>${label[k]}</span>${badge}</button>`;
   }).join('')}</nav>`;
 }
 
+export function campaignSidebar(host: JornadaHost, run: JRun): string {
+  const team = [run.hero, ...nextFightTeam(run, data).filter((id) => id !== run.hero)];
+  const meter = (kind: 'hp' | 'ck', label: string, current: number, max: number) =>
+    `<div class="jtable-meter ${kind}"><span>${label}</span><b>${current}/${max}</b><meter min="0" max="${max}" value="${current}" aria-label="${label}">${current}/${max}</meter></div>`;
+  const cards = team.map((id) => {
+    const st = memberState(run, id, data);
+    const stats = memberSheet(run, id, data);
+    const leader = id === run.hero;
+    return `<section class="jtable-member${leader ? ' is-lead' : ''}">
+      ${fighterPortrait(id, portraitSpec(id, run), 'md')}
+      <div class="jtable-member-info"><div class="jtable-member-id"><b>${esc(memberLabel(run, id, host.playerName()))}</b><small>${leader ? `${J.sheet.protagonist} · ${U.level(run.level)}` : J.sheet.support}</small></div>
+      ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}</div>
+      ${leader ? buildButtons(run) : ''}
+    </section>`;
+  }).join('');
+  const recommendations = shopRecommendations(run).map((p) => {
+    const attrs = p.kind === 'relic' ? `data-open="shop" data-relic="${p.id}"` : `data-recommend="${p.kind}"`;
+    const symbol = p.kind === 'relic' ? relicSlot(p.id, 'span') : icon(p.kind === 'treatment' ? 'medical' : 'scroll');
+    const name = p.kind === 'relic' ? relicName(p.id) : p.kind === 'treatment' ? M.recommendedTreatment : M.recommendedTraining;
+    const label = p.kind === 'relic' ? M.recommendedRelic : p.kind === 'treatment' ? M.injuredTeam : M.trainingBenefit;
+    return `<li><button type="button" class="btn jtable-recommend" ${attrs}>${symbol}<span><b>${esc(name)}</b><small>${label}</small></span><b>${U.ryo(p.price)}</b></button></li>`;
+  }).join('');
+  return `<header class="jtable-team-head"><h3>${M.teamTitle}</h3><button type="button" class="btn small" data-open="sheet">${M.fullSheet}</button></header>
+    ${cards}
+    <section class="jtable-shop"><button type="button" class="btn jtable-shop-open" data-open="shop">${icon('tag')} <b>${U.shopBtn}</b><span class="chip">${icon('coin')} ${U.ryo(run.ryo)}</span></button>
+    ${recommendations ? `<div class="jtable-shop-recs"><h4>${M.recommendations}</h4><ul>${recommendations}</ul></div>` : ''}</section>`;
+}
+
 /**
- * A mesa inteira. `title` é o título do estágio (com Abandonar); `sheet`, a Ficha fixa da coluna (PC, sem os botões das páginas); a barra da run
- * aparece no celular. O CSS escolhe uma ou outra pela faixa de tela.
+ * A mesa inteira. A coluna da equipe aparece no PC, e a barra da run ocupa seu lugar no celular.
  */
-export function tableView(host: JornadaHost, run: JRun, title: string, sheet: string): string {
+export function tableView(host: JornadaHost, run: JRun, title: string): string {
   const destinations = nodeChoices(run).slice().sort((a, b) => a.col - b.col);
   const numbers = routeNumbers(destinations);
-  return `<aside class="jtable-sheet" aria-label="${J.sheet.title}">${buildButtons(run)}<div data-team-slot>${sheet}</div></aside>
+  return `<aside class="jtable-sheet" aria-label="${J.sheet.title}">${campaignSidebar(host, run)}</aside>
     <div class="jtable-main">
       ${title}
       <div data-runbar>${runBar(host, run)}</div>

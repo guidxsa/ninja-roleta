@@ -1,6 +1,6 @@
 // Cenários da Jornada com run em andamento. A run chega à parada jogando pelas regras reais (fixtures/jornada.ts);
 // as paradas do fim da História usam a seed 2 porque o bot da fixture não gasta talentos e cai antes com a 7.
-import { canContinueCycle, continueCycle, currentStop, newGenericRun, choosingNode, stopScene, type JRun } from '../../../src/core/jornada/run';
+import { canContinueCycle, continueCycle, currentStop, memberState, newGenericRun, choosingNode, stopScene, type JRun } from '../../../src/core/jornada/run';
 import { isFight } from '../../../src/core/jornada/trail';
 import { jornadaData as data } from '../../../src/data/jornada/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
@@ -52,6 +52,11 @@ const EASY_SEED = 1;
 const story = (until: Until, seed = 7) => playUntil(storyRun(seed, 'adventurer'), until);
 /** Caminho Ninja jogado até a condição. */
 const path = (until: Until) => playUntil(pathRun(7), until);
+const campaignShopping = (): JRun => {
+  const run = pathRun(7);
+  const hero = memberState(run, run.hero, data);
+  return { ...run, ryo: 500, members: { ...run.members, [run.hero]: { ...hero, hp: Math.ceil(hero.hp / 2) } } };
+};
 
 /** Parada atual pela tela real do jogo (trilha da História ou mapa do Caminho). */
 const stop = (make: () => JRun) => (ctx: LabContext) => playStop(ctx.jornadaHost, withRun(ctx, make()));
@@ -184,6 +189,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },
   { id: 'jornada.map:mid', title: 'Mapa com rota feita', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.path.length >= 4)) },
   { id: 'jornada.map:stage2', title: 'Mapa do 2º estágio', group: 'Jornada', mount: stop(() => path((r) => choosingNode(r) && r.stageIndex === 1)) },
+  { id: 'jornada.map:shopping', title: 'Mapa da Campanha com recomendações de compra', group: 'Jornada', mount: stop(campaignShopping) },
 
   // Avisos
   ...(
@@ -305,6 +311,7 @@ export const jornadaRun: Scenario[] = [
 
   // Loja
   { id: 'jornada.shop', title: 'Loja', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, WRITTEN())) },
+  { id: 'jornada.shop:path', title: 'Loja em janela na Campanha', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, campaignShopping())) },
   { id: 'jornada.shop:rich', title: 'Loja com ryō de sobra', group: 'Loja', mount: (ctx) => shopScreen(ctx.jornadaHost, withRun(ctx, { ...WRITTEN(), ryo: 5000 })) },
   {
     id: 'jornada.shop:cursed',

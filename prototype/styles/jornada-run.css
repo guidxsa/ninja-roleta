@@ -14,9 +14,9 @@
 }
 .jtable .jstage-name small, .jtable .jstage-name .jb-prompt { color: var(--gold-2); }
 .jtable .jstage-name h2 {
-  color: var(--text);
-  font: 700 clamp(var(--fs-xl), 1.5vw, var(--fs-3xl))/1.1 var(--font-hud);
-  text-align: left;
+  margin: 0 0 var(--sp-1); color: var(--text);
+  font: 700 clamp(var(--fs-2xl), 1.5vw, var(--fs-3xl))/1.1 var(--font-hud);
+  text-align: left; text-shadow: none;
 }
 .jtable .jstage-name .jb-prompt {
   font: 600 var(--fs-xs)/1.2 var(--font-hud);
@@ -186,10 +186,11 @@
 .jtable-dest { background: var(--chumbo-painel); padding: var(--sp-2); border: 1px solid var(--filete); }
 .jtable .map-destinations { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 90px), 1fr)); gap: var(--sp-1); }
 .jtable .map-destination {
-  justify-content: center; min-width: 0; min-height: var(--tap); padding-inline: var(--sp-1); gap: var(--sp-1);
+  display: flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--tap); padding-inline: var(--sp-1);
   font: 700 var(--fs-sm)/1 var(--font-hud); color: var(--primary-ink);
 }
-.jtable .map-destination > .ico { width: var(--fs-lg); height: var(--fs-lg); }
+.map-destination-label { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); }
+.map-destination-label > .ico { width: var(--fs-lg); height: var(--fs-lg); flex: none; }
 .jtable .jmap .jnode-map .jq, .jtable-main .jq { color: inherit; font: 700 var(--fs-xs)/1 var(--font-hud); }
 .jtable .map-destination .jq { font-size: var(--fs-md); }
 .jtable :is(.jnode-map, .map-destination) .route-number {
@@ -202,7 +203,7 @@
   --route-offset: calc((100% - max(var(--tap), var(--seal-size))) / 2 - 2px);
   position: absolute; right: var(--route-offset); top: var(--route-offset);
 }
-.jtable .map-destination .route-number { position: static; justify-self: center; }
+.jtable .map-destination .route-number { position: static; flex: none; }
 
 .jtable-legend {
   position: relative; isolation: isolate; padding: var(--sp-2) var(--sp-3);
@@ -227,10 +228,15 @@
 .jtable .jlegend-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--sp-3); list-style: none; margin: 0; padding: 0; }
 .jtable .jlegend-chip {
   display: flex; gap: var(--sp-2); align-items: center; min-height: calc(32 * var(--ui-unit)); padding: 0;
-  background: none; color: var(--text); border: 0;
+  width: 100%; background: none; color: var(--text); border: 1px solid transparent; text-align: start;
   font: 700 var(--fs-md)/1.2 var(--font-hud); letter-spacing: normal; text-transform: none;
 }
-.jtable .jlegend-chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.jtable .jlegend-chip:is(:hover, [aria-pressed="true"]) { background: var(--chumbo-fundo); border-color: var(--filete); }
+.jtable .jlegend-chip:focus-visible { outline: 2px solid var(--gold-2); outline-offset: -2px; }
+.jtable .jmap .jnode-map.legend-dim { opacity: .3; }
+.jtable .jmap .jnode-map.legend-match { opacity: 1; --seal-stroke: var(--chart-ink); --seal-fill: var(--sh-ouro-4); color: var(--chart-ink); }
+.jtable .jmap .jnode-map.done.legend-match { --seal-fill: var(--chart-lacquer); color: var(--primary-ink); }
+.jtable .jmap .jnode-map.legend-match::before { width: calc(var(--seal-size) + 6px); }
 .jlegend-chip.k-elite { --legend-icon: color-mix(in srgb, var(--text) 60%, var(--sh-uva-1)); }
 .jlegend-chip.k-rest { --legend-icon: var(--good); }
 .jlegend-chip:is(.k-treasure, .k-shop) { --legend-icon: var(--gold-2); }
@@ -319,13 +325,57 @@
   .jtable .jlegend-chip { font-size: var(--fs-lg); }
   .jtable .map-destinations { grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--sp-2); }
 }
-.jtable-build { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1); }
-/* Ícone em cima e nome embaixo: cabe na coluna de 320px sem cortar; os pontos ficam num selo no canto. */
+.jtable-build { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-1); }
+[data-runbar] > .jtable-build { margin-block-start: var(--sp-1); }
 .jtable-build .btn {
-  position: relative; flex-direction: column; gap: 2px; min-height: calc(var(--tap) + 8px); min-width: 0;
-  justify-content: center; padding: var(--sp-1); white-space: nowrap;
+  gap: var(--sp-1); min-height: var(--tap); min-width: 0;
+  justify-content: center; padding: var(--sp-1);
 }
-.jtable-build .btn > .badge { position: absolute; top: 2px; right: 4px; }
+.jtable-build .badge { flex: none; }
+
+.jtable-team-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.jtable-team-head h3, .jtable-shop h4 {
+  margin: 0; text-align: start; text-transform: none; letter-spacing: normal;
+  font: 700 var(--fs-lg)/1.1 var(--font-hud);
+}
+.jtable-team-head .btn { min-height: var(--tap); }
+.jtable-member {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2); border: 1px solid var(--line-strong); background: var(--chumbo-placa);
+}
+.jtable-member.is-lead { border-color: var(--filete); background: var(--chumbo-painel); }
+.jtable-member > .portrait { width: calc(49 * var(--ui-unit)); height: calc(49 * var(--ui-unit)); }
+.jtable-member.is-lead > .portrait { width: calc(62 * var(--ui-unit)); height: calc(62 * var(--ui-unit)); }
+.jtable-member .jtable-build { grid-column: 1 / -1; padding-top: var(--sp-2); border-top: 1px solid var(--line-strong); }
+.jtable-member-id, .jtable-meter { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--sp-1); }
+.jtable-member-id { font: 700 var(--fs-lg)/1.2 var(--font-hud); }
+.jtable-member-id small { color: var(--muted); }
+.jtable-member.is-lead .jtable-member-id small { color: var(--gold-2); }
+.jtable-meter { margin-top: var(--sp-1); font: 600 var(--fs-sm)/1.1 var(--font-hud); }
+.jtable-meter meter { flex: 0 0 100%; height: var(--sp-1); appearance: none; }
+.jtable-meter meter::-webkit-meter-bar { background: var(--chumbo-fundo); border: 0; }
+.jtable-meter meter::-webkit-meter-optimum-value { background: var(--jtable-meter-fill); }
+.jtable-meter meter::-moz-meter-bar { background: var(--jtable-meter-fill); }
+.jtable-meter.hp { --jtable-meter-fill: var(--good); }
+.jtable-meter.ck { --jtable-meter-fill: var(--ck); }
+.jtable-shop { border: 1px solid var(--filete); background: var(--chumbo-placa); }
+.jtable-shop .jtable-shop-open {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2);
+  width: 100%; min-height: var(--tap); padding: var(--sp-2); text-align: start;
+  background: var(--chumbo-fundo); border: none;
+}
+.jtable-shop-open .chip { white-space: nowrap; }
+.jtable-shop-recs { display: grid; gap: var(--sp-2); padding: var(--sp-2); border-top: 1px solid var(--filete); }
+.jtable-shop-recs h4 { color: var(--gold-2); }
+.jtable-shop-recs ul { display: grid; gap: var(--sp-1); list-style: none; padding: 0; margin: 0; }
+.jtable-shop-recs .jtable-recommend {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2);
+  width: 100%; min-height: var(--tap); padding: var(--sp-2); text-align: start;
+  font: 700 var(--fs-md)/1.15 var(--font-hud);
+}
+.jtable-recommend small { display: block; margin-top: 2px; color: var(--muted); }
+.jtable-recommend > b { color: var(--gold-2); white-space: nowrap; }
+.jtable-recommend .jrslot { width: var(--sp-5); height: var(--sp-5); pointer-events: none; }
 
 /* ---------- Ficha da equipe ---------- */
 .jteam-sheet { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
@@ -362,6 +412,39 @@
   background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius);
 }
 .jteam-window .sheet-close { position: sticky; bottom: 0; }
+.jcampaign-team .jteam-frame {
+  width: min(100%, calc(560 * var(--ui-unit)));
+  height: min(calc(100dvh - 2 * var(--sp-4)), calc(736 * var(--ui-unit)));
+  overflow: hidden; border-color: var(--filete); background: var(--chumbo-painel);
+}
+.jcampaign-team .jteam-frame > [data-team-slot] { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-1); }
+.jcampaign-team-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.jcampaign-team-head h2 { margin: 0; font: 700 var(--fs-3xl)/1.1 var(--font-hud); }
+.jcampaign-team-head .btn { min-width: var(--tap); min-height: var(--tap); }
+.jcampaign-team :is([data-tip], button):is(.tip-on, :focus-visible) { outline-offset: -2px; }
+
+.jcampaign-shop-frame {
+  width: min(100%, calc(740 * var(--ui-unit))); max-height: calc(100dvh - 2 * var(--sp-4));
+  display: flex; flex-direction: column;
+  border: 1px solid var(--filete); background: var(--chumbo-painel); color: var(--text);
+}
+.jcampaign-shop-frame > header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--filete);
+}
+.jcampaign-shop-frame > header h2 {
+  margin: 0 auto 0 0; display: flex; align-items: center; gap: var(--sp-2);
+  font: 700 var(--fs-3xl)/1.1 var(--font-hud);
+}
+.jcampaign-shop-frame > header [data-close] { min-width: var(--tap); min-height: var(--tap); }
+.jcampaign-shop-frame > header [data-inflation]:not([hidden]) { order: 1; }
+.jcampaign-shop-body { overflow: auto; min-height: 0; padding: var(--sp-3); }
+.jcampaign-shop-body h3 { margin: var(--sp-2) 0; font: 700 var(--fs-xl)/1.14 var(--font-hud); text-align: start; }
+.jcampaign-shop-body .jrelic { flex-wrap: wrap; }
+.jcampaign-shop-body .jrelic-txt { flex-basis: 45%; }
+.jcampaign-shop-body .jrcard-tier { color: color-mix(in srgb, var(--tier) 50%, var(--text)); }
+.jcampaign-shop-body .jrshelf-head { flex-wrap: wrap; }
+.jcampaign-shop-body :is(.btn, .jrshelf-item):focus-visible { outline-offset: -2px; }
 
 /* ---------- Baú da relíquia ---------- */
 .jchest { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); }
