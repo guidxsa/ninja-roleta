@@ -26,9 +26,9 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta ocupa a altura da mesa. Em Full HD, o chefe e os destinos ficam visíveis ao mesmo tempo. Em mesas baixas, a carta pode rolar por dentro, abrindo junto ao herói. A coluna da Ficha rola por dentro.
 
-- **PC (notebook e widescreen)**: a coluna à esquerda mostra HP e chakra do líder e dos apoios, com **Ficha completa** no cabeçalho. **Árvore** (com pontos de talento) e **Moveset** ficam junto do líder. A **Loja** fica abaixo da equipe, com saldo e recomendações. À direita ficam o título do estágio, a carta com a legenda à direita e a faixa dos destinos.
+- **PC (notebook e widescreen)**: a coluna à esquerda mostra HP e chakra do líder e dos apoios, com **Ficha completa** no cabeçalho. Cada cartão abre a Ficha daquele integrante. **Árvore** (com pontos de talento) e **Moveset** ficam junto do líder. A **Loja** fica abaixo da equipe, com saldo e recomendações. À direita ficam o título do estágio, a carta com a legenda à direita e a faixa dos destinos.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
-- **Celular**: título, **barra da run** (retratos com o anel de vida, ryō, Loja e Ficha), ações do líder, carta, destinos e legenda em duas colunas. A carta ocupa toda a largura da mesa a partir de 360 px.
+- **Celular**: título, **barra da run** (retratos com o anel de vida e atalho para a Ficha de cada integrante, ryō, Loja e Ficha), ações do líder, carta, destinos e legenda em duas colunas. A carta ocupa toda a largura da mesa a partir de 360 px.
 - **Cabeçalho da mesa**: placa de chumbo escuro (`--chumbo-fundo`) com filete dourado (`--filete`), no mesmo padrão da coluna da Ficha. O nome do estágio está em marfim (`--text`), com o progresso e o pedido de escolher um destino em dourado (`--gold-2`). O chip de dificuldade e o Abandonar ficam à direita.
 
 ## Trilha (História)
@@ -58,11 +58,11 @@ No desktop, a placa fica centrada na área de jogo entre a navegação lateral e
 
 ## Ficha da equipe
 
-A Campanha abre a Ficha completa em janela. A moldura conserva altura e largura ao trocar de membro, com rolagem própria no conteúdo.
+A Campanha abre a Ficha completa em janela, iniciando no líder pelo botão geral ou no integrante escolhido pelo cartão ou retrato. A moldura conserva altura e largura ao trocar de membro, com rolagem própria no conteúdo.
 
 - **Abas da equipe**: o líder e os apoios da próxima luta, cada um com o retrato e o papel.
 - **Alto fixo**, em todas as páginas: retrato, nome, classe, nível e elemento; vida, chakra e (no líder) XP; os seis atributos. Na luta, vida e chakra são os de agora.
-- **Páginas**: Técnicas, Talentos e Bolsa no líder. Cada apoio tem sua página de Técnicas. O progresso de cada ramo conta as mesmas etapas da árvore, incluindo o talento final quando ele tem fileira própria. As ações de Árvore e Moveset ficam na mesa.
+- **Páginas**: Técnicas, Talentos e Bolsa no líder. Cada apoio tem sua página de Técnicas. O progresso de cada ramo conta as mesmas etapas da árvore, incluindo o talento final quando ele tem fileira própria. As ações ficam na mesa. A Árvore abre em tela cheia e o [Moveset](componentes/moveset.md) abre em janela.
 - **Contraste**: as abas, os rótulos dos atributos e o título da janela usam as cores do chumbo (texto e `--muted`), não as da ficha de pergaminho; todo texto passa no AA.
 
 ## Loja

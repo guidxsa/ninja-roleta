@@ -1044,8 +1044,8 @@ function dockShop(root: HTMLElement, host: JornadaHost, get: () => JRun, set: (r
 /** Botões do HUD e da Ficha (talentos, moveset, loja, relíquias) funcionam em qualquer tela que os mostre. */
 function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r: JRun) => void, refresh: () => void) {
   const set = (r: JRun) => set0(keep(r));
-  const act = async (kind: string | undefined, relic?: string) => {
-    if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k));
+  const act = async (kind: string | undefined, relic?: string, member?: string) => {
+    if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k), member);
     if (kind === 'talents') set(await talentTreeScreen(host, get(), heroName(host, get())));
     else if (kind === 'moveset') set(await movesetScreen(get()));
     else if (kind === 'shop') set(await shopScreen(host, get(), relic));
@@ -1054,7 +1054,7 @@ function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r
   };
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
-    if (b) void act(b.dataset.open, b.dataset.relic);
+    if (b) void act(b.dataset.open, b.dataset.relic, b.dataset.member);
     const quick = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-recommend]');
     if (!quick) return;
     const recommendation = shopRecommendations(get()).find((p) => p.kind === quick.dataset.recommend);
