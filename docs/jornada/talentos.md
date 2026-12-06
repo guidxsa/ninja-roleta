@@ -17,7 +17,7 @@ A árvore **reinicia a cada run** e custa pontos de talento ([progressao.md](pro
 
 ## Rascunho (saiu)
 
-O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo da run (um entre três sorteados) e uma **oferta** de 3 talentos sorteados, os únicos que se compravam. Saiu do código com a [árvore em raízes](#comum-campanha) (decisão do usuário: o sorteio ficou "mal executado e replicável"). Save antigo com rascunho carrega sem ele: os talentos comprados continuam, o núcleo e os nós que saíram somem, e os pontos pagos por eles voltam (`withRootTree`, `src/state/jornadaSave.ts`). Histórico em [registro.md](../registro.md).
+O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo da run (um entre três sorteados) e uma **oferta** de 3 talentos sorteados, os únicos que se compravam. Saiu do código com a [árvore em raízes](#comum-campanha) (decisão do usuário: o sorteio ficou "mal executado e replicável"). Save antigo com rascunho carrega sem ele: os talentos comprados continuam, o núcleo e os nós que saíram somem, e os pontos pagos por eles voltam. A Armadilha de fios e o Furacão da Folha continuam disponíveis quando o save tem o talento que os ensina. Se vieram só do núcleo removido, também saem do moveset (`withRootTree`, `src/state/jornadaSave.ts`). Histórico em [registro.md](../registro.md).
 
 ## Árvore completa
 

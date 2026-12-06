@@ -267,6 +267,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.talents:path', title: 'Árvore do Comum (cor do elemento)', group: 'Progressão', mount: tree(() => pathRun(7)) },
   { id: 'jornada.talents:raizes-inicio', title: 'Árvore em raízes: começo da run, a árvore inteira na névoa', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [], talentRanks: {}, talentPoints: 1 })) },
   { id: 'jornada.talents:raizes', title: 'Árvore em raízes: dois ramos fechados e o encontro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...TWO_BRANCHES], talentPoints: 3 })) },
+  { id: 'jornada.talents:raizes-rota', title: 'Árvore em raízes: rota para o encontro na névoa', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: ['tElement2', 'tKunaiPro'], talentPoints: 3 })) },
   { id: 'jornada.talents:raizes-centro', title: 'Árvore em raízes: duas confluências e o centro aberto', group: 'Progressão', mount: tree(() => ({ ...pathRun(7), talents: [...ALL_BRANCHES, ...MEETINGS, 'tCChainBlast', 'tCNeverAlone'], talentPoints: 5 })) },
   // Classes do Caminho Ninja: cada uma tem árvore e tema próprios. Jogadas até o 2º estágio, para ter pontos e nós comprados.
   { id: 'jornada.talents:uchiha', title: 'Árvore do Uchiha (2º estágio)', group: 'Progressão', profile: profiles.full, mount: tree(() => classMid(pathRun(7, 'adventurer', 'uchiha'))) },

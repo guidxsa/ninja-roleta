@@ -4,12 +4,27 @@ import { describe, expect, it } from 'vitest';
 import { buyTalent, gainRelic, newGenericRun, type JRun } from '../src/core/jornada/run';
 import { comboBranches, suggestedRoute, talentState, type TalentContext } from '../src/core/jornada/talents';
 import { jornadaData as data } from '../src/data/jornada';
-import { loadJornada, saveJornada } from '../src/state/jornadaSave';
+import { loadJornada, saveJornada, withRootTree } from '../src/state/jornadaSave';
 
 const common = data.talents.filter((t) => t.owner === 'commonNinja');
 const node = (id: string) => common.find((t) => t.id === id)!;
 const ctx = (owned: string[], points = 99): TalentContext => ({ owned, points, stageIndex: 9, unlocked: new Set(), elements: ['fire', null] });
 const state = (id: string, owned: string[], points?: number) => talentState(node(id), data.talents, ctx(owned, points));
+
+it.each([
+  ['tCoreTools', 'tWireTrap', 'jWireTrap'],
+  ['tCoreLeaf', 'tCHurricane', 'jLeafHurricane'],
+])('migra a técnica de %s conforme a compra de %s', (core, talent, tech) => {
+  const run = newGenericRun(4, 'adventurer', 'common', data);
+  const old = { ...run, talents: [core], learned: [tech], moveset: [tech] };
+  const converted = withRootTree(old);
+  expect(converted.learned).not.toContain(tech);
+  expect(converted.moveset).not.toContain(tech);
+  expect(converted.moveset.length).toBeGreaterThan(0);
+  const purchased = withRootTree({ ...old, talents: [core, talent] });
+  expect(purchased.learned).toContain(tech);
+  expect(purchased.moveset).toContain(tech);
+});
 
 /** Um ramo inteiro, da raiz ao avançado, pelo lado esquerdo da bifurcação. */
 const branchPath = (branch: string) => {

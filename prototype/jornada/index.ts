@@ -928,6 +928,9 @@ function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r:
       cleanse === null
         ? ''
         : `<div class="jrelic"><span class="jrelic-ico">${icon('sparkle')}</span><span class="jrelic-txt"><b>${U.cleanse}</b><small>${U.cleanseDesc}</small></span><button class="btn small" data-cleanse ${run.ryo >= cleanse ? '' : 'disabled'}>${U.buy} · ${U.ryo(cleanse)}</button></div>`;
+    const trainingCopy = run.mode === 'generic' && run.talentCut
+      ? `<span class="jrelic-txt"><b>${M.recommendedTraining}</b><small>${M.trainingCut}</small></span>`
+      : `<span class="jrelic-txt"><b>${U.training}</b></span>`;
     el.innerHTML = `
       <div class="jrshelf-head"><h3>${U.relicsTitle}</h3>${refreshBtn}</div>
       <div class="jrshelf">${offer.relics
@@ -938,7 +941,7 @@ function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r:
       <h3>${U.bagTitle}</h3>${offer.consumables
         .map((c) => `<div class="jrelic"><span class="jrelic-ico">${icon('kit')}</span><span class="jrelic-txt"><b>${J.items[c.id]!.name}</b><small>${J.items[c.id]!.desc}</small></span>${btn({ kind: 'item', ...c }, `i:${c.id}`)}</div>`)
         .join('')}
-      ${talentTreeComplete(run, data) ? '' : `<div class="jrelic"><span class="jrelic-ico">${icon('scroll')}</span><span class="jrelic-txt"><b>${U.training}</b></span>${btn({ kind: 'training', price: offer.training }, 't')}</div>`}
+      ${talentTreeComplete(run, data) ? '' : `<div class="jrelic"><span class="jrelic-ico">${icon('scroll')}</span>${trainingCopy}${btn({ kind: 'training', price: offer.training }, 't')}</div>`}
       <div class="jrelic"><span class="jrelic-ico">${icon('medical')}</span><span class="jrelic-txt"><b>${U.treatment}</b><small>${U.treatmentDesc}</small></span>${btn({ kind: 'treatment', price: offer.treatment }, 'heal')}</div>
       ${cleanseRow}`;
   };

@@ -163,8 +163,6 @@ O que mudou em relação ao texto acima, na fase 1:
 
 Aprovada em 05/12/2026 ([estudo por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6)), primeiro no Comum. Raízes na borda, todas abertas; cada ramo vai até o avançado; **encontros** pedem os avançados de dois ramos vizinhos, **confluências** pedem dois encontros (três ramos) e o **centro** pede duas confluências. Sem núcleo e sem sorteio: a rejogabilidade vem de quais ramos a run junta. Regra e números em [talentos.md](talentos.md#comum-campanha).
 
-Próximos passos:
+A Campanha usa a [mesma tela circular](../visual/componentes/arvore-talentos.md#árvore-em-raízes) nas quatro classes, com recorte por ramo, ficha de talento e rota sugerida. Prodígio, Hyuuga e Uchiha mantêm seus talentos. As casas do Hyuuga ficam em posições espelhadas.
 
-1. Tela em círculo, como no estudo: raízes na borda, mapa pequeno, zoom no talento escolhido e volta ao soltar, sem o jogador se perder.
-2. Uchiha, Hyuuga e prodígio na mesma forma (o Hyuuga com a raiz dupla das casas), cada um com o seu tema.
-3. Dicas de build (a linha "Abre:" e rotas sugeridas).
+A próxima etapa é aplicar a tela à História, com os desbloqueios narrativos de cada perspectiva.

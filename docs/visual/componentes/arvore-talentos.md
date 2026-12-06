@@ -43,7 +43,7 @@ Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprova
   - névoa: contorno apagado, sem nome nem toque. O emblema do centro é a única marca na névoa com símbolo.
 - **Recorte do ramo**: a lista dos ramos mostra o ícone e o progresso nas etapas individuais e abre o recorte. As fileiras começam na raiz e seguem até os talentos que juntam ramos. Os alvos têm 44 px e os nomes ficam sob os selos. **Mapa inteiro** volta.
 - **Legenda de estados**: cada estado é um botão que filtra o mapa e apaga o resto; tocar de novo desfaz.
-- **Rota sugerida** ([regra](../../jornada/talentos.md#rota-sugerida)): traço e aro tracejados no vermelho de destaque. O cartão da rota mostra o alvo e o custo, e tocar nele abre a ficha do alvo. O botão Rota liga e desliga o traçado.
+- **Rota sugerida** ([regra](../../jornada/talentos.md#rota-sugerida)): traço e aro tracejados no vermelho de destaque. O cartão da rota mostra o alvo e o custo, e tocar nele abre a ficha do alvo, inclusive quando o selo ainda aparece na névoa. O botão Rota liga e desliga o traçado.
 - **Ficha embaixo**: mostra o selo, o nome, o tipo e os ramos, o efeito, o nível e o dano, e as linhas **Pede**, **Abre** e **Fecha**, com o estado e o **Aprender**. Esc, o X e tocar de novo no selo fecham a ficha. No celular, ela entra no lugar da rota e da legenda. No PC, ocupa uma faixa de três colunas sob o mapa. A faixa fica vazia com a ficha fechada e o mapa mantém as dimensões ao abrir ou fechar a ficha.
 - **Celular** (abaixo de 900 px):
   - a ordem é mapa, ramos em grade de 3, ficha ou rota, e legenda;
