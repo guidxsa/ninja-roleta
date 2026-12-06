@@ -511,7 +511,7 @@
 .jtree-screen .jt-node .jt-link {
   font-size: 11px;
 }
-.jtree-screen .jt-detail {
+.jtree-screen:not(.jmoves-screen) .jt-detail {
   margin: 0;
   display: flex;
   flex-direction: column;
@@ -557,7 +557,8 @@
   .jtree-screen .jt-tabs {
     grid-column: 1/-1;
   }
-  .jtree-screen .jt-detail {
+  /* O moveset reaproveita .jt-detail no rodapé do Salvar: o papel (aqui e acima) é só da ficha da árvore (campanha-coluna). */
+  .jtree-screen:not(.jmoves-screen) .jt-detail {
     position: relative;
     overflow: auto;
     padding: clamp(18px, 3vw, 50px);

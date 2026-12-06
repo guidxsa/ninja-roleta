@@ -18,7 +18,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 **Peças que são contrato com o código** (o acabamento não muda):
 
-- **Mesa**: `.jtable` (com `.jmap-screen`), `.jtable-sheet` (`[data-team-slot]`), `.jtable-main`, `.jtable-build`, `.jtable-shop`, `.jtable-card`, `.jtable-dest`; nós e destinos com `data-node` (`.jnode-map.choice`, `.map-destination`); `data-abandon`; `[data-shop-dock]`.
+- **Mesa**: `.jtable` (com `.jmap-screen`), `.jtable-sheet` (`[data-team-slot]`), `.jtable-main`, `.jtable-build` (barra de ações, com `data-open` talents, moveset e shop), `.jtable-card`, `.jtable-dest`; nós e destinos com `data-node` (`.jnode-map.choice`, `.map-destination`); `data-abandon`.
 - **Barra da run** (celular): `.jrunbar` em `[data-runbar]`, `.jrunbar-face` (com `--hp`), `data-open="shop"` e `data-open="sheet"`.
 - **Ficha**: `.jteam-sheet` (`data-tab-open`), abas `.jsheet-tab` com `data-tab`, `.jteam-member`, páginas `.rpages.jteam-pages` com `data-page-tab`, `data-page-panel` e `data-page-turn`; botões `data-open="talents"` e `data-open="moveset"`; a janela `.sheet-wrap.jteam-window` com `data-close`.
 - **Baú**: `.jchest` (`data-stage` fechado, abrindo, aberto; `.is-open`), `.jchest-art` e o botão com `data-choice="open"`, `.jchest-medal` (`data-relic`, `.on`, `aria-pressed`), `.jchest-plate`, `.jchest-evo` e o Pegar com `data-choice="take"`.
@@ -27,7 +27,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). A tela cabe na janela no desktop, e só a carta e a coluna da Ficha rolam por dentro.
 
-- **PC (notebook e widescreen)**: a **Ficha da equipe fixa à esquerda**, com os botões de build no alto (Talentos · N pontos, Moveset, Ficha em janela e, abaixo de 1280px, Loja), a Ficha (abas e páginas) e, no widescreen, a loja aberta embaixo. À direita, a mesa: o **título do estágio** com o Abandonar, a **carta** e, embaixo, a **faixa dos destinos** com a legenda. Não há mais coluna da direita.
+- **PC (notebook e widescreen)**: a coluna da esquerda tem uma lógica só (tarefa `campanha-coluna`): no alto, a **barra de ações**, sempre com Árvore (com os pontos de talento num selo), Moveset e Loja, nessa ordem, do mesmo tamanho, com o ícone em cima do nome; embaixo, a **Ficha da equipe** inteira (abas, alto fixo e páginas), **sem botões dentro das páginas**. Não há botão Ficha (a Ficha já está na coluna) nem loja embutida: a Loja abre a tela da loja em qualquer largura. À direita, a mesa: o **título do estágio** com o Abandonar, a **carta** e, embaixo, a **faixa dos destinos** com a legenda. Não há coluna da direita.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
 - **Celular**: título, **barra da run** (retratos da equipe com o anel de vida, ryō, Loja e Ficha · N, com os pontos de talento), a carta e, embaixo, os destinos e a legenda. Sem rolagem horizontal a 360px.
 
@@ -54,7 +54,8 @@ A mesma Ficha na Campanha e na [História](run-historia.md): em janela (botão F
 - **Abas da equipe**: o líder e os apoios da próxima luta, cada um com o retrato e o papel.
 - **Alto fixo**, em todas as páginas: retrato, nome, classe, nível e elemento; vida, chakra e (no líder) XP; os seis atributos. Na luta, vida e chakra são os de agora.
 - **Páginas** (o pager do [Arcade](run-arcade.md#barra-da-run): abas, a seta vermelha de virar, as setas do teclado e o deslize): **Técnicas** (moveset ou técnicas, ativas de classe, bônus e Trocar o moveset), **Talentos** (cada ramo com as etapas até o avançado, os encontros e confluências aprendidos e Abrir a árvore) e **Bolsa** (relíquias com o efeito, itens, caminho e recuperação). O apoio tem só Técnicas. A página aberta fica guardada no aparelho.
-- No meio da luta, os botões de abrir a árvore e o moveset não aparecem.
+- Os botões Trocar o moveset e Abrir a árvore ficam só na Ficha em janela (celular e cabeçalho); na Ficha fixa da mesa e no meio da luta, não aparecem.
+- **Contraste**: as abas, os rótulos dos atributos e o título da janela usam as cores do chumbo (texto e `--muted`), não as da ficha de pergaminho; todo texto passa no AA.
 
 ## Baú da relíquia
 

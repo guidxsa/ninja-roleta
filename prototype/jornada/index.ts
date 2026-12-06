@@ -1129,22 +1129,19 @@ function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string
  */
 export async function mapScreen(host: JornadaHost, run: JRun): Promise<JRun> {
   let cur = run;
-  const view = () => tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose), teamSheetHtml(host, cur, cur.hero, true));
+  // Ficha fixa sem os botões das páginas: a barra de ações da coluna já leva à árvore, ao moveset e à loja.
+  const view = () => tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose), teamSheetHtml(host, cur, cur.hero, false));
   const root = show(h(`<div class="screen jmap-screen jtable">${view()}</div>`));
   const slot = root.querySelector<HTMLElement>('[data-team-slot]')!;
-  wireTeamTabs(slot, host, () => cur, true);
+  wireTeamTabs(slot, host, () => cur, false);
   const refreshHud = () => {
     const tab = slot.querySelector<HTMLElement>('.jteam-sheet')?.dataset.tabOpen ?? cur.hero;
-    slot.innerHTML = teamSheetHtml(host, cur, tab, true);
+    slot.innerHTML = teamSheetHtml(host, cur, tab, false);
     root.querySelector('[data-runbar]')!.innerHTML = runBarHtml(host, cur);
     root.querySelector('.jtable-build')!.outerHTML = buildButtonsHtml(cur);
     persist(host, cur);
   };
-  const redrawShop = dockShop(root, host, () => cur, (r) => (cur = r), refreshHud);
-  wireHud(root, host, () => cur, (r) => (cur = r), () => {
-    refreshHud();
-    redrawShop();
-  });
+  wireHud(root, host, () => cur, (r) => (cur = r), refreshHud);
   return new Promise((resolve) => {
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;

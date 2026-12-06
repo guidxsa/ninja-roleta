@@ -11,7 +11,6 @@ import { esc } from '../dom';
 import { tip } from '../tooltip';
 import type { JornadaHost } from './host';
 import { memberLabel } from './battle';
-import { foldAttrs } from './fold';
 
 const J = S.jornada;
 const U = J.ui;
@@ -174,25 +173,31 @@ export function runBar(host: JornadaHost, run: JRun): string {
   </section>`;
 }
 
-/** Botões de build da coluna fixa: a árvore (com os pontos), o moveset, a Ficha em janela e (sem a loja ao lado) a loja. */
+/**
+ * Barra de ações da coluna fixa (PC): sempre a árvore (com os pontos de talento), o moveset e a loja, nessa ordem e do
+ * mesmo tamanho. A Ficha já está inteira na coluna: não há botão Ficha aqui.
+ */
+export const ACTIONS = ['talents', 'moveset', 'shop'] as const;
 export function buildButtons(run: JRun): string {
-  return `<div class="jtable-build">
-    <button type="button" class="btn small" data-open="talents">${icon('scroll')} ${M.talentsBtn(run.talentPoints)}</button>
-    <button type="button" class="btn small" data-open="moveset">${icon('swords')} ${U.movesetBtn}</button>
-    <button type="button" class="btn small" data-open="sheet">${icon('book')} ${U.sheetBtn}</button>
-    <button type="button" class="btn small jtable-shop" data-open="shop"${tip(U.shopBtn, U.shopTip)}>${icon('tag')} ${U.shopBtn}</button>
-  </div>`;
+  const n = run.talentPoints;
+  const label: Record<(typeof ACTIONS)[number], string> = { talents: M.treeBtn, moveset: U.movesetBtn, shop: U.shopBtn };
+  const ico: Record<(typeof ACTIONS)[number], string> = { talents: 'scroll', moveset: 'swords', shop: 'tag' };
+  return `<nav class="jtable-build" aria-label="${M.actions}">${ACTIONS.map((k) => {
+    const badge = k === 'talents' && n ? ` <span class="badge" aria-hidden="true">${n}</span>` : '';
+    const aria = k === 'talents' && n ? ` aria-label="${M.talentsBtn(n)}"` : '';
+    const hint = k === 'shop' ? tip(U.shopBtn, U.shopTip) : k === 'talents' && n ? tip(M.treeBtn, M.talentsBtn(n)) : '';
+    return `<button type="button" class="btn small" data-open="${k}"${aria}${hint}>${icon(ico[k])} <span>${label[k]}</span>${badge}</button>`;
+  }).join('')}</nav>`;
 }
 
 /**
- * A mesa inteira. `title` é o título do estágio (com Abandonar); `sheet`, a Ficha fixa da coluna (PC); a barra da run
+ * A mesa inteira. `title` é o título do estágio (com Abandonar); `sheet`, a Ficha fixa da coluna (PC, sem os botões das páginas); a barra da run
  * aparece no celular. O CSS escolhe uma ou outra pela faixa de tela.
  */
 export function tableView(host: JornadaHost, run: JRun, title: string, sheet: string): string {
   const destinations = nodeChoices(run).slice().sort((a, b) => a.col - b.col);
   const numbers = routeNumbers(destinations);
-  return `<aside class="jtable-sheet" aria-label="${J.sheet.title}">${buildButtons(run)}<div data-team-slot>${sheet}</div>
-      <section class="card jshop-dock" data-shop-dock hidden${foldAttrs('shop')}></section></aside>
+  return `<aside class="jtable-sheet" aria-label="${J.sheet.title}">${buildButtons(run)}<div data-team-slot>${sheet}</div></aside>
     <div class="jtable-main">
       ${title}
       <div data-runbar>${runBar(host, run)}</div>
