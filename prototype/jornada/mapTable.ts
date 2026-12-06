@@ -88,14 +88,39 @@ function nodeTip(run: JRun, node: MapNode, state: string): string {
 }
 
 /**
- * Grade da carta (tarefa campanha-mapa-trilhas): cada linha numa altura só e as colunas em passo fixo, sem desvio. O
- * passo entre colunas é `MAP_COL_STEP` vezes o passo entre linhas, para a diagonal e a vertical terem quase o mesmo
- * tamanho; o chefe fica `MAP_BOSS_GAP` linhas acima da penúltima. A carta lê `--map-wu` e `--map-hu` (largura e altura
- * da grade, em passos de linha) para dar ao campo essa proporção.
+ * Grade da carta (tarefas campanha-mapa-trilhas e campanha-mapa-espaco): as colunas em passo fixo, `MAP_COL_STEP` vezes
+ * o passo entre linhas, e o chefe `MAP_BOSS_GAP` linhas acima da penúltima. Cada nó leva um desvio pequeno e fixo (pelo
+ * id), de até `MAP_JITTER_X` do passo entre colunas e `MAP_JITTER_Y` do passo entre linhas: a linha continua lida como
+ * uma linha e as trilhas quase do mesmo tamanho, mas a carta não parece colada numa grade. A carta lê `--map-wu` e
+ * `--map-hu` (largura e altura da grade, em passos de linha) para dar ao campo essa proporção.
  */
-const MAP_COL_STEP = 1.2;
+const MAP_COL_STEP = 1.0;
 const MAP_BOSS_GAP = 1.3;
 const MAP_PAD = 0.5;
+const MAP_JITTER_X = 0.1;
+const MAP_JITTER_Y = 0.05;
+
+/** Desvio fixo de um nó, de -1 a 1 em cada eixo (pelo id, sem sortear). */
+function nodeNudge(id: string): { x: number; y: number } {
+  // FNV-1a com mistura final: ids vizinhos (n3-1, n3-2) caem longe um do outro.
+  let h = 0x811c9dc5;
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193);
+  h = Math.imul(h ^ (h >>> 16), 0x45d9f3b);
+  h ^= h >>> 13;
+  return { x: ((h & 0xff) / 255) * 2 - 1, y: (((h >>> 8) & 0xff) / 255) * 2 - 1 };
+}
+
+/** Centraliza a carta no herói, quando ela rola por dentro (PC com a carta mais alta que a mesa). */
+export function centerHero(root: ParentNode): void {
+  // Depois do primeiro quadro: a mesa só ganha a altura final quando a tela já está montada.
+  requestAnimationFrame(() => {
+    const card = root.querySelector<HTMLElement>('.jtable-card');
+    const hero = root.querySelector<HTMLElement>('.jmap-hero');
+    if (!card || !hero || card.scrollHeight <= card.clientHeight) return;
+    const top = hero.getBoundingClientRect().top - card.getBoundingClientRect().top + card.scrollTop;
+    card.scrollTop = Math.max(0, top - card.clientHeight / 2);
+  });
+}
 
 /** A carta do mapa sobre a mesa: de baixo para cima, chefe no topo, rota feita em pincelada e o herói na posição atual. */
 function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number>): string {
@@ -105,9 +130,14 @@ function mapCard(run: JRun, destinations: MapNode[], numbers: Map<string, number
   const ahead = reachableFrom(map, [...choices]);
   const hu = MAP_PAD * 2 + MAP_BOSS_GAP + (map.rows - 2);
   const wu = map.cols * MAP_COL_STEP;
+  // O mapa centrado pelas colunas que ele usa: um mapa que não chega a uma borda não fica de lado na carta.
+  const used = map.nodes.filter((n) => n.kind !== 'boss').map((n) => n.col);
+  const shift = (map.cols - 1) / 2 - (Math.min(...used) + Math.max(...used)) / 2;
   const pos = (n: MapNode) => {
-    const y = n.kind === 'boss' ? MAP_PAD : MAP_PAD + MAP_BOSS_GAP + (map.rows - 2 - n.row);
-    return { x: n.kind === 'boss' ? 50 : ((n.col + 0.5) / map.cols) * 100, y: (y / hu) * 100 };
+    if (n.kind === 'boss') return { x: 50, y: (MAP_PAD / hu) * 100 };
+    const j = nodeNudge(n.id);
+    const y = MAP_PAD + MAP_BOSS_GAP + (map.rows - 2 - n.row) + j.y * MAP_JITTER_Y;
+    return { x: ((n.col + shift + 0.5 + j.x * MAP_JITTER_X) / map.cols) * 100, y: (y / hu) * 100 };
   };
   const fmt = (v: number) => v.toFixed(2);
   const byId = new Map(map.nodes.map((n) => [n.id, n]));

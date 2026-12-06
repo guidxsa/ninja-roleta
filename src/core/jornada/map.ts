@@ -44,12 +44,15 @@ function starts(cols: number, rng: Rng): number[] {
 
 /** Chance de um nó abrir duas saídas (a segunda numa coluna vizinha da primeira). */
 const SPLIT = 0.45;
+/** Máximo de nós numa linha do meio: com 7 colunas, a segunda saída só abre se a linha de cima não passar disso. */
+const MAX_ROW = 4;
 
 /**
  * Saídas de uma linha para a de cima (tarefa campanha-mapa-trilhas). Da esquerda para a direita, cada nó escolhe 1 ou 2
  * destinos entre a sua coluna e as vizinhas, nunca à esquerda do maior destino do nó anterior (dividir o mesmo é
  * permitido): assim nenhuma trilha cruza outra e toda trilha anda no máximo uma coluna. A linha de cima é a união dos
- * destinos; com um destino só, o nó com mais folga abre a segunda saída, para a linha ter pelo menos 2 nós.
+ * destinos; com um destino só, o nó com mais folga abre a segunda saída, para a linha ter pelo menos 2 nós. A segunda
+ * saída não abre se a linha de cima passaria de MAX_ROW nós (tarefa campanha-mapa-espaco, com 7 colunas).
  */
 function nextRow(cur: readonly number[], cols: number, rng: Rng): number[][] {
   const out: number[][] = [];
@@ -61,7 +64,12 @@ function nextRow(cur: readonly number[], cols: number, rng: Rng): number[][] {
     const targets = [first];
     if (rng() < SPLIT) {
       const side = [first - 1, first + 1].filter((t) => t >= lo && t <= hi);
-      if (side.length) targets.push(pick(side, rng));
+      if (side.length) {
+        const t2 = pick(side, rng);
+        // Teto da linha de cima: os destinos já tomados, este par e pelo menos um para cada nó que falta.
+        const left = cur.length - out.length - 1;
+        if (new Set([...out.flat(), first, t2]).size + left <= MAX_ROW) targets.push(t2);
+      }
     }
     targets.sort((a, b) => a - b);
     floor = targets[targets.length - 1]!;

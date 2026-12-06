@@ -90,7 +90,7 @@
 }
 /* Grade das trilhas (campanha-mapa-trilhas): o campo tem a proporção da grade (--map-wu × --map-hu, em passos de
    linha), centrado na carta, para a diagonal e a vertical terem quase o mesmo tamanho. No celular, o passo é fixo. */
-.jtable .jtable-card > .jmap { --map-step: 52px; height: calc(var(--map-hu, 12) * var(--map-step) + 65px); }
+.jtable .jtable-card > .jmap { --map-step: 60px; height: calc(var(--map-hu, 12) * var(--map-step) + 65px); }
 .jtable .jmap-field {
   --field-w: min(calc(100% - 2 * var(--chart-margin)), calc(var(--map-wu, 4.8) * var(--map-step)));
   left: calc(50% - var(--field-w) / 2); right: auto; width: var(--field-w);
@@ -280,15 +280,17 @@
     display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .jtable-main > .jstage-title { grid-row: 1; grid-column: 1; }
-  .jtable .jtable-card { grid-area: 2 / 1; }
-  .jtable .jtable-card > .jmap { height: 100%; }
+  .jtable .jtable-card { grid-area: 2 / 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+  /* Espaço no PC (campanha-mapa-espaco): 7 colunas, linhas a pelo menos 72 px e colunas 1,25 vez mais largas que as
+     linhas, para a grade ocupar a carta; a carta rola por dentro quando a mesa é baixa. */
+  .jtable .jtable-card > .jmap { --map-col-ratio: 1.25; height: max(100%, calc(var(--map-hu, 12) * 72px + 75px)); }
   .jtable .jmap-field {
     --map-mark: clamp(22px, 6.4cqh, 36px);
     --map-choice-mark: 44px;
     --map-boss-mark: clamp(35px, 8.7cqh, 62px);
     --field-top: clamp(27px, 6.8cqh, 51px);
     --field-room: calc(100cqw - var(--chart-legend-width) - var(--sp-4) - var(--chart-margin));
-    --field-w: min(var(--field-room), calc((100cqh - var(--field-top) - 24px) * var(--map-wu, 4.8) / var(--map-hu, 12)));
+    --field-w: min(var(--field-room), calc((100cqh - var(--field-top) - 24px) * var(--map-wu, 4.8) * var(--map-col-ratio, 1) / var(--map-hu, 12)));
     inset: var(--field-top) auto 24px calc(var(--chart-margin) + (var(--field-room) - var(--field-w)) / 2);
     width: var(--field-w);
   }
