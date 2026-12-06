@@ -2,7 +2,7 @@
 
 Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja e as recompensas. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
 
-> **Em conversão.** A [Base](../visual.md#materiais) agora é chumbo, com o papel só nos objetos do mundo. A **Mesa do estrategista**, a **Ficha da equipe**, o **baú da relíquia** e a **revelação da equipe** já usam a nova base. A conversão da loja, dos materiais do moveset, das paradas e do fim fica para tarefas próprias. A loja ainda usa papel. A forma da Campanha é o losango de carta.
+> A Campanha usa a [Base](../visual.md#materiais) de chumbo na mesa, na Ficha, na Loja, no baú e na revelação da equipe. A carta do mapa é de papel. A forma da Campanha é o losango de carta.
 
 ## Resumo
 
@@ -10,14 +10,14 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 |---|---|
 | **Finalidade** | Planejar a rota e a build: ver para onde ir, o que se ganha e o que vem pela frente |
 | **Modo (Impeccable)** | *Operate* (decisão com informação à vista) |
-| **Identidade** | A mesa de chumbo do estrategista com a Carta de Campo presa nos cantos: papel creme, nós em selos de losango, rosa dos ventos e uma nota de legenda. A Ficha da equipe fica ao lado |
+| **Identidade** | A mesa de chumbo do estrategista com a Carta de Campo presa nos cantos: papel creme, nós em selos de losango, rosa dos ventos e legenda. O resumo da equipe fica ao lado |
 | **Herda da Base** | Materiais (carta em papel, legenda, cabeçalho, mesa, Ficha e baú em chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
 | **Código** | `prototype/jornada/mapTable.ts` (mesa), `teamSheet.ts` (Ficha), `relicChest.ts` (baú), `index.ts` (trilha, paradas), `prototype/pager.ts` (páginas da Ficha, comum ao Arcade); estilos `jornada-run.css`, `jornada.css`, `shinobi/mapa-arvore.css` (a carta) |
-| **Cenários** | `jornada.map`, `jornada.map:mid`, `jornada.map:stage2`, `meta.sheet.jornada` (`:talents`, `:bag`), `jornada.boss-choice` (`:picked`), `jornada.treasure` (`:open`), `jornada.trail`, `jornada.shop`, `jornada.relic-reveal`, `jornada.path.reveal*`, `jornada.end` |
+| **Cenários** | `jornada.map` (`:mid`, `:stage2`, `:shopping`), `meta.sheet.jornada` (`:talents`, `:bag`), `jornada.boss-choice` (`:picked`), `jornada.treasure` (`:open`), `jornada.shop:path`, `jornada.relic-reveal`, `jornada.path.reveal*`, `jornada.end:path-victory` |
 
 **Peças que são contrato com o código** (o acabamento não muda):
 
-- **Mesa**: `.jtable` (com `.jmap-screen`), `.jtable-sheet` (`[data-team-slot]`), `.jtable-main`, `.jtable-build` (barra de ações, com `data-open` talents, moveset e shop), `.jtable-card`, `.jtable-dest`; nós e destinos com `data-node` (`.jnode-map.choice`, `.map-destination`); `data-abandon`.
+- **Mesa**: `.jtable` (com `.jmap-screen`), `.jtable-sheet` (resumo da equipe e loja), `.jtable-main`, `.jtable-build` (ações do líder com `data-open` talents e moveset), `.jtable-card`, `.jtable-dest`; nós e destinos com `data-node`; legenda com `data-map-filter`; `data-abandon`.
 - **Barra da run** (celular): `.jrunbar` em `[data-runbar]`, `.jrunbar-face` (com `--hp`), `data-open="shop"` e `data-open="sheet"`.
 - **Ficha**: `.jteam-sheet` (`data-tab-open`), abas `.jsheet-tab` com `data-tab`, `.jteam-member`, páginas `.rpages.jteam-pages` com `data-page-tab`, `data-page-panel` e `data-page-turn`; botões `data-open="talents"` e `data-open="moveset"`; a janela `.sheet-wrap.jteam-window` com `data-close`.
 - **Baú**: `.jchest` (`data-stage` fechado, abrindo, aberto; `.is-open`), `.jchest-art` e o botão com `data-choice="open"`, `.jchest-medal` (`data-relic`, `.on`, `aria-pressed`), `.jchest-plate`, `.jchest-evo` e o Pegar com `data-choice="take"`.
@@ -26,9 +26,9 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 
 O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta ocupa a altura da mesa. Em Full HD, o chefe e os destinos ficam visíveis ao mesmo tempo. Em mesas baixas, a carta pode rolar por dentro, abrindo junto ao herói. A coluna da Ficha rola por dentro.
 
-- **PC (notebook e widescreen)**: a coluna da esquerda tem uma lógica só (tarefa `campanha-coluna`): no alto, a **barra de ações**, sempre com Árvore (com os pontos de talento num selo), Moveset e Loja, nessa ordem, do mesmo tamanho, com o ícone em cima do nome; embaixo, a **Ficha da equipe** inteira (abas, alto fixo e páginas), **sem botões dentro das páginas**. Não há botão Ficha (a Ficha já está na coluna) nem loja embutida: a Loja abre a tela da loja em qualquer largura. À direita, a mesa reúne o **título do estágio** com o Abandonar, a **carta** com a legenda presa na borda direita e a **faixa dos destinos** embaixo.
+- **PC (notebook e widescreen)**: a coluna à esquerda mostra HP e chakra do líder e dos apoios, com **Ficha completa** no cabeçalho. **Árvore** (com pontos de talento) e **Moveset** ficam junto do líder. A **Loja** fica abaixo da equipe, com saldo e recomendações. À direita ficam o título do estágio, a carta com a legenda à direita e a faixa dos destinos.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
-- **Celular**: título, **barra da run** (retratos da equipe com o anel de vida, ryō, Loja e Ficha · N, com os pontos de talento), a carta, os destinos e a legenda sempre aberta em duas colunas. A carta ocupa toda a largura da mesa a partir de 360px.
+- **Celular**: título, **barra da run** (retratos com o anel de vida, ryō, Loja e Ficha), ações do líder, carta, destinos e legenda em duas colunas. A carta ocupa toda a largura da mesa a partir de 360 px.
 - **Cabeçalho da mesa**: placa de chumbo escuro (`--chumbo-fundo`) com filete dourado (`--filete`), no mesmo padrão da coluna da Ficha. O nome do estágio está em marfim (`--text`), com o progresso e o pedido de escolher um destino em dourado (`--gold-2`). O chip de dificuldade e o Abandonar ficam à direita.
 
 ## Trilha (História)
@@ -47,8 +47,8 @@ A trilha da História ainda usa o layout antigo de colunas (a conversão é da t
 - As trilhas nunca se cruzam nem descem: cada uma sobe uma linha, para a mesma coluna ou a vizinha. Fora as ligações com o chefe, a mais longa tem no máximo 2 vezes a mais curta (tarefas campanha-mapa-trilhas e campanha-mapa-espaco).
 - Os nós são selos em losango. A rota percorrida é vermelha, com marcas de verificação. As escolhas abertas têm ouro mais saturado, contorno escuro reforçado e sombra dura na borda inferior. Os selos futuros e descartados têm menos destaque e contraste mínimo de 3:1. No topo, o selo maior reúne o retrato e o nome do chefe. A tinta dos símbolos, das interrogações, dos números de rota e do nome do chefe tem contraste de pelo menos 4,5:1.
 - As escolhas abertas têm alvo de pelo menos 44 × 44 px. No desktop, selos comuns, escolhas, chefe e marcador do herói acompanham a unidade da interface em monitores grandes. Os ícones de Elite e Tesouro usam traço vazado, com a pontuação e o fecho na mesma tinta da silhueta, na carta e na legenda.
-- Os botões da faixa correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número de rota liga cada botão ao seu nó.
-- A nota **Legenda** é uma placa de chumbo com grão de sumi e filete dourado fino. O título usa a fonte do HUD em dourado (`--gold-2`) e os rótulos usam marfim (`--text`), ambos com contraste de pelo menos 4,5:1. Cada item mostra o ícone na cor do tipo de parada, o nome e a respectiva dica. Símbolos, rótulos e espaçamento crescem juntos. A nota fica presa à borda direita da carta no desktop e ocupa duas colunas abaixo dos destinos no celular.
+- Os botões da faixa correspondem aos nós acessíveis. Quando dois destinos têm o mesmo tipo, o número aparece ao lado do nome e liga cada botão ao seu nó. Ícone, nome e número ficam centralizados como um grupo.
+- A **Legenda** é uma placa de chumbo com grão de sumi e filete dourado. Cada item tem ícone, nome e dica. Selecionar um tipo realça seus nós e reduz o destaque dos outros. Selecioná-lo novamente limpa o filtro. A legenda fica à direita no desktop e abaixo dos destinos no celular.
 
 ## Revelação da equipe
 
@@ -58,13 +58,16 @@ No desktop, a placa fica centrada na área de jogo entre a navegação lateral e
 
 ## Ficha da equipe
 
-A mesma Ficha na Campanha e na [História](run-historia.md): em janela (botão Ficha, no mapa, na trilha, no cabeçalho e no meio da luta) e fixa à esquerda na mesa.
+A Campanha abre a Ficha completa em janela. A moldura conserva altura e largura ao trocar de membro, com rolagem própria no conteúdo.
 
 - **Abas da equipe**: o líder e os apoios da próxima luta, cada um com o retrato e o papel.
 - **Alto fixo**, em todas as páginas: retrato, nome, classe, nível e elemento; vida, chakra e (no líder) XP; os seis atributos. Na luta, vida e chakra são os de agora.
-- **Páginas** (o pager do [Arcade](run-arcade.md#barra-da-run): abas, a seta vermelha de virar, as setas do teclado e o deslize): **Técnicas** (moveset ou técnicas, ativas de classe, bônus e Trocar o moveset), **Talentos** (cada ramo com as etapas até o avançado, os encontros e confluências aprendidos e Abrir a árvore) e **Bolsa** (relíquias com o efeito, itens, caminho e recuperação). O apoio tem só Técnicas. A página aberta fica guardada no aparelho.
-- Os botões Trocar o moveset e Abrir a árvore ficam só na Ficha em janela (celular e cabeçalho); na Ficha fixa da mesa e no meio da luta, não aparecem.
+- **Páginas**: Técnicas, Talentos e Bolsa no líder. Cada apoio tem sua página de Técnicas. O progresso de cada ramo conta as mesmas etapas da árvore, incluindo o talento final quando ele tem fileira própria. As ações de Árvore e Moveset ficam na mesa.
 - **Contraste**: as abas, os rótulos dos atributos e o título da janela usam as cores do chumbo (texto e `--muted`), não as da ficha de pergaminho; todo texto passa no AA.
+
+## Loja
+
+A Loja abre em janela sobre a mesa e exibe saldo, prateleira, itens, tratamento e treino. A coluna recomenda somente ofertas que cabem no saldo. A relíquia disponível mais cara vem primeiro e abre os detalhes na Loja para confirmar. Tratamento recomendado quando alguém está ferido e treino disponível compram direto pelo atalho. Saldo, HP e pontos refletem a compra na mesa.
 
 ## Baú da relíquia
 
@@ -80,5 +83,5 @@ Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da
 
 ## Em aberto
 
-- A loja, o moveset, as paradas e o fim da run ainda não foram convertidos (tarefas próprias).
+- As paradas e o fim da run ainda têm telas com os materiais anteriores. O contexto de cada parada segue seu contrato.
 - Os estágios `g1`, `g2` e `g3` ainda usam imagens provisórias ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

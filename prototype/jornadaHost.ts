@@ -3,7 +3,7 @@ import { ptBR as S } from '../src/data/strings/ptBR';
 import { foeFights } from '../src/core/jornada/foes';
 import { balance } from '../src/data/balance';
 import { jornadaRunRecord, loadJornadaRuns, recordJornadaRun } from '../src/state/jornadaRuns';
-import { unlockAchievements, saveProfile, discoverRelics, recordJornadaReach, recordJornadaFight, reachOf, expertOpen, syncExpertUnlock } from '../src/state/profile';
+import { unlockAchievements, saveProfile, discoverRelics, recordJornadaReach, recordJornadaFight, reachOf, expertOpen, unlockExpert, syncExpertUnlock } from '../src/state/profile';
 import { loadRuns } from '../src/state/runHistory';
 import { mood } from './audio';
 import { ensurePlayerName } from './gate';
@@ -60,11 +60,14 @@ export const jornadaHost: JornadaHost = {
   recordJornada: (run, abandoned = false) => {
     recordJornadaRun(ses.storage, jornadaRunRecord(run, new Date(), abandoned), balance.history.maxRuns);
     if (run.mode !== 'generic') return false;
-    const next = recordJornadaReach(ses.profile, reachOf(run));
-    if (next === ses.profile) return false;
-    ses.profile = next;
-    saveProfile(ses.storage, ses.profile);
-    return true;
+    const previous = ses.profile;
+    const reach = recordJornadaReach(previous, reachOf(run));
+    const next = !abandoned && run.status === 'victory' && run.difficulty === 'adventurer' ? unlockExpert(reach, 'path') : reach;
+    if (next !== previous) {
+      ses.profile = next;
+      saveProfile(ses.storage, next);
+    }
+    return reach !== previous;
   },
   noteFight: (battle, won) => {
     const allies = [...new Set(battle.fighters.filter((f) => f.side === 'ally').map((f) => f.defId))];

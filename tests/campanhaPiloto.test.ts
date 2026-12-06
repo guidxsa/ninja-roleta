@@ -1,13 +1,16 @@
 // Piloto da run da Campanha (docs/visual/run-campanha.md): as contas sem DOM da Mesa do estrategista (dica do nó), da
 // Ficha da equipe em páginas e do baú da relíquia, mais o pager comum que a Ficha do Arcade também usa.
 import { describe, expect, it } from 'vitest';
-import { newGenericRun, newRun, nodeChoices, type JRun } from '../src/core/jornada/run';
+import { memberState, newGenericRun, newRun, nodeChoices, shopOffer, type JRun } from '../src/core/jornada/run';
 import { jornadaData as data } from '../src/data/jornada';
 import { ptBR as S } from '../src/data/strings/ptBR';
-import { ACTIONS, nodePreview, routeNumbers } from '../prototype/jornada/mapTable';
+import { ACTIONS, nodePreview, routeNumbers, shopRecommendations } from '../prototype/jornada/mapTable';
 import { memberPages, talentProgress } from '../prototype/jornada/teamSheet';
 import { canTake, chestOpenUp, chestPick, chestStart, chestTake } from '../prototype/jornada/relicChest';
 import { nextPage, prevPage, savedPage } from '../prototype/pager';
+import { jornadaHost } from '../prototype/jornadaHost';
+import { initSession } from '../prototype/roleta/session';
+import { expertOpen, loadProfile } from '../src/state/profile';
 
 const run = (): JRun => newGenericRun(7, 'adventurer', 'common', data, new Set(), null, 'fire');
 
@@ -124,17 +127,39 @@ describe('pager comum', () => {
 });
 
 describe('coluna da mesa (campanha-coluna)', () => {
-  it('a barra de ações tem sempre árvore, moveset e loja, nessa ordem, e não tem Ficha', () => {
-    expect([...ACTIONS]).toEqual(['talents', 'moveset', 'shop']);
-    expect(ACTIONS).not.toContain('sheet' as never);
+  it('as ações da build pertencem ao líder', () => {
+    expect([...ACTIONS]).toEqual(['talents', 'moveset']);
   });
 
-  it('a Ficha fixa da mesa não tem botões nas páginas; a janela tem', async () => {
-    const { readFileSync } = await import('node:fs');
-    const src = readFileSync('prototype/jornada/index.ts', 'utf8');
-    const map = src.slice(src.indexOf('export async function mapScreen'));
-    expect(map).toMatch(/teamSheetHtml\(host, cur, cur\.hero, false\)/);
-    expect(map).not.toMatch(/teamSheetHtml\([^)]*true\)/);
-    expect(map).not.toContain('dockShop(');
+  it('recomenda primeiro a relíquia mais cara que cabe no saldo, depois tratamento e treino', () => {
+    const base = run();
+    const unit = memberState(base, base.hero, data);
+    const r = { ...base, ryo: 5000, members: { ...base.members, [base.hero]: { ...unit, hp: unit.hp - 1 } } };
+    const offer = shopOffer(r, data);
+    const recs = shopRecommendations(r);
+    expect(recs.map((p) => p.kind)).toEqual(['relic', 'treatment', 'training']);
+    expect(recs[0]?.price).toBe(Math.max(...offer.relics.map((p) => p.price)));
+    expect(shopRecommendations({ ...r, ryo: 0 })).toEqual([]);
   });
+
+  it('omite o tratamento quando a equipe está inteira e recomenda só o que é comprável', () => {
+    const base = run();
+    const prices = shopOffer(base, data);
+    const r = { ...base, ryo: Math.min(...prices.relics.map((p) => p.price)) };
+    const recs = shopRecommendations(r);
+    expect(recs[0]?.kind).toBe('relic');
+    expect(recs.some((p) => p.kind === 'treatment')).toBe(false);
+    expect(recs.every((p) => p.price <= r.ryo)).toBe(true);
+  });
+});
+
+it('grava o Ninja Experiente da Campanha no perfil ao registrar a vitória', () => {
+  const values = new Map<string, string>();
+  const storage = { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => void values.set(key, value) };
+  initSession(storage, 7);
+  jornadaHost.recordJornada({ ...run(), status: 'defeat' });
+  expect(expertOpen(loadProfile(jornadaHost.storage), 'path')).toBe(false);
+  jornadaHost.recordJornada({ ...run(), status: 'victory' });
+  expect(expertOpen(loadProfile(jornadaHost.storage), 'path')).toBe(true);
+  expect(expertOpen(loadProfile(jornadaHost.storage), 'roleta')).toBe(false);
 });

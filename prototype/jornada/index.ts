@@ -84,8 +84,8 @@ import { relicIcon } from './relicIcons';
 import { talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
 import { relicChest } from './relicChest';
-import { buildButtons as buildButtonsHtml, runBar as runBarHtml, centerHero, STOP_ICONS, tableView } from './mapTable';
-import { openJornadaSheet as openTeamSheet, teamSheetHtml, wireTeamTabs } from './teamSheet';
+import { campaignSidebar, runBar as runBarHtml, centerHero, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
+import { openJornadaSheet as openTeamSheet } from './teamSheet';
 import { prefersStill, WIDE } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
 import { mountCarousel } from '../carousel.cjs';
@@ -903,10 +903,12 @@ function trailNext(run: JRun, stop: StopDef): string {
  * Miolo da loja: prateleira de relíquias, bolsa, treino e tratamento. Serve à tela cheia (celular, botão Loja)
  * e ao painel fixo do widescreen; as regras são as mesmas (`shopOffer`, `canBuy`, `buy`). Devolve o redesenho.
  */
-function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r: JRun) => void, onBuy: () => void): () => void {
+function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r: JRun) => void, onBuy: () => void, initialRelic?: string): () => void {
   const first = shopOffer(get(), data);
   host.discoverRelics(first.relics.map((r) => r.id));
-  let shelfPick: string | undefined = first.relics.find((r) => !get().relics.includes(r.id))?.id ?? first.relics[0]?.id;
+  let shelfPick = first.relics.find((r) => r.id === initialRelic)?.id
+    ?? first.relics.find((r) => !get().relics.includes(r.id))?.id
+    ?? first.relics[0]?.id;
   const render = () => {
     const run = get();
     const offer = shopOffer(run, data);
@@ -1043,13 +1045,22 @@ function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r
     if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k));
     if (kind === 'talents') set(await talentTreeScreen(host, get(), heroName(host, get())));
     else if (kind === 'moveset') set(await movesetScreen(get()));
-    else if (kind === 'shop') set(await shopScreen(host, get()));
+    else if (kind === 'shop') set(await shopScreen(host, get(), relic));
     else relicsModal(get(), relic);
     refresh();
   };
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
     if (b) void act(b.dataset.open, b.dataset.relic);
+    const quick = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-recommend]');
+    if (!quick) return;
+    const recommendation = shopRecommendations(get()).find((p) => p.kind === quick.dataset.recommend);
+    if (!recommendation || recommendation.kind === 'relic') return;
+    set(buy(get(), recommendation, data));
+    refresh();
+    const replacement = root.querySelector<HTMLElement>(`[data-recommend="${recommendation.kind}"]`)
+      ?? root.querySelector<HTMLElement>('.jtable-shop-open');
+    replacement?.focus({ preventScroll: true });
   });
 }
 
@@ -1113,8 +1124,10 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
  * e, à direita, ciclo, dificuldade e o Abandonar discreto. `abandon` é o atributo do botão em cada tela.
  */
 function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string {
+  const progress = `<small>${J.stageOf(run.stageIndex + 1, stageCount(run, data))}</small>`;
+  const title = `<h2>${stageName(run)}</h2>`;
   return `<div class="jstage-title">
-    <div class="jstage-name"><small>${J.stageOf(run.stageIndex + 1, stageCount(run, data))}</small><h2>${stageName(run)}</h2>${prompt ? `<p class="jb-prompt">${prompt}</p>` : ''}</div>
+    <div class="jstage-name">${run.mode === 'generic' ? title + progress : progress + title}${prompt ? `<p class="jb-prompt">${prompt}</p>` : ''}</div>
     <div class="jstage-meta">${cycleChip(run)}<span class="chip diff-${run.difficulty}">${S.difficulty[run.difficulty].name}</span>
       <button class="btn small jgiveup" ${abandon}${tip(U.abandon, J.battle.giveUpDesc)}>${icon('warning')} ${U.abandon}</button></div>
   ${below}</div>`;
@@ -1124,28 +1137,37 @@ function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string
 // Mapa ramificado (Caminho Ninja)
 
 /**
- * Mesa do estrategista (mapTable.ts): a Ficha fixa à esquerda no PC, a barra da run no celular, a carta e os destinos.
+ * Mesa do estrategista (mapTable.ts): resumo à esquerda no PC, barra da run no celular, carta e destinos.
  * Tocar num destino aberto (nó ou botão) segue para ele.
  */
 export async function mapScreen(host: JornadaHost, run: JRun): Promise<JRun> {
   let cur = run;
-  // Ficha fixa sem os botões das páginas: a barra de ações da coluna já leva à árvore, ao moveset e à loja.
-  const view = () => tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose), teamSheetHtml(host, cur, cur.hero, false));
-  const root = show(h(`<div class="screen jmap-screen jtable">${view()}</div>`));
+  const root = show(h(`<div class="screen jmap-screen jtable">${tableView(host, cur, stageTitle(cur, 'data-abandon', M.choose))}</div>`));
   centerHero(root);
-  const slot = root.querySelector<HTMLElement>('[data-team-slot]')!;
-  wireTeamTabs(slot, host, () => cur, false);
+  const sidebar = root.querySelector<HTMLElement>('.jtable-sheet')!;
   const refreshHud = () => {
-    const tab = slot.querySelector<HTMLElement>('.jteam-sheet')?.dataset.tabOpen ?? cur.hero;
-    slot.innerHTML = teamSheetHtml(host, cur, tab, false);
+    const active = document.activeElement;
+    const open = active instanceof HTMLElement && root.contains(active) ? active.dataset.open : undefined;
+    const activeBar = active?.closest('[data-runbar]') ? '[data-runbar]' : '.jtable-sheet';
+    sidebar.innerHTML = campaignSidebar(host, cur);
     root.querySelector('[data-runbar]')!.innerHTML = runBarHtml(host, cur);
-    root.querySelector('.jtable-build')!.outerHTML = buildButtonsHtml(cur);
+    if (open) root.querySelector<HTMLElement>(`${activeBar} [data-open="${open}"]`)?.focus({ preventScroll: true });
     persist(host, cur);
   };
   wireHud(root, host, () => cur, (r) => (cur = r), refreshHud);
   return new Promise((resolve) => {
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
+      const legend = t.closest<HTMLButtonElement>('[data-map-filter]');
+      if (legend) {
+        const selected = legend.getAttribute('aria-pressed') === 'true' ? undefined : legend.dataset.mapFilter;
+        root.querySelectorAll<HTMLButtonElement>('[data-map-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mapFilter === selected)));
+        root.querySelectorAll<HTMLElement>('.jnode-map[data-kind]').forEach((node) => {
+          node.classList.toggle('legend-match', node.dataset.kind === selected);
+          node.classList.toggle('legend-dim', Boolean(selected) && node.dataset.kind !== selected);
+        });
+        return;
+      }
       if (t.closest('[data-abandon]')) {
         void confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying).then((yes) => yes && resolve({ ...cur, status: 'defeat' }));
         return;
@@ -1304,13 +1326,18 @@ export async function storyRelicScene(host: JornadaHost, run: JRun, id: string, 
   await choose(root);
 }
 
-/** Loja sempre aberta: sobreposição como a árvore e o moveset, chamada pelo HUD (docs/jornada/run.md#loja). */
-export function shopScreen(host: JornadaHost, run0: JRun): Promise<JRun> {
+/** Na Campanha, a loja abre sobre a mesa e pode focar a relíquia recomendada. */
+export function shopScreen(host: JornadaHost, run0: JRun, initialRelic?: string): Promise<JRun> {
   let run = keep(openShop(run0, data));
   persist(host, run);
+  const campaign = run.mode === 'generic';
   // Sair é secundário: o vermelho é das compras; com ele em destaque, o maior chamado da loja era ir embora.
-  const root = h(`<div class="jtree-screen jshop-screen ${themeOf(run.hero).cls}" role="dialog" aria-label="${U.shopTitle}"${themeStyle(run)}><div class="jt-body">
-    <div class="jt-head"><h2>${icon('tag')} ${U.shopTitle}</h2><span class="chip" data-ryo></span><span class="chip" data-inflation></span></div>
+  const balance = `<span class="chip" data-ryo></span><span class="chip" data-inflation></span>`;
+  const root = campaign ? h(`<div class="sheet-wrap jcampaign-shop" role="dialog" aria-label="${U.shopTitle}">
+    <div class="jcampaign-shop-frame"><header><h2>${icon('tag')} ${U.shopTitle}</h2>${balance}<button class="btn small" data-close aria-label="${S.ui.close}">${icon('close')}</button></header>
+    <section class="jcampaign-shop-body" data-shop></section></div></div>`) :
+  h(`<div class="jtree-screen jshop-screen ${themeOf(run.hero).cls}" role="dialog" aria-label="${U.shopTitle}"${themeStyle(run)}><div class="jt-body">
+    <div class="jt-head"><h2>${icon('tag')} ${U.shopTitle}</h2>${balance}</div>
     <section class="parchment jshop-paper"><div data-shop></div></section>
     <div class="sticky-cta"><button class="btn big" data-close>${U.leave}</button></div></div></div>`);
   openDialog(root);
@@ -1321,10 +1348,19 @@ export function shopScreen(host: JornadaHost, run0: JRun): Promise<JRun> {
   shopPanel(root.querySelector<HTMLElement>('[data-shop]')!, host, () => run, (r) => (run = r), () => {
     chips();
     persist(host, run);
-  });
+  }, initialRelic);
   chips();
+  if (campaign && initialRelic) {
+    const card = root.querySelector<HTMLElement>('.jrcard');
+    if (card) {
+      card.tabIndex = -1;
+      card.focus({ preventScroll: true });
+      card.scrollIntoView({ block: 'nearest' });
+    }
+  }
   return new Promise((resolve) => {
-    root.querySelector('[data-close]')!.addEventListener('click', () => {
+    root.addEventListener('click', (event) => {
+      if (!(event.target as HTMLElement).closest('[data-close]') && !(campaign && event.target === root)) return;
       root.remove();
       resolve(run);
     });

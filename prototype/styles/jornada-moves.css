@@ -66,6 +66,15 @@
 
 .jm-foot { min-height: 0; }
 .jm-foot small { font: 500 var(--fs-md)/1.3 var(--font-body); }
+.jtree-screen.jcampaign-moves { background: var(--chumbo-fundo); }
+.jtree-screen.jcampaign-moves::before { opacity: .045; }
+.jcampaign-moves .jt-crest { display: none; }
+.jtree-screen.jcampaign-moves .jm-foot {
+  display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center;
+  gap: var(--sp-2); text-align: center;
+}
+.jtree-screen.jcampaign-moves .jm-foot > .btn { width: min(100%, calc(200 * var(--ui-unit))); min-width: 0; }
+.jtree-screen.jcampaign-moves .jm-foot > small { white-space: normal; }
 
 @media (max-width: 380px) {
   .jm-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }

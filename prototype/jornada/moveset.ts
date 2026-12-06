@@ -32,7 +32,7 @@ export function movesetScreen(run: JRun): Promise<JRun> {
   const picked: string[] = run.moveset.filter((id) => known.includes(id));
   let fullFlash = false;
 
-  const root = h(`<div class="jtree-screen jmoves-screen ${theme.cls}" role="dialog" aria-label="${U.movesetName}"${themeStyle(run)}><div class="jt-body"></div></div>`);
+  const root = h(`<div class="jtree-screen jmoves-screen ${theme.cls}${run.mode === 'generic' ? ' jcampaign-moves' : ''}" role="dialog" aria-label="${U.movesetName}"${themeStyle(run)}><div class="jt-body"></div></div>`);
   openDialog(root);
   const body = root.querySelector<HTMLElement>('.jt-body')!;
   const hero = fighterPortrait(run.hero, run.skin ? `ninja:${run.skin}` : (data.characters[run.hero]?.portrait ?? 'ninja:common'), 'sm');

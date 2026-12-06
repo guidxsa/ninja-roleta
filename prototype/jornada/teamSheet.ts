@@ -1,8 +1,7 @@
 // Ficha da equipe da Campanha e da História (docs/visual/run-campanha.md#ficha-da-equipe; tarefa campanha-piloto).
 // Uma aba por membro (líder e os apoios da próxima luta), o alto fixo (retrato, classe e elemento, nível, vida, chakra,
 // XP e atributos) e as páginas: Técnicas, Talentos e Bolsa no líder; Técnicas no apoio. A mesma Ficha abre em janela
-// (botão Ficha, inclusive no meio da luta) e fica fixa à esquerda na Mesa do estrategista (PC). Na luta, HP e chakra
-// são os de agora.
+// (botão Ficha, inclusive no meio da luta). A mesa da Campanha mostra um resumo independente.
 import type { FighterMods, JTechnique } from '../../src/core/jornada/types';
 import {
   afterWinRecovery,
@@ -75,7 +74,7 @@ export function talentProgress(run: JRun, unlocked: ReadonlySet<string>): { bran
   const mine = data.talents.filter((n) => n.owner === run.hero);
   const state = (n: TalentNode) => talentState(n, data.talents, ctx);
   const branches = rootBranches(run.hero, data.talents).map((branch) => {
-    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center && n.tier <= 4);
+    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center && (run.mode === 'generic' || n.tier <= 4));
     const tiers = [...new Set(own.map((n) => n.tier))];
     const got = tiers.filter((t) => own.some((n) => n.tier === t && OWNED.includes(state(n)))).length;
     return { branch, got, total: tiers.length, can: own.some((n) => state(n) === 'available') };
@@ -285,13 +284,18 @@ export function wireTeamTabs(slot: HTMLElement, host: JornadaHost, get: () => JR
 export function openJornadaSheet(host: JornadaHost, run0: JRun, onOpen?: (kind: SheetOpen) => void): void {
   if (document.querySelector('.sheet-wrap')) return;
   // Na luta, a run dela (com a bolsa já descontada).
-  const run = liveBattleRun?.() ?? run0;
-  const actions = Boolean(onOpen) && !liveBattleRun?.();
-  const overlay = h(`<div class="sheet-wrap jteam-window" role="dialog" aria-label="${F.title}">
+  const battleRun = liveBattleRun?.();
+  const run = battleRun ?? run0;
+  const campaign = run.mode === 'generic' && !battleRun;
+  const actions = Boolean(onOpen) && !battleRun && !campaign;
+  const heading = campaign
+    ? `<header class="jcampaign-team-head"><h2>${F.title}</h2><button class="btn small" data-close aria-label="${S.ui.close}">${icon('close')}</button></header>`
+    : `<p class="sheet-kicker"><span class="kanji" aria-hidden="true">忍</span>${F.kicker}</p>`;
+  const overlay = h(`<div class="sheet-wrap jteam-window${campaign ? ' jcampaign-team' : ''}" role="dialog" aria-label="${F.title}">
     <div class="jteam-frame">
-      <p class="sheet-kicker"><span class="kanji" aria-hidden="true">忍</span>${F.kicker}</p>
+      ${heading}
       <div data-team-slot>${teamSheetHtml(host, run, run.hero, actions)}</div>
-      <button class="btn primary sheet-close" data-close>${S.ui.close}</button>
+      ${campaign ? '' : `<button class="btn primary sheet-close" data-close>${S.ui.close}</button>`}
     </div></div>`);
   const slot = overlay.querySelector<HTMLElement>('[data-team-slot]')!;
   wireTeamTabs(slot, host, () => run, actions);
