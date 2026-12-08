@@ -1324,10 +1324,13 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
  */
 /** Fundo das paradas: a arte do arco atual, como na trilha; sem ela, o cenário desenhado do local. */
 const stageBg = (run: JRun) => {
-  const art = arcMedia(stageId(run, data));
+  const id = stageId(run, data);
+  const art = arcMedia(id);
+  // Campanha: a arte escurece por igual atrás da placa, e no celular o estágio dá o tom ao fundo (jornada-run.css).
+  const campaign = run.mode === 'generic' ? ` jstage-campaign" data-stage="${esc(id)}` : '';
   return art
-    ? `<figure class="jstage-bg jstage-arc art-frame" aria-hidden="true">${art}</figure>`
-    : `<figure class="jstage-bg jscene scene-${stopScene(run, data)}" aria-hidden="true"></figure>`;
+    ? `<figure class="jstage-bg jstage-arc art-frame${campaign}" aria-hidden="true">${art}</figure>`
+    : `<figure class="jstage-bg jscene scene-${stopScene(run, data)}${campaign}" aria-hidden="true"></figure>`;
 };
 
 /**

@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Fundos dos estágios da Campanha (tarefa campanha-fundos, 08/12/2026)
+
+Na análise dos fundos sem ilustração, a arte provisória do estágio aparecia sem escurecer atrás das placas (só a vinheta), e o `g1` claro brigava com o chumbo; no celular, a placa ficava sobre o grafite liso. Com o "Sim, aplica" do usuário, a arte da Campanha escurece por igual no PC (brilho 0,42, saturação 0,6) com vinheta de chumbo, e o celular ganha um degradê com o tom do estágio, tirado dos provisórios. A História não muda. As ilustrações novas dos três estágios ficam para outra tarefa.
+
 ## Paradas e fim da run da Campanha em chumbo (tarefa campanha-paradas, 08/12/2026)
 
 O usuário pediu as telas da Campanha fora da luta no pacote da identidade em chumbo e aprovou o plano com "prossiga", feito todo pelo Claude Code. Sem estudo de design: a placa segue o Espólio e o Relatório de missão do Arcade, com o carimbo em losango da Campanha (`prototype/jornada/campaignPlate.ts`). Vitória, nova tentativa, estágio concluído, ciclo, desconhecido revelado, descanso, evento e fim da run passam a usar a placa; a relíquia da elite sai do baú na mesma tela da vitória, e a de evento também vem no baú. A História não muda. De passagem, a derrota da Campanha dizia "A História acabou em"; agora diz "A Campanha acabou em". Só interface: regras, números e simulação não mudam.
