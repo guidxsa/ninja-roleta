@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Paradas e fim da run da Campanha em chumbo (tarefa campanha-paradas, 08/12/2026)
+
+O usuário pediu as telas da Campanha fora da luta no pacote da identidade em chumbo e aprovou o plano com "prossiga", feito todo pelo Claude Code. Sem estudo de design: a placa segue o Espólio e o Relatório de missão do Arcade, com o carimbo em losango da Campanha (`prototype/jornada/campaignPlate.ts`). Vitória, nova tentativa, estágio concluído, ciclo, desconhecido revelado, descanso, evento e fim da run passam a usar a placa; a relíquia da elite sai do baú na mesma tela da vitória, e a de evento também vem no baú. A História não muda. De passagem, a derrota da Campanha dizia "A História acabou em"; agora diz "A Campanha acabou em". Só interface: regras, números e simulação não mudam.
+
 ## Trilhas do mapa sem cruzar (tarefa campanha-mapa-trilhas, 06/12/2026)
 
 O usuário pediu trilhas sem cruzamento, sem volta, com os nós da mesma linha na mesma altura e de comprimento parecido. O gerador (`src/core/jornada/map.ts`) passou a ligar cada nó só à sua coluna ou à vizinha, sem cruzar; a carta perdeu o desvio fixo e ganhou uma grade com o passo entre colunas de 1,2 vez o passo entre linhas. Teste com 2000 seeds: nenhum cruzamento, toda trilha sobe uma linha e anda no máximo uma coluna. No UI Lab, a trilha mais longa (fora o chefe) tem 1,56 vez a mais curta a 360, 390, 1280 e 1920 px. Simulação `sim:jornada -- 300 2`, antes → depois: Comum 75 → 81% (Aventureiro) e 55 → 48% (Experiente); Prodígio 74 → 74% e 52 → 52%; Uchiha 73 → 69% e 46 → 46%; Hyuuga 81 → 80% e 50 → 48%. `check:meta` ok (Jornada 74% e 44%). O Comum no Aventureiro ficou 1 ponto acima da faixa nesta amostra; nada foi compensado.
