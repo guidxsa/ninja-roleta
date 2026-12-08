@@ -57,6 +57,7 @@ import {
   buyCleanse,
   isCursed,
   heroKnown,
+  type FightOutcome,
 } from '../../src/core/jornada/run';
 import type { Element } from '../../src/core/types';
 import { ELEMENT_COLORS } from '../tips';
@@ -84,7 +85,8 @@ import { relicIcon } from './relicIcons';
 import { talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
 import { relicChest } from './relicChest';
-import { campaignSidebar, runBar as runBarHtml, centerHero, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
+import { plateRows, plateScreen, plateText, type PlateRow, type PlateStamp } from './campaignPlate';
+import { campaignSidebar, runBar as runBarHtml, centerHero, nodeKindName, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
 import { openJornadaSheet as openTeamSheet } from './teamSheet';
 import { prefersStill, WIDE } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
@@ -240,7 +242,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
       if (run.status === 'inProgress' && run.stageIndex !== shownStage && !run.bossChoice) {
         const prev = run.mode === 'generic' ? data.generic.stages[shownStage]!.id : storyStages(run, data)[shownStage]!.id;
         shownStage = run.stageIndex;
-        await notice(U.stageClear(J.stages[prev] ?? ''), stageName(run), { place: stageScene(run, data), seal: 'stage', ...heroFace(host, run) });
+        await notice(U.stageClear(J.stages[prev] ?? ''), stageName(run), { place: stageScene(run, data), seal: 'stage', ...heroFace(host, run), run });
       }
     }
     const record = host.recordJornada(run);
@@ -251,7 +253,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
     if ((await endScreen(host, run, next, record)) !== 'continue' || !next) return;
     run = keep(next);
     host.mood('good');
-    await notice(U.cycle(run.cycle + 1), U.cycleStartText(cyclePct(run)), { place: stageScene(run, data), seal: 'cycle', ...heroFace(host, run) });
+    await notice(U.cycle(run.cycle + 1), U.cycleStartText(cyclePct(run)), { place: stageScene(run, data), seal: 'cycle', ...heroFace(host, run), run, kicker: U.plate.cycleKicker(run.cycle + 1) });
   }
 }
 
@@ -1086,7 +1088,7 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     if (choosingNode(run)) return mapScreen(host, run);
     const stop = currentStop(run, data)!;
     const node = run.map!.nodes.find((n) => n.id === run.nodeId)!;
-    if (node.kind === 'unknown') await notice(M.unknown, M.became(J.stopKinds[stop.kind] ?? stop.kind), { place: stageScene(run, data), seal: 'unknown' });
+    if (node.kind === 'unknown') await notice(M.unknown, M.became(J.stopKinds[stop.kind] ?? stop.kind), { place: stageScene(run, data), seal: 'unknown', run });
     return runStop(host, run, stop);
   }
   const stop = currentStop(run, data)!;
@@ -1202,9 +1204,14 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     const { run: next, outcome } = finishFight(run, res.battle, data);
     host.noteFight(res.battle, outcome.won);
     if (outcome.retry) {
-      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run) });
+      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), run, kicker: stopName(stop) });
       run = next;
       continue;
+    }
+    if (outcome.won && run0.mode === 'generic' && !outcome.inevitable) {
+      announcedTalentRyo = next.stats.talentRyo ?? 0;
+      await campaignVictory(host, next, outcome, stop);
+      return next;
     }
     if (outcome.won) {
       const lines = [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
@@ -1242,9 +1249,24 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     const category = def.category ?? 'narrative';
     const onRooftop = def.id === 'team7';
     // A cena: o local da parada no quadro, quem está nela e o texto no pergaminho (docs/visual.md#cena-narrativa).
+    const optionsHtml = `<div class="joptions">${eventOptions(def, run.flags, run.ryo)
+      .map((o) => `<button class="btn big" data-choice="${o.id}">${o.minigame ? `${icon('card')} ` : ''}${txt.options[o.id] ?? (o.id === 'continue' ? U.continueScene : o.id)}</button>`)
+      .join('')}</div><div data-slot></div>`;
+    const campaign = run.mode === 'generic';
     const root = show(
       h(
-        sceneScreen({
+        campaign
+          ? plateScreen({
+              bg: stageBg(run),
+              cls: 'jevent jcp-event',
+              stamp: { ...U.sceneSeals[category]!, tone: 'ink' },
+              kicker: J.stopKinds.event ?? M.unknown,
+              title: txt.title,
+              ...(def.face ? { face: def.face === run.hero ? plateFace(run) : (scenePortrait(def.face) || fighterPortrait(def.face, portraitSpec(def.face, run), 'md')) } : {}),
+              body: `${gainsStrip()}<p class="jcp-line">${txt.text}</p>`,
+              footer: optionsHtml,
+            })
+          : sceneScreen({
           cls: onRooftop ? 'jevent team-seven' : 'jevent',
           chapter: onRooftop ? stageName(run) : undefined,
           chapterSeal: onRooftop ? ARC_NUMERALS[run.stageIndex] : undefined,
@@ -1256,9 +1278,7 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
           title: txt.title,
           seal: U.sceneSeals[category]!,
           body: `<p>${txt.text}</p>`,
-          footer: `<div class="joptions">${eventOptions(def, run.flags, run.ryo)
-            .map((o) => `<button class="btn big" data-choice="${o.id}">${o.minigame ? `${icon('card')} ` : ''}${txt.options[o.id] ?? (o.id === 'continue' ? U.continueScene : o.id)}</button>`)
-            .join('')}</div><div data-slot></div>`,
+          footer: optionsHtml,
         }),
       ),
     );
@@ -1286,6 +1306,7 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     if (out.relic) {
       const replaced = run.relics.find((id) => !out.run.relics.includes(id));
       if (U.storyRelicLines[out.relic]) await storyRelicScene(host, out.run, out.relic, replaced);
+      else if (campaign) await campaignRelic(host, out.run, U.gotRelic(relicName(out.relic)), out.relic);
       else await relicReveal(U.gotRelic(relicName(out.relic)), out.relic, stopScene(run, data));
     }
     run = out.run;
@@ -1372,6 +1393,7 @@ export function shopScreen(host: JornadaHost, run0: JRun, initialRelic?: string)
 
 export async function restStop(host: JornadaHost, run0: JRun): Promise<JRun> {
   let run = run0;
+  if (run.mode === 'generic') return campaignRest(host, run);
   // As escolhas vêm primeiro, como tiras de papel (as opções da cena); a equipe fica embaixo, para conferir.
   const root = show(h(`<div class="screen jrest jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2>
     <div class="jrest-choices">
@@ -1389,8 +1411,48 @@ export async function restStop(host: JornadaHost, run0: JRun): Promise<JRun> {
   return rest(run, c, data);
 }
 
+/**
+ * Descanso da Campanha: a placa com as duas escolhas em peças de chumbo (ícone, nome e o ganho; o efeito na dica) e a
+ * barra da equipe embaixo, com a Ficha, a loja, a árvore e o moveset à mão.
+ */
+async function campaignRest(host: JornadaHost, run0: JRun): Promise<JRun> {
+  let run = run0;
+  const P = U.plate;
+  const heal = restHeal(run, data);
+  const root = show(
+    h(
+      plateScreen({
+        bg: stageBg(run),
+        cls: 'jcp-rest',
+        stamp: { kanji: '火', label: J.stopKinds.rest!, tone: 'ink' },
+        kicker: J.stopKinds.rest!,
+        title: stopName(currentStop(run, data)!),
+        body: `<p class="jcp-pick">${P.restPick}</p><div class="jcp-options jrest-choices">
+          <button type="button" class="jcp-opt jrest-opt" data-choice="heal"${tip(P.healName, U.restHealTip(heal.hp, heal.chakra))}>${icon('rest')}<b>${P.healName}</b><small>${P.healGain(heal.hp, heal.chakra)}</small></button>
+          <span class="jcp-opt-slot" data-train>${restTrainButton(run)}</span></div>
+          <div class="jcp-team" data-hud>${runBarHtml(host, run)}</div>`,
+        footer: '',
+      }),
+    ),
+  );
+  wireHud(root, host, () => run, (r) => (run = r), () => {
+    root.querySelector('[data-hud]')!.innerHTML = runBarHtml(host, run);
+    root.querySelector('[data-train]')!.innerHTML = restTrainButton(run);
+    persist(host, run);
+  });
+  const c = await choose<'heal' | 'train'>(root.querySelector<HTMLElement>('.jcp-options')!);
+  host.mood('good');
+  return rest(run, c, data);
+}
+
 /** Treinar no descanso: +1 ponto de talento, ou o ryō dele com a árvore completa. */
 function restTrainButton(run: JRun): string {
+  if (run.mode === 'generic') {
+    const P = U.plate;
+    const ryo = data.j.talentTree.completeRyoPerPoint;
+    const done = talentTreeComplete(run, data);
+    return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${done ? tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo)) : tip(P.trainName, P.trainGain)}>${icon(done ? 'coin' : 'scroll')}<b>${P.trainName}</b><small>${done ? P.trainRyoGain(ryo) : P.trainGain}</small></button>`;
+  }
   if (!talentTreeComplete(run, data)) return `<button class="btn big jrest-opt" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
   const ryo = data.j.talentTree.completeRyoPerPoint;
   return `<button class="btn big jrest-opt" data-choice="train"${tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo))}>${icon('coin')} ${U.restTrainRyo(ryo)}</button>`;
@@ -1446,6 +1508,70 @@ export async function bossChoiceScreen(host: JornadaHost, run: JRun): Promise<JR
 }
 
 // ---------------------------------------------------------------------------
+// Placa da Campanha (campaignPlate.ts): vitória, nova tentativa, avisos, descanso, evento e fim da run
+
+/** Tom do carimbo de cada momento: conquista em ouro, derrota e perigo em vermelho, o resto em tinta. */
+const STAMP_TONE: Record<string, PlateStamp['tone']> = { victory: 'gold', stage: 'gold', cycle: 'gold', infinite: 'gold', relic: 'gold', retry: 'red', defeat: 'red' };
+const plateStamp = (seal: string): PlateStamp => ({ ...U.sceneSeals[seal]!, tone: STAMP_TONE[seal] ?? 'ink' });
+const plateFace = (run: JRun) => fighterPortrait(run.hero, portraitSpec(run.hero, run), 'md');
+
+/** O que a vitória deu, linha a linha (a mesma conta do aviso da História, em linhas com ícone e número). */
+export function victoryRows(next: JRun, o: Pick<FightOutcome, 'ryo' | 'xp' | 'talent' | 'talentRyo' | 'levelUps'>, boss: boolean): PlateRow[] {
+  const P = U.plate;
+  const rows: PlateRow[] = [
+    { icon: 'coin', strong: `+${o.ryo}`, text: P.ryo },
+    { icon: 'sparkle', strong: `+${o.xp}`, text: P.xp },
+  ];
+  if (o.talent) rows.push({ icon: 'scroll', strong: `+${o.talent}`, text: P.talent(o.talent), tone: 'gold' });
+  if (o.talentRyo) rows.push({ icon: 'coin', text: U.talentRyo(o.talentRyo), tone: 'gold' });
+  if (o.levelUps) rows.push({ icon: 'medal', strong: P.level(next.level), text: P.levelUp, tone: 'gold' });
+  if (next.status === 'inProgress') {
+    const rec = afterWinRecovery(next, data);
+    rows.push({ icon: 'heart', text: boss ? U.restoredAll : U.recovered(rec.hp, rec.chakra), tone: 'good' });
+  }
+  return rows;
+}
+
+/**
+ * Vitória da Campanha: a placa com o que a luta deu e, na elite, o baú com a relíquia na mesma tela (como o Espólio do
+ * Arcade). Sem relíquia, o Continuar fecha.
+ */
+export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOutcome, stop: StopDef): Promise<void> {
+  const P = U.plate;
+  const kicker = `${stop.kind === 'boss' ? P.bossKicker : stop.kind === 'elite' ? P.eliteKicker : P.fightKicker} · ${stopName(stop)}`;
+  const relic = o.relic;
+  const root = show(
+    h(
+      plateScreen({
+        bg: stageBg(next),
+        cls: `jcp-victory${relic ? ' has-chest' : ''}`,
+        stamp: plateStamp('victory'),
+        kicker,
+        title: U.victoryTitle,
+        face: plateFace(next),
+        body: `${plateRows(victoryRows(next, o, stop.kind === 'boss'))}${relic ? `<h3 class="jcp-sub">${U.eliteRelic}</h3><div class="jcp-chest" data-slot></div>` : ''}`,
+        footer: relic ? '' : `<button class="btn primary big" data-choice="ok">${U.continue}</button>`,
+      }),
+    ),
+  );
+  if (!relic) {
+    await choose(root);
+    return;
+  }
+  host.mood('good');
+  await relicChest({ slot: root.querySelector<HTMLElement>('[data-slot]')!, options: [relic], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
+}
+
+/** Relíquia ganha num evento da Campanha: a placa com o baú de um medalhão. */
+async function campaignRelic(host: JornadaHost, run: JRun, title: string, id: string): Promise<void> {
+  const root = show(
+    h(plateScreen({ bg: stageBg(run), cls: 'jcp-relic has-chest', stamp: plateStamp('relic'), title, body: '<div class="jcp-chest" data-slot></div>', footer: '' })),
+  );
+  host.mood('good');
+  await relicChest({ slot: root.querySelector<HTMLElement>('[data-slot]')!, options: [id], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
+}
+
+// ---------------------------------------------------------------------------
 // Modais
 
 /** O que a cena de aviso mostra além do texto: o local, quem está nela e o selo do momento. */
@@ -1458,6 +1584,10 @@ interface NoticeScene {
   ownFace?: boolean;
   /** Quantas linhas do começo leem como fala (a lição do teste do sino). */
   lead?: number;
+  /** Na Campanha, a run do momento: o aviso vira a placa de chumbo (campaignPlate.ts), não a cena de pergaminho. */
+  run?: JRun;
+  /** Linha pequena acima do título da placa (a parada, o ciclo). */
+  kicker?: string;
 }
 
 /**
@@ -1467,6 +1597,25 @@ interface NoticeScene {
 const PEAK_SEALS = new Set<string>(['victory', 'stage', 'cycle']);
 
 export async function notice(title: string, text: string, scene: NoticeScene): Promise<void> {
+  if (scene.run?.mode === 'generic') {
+    const run = scene.run;
+    const root = show(
+      h(
+        plateScreen({
+          bg: stageBg(run),
+          cls: `jcp-${String(scene.seal)}`,
+          stamp: plateStamp(String(scene.seal)),
+          ...(scene.kicker ? { kicker: scene.kicker } : {}),
+          title,
+          ...(scene.face ? { face: plateFace(run) } : {}),
+          body: plateText(text.split('\n')),
+          footer: `<button class="btn primary big" data-choice="ok">${U.continue}</button>`,
+        }),
+      ),
+    );
+    await choose(root);
+    return;
+  }
   const seal = U.sceneSeals[scene.seal]!;
   const root = show(
     h(
@@ -1506,22 +1655,42 @@ export async function endScreen(host: JornadaHost, run: JRun, next: JRun | null,
       : (U.runWonBy[run.flags.find((f) => f in U.runWonBy) ?? ''] ?? U.runWon)
     : infinite
       ? U.infiniteReached(run.cycle + 1, run.stageIndex + 1, stop ? stopName(stop) : '')
-      : U.runLost(stop ? stopName(stop) : '');
+      : (run.mode === 'generic' ? U.runLostGeneric : U.runLost)(stop ? stopName(stop) : '');
   const pct = next ? Math.round((cycleEnemyMult(next, data) - 1) * 100) : 0;
   const buttons = next
     ? `<button class="btn primary big" data-choice="continue"${tip(U.nextCycle(next.cycle + 1), U.nextCycleTip(pct))}>${icon('cycle')} ${U.nextCycle(next.cycle + 1)}</button>
        <button class="btn big" data-choice="ok"${tip(U.home, U.homeSavedTip(next.cycle + 1))}>${U.home}</button>`
     : `<button class="btn primary big" data-choice="ok">${U.home}</button>`;
+  const recordChip = record && (infinite || won) && run.mode === 'generic' ? ` <span class="chip jrecord">${icon('medal')} ${U.record}</span>` : '';
+  if (run.mode === 'generic') {
+    const root = show(
+      h(
+        plateScreen({
+          bg: stageBg(run),
+          cls: `jreport jcp-report ${good ? 'win' : 'lose'}`,
+          stamp: plateStamp(won ? 'victory' : infinite ? 'infinite' : 'defeat'),
+          kicker: infinite || next ? U.cycle(run.cycle + 1) : stageName(run),
+          title,
+          face: plateFace(run),
+          body: `<p class="jcp-line">${esc(text)}${recordChip}</p>${next ? `<p class="jcp-line jcp-ask">${esc(U.continueAsk)}</p>` : ''}${missionReport(host, run, won)}`,
+          footer: buttons,
+          sticky: true,
+        }),
+      ),
+    );
+    await sleep(host.instant() ? 0 : 300);
+    return choose<'continue' | 'ok'>(root);
+  }
   const root = show(
     h(
       sceneScreen({
         cls: `jreport jc-peak ${good ? 'win' : 'lose'}`,
-        place: run.mode === 'generic' ? stageScene(run, data) : stopScene(run, data),
+        place: stopScene(run, data),
         arcArt: arcMedia(stageId(run, data)),
         ...heroFace(host, run),
         title,
         seal: { ...(won ? U.sceneSeals.victory! : infinite ? U.sceneSeals.infinite! : U.sceneSeals.defeat!), gold: good },
-        body: `<p>${esc(text)}${record && (infinite || won) && run.mode === 'generic' ? ` <span class="chip jrecord">${icon('medal')} ${U.record}</span>` : ''}</p>${next ? `<p>${esc(U.continueAsk)}</p>` : ''}${missionReport(host, run, won)}`,
+        body: `<p>${esc(text)}${recordChip}</p>${next ? `<p>${esc(U.continueAsk)}</p>` : ''}${missionReport(host, run, won)}`,
         footer: buttons,
         stickyFooter: true,
       }),
@@ -1550,6 +1719,18 @@ function missionReport(host: JornadaHost, run: JRun, won: boolean): string {
       .map((st, i) => {
         const name = esc(stopName(st));
         return `<li class="k-${st.kind} ${i < at ? '' : i === at ? 'fell' : 'todo'}"${tip(name, '')}>${i === at ? icon('warning') : icon(STOP_ICONS[st.kind] ?? 'check')}<span class="sr-only">${name}</span></li>`;
+      })
+      .join('')}</ol>`;
+  } else if (run.map && run.path.length) {
+    // Campanha: a rota do estágio em que a run parou, um losango por nó; o último fica vermelho na derrota.
+    const nodes = run.path.map((id) => run.map!.nodes.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
+    const fellAt = won ? -1 : nodes.length - 1;
+    const label = U.plate.route(stageName(run));
+    path = `<h3 class="jreport-head">${esc(label)}</h3><ol class="jreport-path jcp-route" role="list" aria-label="${esc(label)}">${nodes
+      .map((n, i) => {
+        const name = esc(i === fellAt ? `${nodeKindName(n.kind)} · ${U.plate.routeFell}` : nodeKindName(n.kind));
+        const mark = i === fellAt ? icon('warning') : n.kind === 'unknown' ? '<b class="jq" aria-hidden="true">?</b>' : icon(STOP_ICONS[n.kind] ?? 'check');
+        return `<li class="k-${n.kind}${i === fellAt ? ' fell' : ''}"${tip(name, '')}>${mark}<span class="sr-only">${name}</span></li>`;
       })
       .join('')}</ol>`;
   }

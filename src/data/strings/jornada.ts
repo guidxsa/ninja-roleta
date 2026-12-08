@@ -1685,6 +1685,7 @@ export const jornadaPtBR = {
       endStronger: 'O Sasuke partiu. O Naruto arruma a mochila: três anos de treino com o Jiraiya, e depois o Vale de novo.',
     } as Record<string, string>,
     runLost: (stop: string) => `A História acabou em: ${stop}`,
+    runLostGeneric: (stop: string) => `A Campanha acabou em: ${stop}`,
     runStats: (fights: number, wins: number, level: number) => `${wins}/${fights} lutas vencidas · nível ${level}`,
     // Relatório de missão (v0.75.0): o fim da run mostra o que aconteceu.
     report: {
@@ -1700,6 +1701,26 @@ export const jornadaPtBR = {
     },
     home: 'Voltar ao início',
     stageClear: (name: string) => `Estágio concluído: ${name}`,
+    // Placa de chumbo das telas da Campanha fora da luta (docs/visual/run-campanha.md, "Paradas").
+    plate: {
+      ryo: 'ryō',
+      xp: 'XP',
+      talent: (n: number) => (n === 1 ? 'ponto de talento' : 'pontos de talento'),
+      level: (n: number) => `Nível ${n}`,
+      levelUp: 'Subiu de nível',
+      eliteKicker: 'Elite vencida',
+      bossKicker: 'Chefe vencido',
+      fightKicker: 'Luta vencida',
+      restPick: 'Escolha um',
+      healName: 'Descansar',
+      healGain: (hp: number, chakra: number) => `+${hp} HP · +${chakra} chakra`,
+      trainName: 'Treinar',
+      trainGain: '+1 ponto de talento',
+      trainRyoGain: (ryo: number) => `+${ryo} ryō`,
+      route: (stage: string) => `Rota em ${stage}`,
+      routeFell: 'Parou aqui',
+      cycleKicker: (n: number) => `Ciclo ${n}`,
+    },
   },
 
   battle: {

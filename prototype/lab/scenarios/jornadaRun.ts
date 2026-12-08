@@ -7,6 +7,7 @@ import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { show, h } from '../../dom';
 import {
   bossChoiceScreen,
+  campaignVictory,
   endScreen,
   eventStop,
   fightStop,
@@ -56,6 +57,25 @@ const campaignShopping = (): JRun => {
   const run = pathRun(7);
   const hero = memberState(run, run.hero, data);
   return { ...run, ryo: 500, members: { ...run.members, [run.hero]: { ...hero, hp: Math.ceil(hero.hp / 2) } } };
+};
+
+/** Campanha parada num nó do tipo `kind` (a parada aberta, antes de resolver). */
+const atKind = (kind: string) => () => path((r) => !r.bossChoice && !choosingNode(r) && currentStop(r, data)?.kind === kind);
+const ELITE_RELIC = () => data.relics.find((r) => r.tier === 'rare')!.id;
+
+/** Vitória da Campanha com ganhos fixos (a conta é do core; aqui só a placa). */
+const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?: boolean } = {}) => (ctx: LabContext) => {
+  const run = withRun(ctx, atKind(kind)());
+  const s = currentStop(run, data)!;
+  const levelUps = extra.levelUps ?? 0;
+  const next = { ...run, level: run.level + levelUps };
+  return campaignVictory(ctx.jornadaHost, next, { won: true, ryo: kind === 'elite' ? 40 : 15, xp: kind === 'elite' ? 90 : 44, talent: levelUps, talentRyo: 0, levelUps, retry: false, relic: extra.relic ? ELITE_RELIC() : null }, s);
+};
+
+/** Aviso da Campanha na placa de chumbo. */
+const campaignNotice = (seal: 'stage' | 'cycle' | 'retry' | 'unknown', title: string, text: string, kicker?: string) => (ctx: LabContext) => {
+  const run = withRun(ctx, atKind('fight')());
+  return notice(title, text, { place: 'forest', seal, face: seal === 'unknown' ? null : run.hero, run, ...(kicker ? { kicker } : {}) });
 };
 
 /** Parada atual pela tela real do jogo (trilha da História ou mapa do Caminho). */
@@ -330,6 +350,28 @@ export const jornadaRun: Scenario[] = [
       return shopScreen(ctx.jornadaHost, withRun(ctx, { ...run, ryo: 900, flags: [...run.flags, 'shopCurse'], shopPurchases: 4 }));
     },
   },
+
+  // Campanha: telas fora da luta na placa de chumbo (docs/visual/run-campanha.md, "Paradas")
+  { id: 'jornada.victory:path', title: 'Campanha: vitória com subida de nível', group: 'Recompensas', mount: campaignWin('fight', { levelUps: 1 }) },
+  { id: 'jornada.victory:path-plain', title: 'Campanha: vitória simples', group: 'Recompensas', mount: campaignWin('fight') },
+  { id: 'jornada.victory:path-elite', title: 'Campanha: elite vencida com o baú', group: 'Recompensas', mount: campaignWin('elite', { relic: true }) },
+  {
+    id: 'jornada.victory:path-elite-open',
+    title: 'Campanha: elite vencida, baú aberto',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = campaignWin('elite', { relic: true })(ctx);
+      afterMount(() => tapIn('.jchest [data-choice="open"]'));
+      return screen;
+    },
+  },
+  { id: 'jornada.retry:path', title: 'Campanha: nova tentativa', group: 'Recompensas', mount: campaignNotice('retry', J.battle.lost, U.retry, J.stopKinds.fight) },
+  { id: 'jornada.notice:path-stage', title: 'Campanha: estágio concluído', group: 'Jornada', mount: campaignNotice('stage', U.stageClear(J.stages.g1 ?? ''), J.stages.g2 ?? '') },
+  { id: 'jornada.notice:path-cycle', title: 'Campanha: novo ciclo', group: 'Jornada', mount: campaignNotice('cycle', U.cycle(2), U.cycleStartText(12), U.plate.cycleKicker(2)) },
+  { id: 'jornada.notice:path-unknown', title: 'Campanha: o desconhecido revelado', group: 'Jornada', mount: campaignNotice('unknown', J.map.unknown, J.map.became(J.stopKinds.treasure ?? '')) },
+  { id: 'jornada.rest:path', title: 'Campanha: descanso', group: 'Recompensas', mount: stop(atKind('rest')) },
+  { id: 'jornada.event:path', title: 'Campanha: evento do desconhecido', group: 'Narrativa', mount: stop(atKind('event')) },
+  { id: 'jornada.end:path-defeat', title: 'Fim: derrota na Campanha', group: 'Fim da run', mount: end(() => playToEnd(pathRun(5, 'expert'))) },
 
   // Fim da run
   { id: 'jornada.end:story-victory', title: 'Fim: História vencida', group: 'Fim da run', mount: end(() => playToEnd(storyRun(EASY_SEED, 'adventurer'))) },

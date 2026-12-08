@@ -1,8 +1,8 @@
 # Contrato visual: Run da Campanha
 
-Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja e as recompensas. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
+Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a trilha do estágio, a loja, as paradas, as recompensas e o fim da run. A luta tem contrato próprio ([Combate](combate.md)), assim como a [árvore de talentos](componentes/arvore-talentos.md) e o [moveset](componentes/moveset.md). As cenas usam o componente da [História](run-historia.md#cena-narrativa).
 
-> A Campanha usa a [Base](../visual.md#materiais) de chumbo na mesa, na Ficha, na Loja, no baú e na revelação da equipe. A carta do mapa é de papel. A forma da Campanha é o losango de carta.
+> A Campanha usa a [Base](../visual.md#materiais) de chumbo na mesa, na Ficha, na Loja, no baú, na revelação da equipe, nas paradas e no fim da run. A carta do mapa é de papel. A forma da Campanha é o losango de carta.
 
 ## Resumo
 
@@ -12,8 +12,8 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 | **Modo (Impeccable)** | *Operate* (decisão com informação à vista) |
 | **Identidade** | A mesa de chumbo do estrategista com a Carta de Campo presa nos cantos: papel creme, nós em selos de losango, rosa dos ventos e legenda. O resumo da equipe fica ao lado |
 | **Herda da Base** | Materiais (carta em papel, legenda, cabeçalho, mesa, Ficha e baú em chumbo), peças comuns das runs, faixas de tela, "quanto menos rolagem, melhor" |
-| **Código** | `prototype/jornada/mapTable.ts` (mesa), `teamSheet.ts` (Ficha), `relicChest.ts` (baú), `index.ts` (trilha, paradas), `prototype/pager.ts` (páginas da Ficha, comum ao Arcade); estilos `jornada-run.css`, `jornada.css`, `shinobi/mapa-arvore.css` (a carta) |
-| **Cenários** | `jornada.map` (`:mid`, `:stage2`, `:shopping`), `meta.sheet.jornada` (`:talents`, `:bag`), `jornada.boss-choice` (`:picked`), `jornada.treasure` (`:open`), `jornada.shop:path`, `jornada.relic-reveal`, `jornada.path.reveal*`, `jornada.end:path-victory` |
+| **Código** | `prototype/jornada/mapTable.ts` (mesa), `teamSheet.ts` (Ficha), `relicChest.ts` (baú), `campaignPlate.ts` (placa das paradas e do fim), `index.ts` (trilha, paradas), `prototype/pager.ts` (páginas da Ficha, comum ao Arcade); estilos `jornada-run.css`, `jornada.css`, `shinobi/mapa-arvore.css` (a carta) |
+| **Cenários** | `jornada.map` (`:mid`, `:stage2`, `:shopping`), `meta.sheet.jornada` (`:talents`, `:bag`), `jornada.boss-choice` (`:picked`), `jornada.treasure` (`:open`), `jornada.shop:path`, `jornada.path.reveal*`, `jornada.victory:path` (`:path-plain`, `:path-elite`, `:path-elite-open`), `jornada.retry:path`, `jornada.notice:path-stage` (`:path-cycle`, `:path-unknown`), `jornada.rest:path`, `jornada.event:path`, `jornada.end:path-victory` (`:path-victory-expert`, `:path-defeat`), `jornada.end:infinite` |
 
 **Peças que são contrato com o código** (o acabamento não muda):
 
@@ -21,6 +21,7 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 - **Barra da run** (celular): `.jrunbar` em `[data-runbar]`, `.jrunbar-face` (com `--hp`), `data-open="shop"` e `data-open="sheet"`.
 - **Ficha**: `.jteam-sheet` (`data-tab-open`), abas `.jsheet-tab` com `data-tab`, `.jteam-member`, páginas `.rpages.jteam-pages` com `data-page-tab`, `data-page-panel` e `data-page-turn`; botões `data-open="talents"` e `data-open="moveset"`; a janela `.sheet-wrap.jteam-window` com `data-close`.
 - **Baú**: `.jchest` (`data-stage` fechado, abrindo, aberto; `.is-open`), `.jchest-art` e o botão com `data-choice="open"`, `.jchest-medal` (`data-relic`, `.on`, `aria-pressed`), `.jchest-plate`, `.jchest-evo` e o Pegar com `data-choice="take"`.
+- **Placa**: `.screen.jcplate.jstaged` com `.jcp` (`.jcp-head`, `.jcp-stamp` com `tone-gold`, `tone-red` ou `tone-ink`, `.jcp-body`, `.jcp-foot`); `.jcp-rows` e `.jcp-row`; o baú em `.jcp-chest[data-slot]`; no descanso, `.jcp-opt.jrest-opt` com `data-choice` `heal` e `train`, e a barra da equipe em `[data-hud]`; no evento, `.joptions` e `[data-slot]` no pé; no fim, os `.jreport-*` e `data-choice` `continue` e `ok`.
 
 ## Mesa do estrategista
 
@@ -79,9 +80,24 @@ O mesmo baú laqueado do [Arcade](run-arcade.md#demais-paradas-do-arcade), sobre
 
 ## Paradas
 
-Descanso, tesouro e escolha da relíquia do chefe seguem o [palco das paradas da História](run-historia.md#cena-narrativa) no desktop, com a arte do estágio da Campanha escurecida por igual. O tesouro e a relíquia do chefe usam o [baú](#baú-da-relíquia).
+Fora da luta, a Campanha fala numa **placa de chumbo**, no lugar da cena de pergaminho da História. A placa segue o Espólio e o Relatório de missão do [Arcade](run-arcade.md#demais-paradas-do-arcade), com a forma da Campanha.
+
+- **Placa**: chumbo com grão e filete dourado no recorte de placa, como a [revelação da equipe](#revelação-da-equipe). O filete fica vermelho na derrota e na nova tentativa. No PC, a arte do estágio aparece ao fundo, escurecida, como no palco das paradas da História. No celular, sem fundo.
+- **Cabeçalho**: o retrato de quem está em cena, uma linha pequena em dourado (a parada, o ciclo ou o estágio), o título na fonte do HUD e o **carimbo em losango** à direita: dourado com o kanji escuro para conquista (勝, 巻, 道, 報, 宝), vermelho para derrota e nova tentativa (敗, 火) e chumbo com o kanji dourado para o resto (謎, os selos dos eventos e o 火 do descanso). O carimbo entra com um assento curto; sem movimento no Instantâneo e com menos movimento.
+- **Vitória**: os ganhos em linhas, cada uma com ícone, número em destaque e o que ele é (ryō, XP, ponto de talento, nível, recuperação). As linhas douradas são as de progresso, e a verde é a recuperação. As linhas entram uma a uma. **Elite**: a relíquia sai do [baú](#baú-da-relíquia) de um medalhão na mesma placa, abaixo dos ganhos, e o botão do baú fecha a tela. Sem relíquia, o **Continuar** fecha.
+- **Avisos** (nova tentativa, estágio concluído, novo ciclo, desconhecido revelado): a mesma placa, com o texto corrido.
+- **Descanso**: "Escolha um" e as duas escolhas como peças de chumbo chanfradas, lado a lado, com ícone, nome e o ganho (Descansar: HP e chakra; Treinar: o ponto de talento ou o ryō com a árvore completa). O efeito fica na dica. Embaixo, a barra da equipe, com Ficha, Loja, Árvore e Moveset à mão.
+- **Evento**: título, retrato de quem fala, a faixa **O que mudou** em chumbo, o texto e as opções no pé. O minijogo abre no lugar das opções, dentro da placa. Uma relíquia ganha no evento vem no baú.
+- O tesouro e a relíquia do chefe usam o [baú](#baú-da-relíquia) sobre o palco do estágio.
+
+## Fim da run
+
+O **relatório de missão** usa a mesma placa, mais larga no PC (720 unidades).
+
+- **Cabeçalho**: retrato do líder, o ciclo (ou o estágio, na primeira campanha), o resultado e o carimbo (勝 vitória, 敗 derrota, 報 fim do modo infinito).
+- **Corpo**: o fecho em uma frase, o chip de **Recorde** quando houver e, no Ninja Experiente vencido, a pergunta do infinito. Depois, os três números (lutas vencidas, nível e melhor golpe), a **rota do estágio** em losangos com o ícone de cada nó (elite e chefe em dourado; o nó da queda em vermelho, com o aviso), a equipe (quem caiu em cinza), as relíquias e os talentos finais.
+- **Ações**: **Seguir para o ciclo seguinte** é a principal quando a run continua, e **Voltar ao início** fica ao lado. No PC, o corpo rola por dentro da placa e as ações ficam à vista. No celular, a página rola.
 
 ## Em aberto
 
-- As paradas e o fim da run ainda têm telas com os materiais anteriores. O contexto de cada parada segue seu contrato.
 - Os estágios `g1`, `g2` e `g3` ainda usam imagens provisórias ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).

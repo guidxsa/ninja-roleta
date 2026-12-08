@@ -513,3 +513,156 @@
 
 /* Rodapé do moveset sem o papel da árvore (campanha-coluna): a dica fica numa linha ao lado do Salvar. */
 .jmoves-screen .jm-foot > small { flex: none; white-space: nowrap; }
+
+/* ---------- Placa da Campanha: vitória, avisos, descanso, evento e fim da run (campaignPlate.ts) ---------- */
+/* O mesmo chumbo chanfrado da revelação da equipe: filete dourado no ::before, a placa com grão no ::after. */
+.jcplate { align-items: center; }
+.jcp {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  margin-inline: auto; padding: var(--sp-4);
+  color: var(--text);
+}
+/* Mais específico que o .jstaged > * (860px) da cena. */
+.jcplate > .jcp { width: min(100%, calc(600 * var(--ui-unit))); }
+.jcp::before, .jcp::after { content: ''; position: absolute; z-index: -1; pointer-events: none; clip-path: var(--recorte-placa); }
+.jcp::before { inset: 0; background: var(--filete); }
+.jcp::after { inset: 1px; background: var(--grain), var(--chumbo-placa); }
+.jcplate.lose .jcp::before, .jcp-retry .jcp::before, .jcp-defeat .jcp::before { background: var(--accent); }
+
+.jcp-head {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3);
+  padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line-strong);
+}
+.jcp-head:not(:has(.jcp-face)) { grid-template-columns: minmax(0, 1fr) auto; }
+.jcp-face .portrait { width: calc(64 * var(--ui-unit)); height: calc(64 * var(--ui-unit)); border-color: var(--filete); }
+.jcp-titles { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.jcp-kicker { font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-2); overflow-wrap: anywhere; }
+.jcp-title { margin: 0; font: 700 var(--fs-4xl)/1.05 var(--font-hud); color: var(--text); text-align: start; text-shadow: none; overflow-wrap: anywhere; }
+
+/* Carimbo em losango, a forma da Campanha: aro no ::before, miolo no ::after, kanji por cima. */
+.jcp-stamp {
+  --s: calc(60 * var(--ui-unit));
+  position: relative; isolation: isolate; display: grid; place-items: center; width: var(--s); height: var(--s);
+  font: 400 calc(var(--s) * .42)/1 var(--font-kanji); color: var(--gold-2);
+  animation: jcpStamp var(--dur-3) var(--ease-out, var(--ease)) both;
+}
+.jcp-stamp::before, .jcp-stamp::after { content: ''; position: absolute; z-index: -1; clip-path: var(--forma-campanha); }
+.jcp-stamp::before { inset: 0; background: var(--filete); }
+.jcp-stamp::after { inset: 3px; background: var(--chumbo-fundo); }
+.jcp-stamp.tone-gold { color: var(--chumbo-fundo); }
+.jcp-stamp.tone-gold::after { background: var(--gold-2); }
+.jcp-stamp.tone-red { color: var(--accent-ink); }
+.jcp-stamp.tone-red::before { background: var(--accent-ink); }
+.jcp-stamp.tone-red::after { background: var(--accent); }
+@keyframes jcpStamp { from { opacity: 0; transform: scale(1.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+.jcp-body { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.jcp-line { margin: 0; font: 500 var(--fs-lg)/1.45 var(--font-body); color: var(--text); }
+.jcp-line, .jcp-row { animation: gainIn var(--dur-3) var(--ease-out, var(--ease)) both; animation-delay: calc(min(var(--i, 0), 7) * 80ms + 120ms); }
+.jcp-ask { color: var(--muted); font-size: var(--fs-md); }
+.jcp-sub { margin: var(--sp-2) 0 0; font: 700 var(--fs-md)/1.2 var(--font-hud); letter-spacing: .1em; text-transform: uppercase; color: var(--gold-2); text-align: center; }
+
+/* Linhas de ganho: ícone, número em destaque e o que ele é. */
+.jcp-rows { display: grid; gap: var(--sp-1); margin: 0; padding: 0; list-style: none; }
+.jcp-row {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--sp-2);
+  min-height: var(--tap); padding: var(--sp-1) var(--sp-3);
+  background: var(--chumbo-fundo); border-left: 3px solid var(--line-strong);
+  font: 600 var(--fs-md)/1.3 var(--font-body);
+}
+.jcp-row:not(:has(b)) { grid-template-columns: auto minmax(0, 1fr); }
+.jcp-row > .ico { width: var(--fs-2xl); height: var(--fs-2xl); color: var(--muted); }
+.jcp-row > b { font: 700 var(--fs-2xl)/1 var(--font-hud); color: var(--text); white-space: nowrap; }
+.jcp-row.tone-gold { border-left-color: var(--filete); }
+.jcp-row.tone-gold > .ico, .jcp-row.tone-gold > b { color: var(--gold-2); }
+.jcp-row.tone-good { border-left-color: var(--good); }
+.jcp-row.tone-good > .ico { color: var(--good); }
+
+.jcp-foot { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+.jcp-foot:empty { display: none; }
+.jcp-foot > .btn { flex: 1 1 calc(220 * var(--ui-unit)); min-height: var(--tap); }
+.jcp-foot > .joptions { display: grid; gap: var(--sp-2); width: 100%; }
+.jcp-foot > .joptions .btn { width: 100%; min-height: var(--tap); }
+.jcp-foot > [data-slot]:empty { display: none; }
+.jcp-foot > [data-slot] { width: 100%; }
+
+/* Baú dentro da placa (elite e relíquia de evento). */
+.jcp-chest .jchest { gap: var(--sp-2); }
+.jcp-chest .jchest-art { width: min(44vw, calc(168 * var(--ui-unit))); }
+.jcp-chest .jchest.is-open .jchest-art { width: min(28vw, calc(104 * var(--ui-unit))); }
+.jcp-chest .jchest-plate { background: var(--chumbo-fundo); border-color: var(--line-strong); }
+/* O botão do baú fica dentro da placa: a placa é curta, não precisa prender no pé. */
+.jcp-chest .jchest-cta { position: static; width: 100%; padding: 0; background: none; }
+.jcp-chest .jchest-cta .btn { width: 100%; }
+
+/* Evento: a faixa "O que mudou" em chumbo dentro da placa. */
+.jcp-event .jgains { margin: 0; background: var(--chumbo-fundo); color: var(--text); border: 1px solid var(--line-strong); box-shadow: none; }
+.jcp-event .jgains-title { color: var(--gold-2); }
+.jcp-event .jgains li .ico { color: var(--gold-2); }
+
+/* Descanso: duas peças de chumbo lado a lado; o efeito mora na dica. */
+.jcp-pick { margin: 0; font: 700 var(--fs-sm)/1.2 var(--font-hud); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.jcp-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.jcp-opt-slot { display: contents; }
+.jcp-opt {
+  position: relative; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1);
+  min-height: calc(132 * var(--ui-unit)); padding: var(--sp-3) var(--sp-2);
+  border: 0; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer;
+}
+.jcp-opt::before, .jcp-opt::after { content: ''; position: absolute; z-index: -1; clip-path: var(--recorte-chanfro); }
+.jcp-opt::before { inset: 0; background: var(--line-strong); }
+.jcp-opt::after { inset: 1px; background: var(--chumbo-fundo); }
+.jcp-opt:is(:hover, :focus-visible)::before { background: var(--filete); }
+.jcp-opt:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
+.jcp-opt > .ico { width: calc(36 * var(--ui-unit)); height: calc(36 * var(--ui-unit)); color: var(--gold-2); }
+.jcp-opt > b { font: 700 var(--fs-2xl)/1.1 var(--font-hud); text-transform: uppercase; letter-spacing: .04em; }
+.jcp-opt > small { font: 600 var(--fs-md)/1.2 var(--font-hud); color: var(--gold-2); }
+.jcp-team .jrunbar { flex-wrap: wrap; padding: var(--sp-2); background: var(--chumbo-fundo); border: 1px solid var(--line-strong); }
+.jcp-team .jtable-build { margin-top: var(--sp-2); }
+
+/* Relatório de missão em chumbo (os .jreport-* do pergaminho trocam a tinta). */
+.jcp-report .jreport-head { margin: var(--sp-2) 0 var(--sp-1); color: var(--gold-2); font-size: var(--fs-sm); }
+.jcp-report .jreport-grid { margin: var(--sp-1) 0 0; gap: var(--sp-1); }
+.jcp-report .jreport-stat { padding: var(--sp-2); background: var(--chumbo-fundo); border: 1px solid var(--line-strong); }
+.jcp-report .jreport-stat b { color: var(--text); }
+.jcp-report .jreport-stat small { color: var(--muted); }
+.jcp-report .jreport-team li { color: var(--text); }
+.jcp-report .jreport-team .portrait { border-color: var(--filete); box-shadow: none; }
+.jcp-report .jreport-finals li { background: var(--chumbo-fundo); color: var(--gold-2); border: 1px solid var(--filete); }
+.jcp-report .jrecord { margin-inline-start: var(--sp-1); }
+/* A rota em losangos, como os selos da carta. */
+.jcp-route { gap: var(--sp-1); margin: 0; }
+.jcp-route li {
+  position: relative; isolation: isolate; width: calc(34 * var(--ui-unit)); height: calc(34 * var(--ui-unit));
+  background: none; color: var(--text);
+}
+.jcp-route li::before { content: ''; position: absolute; inset: 0; z-index: -1; clip-path: var(--forma-campanha); background: var(--chumbo-fundo); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.jcp-route li .ico { width: 15px; height: 15px; }
+.jcp-route li .jq { font: 700 var(--fs-md)/1 var(--font-hud); }
+.jcp-route li.k-elite:not(.todo), .jcp-route li.k-boss:not(.todo) { background: none; color: var(--chumbo-fundo); }
+.jcp-route li.k-elite::before, .jcp-route li.k-boss::before { background: var(--gold-2); }
+.jcp-route li.fell { background: none; color: var(--accent-ink); }
+.jcp-route li.fell::before { background: var(--accent); }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .jcp { padding: var(--sp-5); }
+  .jcp-title { font-size: var(--fs-5xl); }
+  .jcplate.jcp-report > .jcp { width: min(100%, calc(720 * var(--ui-unit))); max-height: calc(100dvh - 2 * var(--sp-5)); }
+  /* O relatório rola por dentro: o cabeçalho e as ações ficam à vista. */
+  .jcp-report .jcp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--sp-1); }
+  .jcp-report .jcp-foot.sticky-cta { position: static; padding: 0; background: none; }
+}
+@media (max-width: 420px) {
+  .jcp { padding: var(--sp-3); gap: var(--sp-2); }
+  .jcp-head { gap: var(--sp-2); }
+  .jcp-face .portrait { width: 48px; height: 48px; }
+  .jcp-stamp { --s: 48px; }
+  .jcp-title { font-size: var(--fs-3xl); }
+  .jcp-opt { min-height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jcp-stamp, .jcp-line, .jcp-row { animation: none; }
+}
+:root[data-instant] :is(.jcp-stamp, .jcp-line, .jcp-row, .jcp-report .jreport-line) { animation: none; }
