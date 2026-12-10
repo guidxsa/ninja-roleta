@@ -1,8 +1,11 @@
-// Placa de chumbo das telas da Campanha fora da luta (vitória, nova tentativa, avisos, descanso, evento e fim da run):
+// Telas da Campanha fora da luta, na composição do Arcade (vitória, nova tentativa, avisos, descanso, evento e fim da run):
 // docs/visual/run-campanha.md, "Paradas". Só monta HTML; quem chama decide o conteúdo e espera a escolha.
 // A História continua na cena de pergaminho (scene.ts).
 import { icon } from '../art';
+import { ptBR as S } from '../../src/data/strings/ptBR';
 import { esc } from '../dom';
+
+const M = S.jornada.map;
 
 /** O carimbo do momento: dourado para conquista, vermelho para derrota ou perigo, tinta para o neutro. */
 export interface PlateStamp {
@@ -19,9 +22,13 @@ export interface PlateRow {
   tone?: 'gold' | 'good';
 }
 
+export type Sumi = 'descanso' | 'vitoria' | 'derrota' | 'evento' | 'reliquia' | 'estagio';
+
 export interface PlateView {
-  /** Fundo do palco (a arte do estágio), já montado. */
-  bg: string;
+  /** A pintura em tinta sumi do tipo de tela (public/img/shinobi/sumi-*.webp). */
+  sumi: Sumi;
+  /** A equipe: a coluna do PC e a barra do celular, já montadas. */
+  team?: { side: string; bar: string };
   cls?: string;
   stamp: PlateStamp;
   kicker?: string;
@@ -35,7 +42,8 @@ export interface PlateView {
 }
 
 export function plateScreen(v: PlateView): string {
-  return `<div class="screen jcplate jstaged${v.cls ? ` ${v.cls}` : ''}">${v.bg}
+  return `<div class="screen jcplate${v.cls ? ` ${v.cls}` : ''}" data-sumi="${v.sumi}">
+    ${v.team ? `<aside class="jtable-sheet jcp-side" aria-label="${M.teamTitle}">${v.team.side}</aside>` : ''}
     <section class="jcp" aria-labelledby="jcp-title">
       <header class="jcp-head">
         ${v.face ? `<span class="jcp-face">${v.face}</span>` : ''}
@@ -45,6 +53,7 @@ export function plateScreen(v: PlateView): string {
       <div class="jcp-body">${v.body}</div>
       <footer class="jcp-foot${v.sticky ? ' sticky-cta' : ''}">${v.footer}</footer>
     </section>
+    ${v.team ? `<div class="jcp-bar" data-runbar>${v.team.bar}</div>` : ''}
   </div>`;
 }
 

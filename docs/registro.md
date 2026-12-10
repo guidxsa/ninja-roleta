@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Paradas da Campanha com fundo em tinta sumi (tarefa campanha-sumi, 10/12/2026)
+
+Segunda parte da direção D: as telas da Campanha fora da luta perdem o quadro com a arte e a placa, e seguem o Arcade, com a equipe fixa à esquerda. O usuário pediu artes simples em cada tipo de tela; o Codex pintou seis fundos em tinta sumi. Decidido sozinho: fora do mapa e do descanso, a equipe é só consulta, para não mudar quando a run pode ser alterada (comprar no meio de um evento mudaria as opções dele).
+
 ## Pinturas no card, na abertura e no mapa (tarefa campanha-abertura, 10/12/2026)
 
 Jogando, o usuário não gostou das pinturas atrás das placas. No [estudo](https://claude.ai/artifact/PJqA9a27zmqotVKa9hyN2t), escolheu a direção D: paradas como no Arcade, com um fundo discreto em cada tipo de tela (PR seguinte), e as pinturas coloridas no card Continuar aventura, numa abertura de estágio em tela cheia e no cabeçalho do mapa. Decidido sozinho: a abertura volta ao retomar uma partida que ainda não fez nenhuma parada no estágio.

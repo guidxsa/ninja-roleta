@@ -227,7 +227,7 @@ function mapLegend(nodes: readonly MapNode[]): string {
 }
 
 /** Barra da run do celular: retratos com o anel de vida, ryō, a loja e a Ficha (com os pontos de talento). */
-export function runBar(host: JornadaHost, run: JRun): string {
+export function runBar(host: JornadaHost, run: JRun, actions = true): string {
   const team = [run.hero, ...nextFightTeam(run, data).filter((id) => id !== run.hero)];
   const faces = team
     .map((id) => {
@@ -242,9 +242,9 @@ export function runBar(host: JornadaHost, run: JRun): string {
   return `<section class="jrunbar" aria-label="${M.runBar}">
     <div class="jrunbar-team">${faces}</div>
     <span class="chip jrunbar-ryo">${icon('coin')} ${U.ryo(run.ryo)}</span>
-    <button type="button" class="btn small jrunbar-shop" data-open="shop" aria-label="${U.shopBtn}"${tip(U.shopBtn, U.shopTip)}>${icon('tag')}</button>
+    ${actions ? `<button type="button" class="btn small jrunbar-shop" data-open="shop" aria-label="${U.shopBtn}"${tip(U.shopBtn, U.shopTip)}>${icon('tag')}</button>` : ''}
     <button type="button" class="btn small jrunbar-sheet" data-open="sheet">${icon('book')} ${M.sheetBtn(run.talentPoints)}</button>
-  </section>${buildButtons(run)}`;
+  </section>${actions ? buildButtons(run) : ''}`;
 }
 
 /**
@@ -263,7 +263,8 @@ export function buildButtons(run: JRun): string {
   }).join('')}</nav>`;
 }
 
-export function campaignSidebar(host: JornadaHost, run: JRun): string {
+/** Coluna da equipe no PC. Sem `actions` (fora do mapa e do descanso), só a consulta: sem árvore, moveset nem loja. */
+export function campaignSidebar(host: JornadaHost, run: JRun, actions = true): string {
   const team = [run.hero, ...nextFightTeam(run, data).filter((id) => id !== run.hero)];
   const meter = (kind: 'hp' | 'ck', label: string, current: number, max: number) =>
     `<span class="jtable-meter ${kind}"><span>${label}</span><b>${current}/${max}</b><meter min="0" max="${max}" value="${current}" aria-label="${label}">${current}/${max}</meter></span>`;
@@ -279,9 +280,11 @@ export function campaignSidebar(host: JornadaHost, run: JRun): string {
         ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}</span>
         ${icon('chevron')}
       </button>
-      ${leader ? buildButtons(run) : ''}
+      ${leader && actions ? buildButtons(run) : ''}
     </section>`;
   }).join('');
+  const head = `<header class="jtable-team-head"><h3>${M.teamTitle}</h3><button type="button" class="btn small" data-open="sheet">${M.fullSheet}</button></header>`;
+  if (!actions) return `${head}${cards}`;
   const recommendations = shopRecommendations(run).map((p) => {
     const attrs = p.kind === 'relic' ? `data-open="shop" data-relic="${p.id}"` : `data-recommend="${p.kind}"`;
     const symbol = p.kind === 'relic' ? relicSlot(p.id, 'span') : icon(p.kind === 'treatment' ? 'medical' : 'scroll');
@@ -289,7 +292,7 @@ export function campaignSidebar(host: JornadaHost, run: JRun): string {
     const label = p.kind === 'relic' ? M.recommendedRelic : p.kind === 'treatment' ? M.injuredTeam : M.trainingBenefit;
     return `<li><button type="button" class="btn jtable-recommend" ${attrs}>${symbol}<span><b>${esc(name)}</b><small>${label}</small></span><b>${U.ryo(p.price)}</b></button></li>`;
   }).join('');
-  return `<header class="jtable-team-head"><h3>${M.teamTitle}</h3><button type="button" class="btn small" data-open="sheet">${M.fullSheet}</button></header>
+  return `${head}
     ${cards}
     <section class="jtable-shop"><button type="button" class="btn jtable-shop-open" data-open="shop">${icon('tag')} <b>${U.shopBtn}</b><span class="chip">${icon('coin')} ${U.ryo(run.ryo)}</span></button>
     ${recommendations ? `<div class="jtable-shop-recs"><h4>${M.recommendations}</h4><ul>${recommendations}</ul></div>` : ''}</section>`;

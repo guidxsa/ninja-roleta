@@ -514,21 +514,14 @@
 /* Rodapé do moveset sem o papel da árvore (campanha-coluna): a dica fica numa linha ao lado do Salvar. */
 .jmoves-screen .jm-foot > small { flex: none; white-space: nowrap; }
 
-/* ---------- Placa da Campanha: vitória, avisos, descanso, evento e fim da run (campaignPlate.ts) ---------- */
-/* O mesmo chumbo chanfrado da revelação da equipe: filete dourado no ::before, a placa com grão no ::after. */
-.jcplate { align-items: center; }
+/* ---------- Campanha fora da luta: vitória, avisos, descanso, evento e fim da run (campaignPlate.ts) ---------- */
+/* A composição do Arcade: a equipe à esquerda (no celular, uma barra) e o conteúdo solto no grafite, sem placa. */
 .jcp {
   position: relative; isolation: isolate;
   display: flex; flex-direction: column; gap: var(--sp-3);
   margin-inline: auto; padding: var(--sp-4);
   color: var(--text);
 }
-/* Mais específico que o .jstaged > * (860px) da cena. */
-.jcplate > .jcp { width: min(100%, calc(600 * var(--ui-unit))); }
-.jcp::before, .jcp::after { content: ''; position: absolute; z-index: -1; pointer-events: none; clip-path: var(--recorte-placa); }
-.jcp::before { inset: 0; background: var(--filete); }
-.jcp::after { inset: 1px; background: var(--grain), var(--chumbo-placa); }
-.jcplate.lose .jcp::before, .jcp-retry .jcp::before, .jcp-defeat .jcp::before { background: var(--accent); }
 
 .jcp-head {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3);
@@ -619,8 +612,8 @@
 .jcp-opt > .ico { width: calc(36 * var(--ui-unit)); height: calc(36 * var(--ui-unit)); color: var(--gold-2); }
 .jcp-opt > b { font: 700 var(--fs-2xl)/1.1 var(--font-hud); text-transform: uppercase; letter-spacing: .04em; }
 .jcp-opt > small { font: 600 var(--fs-md)/1.2 var(--font-hud); color: var(--gold-2); }
-.jcp-team .jrunbar { flex-wrap: wrap; padding: var(--sp-2); background: var(--chumbo-fundo); border: 1px solid var(--line-strong); }
-.jcp-team .jtable-build { margin-top: var(--sp-2); }
+.jcp-bar .jrunbar { padding: var(--sp-2); background: var(--chumbo-fundo); border: 1px solid var(--line-strong); }
+.jcp-bar .jtable-build { margin-top: var(--sp-2); }
 
 /* Relatório de missão em chumbo (os .jreport-* do pergaminho trocam a tinta). */
 .jcp-report .jreport-head { margin: var(--sp-2) 0 var(--sp-1); color: var(--gold-2); font-size: var(--fs-sm); }
@@ -649,7 +642,7 @@
 @media (min-width: 900px) and (min-height: 560px) {
   .jcp { padding: var(--sp-5); }
   .jcp-title { font-size: var(--fs-5xl); }
-  .jcplate.jcp-report > .jcp { width: min(100%, calc(720 * var(--ui-unit))); max-height: calc(100dvh - 2 * var(--sp-5)); }
+  .jcplate.jcp-report > .jcp { max-height: calc(100dvh - 2 * var(--sp-5)); }
   /* O relatório rola por dentro: o cabeçalho e as ações ficam à vista. */
   .jcp-report .jcp-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-inline-end: var(--sp-1); }
   .jcp-report .jcp-foot.sticky-cta { position: static; padding: 0; background: none; }
@@ -666,40 +659,6 @@
   .jcp-stamp, .jcp-line, .jcp-row { animation: none; }
 }
 :root[data-instant] :is(.jcp-stamp, .jcp-line, .jcp-row, .jcp-report .jreport-line) { animation: none; }
-
-/* ---------- Fundo dos estágios da Campanha (tarefa campanha-fundos) ---------- */
-/* O tom de cada estágio, tirado da arte: dá cor ao fundo do celular e à vinheta do PC. */
-.jstage-campaign { --stage-tint: var(--gold-deep); }
-.jstage-campaign[data-stage='g1'] { --stage-tint: #b97b3f; }
-.jstage-campaign[data-stage='g2'] { --stage-tint: #a3402c; }
-.jstage-campaign[data-stage='g3'] { --stage-tint: #5b5190; }
-
-/* PC: as pinturas já são noturnas, então a arte fica sem filtro; a vinheta de chumbo escurece o centro, atrás da placa. */
-@media (min-width: 900px) and (min-height: 560px) {
-  .jstaged > .jstage-campaign.jstage-arc > .scene-media > :is(img, video) { filter: none; }
-  .jstaged > .jstage-campaign.jscene::before { opacity: .35; }
-  .jstaged > .jstage-campaign::after {
-    background: radial-gradient(ellipse at 50% 50%,
-      color-mix(in srgb, var(--chumbo-fundo) 60%, transparent) 0 30%,
-      color-mix(in srgb, var(--chumbo-fundo) 20%, transparent) 75%,
-      color-mix(in srgb, var(--chumbo-fundo) 10%, transparent));
-  }
-}
-
-/* Celular: sem imagem; o fundo da página ganha o tom do estágio, discreto, sobre o grão do chumbo. */
-@media (max-width: 899px), (max-height: 559px) {
-  body:has(.jstage-campaign[data-stage='g1']) { --stage-tint: #b97b3f; }
-  body:has(.jstage-campaign[data-stage='g2']) { --stage-tint: #a3402c; }
-  body:has(.jstage-campaign[data-stage='g3']) { --stage-tint: #5b5190; }
-  body:has(.jstage-campaign) {
-    background-image:
-      var(--grain),
-      radial-gradient(ellipse 140% 60% at 50% 0%, color-mix(in srgb, var(--stage-tint, var(--gold-deep)) 32%, var(--bg)) 0%, var(--bg) 78%);
-    /* Outra regra dá 140 × 186 px à 2ª camada: o degradê cobre a tela uma vez só. */
-    background-size: auto, 100% 100%;
-    background-repeat: repeat, no-repeat;
-  }
-}
 
 /* ---------- Pinturas dos estágios da Campanha (tarefa campanha-abertura) ---------- */
 /* Cabeçalho do mapa: a faixa da pintura atrás do nome, apagada à esquerda, onde fica o texto. */
@@ -736,3 +695,42 @@ body.mode-jornada main > .screen.jopening {
 .jopening-name h2::after { display: none; }
 .jopening-foot .btn { flex: 0 0 auto; width: calc(260 * var(--ui-unit)); max-width: 100%; margin: 0; }
 @media (max-width: 599px) { .jopening-foot .btn { flex: 1 0 100%; } }
+
+/* ---------- Campanha fora da luta: composição e pintura sumi (tarefa campanha-sumi) ---------- */
+body.mode-jornada main#screen:has(> .jcplate) { display: flex; flex-direction: column; }
+body.mode-jornada main > .screen.jcplate.jcplate {
+  position: relative; isolation: isolate; overflow: clip;
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--sp-3);
+  width: 100%; max-width: none; margin: 0;
+}
+.jcplate > .jcp { width: 100%; max-width: calc(760 * var(--ui-unit)); padding: var(--sp-2) 0 0; }
+/* A pintura, no canto de baixo: só a tinta, com transparência (sem emenda com o grafite). */
+.jcplate::before {
+  content: ''; position: absolute; z-index: -1; right: 0; bottom: 0; width: 150%; aspect-ratio: 3 / 2; pointer-events: none;
+  background: var(--sumi) center / cover no-repeat;
+  mask: linear-gradient(90deg, transparent, var(--ink) 30%, var(--ink) 94%, transparent), linear-gradient(transparent, var(--ink) 25%, var(--ink) 94%, transparent);
+  mask-composite: intersect;
+}
+.jcplate[data-sumi='descanso'] { --sumi: url('img/shinobi/sumi-descanso.webp'); }
+.jcplate[data-sumi='vitoria'] { --sumi: url('img/shinobi/sumi-vitoria.webp'); }
+.jcplate[data-sumi='derrota'] { --sumi: url('img/shinobi/sumi-derrota.webp'); }
+.jcplate[data-sumi='evento'] { --sumi: url('img/shinobi/sumi-evento.webp'); }
+.jcplate[data-sumi='reliquia'] { --sumi: url('img/shinobi/sumi-reliquia.webp'); }
+.jcplate[data-sumi='estagio'] { --sumi: url('img/shinobi/sumi-estagio.webp'); }
+.jcp-report .jcp-bar { display: none; }
+.jcplate > .jcp > .jcp-foot { padding-inline: 0; }
+.jcp-foot > .btn, .jcp-foot > .joptions { margin-inline: 0; }
+@media (max-width: 420px) { .jcp-bar .jrunbar-sheet .ico { display: none; } .jcp-bar .jrunbar-sheet { white-space: nowrap; } }
+@media (min-width: 900px) and (min-height: 560px) {
+  /* A mesma coluna da mesa do mapa: a equipe não sai do lugar entre o mapa e as paradas. */
+  body.mode-jornada main > .screen.jcplate.jcplate {
+    display: grid; grid-template-columns: clamp(320px, 24vw, 440px) minmax(0, 1fr); column-gap: clamp(16px, 1.6vw, 36px);
+    align-items: start; min-height: calc(560 * var(--ui-unit));
+  }
+  .jcplate > .jcp { justify-self: center; padding: clamp(var(--sp-3), 6vh, calc(80 * var(--ui-unit))) 0 var(--sp-5); }
+  .jcplate.has-chest > .jcp, .jcplate.jcp-report > .jcp { padding-top: var(--sp-3); }
+  .jcplate::before { width: min(64%, calc(980 * var(--ui-unit))); }
+  .jcp-bar { display: none; }
+  /* No PC a equipe já está na coluna ao lado. */
+  .jcp-report :is(.jreport-team, .jreport-head:has(+ .jreport-team)) { display: none; }
+}

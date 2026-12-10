@@ -84,24 +84,24 @@ O mesmo baú laqueado do [Arcade](run-arcade.md#demais-paradas-do-arcade), sobre
 
 ## Paradas
 
-Fora da luta, a Campanha fala numa **placa de chumbo**, no lugar da cena de pergaminho da História. A placa segue o Espólio e o Relatório de missão do [Arcade](run-arcade.md#demais-paradas-do-arcade), com a forma da Campanha.
+Fora da luta, a Campanha usa a **composição do [Arcade](run-arcade.md#demais-paradas-do-arcade)**: a equipe fixa à esquerda e o conteúdo solto no grafite, sem placa nem quadro (`plateScreen` em `prototype/jornada/campaignPlate.ts`). A História segue na cena de pergaminho.
 
-- **Placa**: chumbo com grão e filete dourado no recorte de placa, como a [revelação da equipe](#revelação-da-equipe). O filete fica vermelho na derrota e na nova tentativa.
-- **Fundo**: no PC, a arte do estágio aparece ao fundo, sem filtro (as pinturas já são noturnas), com a vinheta de chumbo escurecendo o centro, atrás da placa e do baú. Arte nova precisa ser escura e calma no centro. No celular, sem imagem: a página ganha um degradê discreto com o tom do estágio (âmbar nas Terras de ninguém, vermelho nas Vilas em guerra, roxo no Rastro do Som) sobre o grão do chumbo. Vale também para o tesouro e a relíquia do chefe.
+- **Equipe**: no PC, a mesma coluna da [mesa do mapa](#mesa-do-estrategista), na mesma largura, para não sair do lugar. No celular, a barra da run abaixo do conteúdo. No descanso, Árvore, Moveset e Loja funcionam; nas outras telas, a equipe abre a Ficha só para consulta. O fim da run não tem a barra no celular, porque o relatório já lista a equipe.
+- **Fundo**: uma **pintura em tinta sumi** por tipo de tela, discreta, no canto inferior direito (`public/img/shinobi/sumi-*.webp`, só a tinta, com transparência): fogueira no descanso, estandarte na vitória, chapéu e kunai na derrota e na nova tentativa, lanterna no evento e no desconhecido, baú entre raízes no tesouro e nas relíquias, portão no estágio concluído e no novo ciclo. As pinturas coloridas dos estágios ficam no card do menu, na [abertura](#abertura-do-estágio) e no cabeçalho do mapa.
 - **Cabeçalho**: o retrato de quem está em cena, uma linha pequena em dourado (a parada, o ciclo ou o estágio), o título na fonte do HUD e o **carimbo em losango** à direita: dourado com o kanji escuro para conquista (勝, 巻, 道, 報, 宝), vermelho para derrota e nova tentativa (敗, 火) e chumbo com o kanji dourado para o resto (謎, os selos dos eventos e o 火 do descanso). O carimbo entra com um assento curto; sem movimento no Instantâneo e com menos movimento.
-- **Vitória**: os ganhos em linhas, cada uma com ícone, número em destaque e o que ele é (ryō, XP, ponto de talento, nível, recuperação). As linhas douradas são as de progresso, e a verde é a recuperação. As linhas entram uma a uma. **Elite**: a relíquia sai do [baú](#baú-da-relíquia) de um medalhão na mesma placa, abaixo dos ganhos, e o botão do baú fecha a tela. Sem relíquia, o **Continuar** fecha.
-- **Avisos** (nova tentativa, estágio concluído, novo ciclo, desconhecido revelado): a mesma placa, com o texto corrido.
+- **Vitória**: os ganhos em linhas, cada uma com ícone, número em destaque e o que ele é (ryō, XP, ponto de talento, nível, recuperação). As linhas douradas são as de progresso, e a verde é a recuperação. As linhas entram uma a uma. **Elite**: a relíquia sai do [baú](#baú-da-relíquia) de um medalhão na mesma tela, abaixo dos ganhos, e o botão do baú fecha a tela. Sem relíquia, o **Continuar** fecha.
+- **Avisos** (nova tentativa, estágio concluído, novo ciclo, desconhecido revelado): a mesma composição, com o texto corrido.
 - **Descanso**: "Escolha um" e as duas escolhas como peças de chumbo chanfradas, lado a lado, com ícone, nome e o ganho (Descansar: HP e chakra; Treinar: o ponto de talento ou o ryō com a árvore completa). O efeito fica na dica. Embaixo, a barra da equipe, com Ficha, Loja, Árvore e Moveset à mão.
-- **Evento**: título, retrato de quem fala, a faixa **O que mudou** em chumbo, o texto e as opções no pé. O minijogo abre no lugar das opções, dentro da placa. Uma relíquia ganha no evento vem no baú.
-- O tesouro e a relíquia do chefe usam o [baú](#baú-da-relíquia) sobre o palco do estágio.
+- **Evento**: título, retrato de quem fala, a faixa **O que mudou** em chumbo, o texto e as opções no pé. O minijogo abre no lugar das opções, no mesmo lugar. Uma relíquia ganha no evento vem no baú.
+- O tesouro e a relíquia do chefe usam o [baú](#baú-da-relíquia) na mesma composição.
 
 ## Fim da run
 
-O **relatório de missão** usa a mesma placa, mais larga no PC (720 unidades).
+O **relatório de missão** usa a mesma composição.
 
 - **Cabeçalho**: retrato do líder, o ciclo (ou o estágio, na primeira campanha), o resultado e o carimbo (勝 vitória, 敗 derrota, 報 fim do modo infinito).
 - **Corpo**: o fecho em uma frase, o chip de **Recorde** quando houver e, no Ninja Experiente vencido, a pergunta do infinito. Depois, os três números (lutas vencidas, nível e melhor golpe), a **rota do estágio** em losangos com o ícone de cada nó (elite e chefe em dourado; o nó da queda em vermelho, com o aviso), a equipe (quem caiu em cinza), as relíquias e os talentos finais.
-- **Ações**: **Seguir para o ciclo seguinte** é a principal quando a run continua, e **Voltar ao início** fica ao lado. No PC, o corpo rola por dentro da placa e as ações ficam à vista. No celular, a página rola.
+- **Ações**: **Seguir para o ciclo seguinte** é a principal quando a run continua, e **Voltar ao início** fica ao lado. No PC, o corpo rola por dentro e as ações ficam à vista. No celular, a página rola.
 
 ## Em aberto
 
