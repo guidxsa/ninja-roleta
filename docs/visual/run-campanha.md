@@ -83,7 +83,7 @@ O mesmo baú laqueado do [Arcade](run-arcade.md#demais-paradas-do-arcade), sobre
 Fora da luta, a Campanha fala numa **placa de chumbo**, no lugar da cena de pergaminho da História. A placa segue o Espólio e o Relatório de missão do [Arcade](run-arcade.md#demais-paradas-do-arcade), com a forma da Campanha.
 
 - **Placa**: chumbo com grão e filete dourado no recorte de placa, como a [revelação da equipe](#revelação-da-equipe). O filete fica vermelho na derrota e na nova tentativa.
-- **Fundo**: no PC, a arte do estágio aparece ao fundo, escurecida por igual (cerca de 40% do brilho, com menos saturação) e com a vinheta de chumbo, para a placa e o baú lerem sobre qualquer arte, mesmo a clara. No celular, sem imagem: a página ganha um degradê discreto com o tom do estágio (âmbar nas Terras de ninguém, vermelho nas Vilas em guerra, roxo no Rastro do Som) sobre o grão do chumbo. Vale também para o tesouro e a relíquia do chefe.
+- **Fundo**: no PC, a arte do estágio aparece ao fundo, sem filtro (as pinturas já são noturnas), com a vinheta de chumbo escurecendo o centro, atrás da placa e do baú. Arte nova precisa ser escura e calma no centro. No celular, sem imagem: a página ganha um degradê discreto com o tom do estágio (âmbar nas Terras de ninguém, vermelho nas Vilas em guerra, roxo no Rastro do Som) sobre o grão do chumbo. Vale também para o tesouro e a relíquia do chefe.
 - **Cabeçalho**: o retrato de quem está em cena, uma linha pequena em dourado (a parada, o ciclo ou o estágio), o título na fonte do HUD e o **carimbo em losango** à direita: dourado com o kanji escuro para conquista (勝, 巻, 道, 報, 宝), vermelho para derrota e nova tentativa (敗, 火) e chumbo com o kanji dourado para o resto (謎, os selos dos eventos e o 火 do descanso). O carimbo entra com um assento curto; sem movimento no Instantâneo e com menos movimento.
 - **Vitória**: os ganhos em linhas, cada uma com ícone, número em destaque e o que ele é (ryō, XP, ponto de talento, nível, recuperação). As linhas douradas são as de progresso, e a verde é a recuperação. As linhas entram uma a uma. **Elite**: a relíquia sai do [baú](#baú-da-relíquia) de um medalhão na mesma placa, abaixo dos ganhos, e o botão do baú fecha a tela. Sem relíquia, o **Continuar** fecha.
 - **Avisos** (nova tentativa, estágio concluído, novo ciclo, desconhecido revelado): a mesma placa, com o texto corrido.
@@ -101,4 +101,4 @@ O **relatório de missão** usa a mesma placa, mais larga no PC (720 unidades).
 
 ## Em aberto
 
-- Os estágios `g1`, `g2` e `g3` ainda usam imagens provisórias ([Vagas de ilustração](../visual.md#vagas-de-ilustração)).
+- Cada estágio tem ilustração própria, noturna e sem pessoas (`g1`, a estrada ao entardecer; `g2`, a vila em chamas; `g3`, o esconderijo na floresta; [Vagas de ilustração](../visual.md#vagas-de-ilustração)).

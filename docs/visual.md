@@ -163,7 +163,7 @@ Para as molduras `.art-frame`, um mapa único (`SCENE_ART` em `prototype/art.ts`
 | `capa-campanha` | `caminho-ninja.webp` | Capa da Campanha no Portão (foco 72% × 45%) | Fundo da capa |
 | `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
-| `g1`, `g2`, `g3` | os mesmos (provisórios) | Estágios da Campanha | Cenário do estágio |
+| `g1`, `g2`, `g3` | os mesmos | Estágios da Campanha | Cenário do estágio |
 | `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |
 | (pasta `bau`) | `public/img/bau/fechado.webp`, `abrindo`, `aberto` (1024 × 1024, transparência) | Baú que se abre na relíquia da vitória do Arcade | A relíquia aparece direto |
 | (pasta `perigo`) | `public/img/perigo/genin.webp`, `chunin`, `jounin`, `chefe` (1024 × 1024) | Símbolo de perigo do confronto no círculo do mapa do Arcade | Arte do estágio |

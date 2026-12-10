@@ -17,6 +17,6 @@ Os retratos do pacote são ilustrações em WebP geradas por IA a partir de refe
 
 **Texturas da interface** (`ui/`, opcionais): `papel` (fundo dos pergaminhos), `madeira` (rolos e barra lateral do PC), `pincel` (máscara das pinceladas: forma em preto com fundo transparente) e `fundo` (textura da página). Use imagens que repitam bem, de cerca de 512×512. Sem elas, vale o desenho do CSS.
 
-**Imagens provisórias**: as vagas de `cenas/` sem arte própria vêm com um `.svg` genérico. Os estágios do Caminho Ninja (`g1`, `g2`, `g3`) têm uma arte simples, sem texto: estrada ao entardecer, vila em guerra e o vale do Som à noite. Para trocar, ponha a sua imagem com o mesmo nome (`.webp`, `.png` ou `.jpg`), apague o `.svg` e rode `npm run proto`.
+**Imagens provisórias**: as vagas de `cenas/` sem arte própria vêm com um `.svg` genérico. Para trocar, ponha a sua imagem com o mesmo nome (`.webp`, `.png` ou `.jpg`), apague o `.svg` e rode `npm run proto`.
 
 Por exemplo, `public/img/ninja/naruto.webp` vale sempre que a ficha pedir `ninja:naruto`. Se o retrato estiver indisponível, o jogo usa o desenho correspondente em SVG. Em cenas com arte própria e sem desenho de reserva, o nome já identifica quem está em cena.

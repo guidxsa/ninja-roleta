@@ -333,6 +333,10 @@ export const SCENE_ART: Record<string, SceneArt> = {
   'arco-exam': { file: 'chunnin', focus: [50, 58] },
   'arco-sannin': { file: 'sannin', focus: [50, 30] },
   'arco-retrieval': { file: 'sasuke', focus: [26, 40] },
+  // Estágios da Campanha: a torre e o pôr do sol, o incêndio e a entrada do esconderijo.
+  g1: { focus: [20, 30] },
+  g2: { focus: [76, 42] },
+  g3: { focus: [14, 40] },
   // Vistas da barraca em página inteira: o recorte vertical mantém os troncos, o pavilhão e a cachoeira.
   'roleta-genin': { focus: [54, 55] },
   'roleta-chunin': { focus: [50, 50] },

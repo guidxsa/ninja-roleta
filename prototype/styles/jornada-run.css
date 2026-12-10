@@ -674,15 +674,15 @@
 .jstage-campaign[data-stage='g2'] { --stage-tint: #a3402c; }
 .jstage-campaign[data-stage='g3'] { --stage-tint: #5b5190; }
 
-/* PC: a arte escurece por igual (a placa e o baú leem sobre ela) e a vinheta é de chumbo, não do grafite claro. */
+/* PC: as pinturas já são noturnas, então a arte fica sem filtro; a vinheta de chumbo escurece o centro, atrás da placa. */
 @media (min-width: 900px) and (min-height: 560px) {
-  .jstaged > .jstage-campaign > * { filter: brightness(.42) saturate(.6) contrast(1.05); }
+  .jstaged > .jstage-campaign.jstage-arc > .scene-media > :is(img, video) { filter: none; }
   .jstaged > .jstage-campaign.jscene::before { opacity: .35; }
   .jstaged > .jstage-campaign::after {
     background: radial-gradient(ellipse at 50% 50%,
-      color-mix(in srgb, var(--chumbo-fundo) 75%, transparent) 0 38%,
-      color-mix(in srgb, var(--chumbo-fundo) 35%, transparent) 75%,
-      color-mix(in srgb, var(--chumbo-fundo) 15%, transparent));
+      color-mix(in srgb, var(--chumbo-fundo) 60%, transparent) 0 30%,
+      color-mix(in srgb, var(--chumbo-fundo) 20%, transparent) 75%,
+      color-mix(in srgb, var(--chumbo-fundo) 10%, transparent));
   }
 }
 
