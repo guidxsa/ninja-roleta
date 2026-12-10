@@ -1702,6 +1702,7 @@ export const jornadaPtBR = {
     home: 'Voltar ao início',
     stageClear: (name: string) => `Estágio concluído: ${name}`,
     // Placa de chumbo das telas da Campanha fora da luta (docs/visual/run-campanha.md, "Paradas").
+    stageGo: 'Partir',
     plate: {
       ryo: 'ryō',
       xp: 'XP',

@@ -23,6 +23,10 @@ Herda a [Base](../visual.md). Vale para a run da Campanha: o mapa ramificado, a 
 - **Baú**: `.jchest` (`data-stage` fechado, abrindo, aberto; `.is-open`), `.jchest-art` e o botão com `data-choice="open"`, `.jchest-medal` (`data-relic`, `.on`, `aria-pressed`), `.jchest-plate`, `.jchest-evo` e o Pegar com `data-choice="take"`.
 - **Placa**: `.screen.jcplate.jstaged` com `.jcp` (`.jcp-head`, `.jcp-stamp` com `tone-gold`, `tone-red` ou `tone-ink`, `.jcp-body`, `.jcp-foot`); `.jcp-rows` e `.jcp-row`; o baú em `.jcp-chest[data-slot]`; no descanso, `.jcp-opt.jrest-opt` com `data-choice` `heal` e `train`, e a barra da equipe em `[data-hud]`; no evento, `.joptions` e `[data-slot]` no pé; no fim, os `.jreport-*` e `data-choice` `continue` e `ok`.
 
+## Abertura do estágio
+
+No começo de cada estágio, antes da primeira escolha do mapa, a **pintura do estágio** ocupa a área de jogo inteira (`stageOpening` em `prototype/jornada/index.ts`). O pé escurece para o chumbo e traz o estágio (e o ciclo, no infinito) em dourado, o nome em letreiro e o botão **Partir**: ao lado no PC, na largura toda no celular. Retomar a partida sem nenhuma parada feita no estágio mostra a abertura de novo.
+
 ## Mesa do estrategista
 
 O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9), escolhido pelo usuário em 05/12/2026). No desktop, a carta ocupa a altura da mesa. Em Full HD, o chefe e os destinos ficam visíveis ao mesmo tempo. Em mesas baixas, a carta pode rolar por dentro, abrindo junto ao herói. A coluna da Ficha rola por dentro.
@@ -30,7 +34,7 @@ O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFA
 - **PC (notebook e widescreen)**: a coluna à esquerda mostra HP e chakra do líder e dos apoios, com **Ficha completa** no cabeçalho. Cada cartão abre a Ficha daquele integrante. **Árvore** (com pontos de talento) e **Moveset** ficam junto do líder. A **Loja** fica abaixo da equipe, com saldo e recomendações. À direita ficam o título do estágio, a carta com a legenda à direita e a faixa dos destinos.
 - **O que vem pela frente mora na dica do nó**: o tipo da parada, quem pode aparecer (o grupo de inimigos do tipo de luta naquele trecho, sem revelar o sorteio), o chefe que espera e o que a parada dá. O Desconhecido não revela nada. A dica também está nos botões de destino.
 - **Celular**: título, **barra da run** (retratos com o anel de vida e atalho para a Ficha de cada integrante, ryō, Loja e Ficha), ações do líder, carta, destinos e legenda em duas colunas. A carta ocupa toda a largura da mesa a partir de 360 px.
-- **Cabeçalho da mesa**: placa de chumbo escuro (`--chumbo-fundo`) com filete dourado (`--filete`), no mesmo padrão da coluna da Ficha. O nome do estágio está em marfim (`--text`), com o progresso e o pedido de escolher um destino em dourado (`--gold-2`). O chip de dificuldade e o Abandonar ficam à direita.
+- **Cabeçalho da mesa**: placa de chumbo escuro (`--chumbo-fundo`) com filete dourado (`--filete`), no mesmo padrão da coluna da Ficha. O nome do estágio está em marfim (`--text`), com o progresso e o pedido de escolher um destino em dourado (`--gold-2`). O chip de dificuldade e o Abandonar ficam à direita. Atrás, uma faixa da pintura do estágio, apagada no chumbo à esquerda, sob o texto.
 
 ## Trilha (História)
 

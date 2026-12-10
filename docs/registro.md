@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Pinturas no card, na abertura e no mapa (tarefa campanha-abertura, 10/12/2026)
+
+Jogando, o usuário não gostou das pinturas atrás das placas. No [estudo](https://claude.ai/artifact/PJqA9a27zmqotVKa9hyN2t), escolheu a direção D: paradas como no Arcade, com um fundo discreto em cada tipo de tela (PR seguinte), e as pinturas coloridas no card Continuar aventura, numa abertura de estágio em tela cheia e no cabeçalho do mapa. Decidido sozinho: a abertura volta ao retomar uma partida que ainda não fez nenhuma parada no estágio.
+
 ## Ilustrações dos estágios da Campanha (tarefa campanha-artes, 10/12/2026)
 
 O usuário não gostou dos desenhos provisórios em SVG. O Codex gerou três opções por estágio, e o usuário escolheu a estrada vista do alto (`g1`), a vila do rio (`g2`) e a clareira com o esconderijo (`g3`). Como as pinturas já são escuras, o filtro da tarefa campanha-fundos saiu, e só a vinheta de chumbo escurece o centro, atrás da placa. O celular segue sem imagem.

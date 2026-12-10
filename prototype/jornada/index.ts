@@ -231,6 +231,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
     let shownStage = run.stageIndex;
     while (run.status === 'inProgress') {
       persist(host, keep(run));
+      if (choosingNode(run) && !run.path.length) await stageOpening(run);
       run = await playStop(host, run);
       host.discoverRelics(run.relics);
       const fresh = newJornadaAchievements(run, host.unlocked());
@@ -533,6 +534,10 @@ function addCampaignProgress(root: HTMLElement, choice: 'pick' | 'random', run: 
   mountCarousel(carousel);
 }
 
+/** Os losangos do estágio (Campanha): os feitos e o atual cheios. O texto "Estágio n de t" ao lado diz o mesmo. */
+const stagePips = (run: JRun) =>
+  `<span class="campaign-pips" aria-hidden="true">${Array.from({ length: stageCount(run, data) }, (_, i) => `<i${i <= run.stageIndex ? ' class="on"' : ''}></i>`).join('')}</span>`;
+
 /**
  * O card com carrossel de um caminho com partida salva. A partida salva é o primeiro slide, para a retomada aparecer
  * sem tocar nos pontos; a nova aventura (o card do caminho, posto depois em `data-slide="new"`) é o segundo
@@ -544,17 +549,18 @@ export function campaignCarouselMarkup(run: JRun): string {
   const stage = J.start.stageOf(run.stageIndex + 1, stageCount(run, data));
   const pct = Math.round(journeyProgress(run, data) * 100);
   const cls = runClassLabel(run);
+  const art = arcMedia(stageId(run, data)) ?? modeCoverBackground('campaign', run.difficulty === 'expert');
   return `<article class="parchment mode-card mode-card--cover campaign-carousel-card" data-campaign-cover="${run.difficulty}">
     <div class="mode-body">
       <section class="game-carousel campaign-carousel" aria-label="Opções de ${esc(difficulty)}" aria-roledescription="carrossel" tabindex="0">
         <div class="game-carousel__viewport">
           <div class="game-carousel__slide" role="group" aria-label="Partida salva" aria-roledescription="slide" data-slide="saved">
             <div class="mode-cover-face campaign-continue">
-              <span class="mode-cover-art art-frame" aria-hidden="true">${modeCoverBackground('campaign', run.difficulty === 'expert')}</span>
+              <span class="mode-cover-art art-frame" aria-hidden="true">${art}</span>
               <span class="mode-cover-note">${esc(difficulty)}</span>
               <div class="campaign-progress-chapter">
                 <p class="campaign-progress-class"${cls.element ? ` style="--c:${ELEMENT_COLORS[cls.element]}"` : ''}><span class="sr-only">${G.runClassTitle}: </span>${cls.element ? icon(cls.element) : ''}<span>${esc(cls.label)}</span></p>
-                <small>${J.start.chapter}</small><b>${esc(chapter)}</b><p>${stage}${run.cycle > 0 ? ` · ${U.cycle(run.cycle + 1)}` : ''}</p>
+                <small>${J.start.chapter}</small><b>${esc(chapter)}</b><p>${stage}${run.cycle > 0 ? ` · ${U.cycle(run.cycle + 1)}` : ''} ${stagePips(run)}</p>
               </div>
               <div class="campaign-progress-meter"><span>${J.start.progressTitle}</span><b>${pct}%</b>
                 <progress max="100" value="${pct}" aria-label="Progresso em ${esc(difficulty)}"></progress>
@@ -1131,7 +1137,8 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
 function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string {
   const progress = `<small>${J.stageOf(run.stageIndex + 1, stageCount(run, data))}</small>`;
   const title = `<h2>${stageName(run)}</h2>`;
-  return `<div class="jstage-title">
+  const art = run.mode === 'generic' ? arcMedia(stageId(run, data)) : null;
+  return `<div class="jstage-title">${art ? `<span class="jstage-strip art-frame" aria-hidden="true">${art}</span>` : ''}
     <div class="jstage-name">${run.mode === 'generic' ? title + progress : progress + title}${prompt ? `<p class="jb-prompt">${prompt}</p>` : ''}</div>
     <div class="jstage-meta">${cycleChip(run)}<span class="chip diff-${run.difficulty}">${S.difficulty[run.difficulty].name}</span>
       <button class="btn small jgiveup" ${abandon}${tip(U.abandon, J.battle.giveUpDesc)}>${icon('warning')} ${U.abandon}</button></div>
@@ -1140,6 +1147,24 @@ function stageTitle(run: JRun, abandon: string, prompt = '', below = ''): string
 
 // ---------------------------------------------------------------------------
 // Mapa ramificado (Caminho Ninja)
+
+/** Abertura do estágio: a pintura em tela cheia, o nome e o Partir, antes da primeira escolha do mapa. */
+export async function stageOpening(run: JRun): Promise<void> {
+  const id = stageId(run, data);
+  const art = arcMedia(id);
+  if (!art) return;
+  const kicker = [J.stageOf(run.stageIndex + 1, stageCount(run, data)), ...(run.cycle > 0 ? [U.cycle(run.cycle + 1)] : [])].join(' · ');
+  const root = show(
+    h(`<div class="screen jopening" data-stage="${esc(id)}">
+      <span class="jopening-art art-frame" aria-hidden="true">${art}</span>
+      <div class="jopening-foot">
+        <div class="jopening-name"><small>${kicker}</small><h2>${esc(stageName(run))}</h2></div>
+        <button class="btn primary big" data-choice="go">${U.stageGo}</button>
+      </div>
+    </div>`),
+  );
+  await choose<'go'>(root);
+}
 
 /**
  * Mesa do estrategista (mapTable.ts): resumo à esquerda no PC, barra da run no celular, carta e destinos.

@@ -700,3 +700,39 @@
     background-repeat: repeat, no-repeat;
   }
 }
+
+/* ---------- Pinturas dos estágios da Campanha (tarefa campanha-abertura) ---------- */
+/* Cabeçalho do mapa: a faixa da pintura atrás do nome, apagada à esquerda, onde fica o texto. */
+.jtable .jstage-title { position: relative; isolation: isolate; overflow: hidden; }
+.jstage-strip { position: absolute; inset: 0; z-index: -1; }
+.jstage-strip::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--chumbo-fundo) 12%, color-mix(in srgb, var(--chumbo-fundo) 25%, transparent) 50%, color-mix(in srgb, var(--chumbo-fundo) 45%, transparent));
+}
+.jtable .jstage-meta .jgiveup { background: color-mix(in srgb, var(--chumbo-fundo) 75%, transparent); }
+
+/* Losangos do estágio no card Continuar aventura. */
+.campaign-pips { display: inline-flex; gap: 7px; margin-inline-start: var(--sp-2); vertical-align: middle; }
+.campaign-pips i { width: 9px; height: 9px; rotate: 45deg; border: 1px solid currentColor; }
+.campaign-pips .on { background: currentColor; }
+
+/* Abertura do estágio: a pintura ocupa a área de jogo; o nome e o Partir ficam no pé. */
+body.mode-jornada main#screen:has(> .jopening) { display: flex; flex-direction: column; max-width: none; padding: 0; }
+body.mode-jornada main > .screen.jopening {
+  position: relative; isolation: isolate; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-end;
+  width: 100%; max-width: none; min-height: min(100svh, calc(640 * var(--ui-unit))); margin: 0; overflow: hidden;
+}
+.jopening-art { position: absolute; inset: 0; z-index: -1; }
+.jopening-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(transparent 45%, color-mix(in srgb, var(--chumbo-fundo) 92%, transparent));
+}
+.jopening-foot {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-4);
+  padding: clamp(var(--sp-4), 5vw, calc(80 * var(--ui-unit)));
+}
+.jopening-name small { color: var(--gold-2); font: 700 var(--fs-xl)/1.2 var(--font-hud); text-shadow: 0 1px 6px var(--shadow); }
+.jopening-name h2 { margin: var(--sp-1) 0 0; color: var(--shinobi-bone); font: 400 clamp(34px, 5vw, 84px)/1.1 var(--font-display); text-align: left; text-shadow: 0 2px 12px var(--shadow); }
+.jopening-name h2::after { display: none; }
+.jopening-foot .btn { flex: 0 0 auto; width: calc(260 * var(--ui-unit)); max-width: 100%; margin: 0; }
+@media (max-width: 599px) { .jopening-foot .btn { flex: 1 0 100%; } }
