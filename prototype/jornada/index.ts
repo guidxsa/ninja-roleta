@@ -1,5 +1,7 @@
 // Modo Jornada no protótipo (docs/jornada/): início, trilha da História, paradas, talentos, moveset e
 // relíquias. As regras ficam em src/core/jornada; aqui só a interface. A run salva a cada parada.
+import { allyResults } from '../../src/core/jornada/battle';
+import type { JBattle } from '../../src/core/jornada/types';
 import { eventOptions, type EventEffect } from '../../src/core/jornada/events';
 import type { Difficulty } from '../../src/core/difficulty';
 import {
@@ -1235,8 +1237,7 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     }
     if (outcome.won && run0.mode === 'generic' && !outcome.inevitable) {
       announcedTalentRyo = next.stats.talentRyo ?? 0;
-      await campaignVictory(host, next, outcome, stop);
-      return next;
+      return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next));
     }
     if (outcome.won) {
       const lines = [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
@@ -1563,40 +1564,82 @@ export function victoryRows(next: JRun, o: Pick<FightOutcome, 'ryo' | 'xp' | 'ta
   return rows;
 }
 
+/** O que a tela da vitória conta da luta, além dos ganhos: as rodadas e o que cada um recuperou depois dela. */
+export interface FightSummary {
+  rounds: number;
+  healed: Record<string, { hp: number; chakra: number }>;
+}
+
+/** A recuperação real de cada integrante: o que ele tem agora menos o que tinha no fim da luta. */
+export function fightSummary(battle: JBattle, next: JRun): FightSummary {
+  const healed: FightSummary['healed'] = {};
+  for (const r of allyResults(battle)) {
+    const now = memberState(next, r.defId, data);
+    healed[r.defId] = { hp: Math.max(0, now.hp - Math.max(0, r.hp)), chakra: Math.max(0, now.chakra - r.chakra) };
+  }
+  return { rounds: battle.round, healed };
+}
+
+/** O registro da luta na coluna da equipe (PC). No celular, as mesmas linhas ficam no corpo da tela. */
+function fightRegister(rows: readonly PlateRow[], summary?: FightSummary): string {
+  const P = U.plate;
+  const all = [...rows.filter((r) => r.tone !== 'good'), ...(summary ? [{ icon: 'swords', strong: String(summary.rounds), text: P.rounds(summary.rounds) }] : [])];
+  return `<section class="jcp-register"><h4>${P.register}</h4><ul role="list">${all
+    .map((r) => `<li>${icon(r.icon)}<span>${esc(r.text)}</span>${r.strong ? `<b>${esc(r.strong)}</b>` : ''}</li>`)
+    .join('')}</ul></section>`;
+}
+
 /**
- * Vitória da Campanha: a placa com o que a luta deu e, na elite, o baú com a relíquia na mesma tela (como o Espólio do
- * Arcade). Sem relíquia, o Continuar fecha.
+ * Vitória da Campanha: o que a luta deu e, na elite e no chefe, o baú na mesma tela (como o Espólio do Arcade). No PC,
+ * os ganhos ficam no registro, abaixo da equipe, e o baú ocupa o resto. No chefe, a run sai com a relíquia escolhida.
  */
-export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOutcome, stop: StopDef): Promise<void> {
+export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOutcome, stop: StopDef, summary?: FightSummary): Promise<JRun> {
   const P = U.plate;
   const kicker = `${stop.kind === 'boss' ? P.bossKicker : stop.kind === 'elite' ? P.eliteKicker : P.fightKicker} · ${stopName(stop)}`;
-  const relic = o.relic;
+  const boss = next.bossChoice;
+  const options = boss ?? (o.relic ? [o.relic] : []);
+  const chest = options.length > 0;
+  const rows = victoryRows(next, o, stop.kind === 'boss');
+  const notes = Object.fromEntries(
+    Object.entries(summary?.healed ?? {}).map(([id, h]) => [id, [...(h.hp ? [P.healedHp(h.hp)] : []), ...(h.chakra ? [P.healedChakra(h.chakra)] : [])].join(' · ')]),
+  );
+  const team = plateTeam(host, next, false, notes);
+  // A vitória sobre o chefe fica salva antes da escolha: fechar o jogo aqui volta direto para a relíquia.
+  if (boss) persist(host, keep(next));
   const root = show(
     h(
       plateScreen({
         sumi: 'vitoria',
-        team: plateTeam(host, next),
-        cls: `jcp-victory${relic ? ' has-chest' : ''}`,
+        team: { ...team, side: `${team.side}${fightRegister(rows, summary)}` },
+        cls: `jcp-victory${chest ? ' has-chest' : ''}`,
         stamp: plateStamp('victory'),
         kicker,
         title: U.victoryTitle,
         face: plateFace(next),
-        body: `${plateRows(victoryRows(next, o, stop.kind === 'boss'))}${relic ? `<h3 class="jcp-sub">${U.eliteRelic}</h3><div class="jcp-chest" data-slot></div>` : ''}`,
-        footer: relic ? '' : `<button class="btn primary big" data-choice="ok">${U.continue}</button>`,
+        body: `${plateRows(rows)}${chest ? `<h3 class="jcp-sub">${boss ? U.bossChoice : U.eliteRelic}</h3><div class="jcp-chest" data-slot></div>` : `<p class="jcp-line jcp-way">${P.wayOpen}</p>`}`,
+        footer: chest ? '' : `<button class="btn primary big" data-choice="ok">${U.continue}</button>`,
       }),
     ),
   );
   wireTeam(root, host, next);
-  if (!relic) {
+  if (!chest) {
     await choose(root);
-    return;
+    return next;
   }
+  if (boss) host.discoverRelics(boss);
   host.mood('good');
-  await relicChest({ slot: root.querySelector<HTMLElement>('[data-slot]')!, options: [relic], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
+  const pick = await relicChest({
+    slot: root.querySelector<HTMLElement>('[data-slot]')!,
+    options,
+    instant: host.instant(),
+    takeLabel: boss ? U.relicTake : () => U.continue,
+    takeIdle: boss ? U.relicTakeIdle : U.continue,
+  });
+  return boss ? chooseBossRelic(next, pick, data) : next;
 }
 
 /** A equipe ao lado das telas da Campanha fora da luta. Só o descanso deixa mexer na run (`actions`). */
-const plateTeam = (host: JornadaHost, run: JRun, actions = false) => ({ side: campaignSidebar(host, run, actions), bar: runBarHtml(host, run, actions) });
+const plateTeam = (host: JornadaHost, run: JRun, actions = false, notes?: Record<string, string>) => ({ side: campaignSidebar(host, run, actions, notes), bar: runBarHtml(host, run, actions) });
 
 /** Nas telas só de consulta, a equipe abre a Ficha sem as ações da run. */
 function wireTeam(root: HTMLElement, host: JornadaHost, run: JRun): void {

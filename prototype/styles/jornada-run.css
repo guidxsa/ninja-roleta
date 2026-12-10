@@ -728,9 +728,56 @@ body.mode-jornada main > .screen.jcplate.jcplate {
     align-items: start; min-height: calc(560 * var(--ui-unit));
   }
   .jcplate > .jcp { justify-self: center; padding: clamp(var(--sp-3), 6vh, calc(80 * var(--ui-unit))) 0 var(--sp-5); }
-  .jcplate.has-chest > .jcp, .jcplate.jcp-report > .jcp { padding-top: var(--sp-3); }
+  .jcplate.jcp-report > .jcp { padding-top: var(--sp-3); }
   .jcplate::before { width: min(64%, calc(980 * var(--ui-unit))); }
   .jcp-bar { display: none; }
   /* No PC a equipe já está na coluna ao lado. */
   .jcp-report :is(.jreport-team, .jreport-head:has(+ .jreport-team)) { display: none; }
+}
+
+/* ---------- Recompensa da Campanha (tarefa campanha-recompensa) ---------- */
+.jtable-note { display: block; margin-top: var(--sp-1); color: var(--good); font: 700 var(--fs-sm)/1.2 var(--font-hud); }
+.jcp-register { border: 1px solid var(--filete); background: var(--chumbo-placa); padding: var(--sp-2) var(--sp-3); }
+.jcp-register h4 { margin: 0 0 var(--sp-1); color: var(--gold-2); font: 700 var(--fs-md)/1.3 var(--font-hud); text-align: start; }
+.jcp-register ul { margin: 0; padding: 0; list-style: none; }
+.jcp-register li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) 0; border-top: 1px solid var(--line-strong); font: 600 var(--fs-md)/1.2 var(--font-hud);
+}
+.jcp-register li .ico { width: var(--fs-lg); height: var(--fs-lg); color: var(--muted); }
+.jcp-register li b { color: var(--gold-2); font-size: var(--fs-xl); }
+.jcp-way { display: none; }
+@media (min-width: 900px) and (min-height: 560px) {
+  /* Os ganhos já estão no registro, abaixo da equipe. */
+  .jcp-victory .jcp-rows { display: none; }
+  .jcp-way { display: block; }
+  /* O baú é o palco: ocupa o lado direito, com a relíquia e o botão no pé. */
+  .jcplate.has-chest::before { display: none; }
+  .jcplate.has-chest > .jcp { align-self: stretch; max-width: calc(1080 * var(--ui-unit)); padding: var(--sp-3) 0; }
+  .has-chest .jcp-body { flex: 1 1 auto; }
+  .has-chest .jcp-sub { margin: 0; }
+  .jcp-chest { flex: 1 1 auto; display: grid; min-width: 0; }
+  .jcp-chest .jchest { position: relative; isolation: isolate; display: flex; justify-content: center; gap: var(--sp-2); }
+  .jcp-chest .jchest::before {
+    content: ''; position: absolute; inset: -6% 0 10%; z-index: -1; pointer-events: none; opacity: .35;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--gold) 45%, transparent), transparent);
+  }
+  .jcp-chest .jchest.is-open::before { opacity: .8; }
+  .jcp-chest .jchest-art { width: min(58svh, calc(500 * var(--ui-unit))); }
+  .jcp-chest .jchest.is-open .jchest-art { width: min(44svh, calc(420 * var(--ui-unit))); margin-block: -3svh -4svh; }
+  .jcp-chest .jchest.tier-boss.is-open .jchest-art { width: min(38svh, calc(360 * var(--ui-unit))); }
+  .jcp-chest .jchest-medals { gap: var(--sp-6); }
+  .jcp-chest .jchest-medal { width: calc(136 * var(--ui-unit)); }
+  .jcp-chest .jchest-medal-face { width: calc(88 * var(--ui-unit)); height: calc(88 * var(--ui-unit)); }
+  .jcp-chest .jchest-medal-face .ico { width: 60%; height: 60%; }
+  .jcp-chest .jchest-cta { align-self: center; max-width: calc(420 * var(--ui-unit)); }
+  .jcp-chest .jchest.is-open {
+    display: grid; grid-template: "art art" auto "medals medals" auto "plate cta" auto / minmax(0, 1fr) minmax(calc(240 * var(--ui-unit)), calc(340 * var(--ui-unit)));
+    justify-items: center; align-content: center;
+  }
+  .jcp-chest .is-open .jchest-art { grid-area: art; }
+  .jcp-chest .is-open .jchest-medals { grid-area: medals; }
+  .jcp-chest .is-open .jchest-plate { grid-area: plate; width: 100%; }
+  .jcp-chest .is-open .jchest-cta { grid-area: cta; width: 100%; max-width: none; align-self: stretch; display: grid; }
+  .jcp-chest .is-open .jchest-cta .btn { margin: 0; height: 100%; }
 }

@@ -263,8 +263,11 @@ export function buildButtons(run: JRun): string {
   }).join('')}</nav>`;
 }
 
-/** Coluna da equipe no PC. Sem `actions` (fora do mapa e do descanso), só a consulta: sem árvore, moveset nem loja. */
-export function campaignSidebar(host: JornadaHost, run: JRun, actions = true): string {
+/**
+ * Coluna da equipe no PC. Sem `actions` (fora do mapa e do descanso), só a consulta: sem árvore, moveset nem loja.
+ * `notes`: uma linha por integrante (o que recuperou na luta).
+ */
+export function campaignSidebar(host: JornadaHost, run: JRun, actions = true, notes: Readonly<Record<string, string>> = {}): string {
   const team = [run.hero, ...nextFightTeam(run, data).filter((id) => id !== run.hero)];
   const meter = (kind: 'hp' | 'ck', label: string, current: number, max: number) =>
     `<span class="jtable-meter ${kind}"><span>${label}</span><b>${current}/${max}</b><meter min="0" max="${max}" value="${current}" aria-label="${label}">${current}/${max}</meter></span>`;
@@ -277,7 +280,7 @@ export function campaignSidebar(host: JornadaHost, run: JRun, actions = true): s
       <button type="button" class="jtable-member-trigger" data-open="sheet" data-member="${esc(id)}" aria-haspopup="dialog" aria-label="${esc(M.openMemberSheet(name))}">
         ${fighterPortrait(id, portraitSpec(id, run), 'md')}
         <span class="jtable-member-info"><span class="jtable-member-id"><b>${esc(name)}</b><small>${leader ? `${J.sheet.protagonist} · ${U.level(run.level)}` : J.sheet.support}</small></span>
-        ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}</span>
+        ${meter('hp', S.stats.hp, st.hp, stats.maxHp)}${stats.maxChakra > 0 ? meter('ck', S.stats.chakra, st.chakra, stats.maxChakra) : ''}${notes[id] ? `<span class="jtable-note">${esc(notes[id])}</span>` : ''}</span>
         ${icon('chevron')}
       </button>
       ${leader && actions ? buildButtons(run) : ''}

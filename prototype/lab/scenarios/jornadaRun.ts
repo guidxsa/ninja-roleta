@@ -70,7 +70,14 @@ const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?
   const s = currentStop(run, data)!;
   const levelUps = extra.levelUps ?? 0;
   const next = { ...run, level: run.level + levelUps };
-  return campaignVictory(ctx.jornadaHost, next, { won: true, ryo: kind === 'elite' ? 40 : 15, xp: kind === 'elite' ? 90 : 44, talent: levelUps, talentRyo: 0, levelUps, retry: false, relic: extra.relic ? ELITE_RELIC() : null }, s);
+  const summary = { rounds: 6, healed: Object.fromEntries([run.hero, ...run.supports].map((id) => [id, { hp: 25, chakra: 8 }])) };
+  return campaignVictory(ctx.jornadaHost, next, { won: true, ryo: kind === 'elite' ? 40 : 15, xp: kind === 'elite' ? 90 : 44, talent: levelUps, talentRyo: 0, levelUps, retry: false, relic: extra.relic ? ELITE_RELIC() : null }, s, summary);
+};
+
+/** Chefe da Campanha vencido: os ganhos e as três relíquias na mesma tela. */
+const campaignBossWin = (ctx: LabContext) => {
+  const run = withRun(ctx, path((r) => Boolean(r.bossChoice)));
+  return campaignVictory(ctx.jornadaHost, run, { won: true, ryo: 60, xp: 150, talent: 1, talentRyo: 0, levelUps: 1, retry: false, relic: null }, currentStop(run, data)!, { rounds: 9, healed: {} });
 };
 
 /** Aviso da Campanha na placa de chumbo. */
@@ -357,6 +364,17 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.victory:path', title: 'Campanha: vitória com subida de nível', group: 'Recompensas', mount: campaignWin('fight', { levelUps: 1 }) },
   { id: 'jornada.victory:path-plain', title: 'Campanha: vitória simples', group: 'Recompensas', mount: campaignWin('fight') },
   { id: 'jornada.victory:path-elite', title: 'Campanha: elite vencida com o baú', group: 'Recompensas', mount: campaignWin('elite', { relic: true }) },
+  { id: 'jornada.victory:path-boss', title: 'Campanha: chefe vencido com as três relíquias', group: 'Recompensas', mount: campaignBossWin },
+  {
+    id: 'jornada.victory:path-boss-picked',
+    title: 'Campanha: chefe vencido, com a relíquia escolhida',
+    group: 'Recompensas',
+    mount: (ctx) => {
+      const screen = campaignBossWin(ctx);
+      afterMount(() => tapIn('.jchest [data-choice="open"]'), () => tapIn('.jchest-medal'));
+      return screen;
+    },
+  },
   {
     id: 'jornada.victory:path-elite-open',
     title: 'Campanha: elite vencida, baú aberto',
