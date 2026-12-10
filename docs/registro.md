@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Ilustrações dos estágios da Campanha (tarefa campanha-artes, 10/12/2026)
+
+O usuário não gostou dos desenhos provisórios em SVG. O Codex gerou três opções por estágio, e o usuário escolheu a estrada vista do alto (`g1`), a vila do rio (`g2`) e a clareira com o esconderijo (`g3`). Como as pinturas já são escuras, o filtro da tarefa campanha-fundos saiu, e só a vinheta de chumbo escurece o centro, atrás da placa. O celular segue sem imagem.
+
 ## Fundos dos estágios da Campanha (tarefa campanha-fundos, 08/12/2026)
 
 Na análise dos fundos sem ilustração, a arte provisória do estágio aparecia sem escurecer atrás das placas (só a vinheta), e o `g1` claro brigava com o chumbo; no celular, a placa ficava sobre o grafite liso. Com o "Sim, aplica" do usuário, a arte da Campanha escurece por igual no PC (brilho 0,42, saturação 0,6) com vinheta de chumbo, e o celular ganha um degradê com o tom do estágio, tirado dos provisórios. A História não muda. As ilustrações novas dos três estágios ficam para outra tarefa.
