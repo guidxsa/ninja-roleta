@@ -85,7 +85,7 @@ import { relicIcon } from './relicIcons';
 import { talentTreeScreen } from './talentTree';
 import { foldAttrs, foldButton, installFolds } from './fold';
 import { relicChest } from './relicChest';
-import { plateRows, plateScreen, plateText, type PlateRow, type PlateStamp } from './campaignPlate';
+import { plateRows, plateScreen, plateText, type PlateRow, type PlateStamp, type Sumi } from './campaignPlate';
 import { campaignSidebar, runBar as runBarHtml, centerHero, nodeKindName, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
 import { openJornadaSheet as openTeamSheet } from './teamSheet';
 import { prefersStill, WIDE } from '../layout';
@@ -243,7 +243,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
       if (run.status === 'inProgress' && run.stageIndex !== shownStage && !run.bossChoice) {
         const prev = run.mode === 'generic' ? data.generic.stages[shownStage]!.id : storyStages(run, data)[shownStage]!.id;
         shownStage = run.stageIndex;
-        await notice(U.stageClear(J.stages[prev] ?? ''), stageName(run), { place: stageScene(run, data), seal: 'stage', ...heroFace(host, run), run });
+        await notice(U.stageClear(J.stages[prev] ?? ''), stageName(run), { place: stageScene(run, data), seal: 'stage', ...heroFace(host, run), campaign: { host, run } });
       }
     }
     const record = host.recordJornada(run);
@@ -254,7 +254,7 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
     if ((await endScreen(host, run, next, record)) !== 'continue' || !next) return;
     run = keep(next);
     host.mood('good');
-    await notice(U.cycle(run.cycle + 1), U.cycleStartText(cyclePct(run)), { place: stageScene(run, data), seal: 'cycle', ...heroFace(host, run), run, kicker: U.plate.cycleKicker(run.cycle + 1) });
+    await notice(U.cycle(run.cycle + 1), U.cycleStartText(cyclePct(run)), { place: stageScene(run, data), seal: 'cycle', ...heroFace(host, run), campaign: { host, run }, kicker: U.plate.cycleKicker(run.cycle + 1) });
   }
 }
 
@@ -1094,7 +1094,7 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     if (choosingNode(run)) return mapScreen(host, run);
     const stop = currentStop(run, data)!;
     const node = run.map!.nodes.find((n) => n.id === run.nodeId)!;
-    if (node.kind === 'unknown') await notice(M.unknown, M.became(J.stopKinds[stop.kind] ?? stop.kind), { place: stageScene(run, data), seal: 'unknown', run });
+    if (node.kind === 'unknown') await notice(M.unknown, M.became(J.stopKinds[stop.kind] ?? stop.kind), { place: stageScene(run, data), seal: 'unknown', campaign: { host, run } });
     return runStop(host, run, stop);
   }
   const stop = currentStop(run, data)!;
@@ -1229,7 +1229,7 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     const { run: next, outcome } = finishFight(run, res.battle, data);
     host.noteFight(res.battle, outcome.won);
     if (outcome.retry) {
-      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), run, kicker: stopName(stop) });
+      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), campaign: { host, run }, kicker: stopName(stop) });
       run = next;
       continue;
     }
@@ -1282,7 +1282,8 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
       h(
         campaign
           ? plateScreen({
-              bg: stageBg(run),
+              sumi: 'evento',
+              team: plateTeam(host, run),
               cls: 'jevent jcp-event',
               stamp: { ...U.sceneSeals[category]!, tone: 'ink' },
               kicker: J.stopKinds.event ?? M.unknown,
@@ -1308,6 +1309,7 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
       ),
     );
     // Um evento emendado no outro entra com a pincelada de tinta (a troca seca parecia a mesma tela).
+    if (campaign) wireTeam(root, host, run);
     if (step > 0) inkWipe(root, host.instant());
     const options = root.querySelector<HTMLElement>('.joptions')!;
     const pick = await choose<string>(options);
@@ -1351,11 +1353,9 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
 const stageBg = (run: JRun) => {
   const id = stageId(run, data);
   const art = arcMedia(id);
-  // Campanha: a arte escurece por igual atrás da placa, e no celular o estágio dá o tom ao fundo (jornada-run.css).
-  const campaign = run.mode === 'generic' ? ` jstage-campaign" data-stage="${esc(id)}` : '';
   return art
-    ? `<figure class="jstage-bg jstage-arc art-frame${campaign}" aria-hidden="true">${art}</figure>`
-    : `<figure class="jstage-bg jscene scene-${stopScene(run, data)}${campaign}" aria-hidden="true"></figure>`;
+    ? `<figure class="jstage-bg jstage-arc art-frame" aria-hidden="true">${art}</figure>`
+    : `<figure class="jstage-bg jscene scene-${stopScene(run, data)}" aria-hidden="true"></figure>`;
 };
 
 /**
@@ -1450,21 +1450,23 @@ async function campaignRest(host: JornadaHost, run0: JRun): Promise<JRun> {
   const root = show(
     h(
       plateScreen({
-        bg: stageBg(run),
+        sumi: 'descanso',
+        team: plateTeam(host, run, true),
         cls: 'jcp-rest',
         stamp: { kanji: '火', label: J.stopKinds.rest!, tone: 'ink' },
         kicker: J.stopKinds.rest!,
         title: stopName(currentStop(run, data)!),
         body: `<p class="jcp-pick">${P.restPick}</p><div class="jcp-options jrest-choices">
           <button type="button" class="jcp-opt jrest-opt" data-choice="heal"${tip(P.healName, U.restHealTip(heal.hp, heal.chakra))}>${icon('rest')}<b>${P.healName}</b><small>${P.healGain(heal.hp, heal.chakra)}</small></button>
-          <span class="jcp-opt-slot" data-train>${restTrainButton(run)}</span></div>
-          <div class="jcp-team" data-hud>${runBarHtml(host, run)}</div>`,
+          <span class="jcp-opt-slot" data-train>${restTrainButton(run)}</span></div>`,
         footer: '',
       }),
     ),
   );
   wireHud(root, host, () => run, (r) => (run = r), () => {
-    root.querySelector('[data-hud]')!.innerHTML = runBarHtml(host, run);
+    const team = plateTeam(host, run, true);
+    root.querySelector('.jcp-side')!.innerHTML = team.side;
+    root.querySelector('[data-runbar]')!.innerHTML = team.bar;
     root.querySelector('[data-train]')!.innerHTML = restTrainButton(run);
     persist(host, run);
   });
@@ -1488,7 +1490,8 @@ function restTrainButton(run: JRun): string {
 
 /** Tesouro: o baú da relíquia com um medalhão (relicChest.ts). Sem relíquia para dar, o baú abre vazio. */
 export async function treasureStop(host: JornadaHost, run: JRun): Promise<JRun> {
-  const root = show(h(`<div class="screen jrtreasure jchest-screen jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2><div data-slot></div></div>`));
+  const title = stopName(currentStop(run, data)!);
+  const root = run.mode === 'generic' ? chestPlate(host, run, title, J.stopKinds.treasure) : show(h(`<div class="screen jrtreasure jchest-screen jstaged">${stageBg(run)}<h2>${title}</h2><div data-slot></div></div>`));
   const id = openTreasure(run, data);
   const slot = root.querySelector<HTMLElement>('[data-slot]')!;
   if (!id) {
@@ -1523,7 +1526,7 @@ export async function relicReveal(title: string, id: string, place: string): Pro
  * próprio). Tocar marca e mostra o efeito na placa; o Pegar confirma.
  */
 export async function bossChoiceScreen(host: JornadaHost, run: JRun): Promise<JRun> {
-  const root = show(h(`<div class="screen jrboss jchest-screen jstaged">${stageBg(run)}<h2>${U.bossChoice}</h2><div data-slot></div></div>`));
+  const root = run.mode === 'generic' ? chestPlate(host, run, U.bossChoice) : show(h(`<div class="screen jrboss jchest-screen jstaged">${stageBg(run)}<h2>${U.bossChoice}</h2><div data-slot></div></div>`));
   const pick = await relicChest({
     slot: root.querySelector<HTMLElement>('[data-slot]')!,
     options: run.bossChoice!,
@@ -1571,7 +1574,8 @@ export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOut
   const root = show(
     h(
       plateScreen({
-        bg: stageBg(next),
+        sumi: 'vitoria',
+        team: plateTeam(host, next),
         cls: `jcp-victory${relic ? ' has-chest' : ''}`,
         stamp: plateStamp('victory'),
         kicker,
@@ -1582,6 +1586,7 @@ export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOut
       }),
     ),
   );
+  wireTeam(root, host, next);
   if (!relic) {
     await choose(root);
     return;
@@ -1590,11 +1595,29 @@ export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOut
   await relicChest({ slot: root.querySelector<HTMLElement>('[data-slot]')!, options: [relic], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
 }
 
+/** A equipe ao lado das telas da Campanha fora da luta. Só o descanso deixa mexer na run (`actions`). */
+const plateTeam = (host: JornadaHost, run: JRun, actions = false) => ({ side: campaignSidebar(host, run, actions), bar: runBarHtml(host, run, actions) });
+
+/** Nas telas só de consulta, a equipe abre a Ficha sem as ações da run. */
+function wireTeam(root: HTMLElement, host: JornadaHost, run: JRun): void {
+  root.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open="sheet"]');
+    if (b) void openTeamSheet(host, run, undefined, b.dataset.member);
+  });
+}
+
+/** A tela do baú na Campanha (tesouro, relíquia do chefe e de evento): o baú entra no `[data-slot]`. */
+function chestPlate(host: JornadaHost, run: JRun, title: string, kicker?: string): HTMLElement {
+  const root = show(
+    h(plateScreen({ sumi: 'reliquia', team: plateTeam(host, run), cls: 'jcp-relic has-chest', stamp: plateStamp('relic'), ...(kicker && kicker !== title ? { kicker } : {}), title, body: '<div class="jcp-chest" data-slot></div>', footer: '' })),
+  );
+  wireTeam(root, host, run);
+  return root;
+}
+
 /** Relíquia ganha num evento da Campanha: a placa com o baú de um medalhão. */
 async function campaignRelic(host: JornadaHost, run: JRun, title: string, id: string): Promise<void> {
-  const root = show(
-    h(plateScreen({ bg: stageBg(run), cls: 'jcp-relic has-chest', stamp: plateStamp('relic'), title, body: '<div class="jcp-chest" data-slot></div>', footer: '' })),
-  );
+  const root = chestPlate(host, run, title);
   host.mood('good');
   await relicChest({ slot: root.querySelector<HTMLElement>('[data-slot]')!, options: [id], instant: host.instant(), takeLabel: () => U.continue, takeIdle: U.continue });
 }
@@ -1612,8 +1635,8 @@ interface NoticeScene {
   ownFace?: boolean;
   /** Quantas linhas do começo leem como fala (a lição do teste do sino). */
   lead?: number;
-  /** Na Campanha, a run do momento: o aviso vira a placa de chumbo (campaignPlate.ts), não a cena de pergaminho. */
-  run?: JRun;
+  /** Na Campanha, a run do momento: o aviso usa a composição da Campanha (campaignPlate.ts), não a cena de pergaminho. */
+  campaign?: { host: JornadaHost; run: JRun };
   /** Linha pequena acima do título da placa (a parada, o ciclo). */
   kicker?: string;
 }
@@ -1622,15 +1645,19 @@ interface NoticeScene {
  * Aviso de um momento da run (vitória, lição, estágio concluído, ciclo): a mesma cena dos eventos, com as linhas
  * entrando uma a uma. Uma linha por `\n`.
  */
+/** A pintura de cada aviso da Campanha. */
+const NOTICE_SUMI: Record<string, Sumi> = { retry: 'derrota', stage: 'estagio', cycle: 'estagio', unknown: 'evento' };
+
 const PEAK_SEALS = new Set<string>(['victory', 'stage', 'cycle']);
 
 export async function notice(title: string, text: string, scene: NoticeScene): Promise<void> {
-  if (scene.run?.mode === 'generic') {
-    const run = scene.run;
+  if (scene.campaign?.run.mode === 'generic') {
+    const { host, run } = scene.campaign;
     const root = show(
       h(
         plateScreen({
-          bg: stageBg(run),
+          sumi: NOTICE_SUMI[String(scene.seal)] ?? 'evento',
+          team: plateTeam(host, run),
           cls: `jcp-${String(scene.seal)}`,
           stamp: plateStamp(String(scene.seal)),
           ...(scene.kicker ? { kicker: scene.kicker } : {}),
@@ -1641,6 +1668,7 @@ export async function notice(title: string, text: string, scene: NoticeScene): P
         }),
       ),
     );
+    wireTeam(root, host, run);
     await choose(root);
     return;
   }
@@ -1694,7 +1722,8 @@ export async function endScreen(host: JornadaHost, run: JRun, next: JRun | null,
     const root = show(
       h(
         plateScreen({
-          bg: stageBg(run),
+          sumi: good ? 'vitoria' : 'derrota',
+          team: plateTeam(host, run),
           cls: `jreport jcp-report ${good ? 'win' : 'lose'}`,
           stamp: plateStamp(won ? 'victory' : infinite ? 'infinite' : 'defeat'),
           kicker: infinite || next ? U.cycle(run.cycle + 1) : stageName(run),
@@ -1706,6 +1735,7 @@ export async function endScreen(host: JornadaHost, run: JRun, next: JRun | null,
         }),
       ),
     );
+    wireTeam(root, host, run);
     await sleep(host.instant() ? 0 : 300);
     return choose<'continue' | 'ok'>(root);
   }

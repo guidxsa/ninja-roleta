@@ -76,7 +76,7 @@ const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?
 /** Aviso da Campanha na placa de chumbo. */
 const campaignNotice = (seal: 'stage' | 'cycle' | 'retry' | 'unknown', title: string, text: string, kicker?: string) => (ctx: LabContext) => {
   const run = withRun(ctx, atKind('fight')());
-  return notice(title, text, { place: 'forest', seal, face: seal === 'unknown' ? null : run.hero, run, ...(kicker ? { kicker } : {}) });
+  return notice(title, text, { place: 'forest', seal, face: seal === 'unknown' ? null : run.hero, campaign: { host: ctx.jornadaHost, run }, ...(kicker ? { kicker } : {}) });
 };
 
 /** Parada atual pela tela real do jogo (trilha da História ou mapa do Caminho). */
