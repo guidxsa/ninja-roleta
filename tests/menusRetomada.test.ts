@@ -20,6 +20,13 @@ describe('menus-retomada', () => {
     expect(html).toContain('campaign-continue-action');
   });
 
+  it('Campanha com partida salva: o card mostra o estágio atual nos losangos', () => {
+    const run = { ...newGenericRun(7, 'adventurer', 'common', data), stageIndex: 1 };
+    const pips = campaignCarouselMarkup(run).match(/campaign-pips[^]*?<\/span>/)![0];
+    expect(pips.match(/<i/g)).toHaveLength(data.generic.stages.length);
+    expect(pips.match(/class="on"/g)).toHaveLength(2);
+  });
+
   it('chip do desempenho do Arcade: diz Histórico antes dos números', () => {
     const html = modeCard({ id: 'spin', art: '', name: 'Aventureiro', desc: 'x', cta: 'Jogar', form: 'arcade',
       cover: { note: '8 runs', history: { id: 'adventurer', label: 'Ver', tag: S.roleta.lobby.historyTag } } });
