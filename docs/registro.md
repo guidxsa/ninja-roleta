@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Recompensa da Campanha com o baú em destaque (tarefa campanha-recompensa, 10/12/2026)
+
+O usuário achou o baú pequeno no PC e pediu o registro dos ganhos em outro lugar. No [estudo](https://claude.ai/artifact/XqGR4XJWN7fyBmKm6s4Ker), escolheu a opção A (registro na coluna da equipe, baú grande à direita), juntando a vitória sobre o chefe e a escolha da relíquia numa tela só. Decidido sozinho: o cartão mostra o que cada um recuperou de verdade, então quem já estava cheio não mostra nada; e a vitória sobre o chefe é salva antes da escolha.
+
 ## Paradas da Campanha com fundo em tinta sumi (tarefa campanha-sumi, 10/12/2026)
 
 Segunda parte da direção D: as telas da Campanha fora da luta perdem o quadro com a arte e a placa, e seguem o Arcade, com a equipe fixa à esquerda. O usuário pediu artes simples em cada tipo de tela; o Codex pintou seis fundos em tinta sumi. Decidido sozinho: fora do mapa e do descanso, a equipe é só consulta, para não mudar quando a run pode ser alterada (comprar no meio de um evento mudaria as opções dele).
