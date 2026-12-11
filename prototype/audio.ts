@@ -42,8 +42,13 @@ export function installAudio(prefs: { sfx: boolean; music: boolean }) {
   for (const type of ['pointerdown', 'keydown'] as const) document.addEventListener(type, unlock, { capture: true });
   document.addEventListener('visibilitychange', () => {
     if (!ctx) return;
-    if (document.hidden) void ctx.suspend();
-    else void ctx.resume();
+    if (document.hidden) {
+      void ctx.suspend();
+      diskTrack?.pause();
+    } else {
+      void ctx.resume();
+      if (musicOn && FROM_DISK) startMusic();
+    }
   });
 }
 
@@ -227,7 +232,16 @@ function loadTrack(): Promise<AudioBuffer | null> {
   return track;
 }
 
+/** Aberto direto do disco (`file:`), o navegador bloqueia o `fetch` da faixa: ali ela toca num elemento de áudio. */
+const FROM_DISK = typeof location !== 'undefined' && location.protocol === 'file:';
+let diskTrack: HTMLAudioElement | null = null;
+
 function startMusic() {
+  if (FROM_DISK && MUSIC) {
+    diskTrack ??= Object.assign(new Audio(MUSIC), { loop: true, volume: MUSIC_VOLUME });
+    void diskTrack.play().catch(() => {}); // sem o arquivo ao lado, segue sem música
+    return;
+  }
   if (!ctx || source) return;
   const bus = musicBus!;
   bus.gain.cancelScheduledValues(ctx.currentTime);
@@ -251,6 +265,7 @@ function startMusic() {
 }
 
 function stopMusic() {
+  diskTrack?.pause();
   if (!ctx || !musicBus) return;
   const node = source;
   source = null;

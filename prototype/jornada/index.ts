@@ -336,7 +336,7 @@ function recentSection(host: JornadaHost): string {
  */
 /** Painel da tela de modo: o letreiro e, logo abaixo, o subtítulo (a frase do modo), sem placa sobre a arte. */
 function hubBanner(name: string, art: string, subtitle: string): string {
-  const hero = sceneMedia(art);
+  const hero = sceneMedia(art, true);
   return `<div class="gate-banner">
       <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1>${subtitle}</header>
       <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>

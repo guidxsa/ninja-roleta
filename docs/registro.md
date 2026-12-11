@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Registro e bugs das issues (tarefa registro-e-bugs, 10/12/2026)
+
+Issues 66, 169, 185, 209, 210 e 214. Decidido sozinho: as conquistas com um modo só (vencer a História, o infinito da Campanha, as classes) aparecem apenas no Histórico dele, e as outras, nos dois; e a ficha do Livro Bingo sem afinidade elemental perde a linha Elemento, em vez de dizer "Nenhum".
+
 ## Recompensa da Campanha com o baú em destaque (tarefa campanha-recompensa, 10/12/2026)
 
 O usuário achou o baú pequeno no PC e pediu o registro dos ganhos em outro lugar. No [estudo](https://claude.ai/artifact/XqGR4XJWN7fyBmKm6s4Ker), escolheu a opção A (registro na coluna da equipe, baú grande à direita), juntando a vitória sobre o chefe e a escolha da relíquia numa tela só. Decidido sozinho: o cartão mostra o que cada um recuperou de verdade, então quem já estava cheio não mostra nada; e a vitória sobre o chefe é salva antes da escolha.
