@@ -298,34 +298,6 @@ function persist(host: JornadaHost, run: JRun): void {
   host.notify(S.ui.saveFailed, 'warning');
 }
 
-export async function entryScreen(host: JornadaHost, saved: JRun | null): Promise<'continue' | 'story' | 'path' | 'back'> {
-  const hero = sceneMedia('jornada');
-  const quote = J.start.quotes[Math.floor(Math.random() * J.start.quotes.length)]!;
-  const root = show(
-    h(`<div class="screen gate jgate">
-      <div class="gate-main">
-        <div class="gate-banner">
-          <header class="gate-head">
-            <h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${J.start.title}</span></h1>
-          </header>
-          <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
-          <blockquote class="parchment gate-quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>
-        </div>
-        <nav class="gate-modes">
-          ${modeCard({ id: 'story', art: arcFan(), artVars: '--ratio:1.25', seal: '史', name: J.start.storyName, desc: J.start.storyDesc, cta: J.start.storyCta })}
-          ${modeCard({ id: 'path', art: sceneMedia('modo-caminho') ?? fighterPortrait('commonNinja', 'ninja:common', 'lg'), artVars: sceneVars('modo-caminho'), seal: '道', name: G.title, desc: G.desc, cta: J.start.pathCta })}
-        </nav>
-        <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
-      </div>
-      <aside class="gate-aside">
-        ${saved ? progressCard(saved) : ''}
-        ${recentSection(host)}
-      </aside>
-    </div>`),
-  );
-  return choose<'continue' | 'story' | 'path' | 'back'>(root);
-}
-
 /** As 3 conquistas mais novas do perfil (coluna das telas da Jornada). */
 function recentSection(host: JornadaHost): string {
   const recent = host.recentAchievements(3, true);
@@ -346,13 +318,6 @@ function hubBanner(name: string, art: string, subtitle: string): string {
       <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1>${subtitle}</header>
       <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
     </div>`;
-}
-
-/** Os arcos da História em leque, como arte do card Modo História. */
-function arcFan(): string {
-  const arts = data.stages.map((s) => arcMedia(s.id)).filter(Boolean);
-  if (!arts.length) return fighterPortrait('naruto', 'ninja:naruto', 'lg');
-  return `<span class="jarc-fan">${arts.map((a, i) => `<span class="jarc-fan-i art-frame" style="--i:${i}">${a}</span>`).join('')}</span>`;
 }
 
 /** Perspectivas da História: as campanhas dos dados e a do Sasuke, ainda em design (em breve). */

@@ -262,7 +262,7 @@ export const jornadaPtBR = {
     kakashiAlly: 'Kakashi',
     iruka: 'Iruka',
     gatoMerc: 'Mercenário do Gatō',
-    gaaraWeak: 'Gaara',
+    gaaraWeak: 'Gaara (exausto)',
     gamabuntaAlly: 'Gamabunta',
     shukaku: 'Shukaku',
     narrator: '',
