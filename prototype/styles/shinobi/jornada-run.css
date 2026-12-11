@@ -68,4 +68,6 @@
 
   /* Trilha: a lista mais estreita, a arte do arco com a maior parte da largura. */
   .jtrail-screen > .jtrail-arc { grid-template-columns: minmax(200px, 38%) minmax(0, 1fr); }
+  /* O nome do arco cabe na largura da célula: encolhe e, se preciso, quebra em duas linhas. */
+  .jtrail-art figcaption { max-width: calc(100cqw - 8px); margin-inline-end: 4px; white-space: normal; font-size: clamp(var(--fs-md), 7.4cqw, var(--fs-3xl)); }
 }
