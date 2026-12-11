@@ -425,6 +425,12 @@ export function sceneFx(mode: 'day' | 'night' = 'night'): string {
   return `<span class="scene-fx" aria-hidden="true">${bits('scene-mist', 2)}<span class="scene-fx-set">${particles}</span></span>`;
 }
 
+/**
+ * Vaga de arte de uma cena da História (docs/jornada/historia.md#vagas-de-arte): `public/img/cenas/historia/<vaga>.webp`.
+ * Sem o arquivo, `null` (quem chama usa a arte do arco). Pôr a imagem na pasta basta: o código não muda.
+ */
+export const storyArt = (vaga: string | undefined): string | null => (vaga ? sceneMedia(`historia/${vaga}`) : null);
+
 /** Arte do arco (estágio) da História, ou a vaga com o id do estágio (Caminho Ninja: g1, g2, g3). */
 export const arcMedia = (stageId: string): string | null => sceneMedia(`arco-${stageId}`) ?? sceneMedia(stageId);
 

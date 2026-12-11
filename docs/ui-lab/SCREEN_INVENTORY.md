@@ -134,6 +134,9 @@ Tudo em `prototype/jornada/`, com [runs salvas](../jornada/run.md#salvamento) a 
 | Id | Tela | Onde | Acesso | Dados | Estados alternativos | Responsivo | Direto? / Visto |
 |---|---|---|---|---|---|---|---|
 | `jornada.event` | Evento (cena com opções) | `eventStop()` + `sceneScreen()` | Parada de evento | `currentEvent`, flags, ryō | Categorias `narrative`, `training`, `witness` (selo próprio); opções dependem de flags e ryō; ícone de carta quando há minijogo; etapas encadeadas com `inkWipe`; carimbo da escolha (`stampChoice`) | Cena | Não / não |
+| `jornada.chapter` | Abertura do capítulo da História | `chapterOpening()` | Primeira parada de um capítulo | Capítulo (`chapterAt`), vaga de arte da 1ª parada | Sem arte, não aparece; aparece uma vez por chegada | Narrativa | Não / não |
+| `jornada.passage` | Passagem (cena sem escolha) | `eventStop()` + `leadPanels()` | Parada de evento `passage` | Evento, quadros | Quadros de abertura, um toque cada; no Instantâneo entram juntos; só "Continuar" | Narrativa | Não / não |
+| `jornada.extra` | Quadro extra | `extraScene()` | Botão da faixa de extras na prancha | Passagem fora da trilha | Não muda a run; volta para a prancha | Narrativa | Não / não |
 | `jornada.minigame.memory` | Minijogo da memória | `memory()` em `minigames.ts` | Opção com minijogo | RNG da parada | Vitória/derrota | Dentro da cena | Não / não |
 | `jornada.minigame.seals` | Minijogo dos selos | `seals()` | idem | RNG | Vitória/derrota | idem | Não / não |
 | `jornada.minigame.rps` | Jokenpô da Jornada | `rps()` | idem | RNG | Vitória/derrota | idem | Não / não |

@@ -7,6 +7,8 @@ import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { show, h } from '../../dom';
 import {
   bossChoiceScreen,
+  chapterOpening,
+  extraScene,
   campaignVictory,
   endScreen,
   eventStop,
@@ -221,6 +223,11 @@ export const jornadaRun: Scenario[] = [
   },
   { id: 'jornada.trail:exam', title: 'Trilha no 2º estágio (Exame Chunin)', group: 'Jornada', mount: stop(() => story('orochimaruForest', EASY_SEED)) },
   { id: 'jornada.trail:sannin', title: 'Trilha no 3º estágio (Sannin)', group: 'Jornada', mount: stop(() => story('tsunade', EASY_SEED)) },
+  { id: 'jornada.trail:prancha', title: 'Prancha do capítulo, com a faixa de quadros extras', group: 'Jornada', mount: stop(() => story('treasure1')) },
+  { id: 'jornada.chapter', title: 'Abertura do capítulo (Na estrada das Ondas)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('demonBrothers'))) },
+  { id: 'jornada.event:panels', title: 'Cena em quadros: o quadro de abertura antes da escolha', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuForest'))) },
+  { id: 'jornada.passage', title: 'Passagem: o funeral do Terceiro (sem escolha)', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('funeral', EASY_SEED))) },
+  { id: 'jornada.extra', title: 'Quadro extra: o Inari', group: 'Narrativa', mount: (ctx) => extraScene(ctx.jornadaHost, withRun(ctx, story('treasure1')), 'inari') },
   { id: 'jornada.trail:late', title: 'Trilha no último estágio', group: 'Jornada', mount: stop(() => story('valley', EASY_SEED)) },
   ...[0, 1, 2].map((i): Scenario => ({ id: `jornada.opening:g${i + 1}`, title: `Campanha: abertura do estágio ${i + 1}`, group: 'Jornada', mount: (ctx) => stageOpening(withRun(ctx, { ...pathRun(7), stageIndex: i })) })),
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },

@@ -41,6 +41,7 @@ export const stages: StageDef[] = [
       {
         kind: 'story',
         id: 'bells',
+        art: 'sino',
         scene: 'konoha',
         enemies: ['kakashi'],
         inevitableLoss: true,
@@ -61,6 +62,7 @@ export const stages: StageDef[] = [
       {
         kind: 'elite',
         id: 'zabuza',
+        art: 'zabuza',
         enemies: ['zabuza'],
         script: [
           { when: { on: 'start' }, do: [{ do: 'say', who: 'zabuza', line: 'zabuzaStart' }, { do: 'boost', who: 'zabuza', tech: 'jeHiddenMist' }] },
@@ -80,6 +82,7 @@ export const stages: StageDef[] = [
       {
         kind: 'fight',
         id: 'thugs',
+        extra: 'inari',
         enemies: ['gatoThug', 'gatoThug', 'gatoThug'],
         script: [{ when: { on: 'start' }, do: [{ do: 'say', who: 'narrator', line: 'thugsInari' }, { do: 'effect', who: 'gatoThug', effect: 'stun', turns: 2 }] }],
       },
@@ -120,6 +123,11 @@ export const stages: StageDef[] = [
       },
       { kind: 'event', id: 'hakuFarewell', event: 'hakuFarewell' },
     ],
+    chapters: [
+      { id: 'bandana', stops: 5 },
+      { id: 'wavesRoad', stops: 6 },
+      { id: 'bridge', stops: 4 },
+    ],
   },
   {
     id: 'exam',
@@ -127,7 +135,7 @@ export const stages: StageDef[] = [
     scene: 'arena',
     stops: [
       { kind: 'event', id: 'writtenTest', event: 'writtenTest' },
-      { kind: 'fight', id: 'grass', scene: 'deathForest', enemies: ['grassNinja', 'grassNinja'] },
+      { kind: 'fight', id: 'grass', art: 'floresta-morte', scene: 'deathForest', enemies: ['grassNinja', 'grassNinja'] },
       // Orochimaru na Floresta da Morte: resistir; o Sasuke sai com o selo amaldiçoado.
       {
         kind: 'story',
@@ -167,6 +175,7 @@ export const stages: StageDef[] = [
       {
         kind: 'story',
         id: 'neji',
+        art: 'arena-dia',
         enemies: ['neji'],
         team: [],
         script: [
@@ -185,6 +194,7 @@ export const stages: StageDef[] = [
       {
         kind: 'boss',
         id: 'gaara',
+        art: 'shukaku',
         enemies: ['gaara'],
         team: [],
         script: [
@@ -232,6 +242,13 @@ export const stages: StageDef[] = [
           { when: { on: 'down', who: 'gaaraWeak' }, do: [{ do: 'say', who: 'naruto', line: 'gaaraBonds' }] },
         ],
       },
+      // Passagem: o funeral do Terceiro Hokage, depois da invasão.
+      { kind: 'event', id: 'funeral', scene: 'konoha', event: 'funeral' },
+    ],
+    chapters: [
+      { id: 'forest', stops: 6 },
+      { id: 'preliminaries', stops: 4 },
+      { id: 'invasion', stops: 5 },
     ],
   },
   {
@@ -261,6 +278,12 @@ export const stages: StageDef[] = [
         ],
       },
       { kind: 'event', id: 'sannin', event: 'sannin' },
+      // Passagem: o Sasuke acorda no hospital. Fica no fim do arco para não mexer no índice das runs salvas.
+      { kind: 'event', id: 'sasukeWakes', scene: 'konoha', event: 'sasukeWakes' },
+    ],
+    chapters: [
+      { id: 'jiraiyaRoad', stops: 4 },
+      { id: 'bet', stops: 4 },
     ],
   },
   {
@@ -272,6 +295,7 @@ export const stages: StageDef[] = [
       {
         kind: 'story',
         id: 'hospital',
+        art: 'telhado',
         scene: 'konoha',
         enemies: ['sasukeHospital'],
         team: [],
@@ -279,12 +303,12 @@ export const stages: StageDef[] = [
         script: [{ when: { on: 'start' }, do: [{ do: 'say', who: 'sasukeHospital', line: 'hospitalStart' }] }],
       },
       { kind: 'event', id: 'sasukeLeft', scene: 'konoha', event: 'sasukeLeft' },
-      { kind: 'fight', id: 'soundAmbush', enemies: ['soundNinja', 'snake', 'soundNinja'], team: ['shikamaru', 'kibaAlly'] },
+      { kind: 'fight', id: 'soundAmbush', art: 'resgate', enemies: ['soundNinja', 'snake', 'soundNinja'], team: ['shikamaru', 'kibaAlly'] },
       { kind: 'elite', id: 'jirobo', enemies: ['jirobo'], team: ['choji', 'shikamaru'] },
-      { kind: 'event', id: 'chojiStays', event: 'chojiStays' },
+      { kind: 'event', id: 'chojiStays', event: 'chojiStays', extra: 'chojiJirobo' },
       { kind: 'treasure', id: 'treasure3' },
       // Um a um: o Neji, o Shikamaru e o Kiba ficam para trás, em sequência.
-      { kind: 'event', id: 'kibaStays', event: 'nejiStays', then: ['shikamaruStays', 'kibaStays'] },
+      { kind: 'event', id: 'kibaStays', event: 'nejiStays', then: ['shikamaruStays', 'kibaStays'], extra: 'nejiKidomaru' },
       // Kimimaro: o Naruto luta sozinho até o Lee chegar e mandá-lo seguir atrás do Sasuke.
       {
         kind: 'story',
@@ -298,11 +322,13 @@ export const stages: StageDef[] = [
         ],
       },
       { kind: 'rest', id: 'rest3' },
-      { kind: 'event', id: 'valleyTalk', scene: 'valleyEnd', event: 'valleyTalk' },
+      // O Gaara salva o Lee (passagem) abre a parada, antes da conversa no vale: o id da parada não muda (saves).
+      { kind: 'event', id: 'valleyTalk', scene: 'valleyEnd', event: 'gaaraSavesLee', then: ['valleyTalk'] },
       // Vale do Fim: selo nível 2 contra o manto de uma cauda; no fim, o choque e o Sasuke parte.
       {
         kind: 'boss',
         id: 'valley',
+        art: 'vale',
         scene: 'valleyEnd',
         enemies: ['sasukeFinal'],
         team: [],
@@ -324,6 +350,11 @@ export const stages: StageDef[] = [
         ],
       },
       { kind: 'event', id: 'returnKonoha', scene: 'konoha', event: 'returnKonoha' },
+    ],
+    chapters: [
+      { id: 'sasukeGone', stops: 5 },
+      { id: 'oneByOne', stops: 4 },
+      { id: 'valley', stops: 3 },
     ],
   },
 ];

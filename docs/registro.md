@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Estrutura das cenas da História (tarefa historia-cenas, 11/12/2026)
+
+Contrato aprovado pelo usuário. A História ganha onze capítulos com abertura, a prancha do capítulo no lugar da lista, quadros de abertura nas cenas, três passagens (funeral, o Sasuke acordando, a areia protegendo o Lee) e três quadros extras, com uma vaga de arte por cena em `public/img/cenas/historia/`. Decidido sozinho: as passagens do funeral e do Sasuke ficam no fim do arco, e a do Gaara abre a parada do confronto no Vale, para as runs salvas voltarem na mesma parada sem migração; os quadros extras saem do quadro da prancha e vão para uma faixa com os do arco já vividos, porque o do Inari fica no último quadro do capítulo e nunca apareceria. Simulação (`sim:jornada 300 2`), História no Aventureiro: 69% antes e 70% depois (variação de sorteio: as passagens não dão nada); Campanha igual.
+
 ## Issues de processo (tarefa harness-issues-111-179-223, 10/12/2026)
 
 Issues 111, 179 e 223, com o plano aprovado pelo usuário. O `.claude/settings.json` passa a negar o `-n` do commit junto de outra letra (`-an`, `-nm`, `-anm` e parecidas), sem o padrão largo que barraria commits comuns; combinações raras continuam com o pre-push e a CI.

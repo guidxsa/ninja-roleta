@@ -18,7 +18,21 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 
 **Peças que são contrato com o código**: `.jstaged`, `.jstage-bg`, `.jc-peak`, `data-arc`, os `data-choice` das opções.
 
-## Trilha dos arcos
+## Prancha
+
+A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/historia.md#capítulos)): um quadro por parada do capítulo atual, no lugar da lista do arco.
+
+- No alto, o selo com o número do arco, o nome do capítulo e "Capítulo n de 11".
+- O **quadro atual** ocupa a linha inteira e tem a borda dourada; o botão de seguir continua na coluna da direita.
+- Os **vividos** mostram a arte da vaga da parada (ou a do arco), escurecida embaixo para o nome.
+- Embaixo da grade, a faixa **Ver quadro extra** (`.jextras`) traz um botão por quadro extra das paradas já vividas do arco, mesmo de capítulos anteriores.
+- Os **próximos** mostram só o ícone e o tipo; o nome fica para o leitor de tela, para a trilha não entregar o que vem.
+- Hoje a prancha tem só a estrutura (grade de quadros em `jornada.css`, `.jprancha`); o requadro de mangá em chumbo vem na conversão desta superfície.
+- **Abertura do capítulo** (`.jchapter`, sobre a `.jopening` da Campanha): a arte da primeira parada em tela cheia, "Capítulo n de 11 · arco", o nome e a narração, e o Começar.
+
+**Contrato com o código**: `.jprancha`, `.jstop` com `done`, `here` e `next`, `.jstop-extra` e o `data-choice="extra:<id>"`, `.jchapter` e `data-chapter`.
+
+## Trilha dos arcos (antes dos capítulos)
 
 - O painel da trilha mostra a **arte do arco atual** no lugar do cenário desenhado. No desktop, a lista de paradas fica numa célula estreita (rola por dentro) e a arte na célula ao lado, com a maior parte da largura e a borda de tinta. No celular e no tablet, a arte vai no alto do painel.
 - Cada parada mostra o ícone e o nome; o tipo (evento, elite, luta) sai da vista e fica para o leitor de tela.
@@ -30,6 +44,7 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 Um componente só (`prototype/jornada/scene.ts`) para evento, vitória, lição, estágio concluído, ciclo e relíquia ganha:
 
 - **Quadro**: requadro de mangá com margem grossa de tinta e **quem está em cena** no canto, com o nome numa tira de papel. Cada evento indica seu personagem (`face` no dado). Evento e relatório de missão mostram a arte do arco atual, com vinheta só nas bordas e o centro livre. A pintura própria do local tem prioridade, como no telhado do Time 7. Na ausência de uma pintura própria e de arte do arco, entra o cenário em nanquim.
+- **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com a arte do quadro, quem está nele, "Quadro n de t" e uma linha; o botão "Próximo quadro" fica no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas entram no pergaminho do principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
 - **Pergaminho**: o título em letra de mão, o texto e um **selo** no canto com o tipo do momento: 話 presenciado, 縁 narrativo, 修 treino ou lição, 勝 vitória, 巻 estágio, 宝 relíquia, 火 Vontade do Fogo, 道 ciclo, 謎 desconhecido.
 - **Opções** em tiras de papel com fonte de corpo e filete vermelho, inclusive no Time 7. A escolhida leva o carimbo 道.
 - **Vitória e lição**: as linhas entram uma a uma; na lição, quem está em cena é quem a deu, e a primeira linha lê como fala.
