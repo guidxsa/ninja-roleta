@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Registro e bugs das issues (tarefa registro-e-bugs, 10/12/2026)
+
+Issues 66, 169, 185, 209, 210 e 214. Decidido sozinho: as conquistas com um modo só (vencer a História, o infinito da Campanha, as classes) aparecem apenas no Histórico dele, e as outras, nos dois; e a ficha do Livro Bingo sem afinidade elemental perde a linha Elemento, em vez de dizer "Nenhum".
+
 ## Achados da revisão da v0.99.0 (tarefa campanha-achados, 10/12/2026)
 
 A revisão de IA do lote chegou depois da publicação e achou seis erros de informação na Campanha, corrigidos junto com a issue 243. Decidido sozinho: com o corte de pontos do Ninja Experiente ativo, o descanso diz "Só tira o corte de pontos" no Treinar, e o evento avisa que o corte levou o ponto; a regra do corte não mudou.
