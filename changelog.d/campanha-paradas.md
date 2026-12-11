@@ -1,1 +1,0 @@
-**Paradas da Campanha em chumbo.** Vitória, nova tentativa, descanso, evento e o fim da run ganham a placa de chumbo com carimbo em losango, com os ganhos linha a linha. A relíquia da elite sai do baú na mesma tela da vitória. A derrota da Campanha não diz mais "A História acabou".
