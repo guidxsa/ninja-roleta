@@ -1592,6 +1592,7 @@ export const jornadaPtBR = {
     gains: {
       ryo: (n: number) => `+${n} ryō`,
       talent: (n: number) => `+${n} ponto${n > 1 ? 's' : ''} de talento`,
+      talentCut: 'O corte do Ninja Experiente levou um ponto de talento',
       xp: (n: number) => `+${n} XP`,
       healTeam: (hp: number, chakra: number) => (chakra ? `Equipe: +${hp} de HP e +${chakra} de chakra` : `Equipe: +${hp} de HP`),
       healFull: 'Equipe com HP e chakra cheios',
@@ -1722,6 +1723,7 @@ export const jornadaPtBR = {
       healGain: (hp: number, chakra: number) => `+${hp} HP · +${chakra} chakra`,
       trainName: 'Treinar',
       trainGain: '+1 ponto de talento',
+      trainCut: 'Só tira o corte de pontos',
       trainRyoGain: (ryo: number) => `+${ryo} ryō`,
       route: (stage: string) => `Rota em ${stage}`,
       routeFell: 'Parou aqui',
