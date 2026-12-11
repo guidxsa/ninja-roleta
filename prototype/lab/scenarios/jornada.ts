@@ -1,5 +1,5 @@
 // Cenários da Jornada que não precisam de run em andamento: entrada e as duas telas de início.
-import { campaignScreen, entryScreen, pathSetupScreen } from '../../jornada';
+import { campaignScreen, pathSetupScreen } from '../../jornada';
 import { profiles } from '../fixtures/profiles';
 import { pathRun, saveRun, storyRun } from '../fixtures/jornada';
 import { loadJornada } from '../../../src/state/jornadaSave';
@@ -24,38 +24,6 @@ function openPerspective(screen: Promise<unknown>, id: 'naruto' | 'sasuke' | 'pi
 
 export const jornadaScenarios: Scenario[] = [
   ...journeyCardExperiments,
-  {
-    id: 'jornada.entry',
-    title: 'Entrada da Jornada (sem save)',
-    group: 'Jornada',
-    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, null)),
-  },
-  {
-    // Modo Animado (cena viva): cada quadro é uma página própria, então ligar aqui não vaza. Desmarque o Instantâneo.
-    id: 'jornada.entry:animado',
-    title: 'Entrada da Jornada no modo Animado (cena viva)',
-    group: 'Jornada',
-    mount: jornada((ctx) => {
-      document.documentElement.toggleAttribute('data-animated', true);
-      return entryScreen(ctx.jornadaHost, null);
-    }),
-  },
-  {
-    id: 'jornada.entry:saved',
-    title: 'Entrada com Caminho Ninja salvo e conquistas recentes',
-    group: 'Jornada',
-    profile: profiles.mid,
-    setup: (s) => saveRun(s, pathRun()),
-    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'generic'))),
-  },
-  {
-    id: 'jornada.entry:full',
-    title: 'Entrada com tudo liberado',
-    group: 'Jornada',
-    profile: profiles.full,
-    setup: (s) => saveRun(s, storyRun()),
-    mount: jornada((ctx) => entryScreen(ctx.jornadaHost, loadJornada(ctx.storage, 'canon'))),
-  },
   {
     id: 'jornada.story.pick',
     title: 'Modo História: escolher a perspectiva',
