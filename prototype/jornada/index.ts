@@ -177,7 +177,12 @@ function gainLines(gains: readonly EventEffect[], before: JRun, after: JRun): { 
   const out: { icon: string; text: string }[] = [];
   for (const e of gains) {
     if (e.kind === 'ryo') out.push({ icon: 'coin', text: G.ryo(e.n) });
-    else if (e.kind === 'talent') out.push({ icon: 'scroll', text: G.talent(e.n) });
+    else if (e.kind === 'talent') {
+      // O corte do Ninja Experiente pode levar o ponto: a faixa diz o que chegou de verdade.
+      const cut = Math.min(e.n, (before.talentCut ?? 0) - (after.talentCut ?? 0));
+      if (e.n > cut) out.push({ icon: 'scroll', text: G.talent(e.n - cut) });
+      if (cut > 0) out.push({ icon: 'scroll', text: G.talentCut });
+    }
     else if (e.kind === 'xp') out.push({ icon: 'sparkle', text: G.xp(e.n) });
     else if (e.kind === 'healTeam') out.push({ icon: 'heart', text: G.healTeam(e.hp, e.chakra) });
     else if (e.kind === 'healFull') out.push({ icon: 'heart', text: G.healFull });
@@ -1231,13 +1236,13 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     const { run: next, outcome } = finishFight(run, res.battle, data);
     host.noteFight(res.battle, outcome.won);
     if (outcome.retry) {
-      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), campaign: { host, run }, kicker: stopName(stop) });
+      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), campaign: { host, run: next }, kicker: stopName(stop) });
       run = next;
       continue;
     }
     if (outcome.won && run0.mode === 'generic' && !outcome.inevitable) {
       announcedTalentRyo = next.stats.talentRyo ?? 0;
-      return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next));
+      return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next, run));
     }
     if (outcome.won) {
       const lines = [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
@@ -1482,6 +1487,8 @@ function restTrainButton(run: JRun): string {
     const P = U.plate;
     const ryo = data.j.talentTree.completeRyoPerPoint;
     const done = talentTreeComplete(run, data);
+    // O corte do Ninja Experiente leva este ponto: a tela avisa antes de trocar a cura por ele.
+    if (!done && run.talentCut) return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${tip(P.trainName, M.trainingCut)}>${icon('scroll')}<b>${P.trainName}</b><small>${P.trainCut}</small></button>`;
     return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${done ? tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo)) : tip(P.trainName, P.trainGain)}>${icon(done ? 'coin' : 'scroll')}<b>${P.trainName}</b><small>${done ? P.trainRyoGain(ryo) : P.trainGain}</small></button>`;
   }
   if (!talentTreeComplete(run, data)) return `<button class="btn big jrest-opt" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
@@ -1567,17 +1574,19 @@ export function victoryRows(next: JRun, o: Pick<FightOutcome, 'ryo' | 'xp' | 'ta
 /** O que a tela da vitória conta da luta, além dos ganhos: as rodadas e o que cada um recuperou depois dela. */
 export interface FightSummary {
   rounds: number;
+  /** Pontos de talento que ficaram, com os do nível, já sem o corte. */
+  talent?: number;
   healed: Record<string, { hp: number; chakra: number }>;
 }
 
 /** A recuperação real de cada integrante: o que ele tem agora menos o que tinha no fim da luta. */
-export function fightSummary(battle: JBattle, next: JRun): FightSummary {
+export function fightSummary(battle: JBattle, next: JRun, before: JRun): FightSummary {
   const healed: FightSummary['healed'] = {};
   for (const r of allyResults(battle)) {
     const now = memberState(next, r.defId, data);
     healed[r.defId] = { hp: Math.max(0, now.hp - Math.max(0, r.hp)), chakra: Math.max(0, now.chakra - r.chakra) };
   }
-  return { rounds: battle.round, healed };
+  return { rounds: battle.round, talent: Math.max(0, next.talentPoints - before.talentPoints), healed };
 }
 
 /** O registro da luta na coluna da equipe (PC). No celular, as mesmas linhas ficam no corpo da tela. */
@@ -1599,7 +1608,7 @@ export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOut
   const boss = next.bossChoice;
   const options = boss ?? (o.relic ? [o.relic] : []);
   const chest = options.length > 0;
-  const rows = victoryRows(next, o, stop.kind === 'boss');
+  const rows = victoryRows(next, { ...o, talent: summary?.talent ?? o.talent }, stop.kind === 'boss');
   const notes = Object.fromEntries(
     Object.entries(summary?.healed ?? {}).map(([id, h]) => [id, [...(h.hp ? [P.healedHp(h.hp)] : []), ...(h.chakra ? [P.healedChakra(h.chakra)] : [])].join(' · ')]),
   );
@@ -1822,10 +1831,11 @@ function missionReport(host: JornadaHost, run: JRun, won: boolean): string {
         return `<li class="k-${st.kind} ${i < at ? '' : i === at ? 'fell' : 'todo'}"${tip(name, '')}>${i === at ? icon('warning') : icon(STOP_ICONS[st.kind] ?? 'check')}<span class="sr-only">${name}</span></li>`;
       })
       .join('')}</ol>`;
-  } else if (run.map && run.path.length) {
-    // Campanha: a rota do estágio em que a run parou, um losango por nó; o último fica vermelho na derrota.
-    const nodes = run.path.map((id) => run.map!.nodes.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
-    const fellAt = won ? -1 : nodes.length - 1;
+  } else if (run.map && (run.path.length || run.nodeId)) {
+    // Campanha: a rota do estágio em que a run parou, um losango por nó. `path` só tem os nós vencidos: o da queda (e o
+    // chefe da vitória) é o `nodeId`. Abandonar no mapa não tem nó aberto, e nada fica vermelho.
+    const nodes = [...run.path, ...(run.nodeId && !run.path.includes(run.nodeId) ? [run.nodeId] : [])].map((id) => run.map!.nodes.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
+    const fellAt = won || !run.nodeId ? -1 : nodes.length - 1;
     const label = U.plate.route(stageName(run));
     path = `<h3 class="jreport-head">${esc(label)}</h3><ol class="jreport-path jcp-route" role="list" aria-label="${esc(label)}">${nodes
       .map((n, i) => {

@@ -56,7 +56,7 @@ export const sheetTeam = (run: JRun): string[] => [run.hero, ...nextFightTeam(ru
 
 export interface BranchProgress {
   branch: string;
-  /** Etapas do ramo com um talento aprendido (raiz, bifurcação, meio, avançado). */
+  /** Etapas do ramo com um talento aprendido, inclusive a do talento final da História. */
   got: number;
   total: number;
   /** Há um talento do ramo à venda agora. */
@@ -74,7 +74,7 @@ export function talentProgress(run: JRun, unlocked: ReadonlySet<string>): { bran
   const mine = data.talents.filter((n) => n.owner === run.hero);
   const state = (n: TalentNode) => talentState(n, data.talents, ctx);
   const branches = rootBranches(run.hero, data.talents).map((branch) => {
-    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center && (run.mode === 'generic' || n.tier <= 4));
+    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center);
     const tiers = [...new Set(own.map((n) => n.tier))];
     const got = tiers.filter((t) => own.some((n) => n.tier === t && OWNED.includes(state(n)))).length;
     return { branch, got, total: tiers.length, can: own.some((n) => state(n) === 'available') };
