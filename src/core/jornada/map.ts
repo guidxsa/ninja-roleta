@@ -1,5 +1,6 @@
 // Mapa ramificado do Caminho Ninja (docs/jornada/run.md#mapa-ramificado): linhas de baixo para cima,
-// 3 começos, cada nó liga a 1–2 da linha seguinte e todos chegam ao chefe. Puro e com seed.
+// 3 começos, cada nó liga a 1–2 da linha seguinte (a mesma coluna ou a vizinha, sem cruzar) e todos chegam ao chefe.
+// Puro e com seed.
 import type { Rng } from '../rng';
 import type { JornadaData } from './data';
 
@@ -33,48 +34,71 @@ function weighted<T extends string>(weights: Partial<Record<T, number>>, rng: Rn
   return entries[entries.length - 1]![0];
 }
 
-/** Colunas ocupadas de cada linha: 3 começos, depois 2–4 nós por linha, chefe sozinho no topo. */
-function layout(rows: number, cols: number, rng: Rng): number[][] {
+/** Os 3 começos da linha 0, em colunas sorteadas. */
+function starts(cols: number, rng: Rng): number[] {
+  const all = Array.from({ length: cols }, (_, i) => i);
+  const chosen: number[] = [];
+  while (chosen.length < Math.min(3, cols)) chosen.push(pick(all.filter((x) => !chosen.includes(x)), rng));
+  return chosen.sort((a, b) => a - b);
+}
+
+/** Chance de um nó abrir duas saídas (a segunda numa coluna vizinha da primeira). */
+const SPLIT = 0.45;
+/** Máximo de nós numa linha do meio: com 7 colunas, a segunda saída só abre se a linha de cima não passar disso. */
+const MAX_ROW = 4;
+
+/**
+ * Saídas de uma linha para a de cima (tarefa campanha-mapa-trilhas). Da esquerda para a direita, cada nó escolhe 1 ou 2
+ * destinos entre a sua coluna e as vizinhas, nunca à esquerda do maior destino do nó anterior (dividir o mesmo é
+ * permitido): assim nenhuma trilha cruza outra e toda trilha anda no máximo uma coluna. A linha de cima é a união dos
+ * destinos; com um destino só, o nó com mais folga abre a segunda saída, para a linha ter pelo menos 2 nós. A segunda
+ * saída não abre se a linha de cima passaria de MAX_ROW nós (tarefa campanha-mapa-espaco, com 7 colunas).
+ */
+function nextRow(cur: readonly number[], cols: number, rng: Rng): number[][] {
   const out: number[][] = [];
-  for (let r = 0; r < rows; r++) {
-    if (r === rows - 1) {
-      out.push([Math.floor(cols / 2)]);
-      continue;
+  let floor = 0;
+  for (const c of cur) {
+    const lo = Math.max(floor, c - 1, 0);
+    const hi = Math.min(c + 1, cols - 1);
+    const first = lo + Math.floor(rng() * (hi - lo + 1));
+    const targets = [first];
+    if (rng() < SPLIT) {
+      const side = [first - 1, first + 1].filter((t) => t >= lo && t <= hi);
+      if (side.length) {
+        const t2 = pick(side, rng);
+        // Teto da linha de cima: os destinos já tomados, este par e pelo menos um para cada nó que falta.
+        const left = cur.length - out.length - 1;
+        if (new Set([...out.flat(), first, t2]).size + left <= MAX_ROW) targets.push(t2);
+      }
     }
-    const n = r === 0 ? 3 : 2 + Math.floor(rng() * (cols - 1));
-    const all = Array.from({ length: cols }, (_, i) => i);
-    const chosen: number[] = [];
-    while (chosen.length < Math.min(n, cols)) {
-      const c = pick(all.filter((x) => !chosen.includes(x)), rng);
-      chosen.push(c);
-    }
-    out.push(chosen.sort((a, b) => a - b));
+    targets.sort((a, b) => a - b);
+    floor = targets[targets.length - 1]!;
+    out.push(targets);
+  }
+  if (new Set(out.flat()).size < 2) {
+    // Todos no mesmo destino: o último nó pode abrir para a direita, ou o primeiro para a esquerda.
+    const t = out[0]![0]!;
+    const lastC = cur[cur.length - 1]!;
+    if (t + 1 <= Math.min(lastC + 1, cols - 1)) out[out.length - 1] = [t, t + 1];
+    else out[0] = [t - 1, t];
   }
   return out;
 }
 
-/** Liga cada nó a 1–2 nós da linha de cima (coluna mais próxima), sem deixar nó sem entrada. */
-function connect(layoutRows: number[][], rng: Rng): Map<string, string[]> {
+/** Colunas de cada linha e as ligações: 3 começos, linhas do meio pela regra de `nextRow`, chefe ligado a todos. */
+function build(rows: number, cols: number, rng: Rng): { lay: number[][]; edges: Map<string, string[]> } {
+  const lay = [starts(cols, rng)];
   const edges = new Map<string, string[]>();
-  for (let r = 0; r < layoutRows.length - 1; r++) {
-    const cur = layoutRows[r]!;
-    const up = layoutRows[r + 1]!;
-    const near = (c: number) => [...up].sort((a, b) => Math.abs(a - c) - Math.abs(b - c));
-    for (const c of cur) {
-      const options = near(c);
-      const targets = [options[0]!];
-      if (options[1] !== undefined && Math.abs(options[1] - c) <= 1 && rng() < 0.45) targets.push(options[1]);
-      edges.set(nodeId(r, c), targets.map((u) => nodeId(r + 1, u)));
-    }
-    // Nó de cima sem entrada: recebe uma aresta do nó mais próximo de baixo.
-    for (const u of up) {
-      const id = nodeId(r + 1, u);
-      if ([...edges.values()].some((list) => list.includes(id))) continue;
-      const from = [...cur].sort((a, b) => Math.abs(a - u) - Math.abs(b - u))[0]!;
-      edges.get(nodeId(r, from))!.push(id);
-    }
+  for (let r = 0; r < rows - 2; r++) {
+    const cur = lay[r]!;
+    const outs = nextRow(cur, cols, rng);
+    cur.forEach((c, i) => edges.set(nodeId(r, c), outs[i]!.map((u) => nodeId(r + 1, u))));
+    lay.push([...new Set(outs.flat())].sort((a, b) => a - b));
   }
-  return edges;
+  const boss = Math.floor(cols / 2);
+  for (const c of lay[rows - 2]!) edges.set(nodeId(rows - 2, c), [nodeId(rows - 1, boss)]);
+  lay.push([boss]);
+  return { lay, edges };
 }
 
 /** Tipo de cada nó pelas regras de linha (docs/jornada/run.md#mapa-ramificado). */
@@ -93,8 +117,7 @@ function kindFor(row: number, rows: number, rng: Rng, data: JornadaData): NodeKi
 export function generateMap(rng: Rng, data: JornadaData): StageMap {
   const rows = data.j.map.rows;
   const cols = data.j.map.cols;
-  const lay = layout(rows, cols, rng);
-  const edges = connect(lay, rng);
+  const { lay, edges } = build(rows, cols, rng);
   const nodes: MapNode[] = [];
   for (let r = 0; r < rows; r++) {
     for (const c of lay[r]!) {

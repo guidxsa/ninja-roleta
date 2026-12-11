@@ -28,6 +28,7 @@ import { barPct, barTone, barLayers, patchBar } from '../bars';
 import { esc, h, openDialog, choose, sleep, inSession } from '../dom';
 import { relicName, relicSlot, relicDesc } from '../jornada/relics';
 import { prefersStill } from '../layout';
+import { pagesHtml } from '../pager';
 import { elementChip, lines, techIconName, ELEMENT_COLORS, rTechTip } from '../tips';
 import { tip } from '../tooltip';
 import { type WheelSlice, createWheel } from '../wheel';
@@ -734,80 +735,17 @@ export function pilotRunBar(p: PlayerState, mods: NextFightMods = NO_MODS): stri
 }
 
 const PAGE_KEY = 'rpilot_page_v1';
-/** A página da Ficha aberta por último (1: passivas e técnicas; 2: relíquias e bolsa), guardada no aparelho. */
-function savedPage(): 1 | 2 {
-  try {
-    return ses.storage.getItem(PAGE_KEY) === '2' ? 2 : 1;
-  } catch {
-    return 1;
-  }
-}
-let pagerReady = false;
-/** Vira as páginas de toda Ficha na tela (painel do PC e janela do celular): abas, seta, setas do teclado e arrastar. */
-function installPager(): void {
-  if (pagerReady || typeof document === 'undefined') return;
-  pagerReady = true;
-  const go = (book: HTMLElement, page: 1 | 2) => {
-    book.dataset.page = String(page);
-    book.querySelectorAll<HTMLElement>('[data-page-tab]').forEach((tab) => {
-      const on = tab.dataset.pageTab === String(page);
-      tab.setAttribute('aria-selected', String(on));
-      tab.tabIndex = on ? 0 : -1;
-    });
-    book.querySelectorAll<HTMLElement>('[data-page-panel]').forEach((panel) => (panel.hidden = panel.dataset.pagePanel !== String(page)));
-    try {
-      ses.storage.setItem(PAGE_KEY, String(page));
-    } catch {
-      /* sem armazenamento: a página só não fica guardada */
-    }
-  };
-  const other = (book: HTMLElement): 1 | 2 => (book.dataset.page === '2' ? 1 : 2);
-  document.addEventListener('click', (e) => {
-    const el = e.target as HTMLElement;
-    const tab = el.closest<HTMLElement>('[data-page-tab]');
-    const turn = el.closest<HTMLElement>('[data-page-turn]');
-    const book = (tab ?? turn)?.closest<HTMLElement>('.rpages');
-    if (!book) return;
-    go(book, tab ? (tab.dataset.pageTab === '2' ? 2 : 1) : other(book));
-  });
-  document.addEventListener('keydown', (e) => {
-    const tab = (e.target as HTMLElement).closest?.<HTMLElement>('[data-page-tab]');
-    if (!tab || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
-    const book = tab.closest<HTMLElement>('.rpages')!;
-    e.preventDefault();
-    go(book, other(book));
-    book.querySelector<HTMLElement>(`[data-page-tab="${book.dataset.page}"]`)?.focus();
-  });
-  let start: { x: number; y: number; book: HTMLElement } | null = null;
-  document.addEventListener('pointerdown', (e) => {
-    const book = (e.target as HTMLElement).closest?.<HTMLElement>('.rpages');
-    start = book && e.pointerType !== 'mouse' ? { x: e.clientX, y: e.clientY, book } : null;
-  });
-  document.addEventListener('pointerup', (e) => {
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    if (Math.abs(dx) > 48 && Math.abs(dx) > 2 * Math.abs(e.clientY - start.y)) go(start.book, dx < 0 ? 2 : 1);
-    start = null;
-  });
-  // O navegador que toma o gesto (rolagem) cancela o ponteiro: o arraste pendente sai (correções da v0.98.0).
-  document.addEventListener('pointercancel', () => {
-    start = null;
-  });
-}
 
-/** As duas páginas da Ficha, com as abas e a seta de virar. O alto da Ficha fica fora, em todas as páginas. */
+/** As duas páginas da Ficha (1: passivas e técnicas; 2: relíquias e bolsa), com o pager comum (prototype/pager.ts). */
 function sheetPages(techs: string, bag: string): string {
-  installPager();
   const RR = S.roleta.run;
-  const page = savedPage();
-  const tab = (n: 1 | 2, label: string) =>
-    `<button type="button" class="rpages-tab" role="tab" data-page-tab="${n}" aria-selected="${page === n}" tabindex="${page === n ? 0 : -1}">${label}</button>`;
-  return `<div class="rpages" data-page="${page}">
-    <div class="rpages-tabs" role="tablist" aria-label="${RR.pages}">${tab(1, RR.pageTechs)}${tab(2, RR.pageBag)}
-      <button type="button" class="rpages-turn" data-page-turn aria-label="${RR.pageTurn}">${icon('chevron')}</button></div>
-    <div class="rpage" role="tabpanel" data-page-panel="1"${page === 1 ? '' : ' hidden'}>${techs}</div>
-    <div class="rpage" role="tabpanel" data-page-panel="2"${page === 2 ? '' : ' hidden'}>${bag}</div>
-  </div>`;
+  return pagesHtml(
+    [
+      { label: RR.pageTechs, html: techs },
+      { label: RR.pageBag, html: bag },
+    ],
+    { key: PAGE_KEY, store: ses.storage, label: RR.pages, turnLabel: RR.pageTurn },
+  );
 }
 
 /**

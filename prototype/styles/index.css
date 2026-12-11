@@ -51,3 +51,5 @@
 @import './shinobi/jornada-titulo.css';
 @import './shinobi/arcade-piloto.css';
 @import './shinobi/menus-chumbo.css';
+/* Piloto da run da Campanha: por último, para a mesa valer sobre a carta antiga (shinobi/mapa-arvore.css). */
+@import './jornada-run.css';

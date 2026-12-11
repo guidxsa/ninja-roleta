@@ -1,6 +1,5 @@
-// Tela de moveset da Jornada (v0.43.0): tela cheia com o tema da classe, como a árvore de talentos. As 4 vagas em
-// cima, as ativas de classe (sempre disponíveis) e as técnicas conhecidas agrupadas por origem. Só interface: as
-// regras são as de setMoveset/heroMovable/heroActives.
+// Editor de moveset da Jornada: janela na Campanha e tela cheia na História. As regras são as de
+// setMoveset/heroMovable/heroActives.
 import { heroActives, heroMods, heroMovable, MOVESET_SIZE, setMoveset, type JRun } from '../../src/core/jornada/run';
 import type { JTechnique } from '../../src/core/jornada/types';
 import { jornadaData as data } from '../../src/data/jornada';
@@ -23,6 +22,7 @@ function groupOf(run: JRun, id: string): 'kit' | 'element' | 'talents' {
 }
 
 export function movesetScreen(run: JRun): Promise<JRun> {
+  const campaign = run.mode === 'generic';
   const known = heroMovable(run, data);
   const actives = heroActives(run, data).map((id) => data.techniques[id]!).filter(Boolean);
   const mods = heroMods(run, data);
@@ -32,8 +32,8 @@ export function movesetScreen(run: JRun): Promise<JRun> {
   const picked: string[] = run.moveset.filter((id) => known.includes(id));
   let fullFlash = false;
 
-  const root = h(`<div class="jtree-screen jmoves-screen ${theme.cls}" role="dialog" aria-label="${U.movesetName}"${themeStyle(run)}><div class="jt-body"></div></div>`);
-  openDialog(root);
+  const surface = campaign ? 'sheet-wrap jcampaign-moves' : 'jtree-screen';
+  const root = h(`<div class="${surface} jmoves-screen ${theme.cls}" role="dialog" aria-label="${U.movesetName}"${themeStyle(run)}><div class="jt-body"></div></div>`);
   const body = root.querySelector<HTMLElement>('.jt-body')!;
   const hero = fighterPortrait(run.hero, run.skin ? `ninja:${run.skin}` : (data.characters[run.hero]?.portrait ?? 'ninja:common'), 'sm');
 
@@ -53,27 +53,29 @@ export function movesetScreen(run: JRun): Promise<JRun> {
     const groups = (['kit', 'element', 'talents'] as const)
       .map((g) => ({ g, list: known.filter((id) => groupOf(run, id) === g).map((id) => data.techniques[id]!) }))
       .filter((x) => x.list.length);
-    const scroll = root.scrollTop;
-    body.innerHTML = `<span class="jt-crest" aria-hidden="true">${clanSymbol(theme.crest)}</span>
-      <header class="jt-head">${hero}<div class="jt-title"><h2>${U.movesetName}</h2><small>${subtitle}</small></div>
-        <span class="jt-points${picked.length === MOVESET_SIZE ? ' has' : ''}"><b>${picked.length}/${MOVESET_SIZE}</b><small>${U.movesetEquipped}</small></span>
-        <button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>
-      <h3 class="jm-title">${U.movesetSlots}</h3>
+    const scroll = (body.querySelector('.jm-scroll') ?? root).scrollTop;
+    const content = `<h3 class="jm-title">${U.movesetSlots}</h3>
       <div class="jm-slots${fullFlash ? ' full' : ''}">${Array.from({ length: MOVESET_SIZE }, (_, i) => slot(i)).join('')}</div>
       ${fullFlash ? `<p class="jm-warn" role="status">${U.movesetFull}</p>` : ''}
       ${actives.length ? `<h3 class="jm-title">${U.actives}</h3><div class="jm-actives">${actives.map((t) => `<span class="jm-active" style="--c:${techColor(t)}"${techTip(t, undefined, mods)}><span class="jm-seal"><span>${techIcon(t)}</span></span><b>${techName(t.id)}</b><small>${techBits(t, mods)}</small></span>`).join('')}</div>` : ''}
       <h3 class="jm-title">${U.movesetKnown}</h3>
-      ${groups.map(({ g, list }) => `<section class="jm-group"><h4>${U.movesetGroups[g]}</h4><div class="jm-list">${list.map(card).join('')}</div></section>`).join('')}
-      <div class="jt-detail jm-foot"><small class="muted">${U.movesetHelp}</small><button class="btn primary big" data-save ${picked.length ? '' : 'disabled'}>${U.save}</button></div>`;
-    root.scrollTop = scroll;
+      ${groups.map(({ g, list }) => `<section class="jm-group"><h4>${U.movesetGroups[g]}</h4><div class="jm-list">${list.map(card).join('')}</div></section>`).join('')}`;
+    body.innerHTML = `${campaign ? '' : `<span class="jt-crest" aria-hidden="true">${clanSymbol(theme.crest)}</span>`}
+      <header class="jt-head">${hero}<div class="jt-title"><h2>${U.movesetName}</h2><small>${subtitle}</small></div>
+        <span class="jt-points${picked.length === MOVESET_SIZE ? ' has' : ''}"><b>${picked.length}/${MOVESET_SIZE}</b><small>${U.movesetEquipped}</small></span>
+        <button class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></header>
+      ${campaign ? `<div class="jm-scroll">${content}</div>` : content}
+      <div class="${campaign ? '' : 'jt-detail '}jm-foot"><small class="muted">${U.movesetHelp}</small><button class="btn primary${campaign ? '' : ' big'}" data-save ${picked.length ? '' : 'disabled'}>${U.save}</button></div>`;
+    (body.querySelector('.jm-scroll') ?? root).scrollTop = scroll;
     fullFlash = false;
   };
   render();
+  openDialog(root);
 
   return new Promise((resolve) => {
     root.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
-      if (t.closest('[data-close]')) {
+      if (t.closest('[data-close]') || (campaign && t === root)) {
         root.remove();
         return resolve(run);
       }
@@ -89,6 +91,11 @@ export function movesetScreen(run: JRun): Promise<JRun> {
       else if (picked.length < MOVESET_SIZE) picked.push(id);
       else fullFlash = true;
       render();
+      if (campaign && e.detail === 0) {
+        const selector = `[data-move="${id}"]`;
+        const nextSlot = b.classList.contains('jm-slot') ? body.querySelector<HTMLElement>(`.jm-slot${selector}`) : null;
+        (nextSlot ?? body.querySelector<HTMLElement>(`.jm-list ${selector}`))?.focus();
+      }
     });
   });
 }

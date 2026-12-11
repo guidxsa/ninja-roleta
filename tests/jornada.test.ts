@@ -28,6 +28,7 @@ import {
   type FighterSeed,
 } from '../src/core/jornada/battle';
 import { eventOptions, SHOP_CURSE } from '../src/core/jornada/events';
+import type { JornadaData } from '../src/core/jornada/data';
 import { generateMap, reachable, reachableFrom } from '../src/core/jornada/map';
 import { checkSequence, jokenpo, memoryDeck, sealSequence } from '../src/core/jornada/minigames';
 import { newJornadaAchievements } from '../src/data/jornada/achievements';
@@ -1505,8 +1506,8 @@ describe('Caminho Ninja', () => {
   });
 
   it('o ramo Elemento ensina a técnica do elemento sorteado', () => {
-    // Árvore clássica (sem rascunho): o nó se compra direto.
-    const run = { ...newGenericRun(1, 'adventurer', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5, draft: undefined };
+    // O nó da bifurcação se compra direto, depois da raiz (árvore em raízes).
+    const run = { ...newGenericRun(1, 'adventurer', 'common', data), hero: 'commonNinja', elements: { commonNinja: 'water' as const }, talentPoints: 5 };
     const next = buyTalent(run, 'tElement2', new Set(), data);
     expect(next.learned).toContain('jWaterShark');
   });
@@ -2359,5 +2360,50 @@ describe('save de antes da árvore refeita (v0.71.0)', () => {
     const fresh = { ...freshRun(5, 'adventurer', data), talentPoints: 1, talents: ['tMoreClones'] };
     const mem = new Map<string, string>([[JORNADA_SAVE_KEYS.canon, JSON.stringify(fresh)]]);
     expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined }, 'canon')).toMatchObject({ talentPoints: 1, talents: ['tMoreClones'] });
+  });
+});
+
+describe('bônus por técnica, não por golpe (v0.93.0)', () => {
+  const seed = (over: Partial<FighterSeed> = {}): FighterSeed => ({
+    defId: 'commonNinja',
+    protagonist: true,
+    maxHp: 1000,
+    hp: 1000,
+    maxChakra: 60,
+    chakra: 30,
+    speed: 50,
+    offense: { taijutsu: 10, ninjutsu: 10, genjutsu: 5 },
+    resistance: { physical: 6, mental: 6 },
+    element: null,
+    techniques: ['jLeafHurricane'],
+    ai: 'striker',
+    mods: emptyMods(),
+    ...over,
+  });
+  const foe = seed({ defId: 'gatoThug', protagonist: false, speed: 1, techniques: ['jeClub'], ai: 'brute' });
+  const rule = (on: boolean): JornadaData => ({ ...data, j: { ...data.j, combat: { ...data.j.combat, flatPerTechnique: on } } });
+  /** Dano do Furacão da Folha (2 golpes que acertam) e o chakra que voltou. */
+  const hurricane = (m: Parameters<typeof mergeMods>[1], d: JornadaData) => {
+    const b = startBattle({ allies: [seed({ mods: mergeMods(emptyMods(), m) })], enemies: [foe], win: { kind: 'defeatAll' } }, d, () => 0.5);
+    const after = playerAct(b, { kind: 'tech', techId: 'jLeafHurricane', target: 'e0' }, d, () => 0.5);
+    const e = after.fighters.find((f) => f.side === 'enemy')!;
+    const me = after.fighters.find((f) => f.protagonist)!;
+    return { dealt: e.maxHp - e.hp, chakra: me.chakra };
+  };
+
+  it('o dano fixo do taijutsu entra uma vez por técnica de vários golpes', () => {
+    for (const on of [true, false]) {
+      const d = rule(on);
+      const extra = hurricane({ taijutsuFlat: 6 }, d).dealt - hurricane({}, d).dealt;
+      if (on) expect(extra).toBeGreaterThan(0);
+      else expect(extra).toBeGreaterThan(hurricane({ taijutsuFlat: 6 }, rule(true)).dealt - hurricane({}, rule(true)).dealt);
+    }
+  });
+
+  it('o Ritmo de luta devolve chakra uma vez por uso', () => {
+    const on = hurricane({ taijutsuHitChakra: 1 }, rule(true)).chakra - hurricane({}, rule(true)).chakra;
+    const off = hurricane({ taijutsuHitChakra: 1 }, rule(false)).chakra - hurricane({}, rule(false)).chakra;
+    expect(on).toBe(1);
+    expect(off).toBe(2);
   });
 });

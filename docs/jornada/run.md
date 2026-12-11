@@ -101,7 +101,7 @@ O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Ag
 
 ## Loja
 
-Sempre aberta (v0.50.0): o botão Loja fica no HUD, no mapa, na trilha e no descanso, sem gastar parada. Não abre no meio da luta. No widescreen (v0.57.1), a loja fica aberta na coluna da build, ao lado da trilha e do mapa, no lugar do botão; abrir conta como acesso (sorteia e salva o estoque), por isso o painel só existe quando aparece.
+Sempre aberta (v0.50.0): o botão Loja fica no HUD, no mapa, na trilha e no descanso, sem gastar parada. O acesso fica disponível fora da luta. Na Campanha, a Loja abre em [janela sobre a mesa](../visual/run-campanha.md#loja), com recomendações de compra na coluna do desktop. Na trilha da História, o painel de loja acoplado aparece em widescreen. O primeiro acesso ou a primeira compra guarda o estoque do estágio.
 
 - **Estoque**: 3 relíquias por estágio, sorteadas no primeiro acesso e salvas na run: fechar e abrir, ou recarregar a página, não troca a prateleira. Estágio novo traz estoque novo, e a chance de relíquia melhor sobe a cada estágio passado (v0.62.0; [reliquias.md](reliquias.md#de-onde-vêm)).
 - **Atualizar** (v0.62.0): botão pago que sorteia de novo as relíquias à venda. As da prateleira anterior não voltam se houver outras. Custa 20 ryō, +15 a cada uso no estágio, e volta a 20 no estágio novo (`shop.refresh`, proposta). O desconto vale; o Sino do mercador deixa a primeira de cada estágio grátis. O sorteio depende da seed, do estágio e de quantas vezes foi atualizada, e fica salvo.
@@ -114,12 +114,12 @@ Sempre aberta (v0.50.0): o botão Loja fica no HUD, no mapa, na trilha e no desc
 
 Da Campanha ([caminho-ninja.md](caminho-ninja.md)), implementado na v0.36.0 (`src/core/jornada/map.ts`).
 
-- Cada estágio é um mapa de **12 linhas** em 4 colunas, de baixo para cima: a linha 0 tem **3 começos**; as linhas do meio têm 2 a 4 nós; a última é o **chefe**, ligado a todos.
-- Cada nó liga a 1 ou 2 nós da linha de cima (a coluna mais próxima); todo nó é alcançável e tem saída. Depois de cada parada, o jogador escolhe a próxima entre as ligadas à atual.
+- Cada estágio é um mapa de **12 linhas** em 7 colunas, de baixo para cima: a linha 0 tem **3 começos**; as linhas do meio têm 2 a 4 nós; a última é o **chefe**, ligado a todos.
+- Cada nó liga a 1 ou 2 nós da linha de cima, na mesma coluna ou numa vizinha (45% de chance de abrir a segunda saída). As trilhas nunca se cruzam: da esquerda para a direita, nenhum nó liga a uma coluna à esquerda do maior destino do nó anterior, e dois vizinhos podem dividir o mesmo destino. Se a linha de cima ficar com um nó só, um nó abre a segunda saída; a segunda saída não abre se a linha de cima passaria de 4 nós. Todo nó é alcançável e tem saída. Depois de cada parada, o jogador escolhe a próxima entre as ligadas à atual (tarefas campanha-mapa-trilhas e campanha-mapa-espaco, 06/12/2026; as 7 colunas espalham os ramos pela largura da carta).
 - Regras de linha: a linha 0 só tem lutas; a linha 6 só tesouros (um por rota); a penúltima só descansos; elite a partir da linha 2; descanso a partir da linha 3.
 - Pesos dos outros nós: luta 53, desconhecido 22, elite 12, descanso 8.
 - **Desconhecido**: ao entrar, vira evento (55%), luta (35%) ou tesouro (10%).
-- **Na tela**: o mapa é uma carta em papel com o relevo da região e uma rosa dos ventos, com um leve deslocamento fixo em cada nó para não parecer uma grade, e os caminhos são curvos. A rota feita é uma pincelada vermelha, os caminhos disponíveis correm tracejados e o que já ficou para trás apaga. Cada tipo de nó é um carimbo com cor e forma próprias (luta em losango, elite estrelada, descanso e desconhecido redondos, mercador quadrado, tesouro dourado, chefe grande com o retrato). O retrato do herói marca a posição; a faixa do chefe sorteado fica no topo e a legenda, sempre visível, embaixo.
+- **Na tela**: a [carta do mapa](../visual/run-campanha.md#carta-do-mapa) mostra as trilhas, os selos dos destinos, a posição da equipe e uma legenda que destaca os nós por tipo.
 
 ## Modo infinito
 

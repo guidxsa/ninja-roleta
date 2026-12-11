@@ -2,6 +2,66 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Recompensa da Campanha com o baú em destaque (tarefa campanha-recompensa, 10/12/2026)
+
+O usuário achou o baú pequeno no PC e pediu o registro dos ganhos em outro lugar. No [estudo](https://claude.ai/artifact/XqGR4XJWN7fyBmKm6s4Ker), escolheu a opção A (registro na coluna da equipe, baú grande à direita), juntando a vitória sobre o chefe e a escolha da relíquia numa tela só. Decidido sozinho: o cartão mostra o que cada um recuperou de verdade, então quem já estava cheio não mostra nada; e a vitória sobre o chefe é salva antes da escolha.
+
+## Paradas da Campanha com fundo em tinta sumi (tarefa campanha-sumi, 10/12/2026)
+
+Segunda parte da direção D: as telas da Campanha fora da luta perdem o quadro com a arte e a placa, e seguem o Arcade, com a equipe fixa à esquerda. O usuário pediu artes simples em cada tipo de tela; o Codex pintou seis fundos em tinta sumi. Decidido sozinho: fora do mapa e do descanso, a equipe é só consulta, para não mudar quando a run pode ser alterada (comprar no meio de um evento mudaria as opções dele).
+
+## Pinturas no card, na abertura e no mapa (tarefa campanha-abertura, 10/12/2026)
+
+Jogando, o usuário não gostou das pinturas atrás das placas. No [estudo](https://claude.ai/artifact/PJqA9a27zmqotVKa9hyN2t), escolheu a direção D: paradas como no Arcade, com um fundo discreto em cada tipo de tela (PR seguinte), e as pinturas coloridas no card Continuar aventura, numa abertura de estágio em tela cheia e no cabeçalho do mapa. Decidido sozinho: a abertura volta ao retomar uma partida que ainda não fez nenhuma parada no estágio.
+
+## Ilustrações dos estágios da Campanha (tarefa campanha-artes, 10/12/2026)
+
+O usuário não gostou dos desenhos provisórios em SVG. O Codex gerou três opções por estágio, e o usuário escolheu a estrada vista do alto (`g1`), a vila do rio (`g2`) e a clareira com o esconderijo (`g3`). Como as pinturas já são escuras, o filtro da tarefa campanha-fundos saiu, e só a vinheta de chumbo escurece o centro, atrás da placa. O celular segue sem imagem.
+
+## Fundos dos estágios da Campanha (tarefa campanha-fundos, 08/12/2026)
+
+Na análise dos fundos sem ilustração, a arte provisória do estágio aparecia sem escurecer atrás das placas (só a vinheta), e o `g1` claro brigava com o chumbo; no celular, a placa ficava sobre o grafite liso. Com o "Sim, aplica" do usuário, a arte da Campanha escurece por igual no PC (brilho 0,42, saturação 0,6) com vinheta de chumbo, e o celular ganha um degradê com o tom do estágio, tirado dos provisórios. A História não muda. As ilustrações novas dos três estágios ficam para outra tarefa.
+
+## Paradas e fim da run da Campanha em chumbo (tarefa campanha-paradas, 08/12/2026)
+
+O usuário pediu as telas da Campanha fora da luta no pacote da identidade em chumbo e aprovou o plano com "prossiga", feito todo pelo Claude Code. Sem estudo de design: a placa segue o Espólio e o Relatório de missão do Arcade, com o carimbo em losango da Campanha (`prototype/jornada/campaignPlate.ts`). Vitória, nova tentativa, estágio concluído, ciclo, desconhecido revelado, descanso, evento e fim da run passam a usar a placa; a relíquia da elite sai do baú na mesma tela da vitória, e a de evento também vem no baú. A História não muda. De passagem, a derrota da Campanha dizia "A História acabou em"; agora diz "A Campanha acabou em". Só interface: regras, números e simulação não mudam.
+
+## Trilhas do mapa sem cruzar (tarefa campanha-mapa-trilhas, 06/12/2026)
+
+O usuário pediu trilhas sem cruzamento, sem volta, com os nós da mesma linha na mesma altura e de comprimento parecido. O gerador (`src/core/jornada/map.ts`) passou a ligar cada nó só à sua coluna ou à vizinha, sem cruzar; a carta perdeu o desvio fixo e ganhou uma grade com o passo entre colunas de 1,2 vez o passo entre linhas. Teste com 2000 seeds: nenhum cruzamento, toda trilha sobe uma linha e anda no máximo uma coluna. No UI Lab, a trilha mais longa (fora o chefe) tem 1,56 vez a mais curta a 360, 390, 1280 e 1920 px. Simulação `sim:jornada -- 300 2`, antes → depois: Comum 75 → 81% (Aventureiro) e 55 → 48% (Experiente); Prodígio 74 → 74% e 52 → 52%; Uchiha 73 → 69% e 46 → 46%; Hyuuga 81 → 80% e 50 → 48%. `check:meta` ok (Jornada 74% e 44%). O Comum no Aventureiro ficou 1 ponto acima da faixa nesta amostra; nada foi compensado.
+
+## Papel e cabeçalho da Carta de Campo (tarefa campanha-mapa-papel)
+
+O usuário escolheu o papel creme do jogo para a carta e o chumbo escuro para o cabeçalho da mesa. No acabamento da [tarefa](tarefas/campanha-mapa-papel.md), o nome do estágio ganhou a fonte HUD das placas e as escolhas abertas receberam ouro mais saturado e contorno escuro mais espesso. No UI Lab, o menor contraste entre o contorno de uma escolha e o fundo da carta passou de 5,39:1 para 8,33:1. Nos selos futuros, passou de 2,63:1 para 3,62:1, e nos descartados, de 1,38:1 para 3,18:1. O cabeçalho da Trilha da História ficou idêntico na captura a 1280 px. A tarefa foi visual e dispensou simulação de jogo.
+
+## Coluna da mesa: lógica, carga e contraste (PR campanha-coluna, 05/12/2026)
+
+Tarefa [campanha-coluna](tarefas/campanha-coluna.md), depois da revisão do usuário no staging. A coluna do PC ganhou uma barra de ações fixa (Árvore, Moveset, Loja); saíram o botão Ficha, os botões dentro das páginas da Ficha fixa e a loja embutida no pé da coluna (a Loja abre a tela da loja). O detector do Impeccable não abriu o navegador nesta máquina; a auditoria de contraste foi a mesma conta do WCAG na página renderizada: 12 textos abaixo do AA no mapa (abas da equipe de 1,05 a 3,7:1, rótulos dos atributos 1,95:1, o "?" 1,8:1) e 2 na janela, todos corrigidos (0 abaixo do AA). O rodapé do moveset perdeu o papel e a serra herdados da ficha da árvore. Sem regra nem número: sem simulação.
+- **Decidido sozinho:** a barra mostra "Árvore" com os pontos num selo (o nome inteiro não cabia na coluna de 320px). O mapa em si espera o estudo de versões do Codex.
+
+## Piloto da run da Campanha: mapa, Ficha e baú (PR campanha-piloto, 05/12/2026)
+
+Tarefa [campanha-piloto](tarefas/campanha-piloto.md), a estrutura das três peças escolhidas pelo usuário no [estudo](https://claude.ai/artifact/Y3zCLwBdWFAH7Z9a6RhME9) ([decisoes.md](decisoes.md), item 56): a Mesa do estrategista (caminho A), a Ficha da equipe em 3 páginas (também na História) e o baú da relíquia do chefe e do tesouro. Contrato visual em [run-campanha.md](visual/run-campanha.md). Sem regra nem número novo: sem simulação.
+- **Decidido sozinho:** a dica do nó mostra o **grupo** de inimigos possíveis do tipo de luta naquele trecho (os comuns fáceis nas primeiras linhas, as elites, o chefe), não o sorteio, que continua acontecendo ao entrar; o Desconhecido não revela nada. Saíram da tela do mapa o card "Sua run" (progresso, vitórias, maior golpe...) e a dica de jogo da coluna da direita; a dica continua na trilha da História. A loja do PC continua na coluna da esquerda (aberta no widescreen; abaixo de 1280px, um botão Loja). O apoio tem só a página Técnicas. O pager das páginas saiu do Arcade para `prototype/pager.ts`, sem mudar o que o Arcade mostra. No meio da luta, a Ficha não mostra os botões de abrir a árvore e o moveset.
+
+## Árvore em raízes do Comum (PR arvore-raizes, 05/12/2026)
+
+Tarefa [arvore-raizes](tarefas/arvore-raizes.md), aprovada pelo usuário depois de quatro estudos visuais (o último, [por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6)). A árvore do Comum na Campanha virou a árvore em raízes ([talentos.md](jornada/talentos.md#comum-campanha)); o rascunho e os núcleos saíram do código, dos dados, da tela e dos testes.
+- **Dados:** o quarto nó de cada ramo saiu; o final virou o avançado; as combinações viraram encontros (pedem os dois avançados vizinhos), as assinaturas viraram confluências (pedem dois encontros) e entrou o centro, Caminho ninja (pede duas das três confluências; `requiresCount`).
+- **Balanceamento (escolhido pelo usuário):** com os custos do contrato (bifurcação 1, avançado 2), o Comum foi a 89/72. O usuário escolheu a alavanca 1 (os custos de antes: bifurcação 2, avançado 3) e o corte de 1 ponto de talento no Ninja Experiente (`expertTalentCut`).
+- **Decidido sozinho:** o encontro custa 3, a confluência 4 e o centro 5; o efeito do centro (+15% de dano, +10% de HP dos suportes) é provisório. O save antigo perde o rascunho e devolve os pontos do quarto nó (`withRootTree`). No UI Lab, a run de teste da Campanha passou a gastar os pontos pelo plano do bot (sem o núcleo de graça, ela caía no Ninja Experiente), e o cenário da queda no infinito segue os ciclos até o bot cair.
+
+Simulação do Comum na Campanha (`npm run sim:jornada -- 300 2`; meta 75/50):
+
+| | Aventureiro | Ninja Experiente |
+|---|---|---|
+| Antes (núcleo + rascunho) | 68% | 46% |
+| Raízes, custos do contrato | 89% | 72% |
+| Raízes + custos de antes | 75% | 61% |
+| **Raízes + custos de antes + corte de 1 ponto** | **75%** | **55%** |
+
+As outras classes não mudaram (prodígio 74/52, Uchiha 73/46, Hyuuga 81/50). Por ramo (`--ramos --classe=commonNinja`), no Ninja Experiente: de 38% (Clones) a 55% (Estilo da Folha); antes, de 44% a 56%.
+
 ## Peso de carga: música à parte e texturas em WebP (sem versão, 03/12/2026)
 
 Tarefa de processo [harness-peso-carga](tarefas/harness-peso-carga.md), pedida e aprovada pelo usuário. Nenhuma tela nem regra de jogo mudou.
@@ -216,7 +276,7 @@ Pedido do usuário: ajustar o Comum, que tinha ficado acima do alvo de 90/65/40/
 
 ## Rascunho de talentos no Comum e bônus por técnica (v0.93.0, 17/11/2026)
 
-Pedido do usuário: builds mais divertidas e variadas na Jornada (a rejogabilidade da História vem dos talentos). Proposta em [proposta-arvore.md](jornada/proposta-arvore.md); o usuário aprovou a direção e mandou seguir as decisões recomendadas. Fase 1: rascunho com núcleo no Comum ([talentos.md](jornada/talentos.md#rascunho)) e bônus fixo por técnica em toda a Jornada ([combate.md](jornada/combate.md#acerto-e-dano)).
+Pedido do usuário: builds mais divertidas e variadas na Jornada (a rejogabilidade da História vem dos talentos). Proposta em [proposta-arvore.md](jornada/proposta-arvore.md); o usuário aprovou a direção e mandou seguir as decisões recomendadas. Fase 1: rascunho com núcleo no Comum ([talentos.md](jornada/talentos.md#rascunho-saiu)) e bônus fixo por técnica em toda a Jornada ([combate.md](jornada/combate.md#acerto-e-dano)).
 
 Simulação: `npm run sim:jornada -- 300 2`, com `--sem-rascunho --por-golpe` para as regras de antes e `--sem-rascunho` para isolar a regra por técnica. Fácil / Médio / Difícil / Hardcore:
 
@@ -909,3 +969,16 @@ Pedido do usuário: o jokenpô do Arcade repete no empate, como o minijogo da Ca
 | **Média** | **80,0 → 83,4** | **51,1 → 53,4** |
 
 Na seed 7, as sete origens fora o Comum vão de 80,4 para 82,7 no Aventureiro e de 50,7 para 53,4 no Ninja Experiente: o efeito é de cerca de +2 a +3 pontos, e o resto da diferença por origem é ruído do sorteio. O `check:meta` passa (Arcade 83% e 57%). A meta por origem continua esperando a revisão do usuário ([decisões](decisoes.md), item 54).
+
+## Mapa da Campanha com 7 colunas (tarefa campanha-mapa-espaco, 06/12/2026)
+
+Pedido do usuário: as trilhas com espaço e sem parecerem coladas, como na referência dele, e o PC explorando mais a largura. Entre linhas maiores, colunas mais largas e 7 colunas, ele escolheu as 7 colunas. O mapa passa de 4 para 7 colunas (`src/data/jornada/balance.ts`), e a segunda saída de um nó só abre se a linha de cima continuar com no máximo 4 nós. O desenho ganha um desvio fixo por nó, a carta do PC rola por dentro e abre no herói, e a trilha mais longa vai até 2 vezes a mais curta (era 1,6), aprovado no contrato. Save antigo continua com o mapa de 4 colunas. Nada foi compensado. Vitória do bot (`sim:jornada`, antes → depois):
+
+| Classe | Aventureiro, seed 2 (300) | Experiente, seed 2 (300) | Aventureiro, seed 3 (600) | Experiente, seed 3 (600) |
+|---|---|---|---|---|
+| Comum | 81 → 78 | 48 → 44 | 76 → 78 | 53 → 48 |
+| Prodígio | 74 → 74 | 52 → 45 | 75 → 74 | 50 → 51 |
+| Uchiha | 69 → 68 | 46 → 42 | 71 → 67 | 46 → 47 |
+| Hyuuga | 80 → 82 | 48 → 51 | 81 → 83 | 51 → 48 |
+
+Na seed 3, com 600 runs, todas as classes ficam na faixa do Ninja Experiente. No Aventureiro, Uchiha ficou em 67% e Hyuuga em 83%, fora da faixa de 70–80%. O `check:meta` passou essa rodada com os agregados da Jornada em 76% e 46%. Os números ficaram para a revisão de balanceamento.
