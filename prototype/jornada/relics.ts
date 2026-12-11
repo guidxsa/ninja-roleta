@@ -129,7 +129,7 @@ export function relicsModal(run: JRun, focus?: string): void {
 
 /** Coleção de todas as relíquias, por classificação: as não encontradas ficam escondidas. */
 /** Coleção de relíquias do Registro; `start` é o filtro inicial (o Registro abre no modo do contexto). */
-export function relicCollection(container: HTMLElement, found: Readonly<Record<string, string>>, start: RelicMode | 'all' = 'all'): void {
+export function relicCollection(container: HTMLElement, found: Readonly<Record<string, string>>, start: RelicMode | 'all' = 'all', onMode?: (mode: RelicMode | 'all') => void): void {
   const P = S.profile;
   let mode: RelicMode | 'all' = start;
   const render = () => {
@@ -166,6 +166,7 @@ export function relicCollection(container: HTMLElement, found: Readonly<Record<s
       const m = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
       if (m) {
         mode = m.dataset.mode as RelicMode | 'all';
+        onMode?.(mode);
         return render();
       }
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]');

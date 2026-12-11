@@ -393,15 +393,14 @@ const ORIGINAL_MENU_ART: Partial<Record<string, string>> = { arcade: 'capa-arcad
 
 /**
  * Ilustração de uma vaga de `cenas/` no modo atual: a imagem (Leve) ou o vídeo (Animado), num invólucro que o
- * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio).
+ * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio). `panel`: a panorâmica do
+ * painel das telas de modo, em vez da cena original. Só uma das duas vai para a tela, para o navegador não baixar a outra.
  */
-export function sceneMedia(name: string): string | null {
+export function sceneMedia(name: string, panel = false): string | null {
   const original = ORIGINAL_MENU_ART[name];
   if (!original) return sceneSlot(name) || null;
 
-  // A casca dos quatro menus mostra a panorâmica. Os outros usos da mesma chave conservam a cena original.
-  const panel = sceneSlot(name, ' scene-media--menu-panel');
-  return panel ? panel + sceneSlot(original, ' scene-media--original') : sceneSlot(original) || null;
+  return (panel && sceneSlot(name)) || sceneSlot(original) || null;
 }
 
 /**
@@ -441,7 +440,6 @@ export function installSceneRatios(): void {
     const ratio = (w / h).toFixed(3);
     const media = el.closest<HTMLElement>('[data-scene]');
     media?.style.setProperty('--ratio', ratio);
-    if (media?.matches('.scene-media--menu-panel, .scene-media--original') && getComputedStyle(media).display === 'none') return;
     (el.closest<HTMLElement>(HOSTS) ?? el.parentElement)?.style.setProperty('--ratio', ratio);
   };
   document.addEventListener('load', (e) => {

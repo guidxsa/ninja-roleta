@@ -54,7 +54,7 @@ O modo infinito é só do Ninja Experiente ([decisões](../decisoes.md), item 53
 
 ## Categorias
 
-O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **História e Campanha** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (as classes Uchiha e Hyuuga).
+O perfil é um só para os três modos. A aba Conquistas mostra as do Arcade (Marcos, Sorte e azar, Estilo, Segredos) e, por último, a categoria **História e Campanha** ([jornada/README.md](../jornada/README.md#perfil-e-conquistas)). As conquistas da Jornada são checadas a cada parada e no fim da run, e algumas liberam coisas de vez (as classes Uchiha e Hyuuga). No Histórico, cada modo mostra as conquistas dele e as comuns aos dois (campo `mode` em `src/data/jornada/achievements.ts`).
 
 ## Conquistas
 

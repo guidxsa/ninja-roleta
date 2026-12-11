@@ -6,6 +6,14 @@ Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` n
 
 Issues 153, 187, 205 e 231. Decidido sozinho: a Georgia do sistema (`--shinobi-serif`) sai de todos os estilos; título, nome e rótulo vão para a fonte do HUD, e a leitura, para a do corpo, que são os papéis do guia. O menu lateral subiu de tamanho, porque a HUD é mais estreita. No aviso de ciclo do Arcade em tela pequena, o carimbo sai para o texto caber dentro do anel.
 
+## Registro e bugs das issues (tarefa registro-e-bugs, 10/12/2026)
+
+Issues 66, 169, 185, 209, 210 e 214. Decidido sozinho: as conquistas com um modo só (vencer a História, o infinito da Campanha, as classes) aparecem apenas no Histórico dele, e as outras, nos dois; e a ficha do Livro Bingo sem afinidade elemental perde a linha Elemento, em vez de dizer "Nenhum".
+
+## Achados da revisão da v0.99.0 (tarefa campanha-achados, 10/12/2026)
+
+A revisão de IA do lote chegou depois da publicação e achou seis erros de informação na Campanha, corrigidos junto com a issue 243. Decidido sozinho: com o corte de pontos do Ninja Experiente ativo, o descanso diz "Só tira o corte de pontos" no Treinar, e o evento avisa que o corte levou o ponto; a regra do corte não mudou.
+
 ## Recompensa da Campanha com o baú em destaque (tarefa campanha-recompensa, 10/12/2026)
 
 O usuário achou o baú pequeno no PC e pediu o registro dos ganhos em outro lugar. No [estudo](https://claude.ai/artifact/XqGR4XJWN7fyBmKm6s4Ker), escolheu a opção A (registro na coluna da equipe, baú grande à direita), juntando a vitória sobre o chefe e a escolha da relíquia numa tela só. Decidido sozinho: o cartão mostra o que cada um recuperou de verdade, então quem já estava cheio não mostra nada; e a vitória sobre o chefe é salva antes da escolha.
