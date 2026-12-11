@@ -2,6 +2,10 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Issues de processo (tarefa harness-issues-111-179-223, 10/12/2026)
+
+Issues 111, 179 e 223, com o plano aprovado pelo usuário. O `.claude/settings.json` passa a negar o `-n` do commit junto de outra letra (`-an`, `-nm`, `-anm` e parecidas), sem o padrão largo que barraria commits comuns; combinações raras continuam com o pre-push e a CI.
+
 ## Textos e docs das issues (tarefa textos-issues, 10/12/2026)
 
 Issues 67, 69, 96, 186, 193 e 202. Decidido sozinho: a segunda ficha do Gaara passa a se chamar "Gaara (exausto)", o nome que já estava em `docs/jornada/inimigos.md`, no Livro Bingo e na luta; e a entrada antiga da Jornada, que só existia no UI Lab (`jornada.entry`), sai de vez.
