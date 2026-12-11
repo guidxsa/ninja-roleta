@@ -1,0 +1,1 @@
+**A História ganha requadros de mangá.** As ilustrações aparecem inteiras na prancha, na abertura dos capítulos e nas cenas. Títulos, falas e escolhas ficam em placas de chumbo ao lado ou abaixo da arte.

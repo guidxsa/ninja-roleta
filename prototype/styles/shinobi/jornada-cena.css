@@ -1,7 +1,7 @@
 /* Evento e relatório de missão (docs/visual/run-historia.md): papel na frente da arte do arco. */
 .jc-panel:has(> .jc-arc-art)::before { display: none; }
 .jc-panel > .jc-arc-art { position: absolute; inset: 0; }
-.jc-arc-art::after,
+.jc-arc-art:not(.jstory-frame)::after,
 .jc-panel.jscene:not(:has(> .jc-arc-art))::after,
 .jstaged > .jstage-bg::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -9,19 +9,157 @@
 }
 
 /* O filete de laca marca a ação, como nas escolhas de descanso. */
-.jevent .jc-foot .joptions .btn[data-choice] {
+.jevent:not(.jstory-scene) .jc-foot .joptions .btn[data-choice] {
   padding-inline-start: var(--sp-5);
   background: var(--grain-dark), var(--sh-papel-5);
   border-inline-start: var(--sp-1) solid var(--primary);
   box-shadow: 3px 4px 0 var(--shadow-soft);
   font-weight: 700;
 }
-.jevent .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
+.jevent:not(.jstory-scene) .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
   background: var(--grain-dark), var(--paper);
   border-inline-start-color: var(--gold);
 }
-.jevent .jc-foot .joptions .btn[data-choice].chosen[aria-disabled='true'] {
+.jevent:not(.jstory-scene) .jc-foot .joptions .btn[data-choice].chosen[aria-disabled='true'] {
   background: var(--grain-dark), var(--paper);
+}
+
+/* Requadro da História: o chanfro fica no nanquim, fora da área útil da ilustração. */
+.jstory-frame {
+  --frame-inset: var(--sp-2);
+  position: relative; isolation: isolate; aspect-ratio: 3 / 2;
+  box-sizing: content-box; padding: var(--frame-inset);
+}
+.jstory-frame::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: var(--ink); clip-path: var(--recorte-chanfro);
+}
+.jstory-frame > .scene-media,
+.jstory-frame:not(:has(> .scene-media))::after {
+  display: block; position: absolute; inset: var(--frame-inset); background-color: var(--chumbo-fundo);
+}
+.jstory-frame:not(:has(> .scene-media))::after {
+  content: ''; z-index: -1;
+  background: var(--story-local, var(--scene-art, none)) center / contain no-repeat, var(--scene, var(--chumbo-fundo));
+}
+.jstory-frame > .scene-media > :is(img, video) { object-fit: contain; object-position: center; }
+.jprancha .done .jstory-frame { --frame-inset: var(--sp-1); --cut: var(--sp-2); align-self: start; }
+
+/* Texto e ações têm sua própria célula, inclusive no evento do Time 7. */
+.jstory-scene .jc-frame { gap: var(--gap); }
+.jstory-scene .chapter-banner { color: var(--text); }
+.jstory-scene .chapter-banner::before { background: var(--chumbo-painel); clip-path: var(--recorte-chanfro); }
+.jstory-scene .chapter-banner .jtitle-name { font-family: var(--font-hud); }
+.jstory-scene .jc-panel.jscene {
+  position: relative; inset: auto; height: auto; min-width: 0; z-index: auto;
+  margin: 0; border: 0; background: none; box-shadow: none;
+}
+.jstory-scene .jc-panel.jscene::before, .jstory-scene .jc-panel.jscene::after { display: none; }
+.jstory-scene .jc-panel > .jstory-frame { position: relative; inset: auto; }
+.jstory-scene.team-seven .jstory-frame { --story-local: url('img/shinobi/telhado.webp'); }
+.jstory-scene .jc-panel > .jc-cast {
+  left: var(--sp-4); right: auto; top: auto; bottom: var(--sp-4);
+  display: flex; flex-wrap: wrap; flex-direction: row; align-items: flex-end; gap: var(--sp-1);
+  max-width: calc(100% - 2 * var(--sp-4));
+}
+.jstory-scene .jc-cast .portrait {
+  width: clamp(48px, 8vw, 92px); height: auto; aspect-ratio: 1; box-shadow: none;
+}
+.jstory-scene .jc-cast .jc-name {
+  margin: 0; padding: var(--sp-1) var(--sp-2); rotate: 0;
+  background: var(--chumbo-fundo); color: var(--text); border: 1px solid var(--filete);
+  font: 700 var(--fs-md)/1.15 var(--font-hud); box-shadow: none; overflow-wrap: anywhere;
+}
+.jstory-scene .jc-frame > .jc-side {
+  width: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none;
+}
+.jstory-scene .jc-side > .jc-paper,
+body.mode-jornada .jchapter > .jopening-foot {
+  position: relative; isolation: isolate; min-width: 0; margin: 0;
+  padding: clamp(var(--sp-4), 2.3vw, var(--sp-6)); color: var(--text);
+}
+.jstory-scene .jc-side > .jc-paper::before,
+.jchapter > .jopening-foot::before {
+  content: ''; display: block; position: absolute; inset: 0; z-index: -2;
+  background: var(--filete); clip-path: var(--recorte-chanfro);
+}
+.jstory-scene .jc-side > .jc-paper::after,
+.jchapter > .jopening-foot::after {
+  content: ''; display: block; position: absolute; inset: 1px; z-index: -1;
+  background: var(--chumbo-painel); clip-path: var(--recorte-chanfro);
+}
+.jstory-scene .jc-paper .jc-title {
+  margin: 0 0 var(--sp-2); color: var(--text); text-align: start;
+  font: 700 clamp(var(--fs-4xl), 3vw, calc(46 * var(--ui-unit)))/1.08 var(--font-hud);
+}
+.jstory-scene .jc-title::after { display: none; }
+.jstory-scene .jc-paper:has(> .jc-seal) .jc-title { margin-inline-end: calc(var(--fs-6xl) + var(--sp-2)); }
+.jstory-scene .jc-paper > .jc-seal { --s: var(--fs-6xl); position: absolute; margin: 0; }
+.jstory-scene .jc-paper p { color: var(--text); font: 400 var(--fs-lg)/1.55 var(--font-body); }
+.jstory-scene .jc-paper .jc-count {
+  margin: 0 0 var(--sp-3); color: var(--muted); font: 600 var(--fs-sm)/1.2 var(--font-hud);
+}
+.jstory-scene .jc-paper .jc-lead {
+  padding-inline-start: var(--sp-3); border-inline-start: 1px solid var(--filete); color: var(--muted);
+}
+.jstory-scene .jc-side > .jc-foot { border: 0; }
+.jstory-scene .jc-foot .joptions .btn {
+  padding: var(--sp-3) calc(var(--sp-6) + var(--sp-4)) var(--sp-3) var(--sp-4); min-height: max(var(--tap), var(--sp-6));
+  background: var(--chumbo-placa); color: var(--text); border: 1px solid var(--filete);
+  border-inline-start-color: var(--primary); box-shadow: none; font-size: var(--fs-lg);
+}
+.jstory-scene .jc-foot .joptions .btn:is(:hover, :focus-visible):not([aria-disabled='true']) {
+  background: var(--surface-3); border-color: var(--gold-2);
+}
+.jstory-scene .jc-foot .joptions .btn.chosen[aria-disabled='true'] {
+  background: var(--chumbo-placa); border-color: var(--accent-2);
+}
+.jstory-scene .jc-foot .joptions .btn .ico { color: var(--gold-2); }
+
+/* Abertura do capítulo: célula de arte, placa de leitura e Começar. */
+body.mode-jornada main#screen:has(> .jopening.jchapter) { padding-inline: var(--gap); }
+body.mode-jornada main > .jopening.jchapter.screen {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--gap);
+  width: 100%; max-width: var(--col-max); min-height: 0; margin: var(--gap) auto; overflow: visible;
+}
+.jchapter .jopening-art { position: relative; inset: auto; z-index: auto; }
+.jchapter .jopening-art:has(> .scene-media)::after { display: none; }
+.jchapter .jopening-foot { display: block; }
+.jchapter .jopening-name small { color: var(--gold-2); font: 700 var(--fs-md)/1.2 var(--font-hud); text-shadow: none; }
+.jchapter .jopening-name h2 {
+  margin: var(--sp-2) 0 var(--sp-3); color: var(--text); text-shadow: none; text-wrap: balance;
+  font-size: clamp(var(--fs-5xl), 3.8vw, calc(52 * var(--ui-unit)));
+}
+.jchapter .jchapter-line { margin: var(--sp-2) 0 0; max-width: 48ch; font: 400 var(--fs-lg)/1.55 var(--font-body); }
+.jchapter-action .btn { width: 100%; margin: 0; }
+
+@media (max-width: 899px), (max-height: 559px) {
+  body.mode-jornada main:has(> .jstory-scene) { display: flex; flex-direction: column; }
+  .jcene.jstory-scene, .jstory-scene .jc-frame { flex: 1 0 auto; }
+  .jstory-scene .jc-frame > .jc-side { display: contents; }
+  .jstory-scene .jc-foot.sticky-cta { margin-top: auto; }
+  .jstory-scene .jc-foot:has([data-slot] .mg) { position: static; margin-top: 0; }
+  body.mode-jornada main > .jopening.jchapter.screen { flex: 1 0 auto; grid-template-rows: auto 1fr auto; }
+  .jchapter > .jopening-foot { align-self: start; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .jcene.jstory-scene { justify-content: center; }
+  .jcene.jstory-scene .jc-frame {
+    flex: 0 0 auto; grid-template: auto / minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center; min-height: 0; gap: var(--gap-lg);
+  }
+  .jstory-scene .jc-frame > .jc-side { width: 100%; }
+  .jstory-scene .jc-foot.sticky-cta, .jchapter-action.sticky-cta { position: static; padding: 0; background: none; }
+  .jcene.jstory-scene:has([data-slot] .mg) .jc-frame { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+
+  body.mode-jornada main#screen:has(> .jopening.jchapter) { padding-inline: var(--gap-lg); }
+  body.mode-jornada main > .jopening.jchapter.screen {
+    grid-template: 'art copy' auto 'art action' auto / minmax(0, 3fr) minmax(0, 2fr);
+    align-items: center; gap: var(--gap) var(--gap-lg); max-width: calc(1440 * var(--ui-unit));
+  }
+  .jchapter > .jopening-art { grid-area: art; }
+  .jchapter > .jopening-foot { grid-area: copy; align-self: end; }
+  .jchapter-action { grid-area: action; align-self: start; }
 }
 
 .jreport-path li { width: var(--fs-4xl); height: var(--fs-4xl); }

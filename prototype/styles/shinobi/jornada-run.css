@@ -4,7 +4,7 @@
  */
 
 /* Trilha: o tipo da parada sai da vista (o ícone diz) e fica para o leitor de tela. */
-.jtrail .jstop-kind {
+.jtrail .jstop-kind:not(:where(.jprancha .jstop-kind)) {
   position: absolute;
   width: 1px;
   height: 1px;
