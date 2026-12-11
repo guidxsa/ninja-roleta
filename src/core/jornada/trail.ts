@@ -31,7 +31,17 @@ export type StopDef = (
 ) & {
   /** Local desta parada (só visual); sem o campo, o cenário do estágio. */
   scene?: string;
+  /** Vaga da arte da parada na prancha (só visual); num evento, vale a do evento. */
+  art?: string;
+  /** Quadro extra: uma passagem (evento) que o jogador pode abrir depois de viver esta parada. Sem efeito. */
+  extra?: string;
 };
+
+/** Capítulo da História: um trecho do arco com nome, abertura e prancha própria. `stops` conta as paradas dele. */
+export interface ChapterDef {
+  id: string;
+  stops: number;
+}
 
 export interface StageDef {
   id: string;
@@ -40,6 +50,32 @@ export interface StageDef {
   /** Cenário da tela de batalha. */
   scene: string;
   stops: StopDef[];
+  /** Capítulos do arco, em ordem; somam todas as paradas (só a História). */
+  chapters?: ChapterDef[];
+}
+
+export interface ChapterAt {
+  id: string;
+  /** Número do capítulo na História inteira, contando do 1. */
+  n: number;
+  total: number;
+  /** Primeira parada do capítulo e a primeira depois dele, no estágio. */
+  start: number;
+  end: number;
+}
+
+/** Capítulo em que está a parada `stopIndex` do estágio `stageIndex`, ou `null` sem capítulos. */
+export function chapterAt(stages: readonly StageDef[], stageIndex: number, stopIndex: number): ChapterAt | null {
+  const total = stages.reduce((n, s) => n + (s.chapters?.length ?? 0), 0);
+  let n = stages.slice(0, stageIndex).reduce((k, s) => k + (s.chapters?.length ?? 0), 0);
+  let start = 0;
+  for (const c of stages[stageIndex]?.chapters ?? []) {
+    n++;
+    const end = start + c.stops;
+    if (stopIndex < end) return { id: c.id, n, total, start, end };
+    start = end;
+  }
+  return null;
 }
 
 export const isFight = (s: StopDef): s is Extract<StopDef, { enemies: string[] }> =>

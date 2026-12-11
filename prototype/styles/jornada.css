@@ -692,3 +692,22 @@
     margin-top: var(--sp-2);
   }
 }
+
+/* Prancha do capítulo da História (docs/visual/run-historia.md#prancha): estrutura mínima; o acabamento em chumbo é
+   do contrato visual. Um quadro por parada, o atual ocupa a linha inteira; os vividos mostram a arte da vaga. */
+.jprancha { display: flex; flex-direction: column; gap: 10px; padding: 12px; }
+.jprancha-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.jprancha-head b { font: 700 var(--fs-2xl)/1.15 var(--font-hand); }
+.jprancha-head small { color: var(--muted); font: 600 var(--fs-xs) var(--font-hud); letter-spacing: .04em; }
+.jprancha .jtrail { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 0; border: 0; }
+.jprancha .jstop { margin: 0; min-height: 96px; align-items: flex-end; overflow: hidden; isolation: isolate;
+  border: 2px solid var(--line-strong); background: var(--panel); padding: 10px; }
+.jprancha .jstop.here { grid-column: 1 / -1; min-height: 180px; border-color: var(--gold-2); }
+.jprancha .jstop.done { opacity: 1; }
+.jprancha .jstop-art { position: absolute; inset: 0; z-index: -1; }
+.jprancha .jstop-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 30%, color-mix(in srgb, var(--bg) 88%, transparent)); }
+.jprancha .jstop.next { justify-content: center; align-items: center; flex-direction: column; text-align: center; }
+.jextras { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.jextras small { color: var(--muted); font: 600 var(--fs-xs) var(--font-hud); letter-spacing: .04em; width: 100%; }
+.jchapter .jchapter-line { margin: 4px 0 0; max-width: 46ch; }
+.jc-count { margin: 0 0 6px; }

@@ -9,7 +9,7 @@ import { jornadaData } from '../src/data/jornada';
 const neutral = { adventurer: 1, expert: 1 };
 // O roteiro testa as cenas, não o balanceamento: força por estágio e por caminho neutras (v0.95.0).
 const data: JornadaData = { ...jornadaData, j: { ...jornadaData.j, storyStageStrength: [1, 1, 1, 1], difficultyMult: { story: neutral, generic: neutral } } };
-import { eventOptions } from '../src/core/jornada/events';
+import { eventOptions, isPassage } from '../src/core/jornada/events';
 import { ptBR } from '../src/data/strings/ptBR';
 import { chooseAiAction } from '../src/core/jornada/ai';
 import { createRng } from '../src/core/rng';
@@ -588,7 +588,9 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
       // Cada marca que mexe nas opções, ligada ou desligada.
       for (let mask = 0; mask < 1 << flags.length; mask++) {
         const on = flags.filter((_, i) => mask & (1 << i));
-        expect(eventOptions(def, on, 0).length, `${def.id} com [${on.join(', ')}]`).toBeGreaterThanOrEqual(2);
+        // A passagem é a exceção: uma opção só, `continue`, sem efeito (v1.x, docs/jornada/historia.md#passagens).
+        if (isPassage(def)) expect(eventOptions(def, on, 0).map((o) => [o.id, o.effects.length]), def.id).toEqual([['continue', 0]]);
+        else expect(eventOptions(def, on, 0).length, `${def.id} com [${on.join(', ')}]`).toBeGreaterThanOrEqual(2);
       }
       const txt = J.events[def.id]!;
       expect(txt, def.id).toBeDefined();
@@ -622,8 +624,10 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
       itachiKisame: ['jiraiyaJourney', 'itachiKisame'],
       rasengan2: ['rasengan1', 'rasengan2'],
       kibaStays: ['nejiStays', 'shikamaruStays', 'kibaStays'],
+      valleyTalk: ['gaaraSavesLee', 'valleyTalk'],
     });
-    expect(stops).toHaveLength(48);
+    // 48 paradas e as duas passagens com parada própria (o funeral e o Sasuke acordando).
+    expect(stops).toHaveLength(50);
     const played = stops.flatMap((s) => (s.kind === 'event' ? [s.event, ...(s.then ?? [])] : []));
     expect(new Set(played).size).toBe(played.length);
     for (const id of played) expect(data.events[id], id).toBeDefined();

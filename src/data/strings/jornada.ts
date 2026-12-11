@@ -77,6 +77,21 @@ export const jornadaPtBR = {
   } as Record<string, string>,
   stageLabel: (n: number, total: number, name: string) => `Estágio ${n}/${total} · ${name}`,
   stageOf: (n: number, total: number) => `Estágio ${n}/${total}`,
+  /** Capítulos da História (docs/jornada/historia.md#capitulos): nome e a narração da abertura. */
+  chapters: {
+    bandana: { name: 'A bandana', intro: ['O pior aluno da Academia reprovou outra vez.', 'Esta noite, alguém oferece um atalho.'] },
+    wavesRoad: { name: 'Na estrada das Ondas', intro: ['A primeira missão de verdade era escoltar um velho construtor.', 'Ninguém contou quem estava atrás dele.'] },
+    bridge: { name: 'A ponte', intro: ['A ponte do Tazuna está quase pronta.', 'O Zabuza sumiu com o rapaz de máscara, e ninguém acredita que ele morreu.'] },
+    forest: { name: 'A floresta', intro: ['O Exame chunin começa numa sala silenciosa.', 'Depois, cinco dias numa floresta onde tudo morde.'] },
+    preliminaries: { name: 'As preliminares', intro: ['Gente demais passou da floresta.', 'Agora é um contra um, na frente de todo mundo.'] },
+    invasion: { name: 'O dia da invasão', intro: ['A final enche a arena da vila.', 'Nem todo mundo na arquibancada veio assistir.'] },
+    jiraiyaRoad: { name: 'Na estrada com o Jiraiya', intro: ['A vila perdeu o Hokage.', 'O eremita sai à procura de uma velha amiga, e leva você junto.'] },
+    bet: { name: 'A aposta', intro: ['Uma semana para dominar a técnica.', 'Em jogo, o colar do Primeiro Hokage.'] },
+    sasukeGone: { name: 'O Sasuke foi embora', intro: ['O Sasuke acordou mais fraco do que você.', 'Ele não aceitou isso.'] },
+    oneByOne: { name: 'Um a um', intro: ['Cinco genins atrás dos guardas do Som.', 'Cada um fica para trás para os outros seguirem.'] },
+    valley: { name: 'O vale', intro: ['As estátuas dos fundadores olham uma para a outra.', 'O Sasuke espera do outro lado do rio.'] },
+  } as Record<string, { name: string; intro: string[] }>,
+  chapterOf: (n: number, total: number) => `Capítulo ${n} de ${total}`,
 
   stopKinds: {
     story: 'História',
@@ -99,6 +114,8 @@ export const jornadaPtBR = {
 
   stops: {
     sealScroll: 'O Pergaminho dos Selos',
+    funeral: 'O funeral do Terceiro',
+    sasukeWakes: 'O Sasuke acorda',
     team7: 'O Time 7',
     hakuForest: 'O Haku na floresta',
     hakuFarewell: 'Adeus ao Haku e ao Zabuza',
@@ -296,6 +313,7 @@ export const jornadaPtBR = {
     snake: 'Cobra',
     jirobo: 'Jirobo',
     kidomaru: 'Kidomaru',
+    inari: 'Inari',
     tayuya: 'Tayuya',
     sakon: 'Sakon',
     kimimaro: 'Kimimaro',
@@ -1132,21 +1150,25 @@ export const jornadaPtBR = {
     graduation: {
       title: 'Formatura',
       text: 'Você reprovou de novo, mas depois desta noite o Iruka mudou de ideia. "Fecha os olhos." Quando você abre, os óculos de aviador estão na mão dele e a bandana da Folha, na sua testa.',
+      panels: ['O Iruka está enfaixado, sentado no banco do Ichiraku. Ele pede dois pratos antes de você sentar.'],
       options: { ramen: 'Comemorar com ramen no Ichiraku', train: 'Sair correndo para treinar' },
     },
     tazuna: {
       title: 'O construtor Tazuna',
       text: 'O Tazuna confessa: a missão é mais perigosa do que ele pagou. O Gatō quer a ponte parada e ele morto.',
+      panels: ['A estrada para as Ondas é só névoa e silêncio. O velho anda olhando para trás.'],
       options: { protect: 'Terminar a missão assim mesmo', charge: 'Cobrar o preço de uma missão de verdade' },
     },
     treeClimbing: {
       title: 'Subir na árvore',
       text: 'O Kakashi sobe no tronco andando, sem usar as mãos. "Chakra nos pés. Nem de mais, nem de menos."',
+      panels: ['O Kakashi ainda está de muletas. Ele aponta para as árvores mais altas da mata.'],
       options: { climb: 'Subir até o topo', rest: 'Descansar à sombra' },
     },
     writtenTest: {
       title: 'Prova escrita',
       text: 'Primeira fase: prova escrita com o Ibiki. As perguntas são impossíveis, e todo mundo em volta parece estar colando.',
+      panels: ['Uma sala cheia de candidatos de todas as vilas. Ninguém fala. O lápis treme na sua mão.'],
       options: { cheat: 'Colar sem ser visto', tenth: 'Cruzar os braços e esperar a décima pergunta' },
     },
     preliminaries: {
@@ -1162,6 +1184,7 @@ export const jornadaPtBR = {
     itachiKisame: {
       title: 'Itachi e Kisame',
       text: 'Dois homens de capa preta com nuvens vermelhas batem na porta do seu quarto. No corredor, o Sasuke aparece e só enxerga o irmão.',
+      panels: ['Uma estalagem barata, no meio do caminho. O Jiraiya saiu atrás de uma moça e deixou você sozinho.'],
       options: { chase: 'Ir para cima junto com o Sasuke', stay: 'Segurar a porta até o Jiraiya chegar' },
     },
     rasenganTraining: {
@@ -1172,6 +1195,7 @@ export const jornadaPtBR = {
     sealScroll: {
       title: 'O Pergaminho dos Selos',
       text: 'O Mizuki garantiu: quem pegar o pergaminho proibido passa de ano. Escondido na floresta, você desenrola o rolo. A primeira técnica é a de clones, justo a que você sempre erra.',
+      panels: ['Noite na vila. Todo mundo procura o pergaminho proibido, e ele está nas suas costas, amarrado com corda.'],
       options: { scroll: 'Decorar os selos com calma', stubborn: 'Repetir até cair de cansaço' },
     },
     team7: {
@@ -1182,16 +1206,19 @@ export const jornadaPtBR = {
     hakuForest: {
       title: 'O Haku na floresta',
       text: 'Você acorda no meio do mato com alguém colhendo ervas do seu lado. "Você tem alguém importante para proteger?"',
+      panels: ['Você treinou até apagar. O orvalho já secou quando alguém se abaixa do seu lado.'],
       options: { precious: '"Tenho. É por eles que eu treino."', stronger: '"Eu só quero ser o mais forte."' },
     },
     hakuFarewell: {
       title: 'Adeus ao Haku e ao Zabuza',
       text: 'O Zabuza pede para ficar ao lado do Haku. Começa a nevar sobre a ponte, fora de época.',
+      panels: ['A névoa baixa. Os mercenários do Gatō fogem pela ponte, e o silêncio volta.'],
       options: { ownWay: 'Jurar que vai ser ninja do seu jeito', bury: 'Ajudar a enterrar os dois' },
     },
     leeGaara: {
       title: 'Lee × Gaara',
       text: 'Da arquibancada, você vê o Lee tirar os pesos, abrir os portões e alcançar o Gaara. Não basta: a areia fecha no braço e na perna dele.',
+      panels: ['A arena inteira se cala quando o Lee pula para o campo. Ele aponta para o Gaara.'],
       options: { watch: 'Guardar cada movimento da areia', visit: 'Descer correndo até o Lee' },
     },
     hinataOintment: {
@@ -1202,6 +1229,7 @@ export const jornadaPtBR = {
     hinataNeji: {
       title: 'Hinata × Neji',
       text: 'O Neji manda a Hinata desistir. Ela olha para você na arquibancada e levanta de novo, e de novo. Quando os médicos a levam, fica sangue dela no chão da arena.',
+      panels: ['O placar mostra os dois nomes: Hyūga contra Hyūga. A Hinata desce as escadas sem olhar para ninguém.'],
       options: { promise: 'Fechar o punho no sangue e jurar vencer o Neji', carry: 'Pular a grade e ajudar a levar a maca' },
     },
     jiraiyaJourney: {
@@ -1217,26 +1245,31 @@ export const jornadaPtBR = {
     rasengan2: {
       title: 'Rasengan II: bola de borracha',
       text: 'Segunda etapa: a bola de borracha não tem água para ajudar. Agora é força.',
+      panels: ['Um saco de bolas de borracha e um balão estourado no chão. O Jiraiya come sorvete na sombra.'],
       options: { rubber: 'Concentrar tudo num ponto só', grind: 'Apertar até não sentir os dedos' },
     },
     tsunade: {
       title: 'A Tsunade',
       text: 'A Tsunade ri do seu sonho de ser Hokage. Você não deixa barato, e ela aposta o colar do Primeiro Hokage: uma semana para dominar a técnica.',
+      panels: ['Um bar enfumaçado em Tanzaku. A loira na mesa do canto já bebeu três garrafas e perdeu todas as apostas.'],
       options: { challenge: 'Partir para cima dela agora', bet: 'Apertar a mão e aceitar a aposta' },
     },
     sannin: {
       title: 'Os três Sannin',
       text: 'Sapo, lesma e cobra do tamanho de prédios. A Tsunade para de tremer, luta, e depois pendura o colar no seu pescoço. "Vai que você vira Hokage mesmo."',
+      panels: ['A poeira não baixa. No alto do campo, três sombras gigantes se encaram.'],
       options: { thank: '"Eu vou virar, pode apostar!"', spar: '"Então me treina, vovó Tsunade!"' },
     },
     chojiStays: {
       title: 'O Chōji fica para trás',
       text: 'O Chōji fica para segurar o Jirobo. Antes de vocês irem, ele estende as pílulas do clã.',
+      panels: ['Uma barreira de terra fecha vocês num domo. Do lado de fora, o grandalhão ri.'],
       options: { pills: 'Aceitar as pílulas', promise: '"A gente volta para te buscar!"' },
     },
     nejiStays: {
       title: 'O Neji fica para trás',
       text: 'Teias por todo lado. O Neji para e vira de costas para vocês. "Este aqui é meu. Vão."',
+      panels: ['A mata fica escura de repente. Fios brancos brilham entre as árvores.'],
       options: { trust: 'Confiar e correr', kit: 'Pegar a bolsa que ele joga para trás' },
     },
     shikamaruStays: {
@@ -1257,11 +1290,13 @@ export const jornadaPtBR = {
     returnKonoha: {
       title: 'A volta a Konoha',
       text: 'Você acorda nas costas do Kakashi, debaixo de chuva. O Sasuke foi embora. No hospital, a Sakura espera uma resposta.',
+      panels: ['Chuva grossa no vale. A água leva a poeira das estátuas.'],
       options: { promise: '"Eu prometi. Vou trazer ele de volta."', stronger: '"Da próxima vez, eu vou ser mais forte."' },
     },
     sasukeLeft: {
       title: 'O Sasuke foi embora',
       text: 'O Sasuke saiu da vila de madrugada. No portão, a Sakura pede chorando: traz ele de volta.',
+      panels: ['Madrugada. Ninguém viu o Sasuke passar pelo portão, só a Sakura.'],
       options: { promise: 'Prometer, com o polegar para cima', jokenpo: 'Disputar a liderança com o Shikamaru no jokenpô' },
     },
     gOldLady: {
@@ -1314,7 +1349,44 @@ export const jornadaPtBR = {
       text: 'Um pequeno santuário, com o incenso ainda aceso.',
       options: { purify: 'Purificar-se', pray: 'Rezar em silêncio', meditate: 'Meditar diante do incenso' },
     },
-  } as Record<string, { title: string; text: string; options: Record<string, string> }>,
+    // Passagens e quadros extras (docs/jornada/historia.md#passagens): sem escolha, só "Continuar".
+    funeral: {
+      title: 'O funeral do Terceiro',
+      text: 'A vila inteira de preto, debaixo de chuva. Você ainda não entende por que alguém dá a vida por quem nem conhece.',
+      panels: ['O Iruka fala baixo: o Terceiro cuidava da vila como de uma família.', 'Uma fila de bandanas molhadas. A foto do velho sorri lá na frente.'],
+      options: { continue: 'Continuar' },
+    },
+    sasukeWakes: {
+      title: 'O Sasuke acorda',
+      text: 'O Sasuke abre os olhos no hospital. A primeira coisa que ele ouve é que você trouxe a Quinta Hokage.',
+      panels: ['A Sakura cochilou na cadeira ao lado da cama. A fruta que ela descascou ficou no prato.'],
+      options: { continue: 'Continuar' },
+    },
+    gaaraSavesLee: {
+      title: 'A areia protege o Lee',
+      text: 'Uma onda de areia segura o golpe de osso no ar. O Gaara, que tentou matar o Lee no Exame, agora fica na frente dele.',
+      panels: ['O Lee mal para em pé. O Kimimaro levanta o braço para o último golpe.'],
+      options: { continue: 'Continuar' },
+    },
+    inari: {
+      title: 'Quadro extra: o Inari',
+      text: 'O menino que dizia que heróis não existem ficou na porta de casa, de besta na mão. Hoje ele não chorou.',
+      panels: ['Na casa do Tazuna, o Inari chora sozinho na varanda, olhando o mar.'],
+      options: { continue: 'Continuar' },
+    },
+    nejiKidomaru: {
+      title: 'Quadro extra: Neji e Kidomaru',
+      text: 'A flecha atravessa a mata no único ponto cego do Byakugan. O Neji não sai do lugar: espera, e mede a distância.',
+      panels: ['Do alto das teias, o Kidomaru puxa o arco com três braços ao mesmo tempo.'],
+      options: { continue: 'Continuar' },
+    },
+    chojiJirobo: {
+      title: 'Quadro extra: Chōji e Jirobo',
+      text: 'A última pílula queima o chakra do corpo inteiro. Asas de luz se abrem nas costas do Chōji, e o punho dele já não tem tamanho.',
+      panels: ['O Jirobo ri do "gordo" mais uma vez. O Chōji para de rir.'],
+      options: { continue: 'Continuar' },
+    },
+  } as Record<string, { title: string; text: string; panels?: string[]; options: Record<string, string> }>,
 
   minigames: {
     memoryTitle: 'Jogo da memória',
@@ -1663,6 +1735,7 @@ export const jornadaPtBR = {
       witness: { kanji: '話', label: 'Presenciado' },
       narrative: { kanji: '縁', label: 'Narrativo' },
       training: { kanji: '修', label: 'Treino' },
+      passage: { kanji: '話', label: 'Passagem' },
       victory: { kanji: '勝', label: 'Vitória' },
       lesson: { kanji: '修', label: 'Lição' },
       retry: { kanji: '火', label: 'Vontade do Fogo' },
@@ -1676,6 +1749,11 @@ export const jornadaPtBR = {
     } as Record<string, { kanji: string; label: string }>,
     tapToContinue: 'Toque para continuar',
     continueScene: 'Continuar',
+    nextPanel: 'Próximo quadro',
+    extraPanel: 'Ver quadro extra',
+    extraPanelDesc: 'Uma cena a mais deste momento. Não muda nada na run.',
+    chapterGo: 'Começar',
+    panelOf: (n: number, total: number) => `Quadro ${n} de ${total}`,
     defeatTitle: 'Derrota',
     rewards: (ryo: number, xp: number, talent: number) => `+${ryo} ryō · +${xp} XP${talent ? ` · +${talent} ponto de talento` : ''}`,
     retry: 'A Vontade do Fogo te levanta: a luta recomeça.',

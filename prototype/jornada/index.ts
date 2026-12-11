@@ -2,7 +2,7 @@
 // relíquias. As regras ficam em src/core/jornada; aqui só a interface. A run salva a cada parada.
 import { allyResults } from '../../src/core/jornada/battle';
 import type { JBattle } from '../../src/core/jornada/types';
-import { eventOptions, type EventEffect } from '../../src/core/jornada/events';
+import { eventOptions, type EventDef, type EventEffect } from '../../src/core/jornada/events';
 import type { Difficulty } from '../../src/core/difficulty';
 import {
   afterWinRecovery,
@@ -63,13 +63,13 @@ import {
 } from '../../src/core/jornada/run';
 import type { Element } from '../../src/core/types';
 import { ELEMENT_COLORS } from '../tips';
-import { isFight, type StopDef } from '../../src/core/jornada/trail';
+import { chapterAt, isFight, type StopDef } from '../../src/core/jornada/trail';
 import { jornadaData as data } from '../../src/data/jornada';
 import { newJornadaAchievements } from '../../src/data/jornada/achievements';
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { loadJornada, saveJornada } from '../../src/state/jornadaSave';
 import { loadJornadaRuns, storyArcsCleared, type JornadaRunRecord } from '../../src/state/jornadaRuns';
-import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars } from '../art';
+import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars, storyArt } from '../art';
 import { createStoryCover, enableStoryArcPreview, type StoryCoverFace } from './storyCover';
 import { choose, confirmDialog, esc, h, openDialog, show, sleep } from '../dom';
 import { tip } from '../tooltip';
@@ -236,9 +236,15 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
     // A Ficha do cabeçalho passa a mostrar a equipe desta run.
     host.setSheet(() => live && openTeamSheet(host, live));
     let shownStage = run.stageIndex;
+    // A abertura do capítulo aparece uma vez por chegada (voltar da loja ou de um quadro extra não repete).
+    let openedChapterAt = -1;
     while (run.status === 'inProgress') {
       persist(host, keep(run));
       if (choosingNode(run) && !run.path.length) await stageOpening(run);
+      if (run.mode !== 'generic' && run.stopIndex !== openedChapterAt) {
+        await chapterOpening(run);
+        openedChapterAt = run.stopIndex;
+      }
       run = await playStop(host, run);
       host.discoverRelics(run.relics);
       const fresh = newJornadaAchievements(run, host.unlocked());
@@ -795,21 +801,45 @@ export function hud(host: JornadaHost, run: JRun): string {
   </section>`;
 }
 
+/** Vaga de arte de uma parada na prancha: a do evento (o primeiro da parada) ou a da própria parada. */
+function stopArt(stop: StopDef): string | undefined {
+  return (stop.kind === 'event' ? data.events[stop.event]?.art : undefined) ?? stop.art;
+}
+
+/**
+ * Trilha da História: a prancha do capítulo (docs/visual/run-historia.md#prancha). Um quadro por parada do capítulo;
+ * o atual é o maior, os vividos mostram a arte da vaga (ou a do arco) e os próximos só o tipo. Embaixo, os quadros
+ * extras (StopDef.extra) das paradas já vividas do arco, mesmo de capítulos anteriores. Sem capítulos, todas as paradas.
+ */
 function trail(run: JRun): string {
   const stage = currentStage(run, data);
-  // História: o painel mostra a arte do arco (SCENE_ART), com o número e o nome; sem arte, o cenário desenhado do local.
-  const art = sceneMedia(`arco-${stage.id}`);
-  const arc = art
-    ? `<figure class="jtrail-art art-frame" data-arc="${stage.id}" aria-hidden="true">${art}${sceneFx()}<figcaption><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span>${J.stages[stage.id] ?? ''}</figcaption></figure>`
+  const ch = chapterAt(storyStages(run, data), run.stageIndex, run.stopIndex);
+  const from = ch?.start ?? 0;
+  const stops = stage.stops.slice(from, ch?.end ?? stage.stops.length);
+  const arcArt = sceneMedia(`arco-${stage.id}`);
+  const head = ch
+    ? `<header class="jprancha-head"><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span><b>${esc(J.chapters[ch.id]?.name ?? '')}</b><small>${esc(J.chapterOf(ch.n, ch.total))} · ${J.stages[stage.id] ?? ''}</small></header>`
     : '';
-  return `<div class="jtrail-scene ${art ? 'jtrail-arc' : 'jscene'} scene-${stopScene(run, data)}">${arc}<ol class="jtrail">${stage.stops
-    .map((s, i) => {
+  return `<div class="jtrail-scene jprancha scene-${stopScene(run, data)}" data-arc="${stage.id}">${head}<ol class="jtrail">${stops
+    .map((s, k) => {
+      const i = from + k;
       const state = i < run.stopIndex ? 'done' : i === run.stopIndex ? 'here' : 'next';
+      const art = state === 'next' ? '' : (storyArt(stopArt(s)) ?? arcArt ?? '');
       const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
-      return `<li class="jstop ${state} k-${s.kind}">${mark}
-        <span class="jstop-txt"><b>${stopName(s)}</b><small class="jstop-kind">${J.stopKinds[s.kind]}</small></span></li>`;
+      const name = state === 'next' ? `<span class="sr-only">${stopName(s)}</span>` : `<b>${stopName(s)}</b>`;
+      return `<li class="jstop jpanel-cell ${state} k-${s.kind}">${art ? `<span class="jstop-art art-frame" aria-hidden="true">${art}</span>` : ''}${mark}
+        <span class="jstop-txt">${name}<small class="jstop-kind">${J.stopKinds[s.kind]}</small></span></li>`;
     })
-    .join('')}</ol></div>`;
+    .join('')}</ol>${extrasStrip(run)}</div>`;
+}
+
+/** Quadros extras das paradas já vividas do arco: um botão cada, com o título da passagem. */
+function extrasStrip(run: JRun): string {
+  const ids = currentStage(run, data).stops.slice(0, run.stopIndex).flatMap((s) => (s.extra && data.events[s.extra] ? [s.extra] : []));
+  if (!ids.length) return '';
+  return `<div class="jextras"><small>${U.extraPanel}</small>${ids
+    .map((id) => `<button class="btn small jstop-extra" data-choice="extra:${esc(id)}"${tip(J.events[id]?.title ?? '', U.extraPanelDesc)}>${icon('scroll')} ${esc(J.events[id]?.title ?? id)}</button>`)
+    .join('')}</div>`;
 }
 
 function trailLegend(): string {
@@ -1095,8 +1125,12 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     redrawShop();
   });
   for (;;) {
-    const c = await choose<'go' | 'abandon'>(root);
+    const c = await choose<string>(root);
     if (c === 'go') break;
+    if (c.startsWith('extra:')) {
+      await extraScene(host, cur, c.slice(6));
+      return playStop(host, cur);
+    }
     if (await confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying)) return { ...cur, status: 'defeat' };
   }
   return runStop(host, cur, stop);
@@ -1249,6 +1283,8 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
       .map((o) => `<button class="btn big" data-choice="${o.id}">${o.minigame ? `${icon('card')} ` : ''}${txt.options[o.id] ?? (o.id === 'continue' ? U.continueScene : o.id)}</button>`)
       .join('')}</div><div data-slot></div>`;
     const campaign = run.mode === 'generic';
+    // História: os quadros antes do principal, um toque cada (no Instantâneo, entram no pergaminho do principal).
+    const lead = campaign ? [] : await leadPanels(host, run, def, onRooftop);
     const root = show(
       h(
         campaign
@@ -1269,12 +1305,12 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
           chapterSeal: onRooftop ? ARC_NUMERALS[run.stageIndex] : undefined,
           above: gainsStrip(),
           place: stopScene(run, data),
-          arcArt: onRooftop ? null : arcMedia(stageId(run, data)),
+          arcArt: onRooftop ? null : (storyArt(def.art) ?? arcMedia(stageId(run, data))),
           face: def.face ?? null,
           ...(def.face === run.hero ? heroFace(host, run) : {}),
           title: txt.title,
           seal: U.sceneSeals[category]!,
-          body: `<p>${txt.text}</p>`,
+          body: `${lead.map((t) => `<p class="jc-lead">${esc(t)}</p>`).join('')}<p>${txt.text}</p>`,
           footer: optionsHtml,
         }),
       ),
@@ -1314,6 +1350,94 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     if (!chained) return run;
     persist(host, keep(run));
   }
+}
+
+/**
+ * Quadros de uma cena da História antes do principal (docs/jornada/historia.md#cenas-em-quadros): cada um é a mesma
+ * tela da cena, com a vaga de arte do quadro, quem está nele e uma linha; um toque avança. No Instantâneo e com menos
+ * movimento não há troca de tela: devolve os textos, que entram no pergaminho do quadro principal.
+ */
+async function leadPanels(host: JornadaHost, run: JRun, def: EventDef, rooftop = false): Promise<string[]> {
+  const txt = J.events[def.id]!;
+  const panels = def.panels ?? [];
+  const lines = txt.panels ?? [];
+  if (!panels.length) return [];
+  if (host.instant() || prefersStill()) return lines.slice(0, panels.length);
+  const total = panels.length + 1;
+  for (const [i, p] of panels.entries()) {
+    const face = p.face ?? def.face ?? null;
+    const root = show(
+      h(
+        sceneScreen({
+          cls: 'jevent jpanel',
+          place: stopScene(run, data),
+          arcArt: rooftop ? null : (storyArt(p.art ?? def.art) ?? arcMedia(stageId(run, data))),
+          face,
+          ...(face === run.hero ? heroFace(host, run) : {}),
+          title: txt.title,
+          body: `<p class="jc-count muted small">${U.panelOf(i + 1, total)}</p><p>${esc(lines[i] ?? '')}</p>`,
+          footer: `<button class="btn primary big" data-choice="next">${U.nextPanel}</button>`,
+          stickyFooter: true,
+        }),
+      ),
+    );
+    if (i > 0) inkWipe(root, host.instant());
+    await choose<'next'>(root);
+  }
+  return [];
+}
+
+/** Quadro extra (StopDef.extra): a passagem inteira, aberta da prancha. Não passa pelo core e não muda a run. */
+export async function extraScene(host: JornadaHost, run: JRun, id: string): Promise<void> {
+  const def = data.events[id];
+  if (!def) return;
+  const txt = J.events[id]!;
+  const lead = await leadPanels(host, run, def);
+  const root = show(
+    h(
+      sceneScreen({
+        cls: 'jevent jextra',
+        place: stopScene(run, data),
+        arcArt: storyArt(def.art) ?? arcMedia(stageId(run, data)),
+        face: def.face ?? null,
+        ...(def.face === run.hero ? heroFace(host, run) : {}),
+        title: txt.title,
+        seal: U.sceneSeals.passage!,
+        body: `${lead.map((t) => `<p class="jc-lead">${esc(t)}</p>`).join('')}<p>${txt.text}</p>`,
+        footer: `<button class="btn primary big" data-choice="back">${U.continueScene}</button>`,
+        stickyFooter: true,
+      }),
+    ),
+  );
+  inkWipe(root, host.instant());
+  await choose<'back'>(root);
+}
+
+/**
+ * Abertura do capítulo da História (a abertura de estágio da Campanha, com narração): aparece ao chegar na primeira
+ * parada de um capítulo. Sem arte do arco, não aparece.
+ */
+export async function chapterOpening(run: JRun): Promise<void> {
+  if (run.mode === 'generic') return;
+  const stages = storyStages(run, data);
+  const ch = chapterAt(stages, run.stageIndex, run.stopIndex);
+  if (!ch || ch.start !== run.stopIndex || run.beat) return;
+  const first = stages[run.stageIndex]!.stops[ch.start]!;
+  const firstEvent = first.kind === 'event' ? data.events[first.event] : undefined;
+  const art = storyArt(firstEvent?.art ?? first.art) ?? arcMedia(stageId(run, data));
+  if (!art) return;
+  const c = J.chapters[ch.id]!;
+  const root = show(
+    h(`<div class="screen jopening jchapter" data-chapter="${esc(ch.id)}">
+      <span class="jopening-art art-frame" aria-hidden="true">${art}</span>
+      <div class="jopening-foot">
+        <div class="jopening-name"><small>${esc(J.chapterOf(ch.n, ch.total))} · ${esc(stageName(run))}</small><h2>${esc(c.name)}</h2>
+          ${c.intro.map((l) => `<p class="jchapter-line">${esc(l)}</p>`).join('')}</div>
+        <button class="btn primary big" data-choice="go">${U.chapterGo}</button>
+      </div>
+    </div>`),
+  );
+  await choose<'go'>(root);
 }
 
 /**
