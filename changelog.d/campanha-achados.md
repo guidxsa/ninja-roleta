@@ -1,0 +1,1 @@
+**Correções da Campanha.** O relatório da run mostra a luta da queda e o chefe vencido; a vitória mostra os pontos de talento ganhos ao subir de nível; e, com o corte de pontos do Ninja Experiente, o descanso e os eventos não prometem mais um ponto que não chega. Na História, a Ficha só dá o ramo por completo com o talento final.

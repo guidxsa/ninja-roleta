@@ -70,7 +70,7 @@ const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?
   const s = currentStop(run, data)!;
   const levelUps = extra.levelUps ?? 0;
   const next = { ...run, level: run.level + levelUps };
-  const summary = { rounds: 6, healed: Object.fromEntries([run.hero, ...run.supports].map((id) => [id, { hp: 25, chakra: 8 }])) };
+  const summary = { rounds: 6, talent: levelUps, healed: Object.fromEntries([run.hero, ...run.supports].map((id) => [id, { hp: 25, chakra: 8 }])) };
   return campaignVictory(ctx.jornadaHost, next, { won: true, ryo: kind === 'elite' ? 40 : 15, xp: kind === 'elite' ? 90 : 44, talent: levelUps, talentRyo: 0, levelUps, retry: false, relic: extra.relic ? ELITE_RELIC() : null }, s, summary);
 };
 
@@ -176,9 +176,10 @@ const MEETINGS = ['tCElementalSeal', 'tCKunaiFist', 'tCLeafShadow', 'tCCover', '
 
 /** Toca num botão da tela já montada (para os cenários de um passo adiante). */
 const tapIn = (sel: string) => document.querySelector<HTMLElement>(sel)?.click();
-/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir. */
+/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir; no Instantâneo, quase juntos (antes da foto). */
 function afterMount(...steps: (() => void)[]): void {
-  steps.forEach((step, i) => setTimeout(step, 50 + i * 900));
+  const gap = 'instant' in document.documentElement.dataset ? 80 : 900;
+  steps.forEach((step, i) => setTimeout(step, 50 + i * gap));
 }
 
 export const jornadaRun: Scenario[] = [
