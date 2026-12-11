@@ -149,7 +149,7 @@
   text-align: left;
 }
 .gate .mode-txt b {
-  font: 700 clamp(25px, 2.5vw, 46px) / 1.04 var(--shinobi-serif);
+  font: 700 clamp(25px, 2.5vw, 46px) / 1.04 var(--font-hud);
   color: var(--shinobi-ink);
   letter-spacing: -0.035em;
 }
@@ -167,7 +167,7 @@
   width: min(52%, 26ch);
   margin: 0;
   padding-right: 4px;
-  font: 500 clamp(13px, 1.02vw, 17px) / 1.28 var(--shinobi-serif);
+  font: 500 clamp(13px, 1.02vw, 17px) / 1.28 var(--font-body);
   color: var(--shinobi-ink);
   text-shadow:
     0 0 4px var(--sh-papel-3),
@@ -185,7 +185,7 @@
   min-width: 100px;
   text-transform: none;
   letter-spacing: 0;
-  font: 700 17px/1 var(--shinobi-serif);
+  font: 700 17px/1 var(--font-hud);
   background: var(--shinobi-lacquer);
 }
 .gate .mode-card:is(:focus-visible, :hover):where(:not([aria-disabled='true'])) .mode-cta {
@@ -207,7 +207,7 @@
   display: none;
 }
 .gate .gate-aside h3 {
-  font: 700 22px/1.1 var(--shinobi-serif);
+  font: 700 22px/1.1 var(--font-hud);
   letter-spacing: -0.02em;
   border-bottom: 1px solid var(--sh-terra-5);
   padding-bottom: 7px;

@@ -46,7 +46,7 @@
     padding: 12px 14px;
   }
   .gate-aside .jprogress-row b {
-    font: 700 19px/1.08 var(--shinobi-serif);
+    font: 700 19px/1.08 var(--font-hud);
   }
   .gate-aside .jprogress-row .jthumb {
     max-height: 65px;
@@ -86,7 +86,7 @@
     margin: 0;
     padding: 0;
     border: 0;
-    font: 700 18px/1.12 var(--shinobi-serif);
+    font: 700 18px/1.12 var(--font-hud);
   }
   .gate .jprogress .jprogress-row {
     grid-column: 1/2;
@@ -99,12 +99,12 @@
     display: none;
   }
   .gate .jprogress .jprogress-row b {
-    font: 600 13px/1.1 var(--shinobi-serif);
+    font: 600 13px/1.1 var(--font-hud);
   }
   .gate .jprogress .jprogress-row p {
     display: inline;
     margin: 0 0 0 5px;
-    font: 12px var(--shinobi-serif);
+    font: 12px var(--font-body);
   }
   .gate .jprogress .jprogress-bar {
     grid-column: 1/2;
@@ -135,7 +135,7 @@
     padding: 4px 6px;
     min-height: 42px;
     max-width: 85px;
-    font: 700 13px/1.12 var(--shinobi-serif);
+    font: 700 13px/1.12 var(--font-hud);
     letter-spacing: 0;
     text-transform: none;
   }

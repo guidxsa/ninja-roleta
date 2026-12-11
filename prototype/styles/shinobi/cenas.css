@@ -145,7 +145,7 @@
   border: 1px solid var(--sh-ouro-5);
   color: var(--sh-papel-3);
   padding: 5px 18px;
-  font: 700 clamp(15px, 1.65vw, 25px) / 1 var(--shinobi-serif);
+  font: 700 clamp(15px, 1.65vw, 25px) / 1 var(--font-hud);
 }
 .team-seven .jc-side {
   position: relative;
@@ -185,7 +185,7 @@
   margin: 3px auto;
 }
 .team-seven .jc-paper p {
-  font: 500 clamp(17px, 1.8vw, 29px) / 1.35 var(--shinobi-serif);
+  font: 500 clamp(17px, 1.8vw, 29px) / 1.35 var(--font-body);
   color: var(--shinobi-ink);
   max-width: 44ch;
 }
@@ -287,7 +287,7 @@
   min-width: 0;
 }
 .jf .jf-name {
-  font: 700 14px/1.05 var(--shinobi-serif);
+  font: 700 14px/1.05 var(--font-hud);
   text-transform: none;
 }
 .jbattle.bridge .jf.targetable {
@@ -308,7 +308,7 @@
   background: var(--sh-papel-7);
   border: 1px solid var(--sh-terra-9);
   color: var(--shinobi-ink);
-  font: 700 13px/1.1 var(--shinobi-serif);
+  font: 700 13px/1.1 var(--font-hud);
   letter-spacing: 0;
   text-transform: none;
 }
@@ -347,7 +347,7 @@
   box-shadow: none;
 }
 .jbattle .jb-menu .jmove-txt b {
-  font: 700 clamp(14px, 1.15vw, 19px) / 1.1 var(--shinobi-serif);
+  font: 700 clamp(14px, 1.15vw, 19px) / 1.1 var(--font-hud);
   text-transform: none;
   letter-spacing: 0;
 }

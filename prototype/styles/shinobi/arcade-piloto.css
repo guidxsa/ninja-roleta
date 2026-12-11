@@ -1778,3 +1778,9 @@ body:has(.rmap.arcade-pilot) #tip-box.tip-branch .ctip-v.unknown small { color: 
 .rmap:has(> .rmap-next .sticky-cta .primary:active) .rpilot-portal-go::after {
   box-shadow: inset 0 0 0 2px var(--accent-text), inset 0 0 0 var(--sp-1) var(--primary-deep);
 }
+
+/* Tela baixa e estreita: o aviso de ciclo novo cabe dentro do anel, sem cobrir as estações (o carimbo sai). */
+@media (min-width: 900px) and (max-width: 1180px) {
+  .rpilot-cycle-notice .stage-stamp { display: none; }
+  .rpilot-cycle-notice .rpilot-notice-line { font-size: var(--fs-sm); }
+}
