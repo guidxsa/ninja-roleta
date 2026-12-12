@@ -105,8 +105,8 @@ describe('Fase 1 · relíquias refeitas e de equipe (J3, J4, R3)', () => {
     expect(guarded.log.some((e) => e.type === 'heal' && e.target === me.uid && e.amount === 8)).toBe(true);
   });
 
-  it('Diário do mestre dá ponto e XP; Bolsa reforçada dá um kit', () => {
-    const run = newRun(1, 'adventurer', data);
+  it('Diário do mestre dá ponto e XP na Campanha; Bolsa reforçada dá um kit', () => {
+    const run = newGenericRun(1, 'adventurer', 'common', data);
     const journal = gainRelic(run, 'mastersJournal', data);
     expect(journal.talentPoints).toBe(run.talentPoints + 1);
     expect(journal.xp).toBeGreaterThan(run.xp);
@@ -183,7 +183,7 @@ describe('Fase 5 · Jornada e História (H1, H2, H3, J5)', () => {
     expect(t.rankMods?.techDamageMult?.jShadowShuriken).toBe(1.25);
   });
 
-  it('cena presenciada do estágio 3 da História dá +20 ryō (H3)', () => {
+  it('cena presenciada do estágio 3 entrega a relíquia da trama sem recompensa em ryō', () => {
     const stages = data.stages;
     const si = 2;
     const pi = stages[si]!.stops.findIndex((s) => s.kind === 'event' && data.events[(s as { event: string }).event]?.category === 'witness');
@@ -192,8 +192,8 @@ describe('Fase 5 · Jornada e História (H1, H2, H3, J5)', () => {
     const def = data.events[(stages[si]!.stops[pi] as { event: string }).event]!;
     const opt = def.options.find((o) => !o.minigame && !o.cost)!;
     const out = resolveEvent(run, opt.id, true, data);
-    const own = opt.effects.filter((e) => e.kind === 'ryo').reduce((a, e) => a + (e as { n: number }).n, 0);
-    expect(out.run.ryo - run.ryo).toBeGreaterThanOrEqual(own + 20);
+    expect(out.run.ryo).toBe(run.ryo);
+    expect(out.gains).toContainEqual({ kind: 'storyRelic', id: 'firstHokageNecklace' });
   });
 });
 

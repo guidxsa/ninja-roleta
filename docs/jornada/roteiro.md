@@ -84,7 +84,7 @@ Além das que já existiam ([historia.md](historia.md#vitórias-especiais)):
 
 - **Finalizador** (`finisher`): o alvo só cai com uma técnica. Um golpe fatal de outra técnica deixa o alvo com 1 de HP. A tela mostra o objetivo ("Kabuto só cai com o Rasengan"). A técnica entra na luta mesmo fora do moveset, e a IA (aliados e simulação) a usa com o alvo a 30% ou menos, concentrando chakra se faltar.
 
-- **Derrota inevitável** (`inevitableLoss` na parada, v0.68.0): qualquer fim de luta conta como progresso; não gasta Vontade do Fogo nem encerra a run, e a recompensa da luta continua. Desde a v0.70.0 a tela mostra **"Lição"** (kanji 修) com o que o Naruto aprendeu, e a equipe sai da luta com o HP e o chakra com que entrou.
+- **Derrota inevitável** (`inevitableLoss` na parada, v0.68.0): qualquer fim de luta conta como progresso; não gasta Vontade do Fogo nem encerra a run, e o marco da lição é concedido. Desde a v0.70.0 a tela mostra **"Lição"** (kanji 修) com o que o Naruto aprendeu, e a equipe recupera todo o HP e chakra ao concluir a lição.
 
 ## Exemplo: o teste do sino
 

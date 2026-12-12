@@ -194,7 +194,7 @@ function bagPage(run: JRun): string {
   return `<h4>${F.relics}</h4>${relics ? `<ul class="jteam-relics">${relics}</ul>` : `<p class="muted small">${F.noRelics}</p>`}
     <h4>${F.bag}</h4>${bag.length ? `<div class="mods">${bag.join('')}</div>` : `<p class="muted small">${F.bagEmpty}</p>`}
     <dl class="jteam-run"><div><dt>${F.fields.difficulty}</dt><dd><span class="chip diff-${run.difficulty}">${S.difficulty[run.difficulty].name}</span></dd></div>
-      <div><dt>${F.fields.recovery}</dt><dd>${F.recovery(rec.hp, rec.chakra)}</dd></div></dl>`;
+      <div><dt>${F.fields.recovery}</dt><dd>${run.mode === 'canon' ? J.ui.storyRules.recoveryRule : F.recovery(rec.hp, rec.chakra)}</dd></div></dl>`;
 }
 
 /** Uma aba da Ficha: o alto fixo e as páginas. */
@@ -232,7 +232,7 @@ function memberView(host: JornadaHost, run: JRun, id: string, o: MemberOpts): st
       </div>
     </header>
     ${now ? `<p class="jsheet-live">${icon('swords')} ${F.live}</p>` : ''}
-    <div class="jteam-bars">${bar('hp', st.hp, maxHp, S.stats.hp)}${maxChakra > 0 ? bar('ck', st.chakra, maxChakra, S.stats.chakra) : ''}${hero ? bar('xp', run.xp, need, F.xp) : ''}</div>
+    <div class="jteam-bars">${bar('hp', st.hp, maxHp, S.stats.hp)}${maxChakra > 0 ? bar('ck', st.chakra, maxChakra, S.stats.chakra) : ''}${hero && run.mode === 'generic' ? bar('xp', run.xp, need, F.xp) : ''}</div>
     <ul class="attr-list jteam-attrs">
       ${attrRow('taijutsu', of.taijutsu, top)}${attrRow('ninjutsu', of.ninjutsu, top)}${attrRow('genjutsu', of.genjutsu, top)}
       ${attrRow('speed', sheet.speed, top)}${attrRow('physical', r.physical, top)}${attrRow('mental', r.mental, top)}

@@ -21,6 +21,7 @@ import {
   newRun,
   nodeChoices,
   openTreasure,
+  takeStorySupplies,
   resolveEvent,
   rest,
   spendItem,
@@ -90,6 +91,7 @@ function step(run: JRun, rng: Rng): JRun {
   if (stop.kind === 'event') return resolveEvent(run, eventOptions(currentEvent(run, data)!, run.flags, run.ryo)[0]!.id, true, data).run;
   if (stop.kind === 'rest') return rest(run, 'heal', data);
   if (stop.kind === 'treasure') {
+    if (run.mode === 'canon') return takeStorySupplies(run, data).run;
     const id = openTreasure(run, data);
     return leaveStop(id ? gainRelic(run, id, data) : run, data);
   }

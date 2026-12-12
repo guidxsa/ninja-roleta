@@ -5,7 +5,7 @@
 - Dão **vantagens passivas** para a run toda ou **recursos** na hora (kits, Vontade do Fogo). Uma run não repete relíquia.
 - Saem tanto na História quanto na Campanha, então o texto não cita personagem: efeito sem sujeito vale para o protagonista; "a equipe" inclui o protagonista; "os suportes" são só os aliados. Os nomes de artefatos marcantes (Sino do Kakashi, Chapéu do Hokage, Cachimbo do Gamabunta…) ficam. As iniciais e as evoluções são a exceção: são de uma classe só e contam a história dela.
 - Os itens permanentes do Arcade viraram relíquias (Pesos de treino). A bolsa de consumíveis continua à parte ([combate.md](combate.md#bolsa)).
-- O desconto da loja soma o das relíquias com o do Tazuna (História, País das Ondas), com teto de 40% (`shop.maxDiscount`).
+- Na Campanha, o desconto da loja soma o das relíquias com teto de 40% (`shop.maxDiscount`).
 - **Dano geral soma** (v0.78.0): os bônus de "+x% de dano" de relíquias e talentos somam entre si (+25% e +15% dão +40%). Bônus de um tipo de ataque, de uma técnica, de HP baixo, de fortalecimento, de portão e de forma continuam multiplicando.
 - **Filtro de compatibilidade** (v0.78.0, `relicNeeds` em `src/core/jornada/relics.ts`): a relíquia só sai (elite, tesouro, loja, chefe, evento) se o kit puder usá-la. Bônus de um tipo de ataque pede uma técnica de dano desse tipo, conhecida ou ensinada pela árvore; bônus de clone (fora começar com clones) pede uma técnica ou um talento de clone. Efeitos de equipe não filtram. No Arcade, o filtro olha as técnicas da origem: o Incenso dos sonhos, por exemplo, só sai para quem tem genjutsu de dano.
 
@@ -23,6 +23,8 @@
 | Especial | turquesa | Só quando não sobra relíquia para sortear; nunca falha |
 
 ## De onde vêm
+
+Na História, a Bandana do Iruka e o Colar do Primeiro Hokage são entregues pelo roteiro. A tabela de sorteio vale para a Campanha.
 
 | Origem | Chances |
 |---|---|

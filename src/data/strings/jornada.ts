@@ -1162,9 +1162,9 @@ export const jornadaPtBR = {
     },
     tazuna: {
       title: 'O construtor Tazuna',
-      text: 'O Tazuna confessa: a missão é mais perigosa do que ele pagou. O Gatō quer a ponte parada e ele morto.',
+      text: 'O Tazuna confessa: aceitaram uma escolta simples, mas esta missão é mais perigosa. O Gatō quer a ponte parada e ele morto.',
       panels: ['A estrada para as Ondas é só névoa e silêncio. O velho anda olhando para trás.'],
-      options: { protect: 'Terminar a missão assim mesmo', charge: 'Cobrar o preço de uma missão de verdade' },
+      options: { protect: 'Terminar a missão assim mesmo', charge: 'Perguntar por que ele escondeu o perigo' },
     },
     treeClimbing: {
       title: 'Subir na árvore',
@@ -1647,6 +1647,14 @@ export const jornadaPtBR = {
       recovery: 'Por vitória',
       cycle: 'Ciclo',
     },
+    storyRules: {
+      recovery: 'A equipe recuperou todo o HP e chakra.',
+      recoveryRule: 'Ao concluir uma luta, toda a equipe recupera HP e chakra por completo.',
+      progression: 'As lições e os confrontos do roteiro dão níveis, técnicas e pontos de talento.',
+      level: (n: number) => `Equipe no nível ${n}.`,
+      supplies: 'Recolha provisões para as próximas lutas.',
+      bagFull: 'A bolsa está cheia. A equipe segue viagem.',
+    },
     recoveryShort: (hp: number, chakra: number) => `+${hp} HP · +${chakra} chakra`,
     // Tiradas das regras (docs/jornada/combate.md e run.md); os números vêm do balance.
     hints: {
@@ -1768,6 +1776,7 @@ export const jornadaPtBR = {
       // Fim do modo infinito: não é vitória (勝) nem derrota (敗); 報 é o relatório do que se alcançou.
       infinite: { kanji: '報', label: 'Fim do modo infinito' },
       relic: { kanji: '宝', label: 'Relíquia' },
+      supplies: { kanji: '宝', label: 'Provisões' },
     } as Record<string, { kanji: string; label: string }>,
     tapToContinue: 'Toque para continuar',
     continueScene: 'Continuar',

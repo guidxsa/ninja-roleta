@@ -1,7 +1,7 @@
 import { SHOP_CURSE, type EventDef } from '../../core/jornada/events';
 
 // Eventos da História (docs/jornada/historia.md#eventos). Textos em strings/jornada.ts.
-// Marcas (`flag`) ligam um evento a outro: ajudar o Tazuna dá desconto no mercador do País das Ondas.
+// Marcas (`flag`) ligam uma cena a efeitos no roteiro dos confrontos.
 // `face` é quem está de fato na cena (só apresentação). Nunca é um substituto: quem não tem retrato próprio (Hinata,
 // Tazuna, Ebisu, Ibiki, Itachi e Kisame, o Haku sem máscara, o Iruka) aparece só com o nome, até existir um recurso visual.
 
@@ -19,8 +19,8 @@ export const events: EventDef[] = [
     face: 'iruka',
     options: [
       // A bandana do Iruka toma o lugar dos óculos de aviador nas duas escolhas.
-      { id: 'ramen', effects: [{ kind: 'storyRelic', id: 'irukaHeadband' }, { kind: 'healFull' }, { kind: 'ryo', n: 15 }] },
-      { id: 'train', effects: [{ kind: 'storyRelic', id: 'irukaHeadband' }, { kind: 'talent', n: 1 }] },
+      { id: 'ramen', effects: [{ kind: 'storyRelic', id: 'irukaHeadband' }, { kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'train', effects: [{ kind: 'storyRelic', id: 'irukaHeadband' }, { kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   {
@@ -30,8 +30,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'tazuna',
     options: [
-      { id: 'protect', effects: [{ kind: 'flag', id: 'helpedTazuna' }, { kind: 'ryo', n: 20 }] },
-      { id: 'charge', effects: [{ kind: 'ryo', n: 45 }] },
+      { id: 'protect', effects: [{ kind: 'flag', id: 'helpedTazuna' }, { kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'charge', effects: [] },
     ],
   },
   {
@@ -45,10 +45,9 @@ export const events: EventDef[] = [
         id: 'climb',
         minigame: 'water',
         skin: 'tree',
-        effects: [{ kind: 'maxStat', who: 'team', stat: 'chakra', n: 6 }, { kind: 'xp', n: 40 }],
-        onLose: [{ kind: 'maxStat', who: 'team', stat: 'chakra', n: 2 }],
+        effects: [{ kind: 'item', id: 'chakraKit', n: 1 }],
       },
-      { id: 'rest', effects: [{ kind: 'healTeam', hp: 30, chakra: 9 }] },
+      { id: 'rest', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -61,10 +60,9 @@ export const events: EventDef[] = [
       {
         id: 'cheat',
         minigame: 'memory',
-        effects: [{ kind: 'talent', n: 1 }, { kind: 'ryo', n: 20 }],
-        onLose: [{ kind: 'ryo', n: 5 }],
+        effects: [],
       },
-      { id: 'tenth', effects: [{ kind: 'talent', n: 1 }] },
+      { id: 'tenth', effects: [] },
     ],
   },
   {
@@ -72,7 +70,7 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'ebisu',
     options: [
-      { id: 'ebisu', effects: [{ kind: 'xp', n: 80 }] },
+      { id: 'ebisu', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
       { id: 'hospital', effects: [{ kind: 'healTeam', hp: 50, chakra: 15 }, { kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
@@ -85,10 +83,9 @@ export const events: EventDef[] = [
       {
         id: 'summon',
         minigame: 'seals',
-        effects: [{ kind: 'relic', tier: 'event' }],
-        onLose: [{ kind: 'xp', n: 30 }],
+        effects: [{ kind: 'item', id: 'chakraKit', n: 1 }],
       },
-      { id: 'peek', effects: [{ kind: 'ryo', n: 30 }, { kind: 'flag', id: 'peeked' }] },
+      { id: 'peek', effects: [{ kind: 'flag', id: 'peeked' }] },
     ],
   },
   {
@@ -103,10 +100,9 @@ export const events: EventDef[] = [
       {
         id: 'chase',
         minigame: 'clone',
-        effects: [{ kind: 'xp', n: 60 }, { kind: 'maxStat', who: 'team', stat: 'hp', n: 6 }],
-        onLose: [{ kind: 'xp', n: 30 }],
+        effects: [{ kind: 'item', id: 'chakraKit', n: 1 }],
       },
-      { id: 'stay', effects: [{ kind: 'healTeam', hp: 40, chakra: 12 }, { kind: 'ryo', n: 20 }] },
+      { id: 'stay', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -115,8 +111,8 @@ export const events: EventDef[] = [
     face: 'jiraiya',
     options: [
       // Rasengan III (bola de borracha): o Rasengan vem de qualquer jeito (marco da campanha).
-      { id: 'ball', minigame: 'seals', effects: [{ kind: 'talent', n: 1 }], onLose: [{ kind: 'xp', n: 30 }] },
-      { id: 'allNight', effects: [{ kind: 'xp', n: 40 }, { kind: 'hurtTeam', pct: 0.15 }] },
+      { id: 'ball', minigame: 'seals', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
+      { id: 'allNight', effects: [{ kind: 'hurtTeam', pct: 0.15 }, { kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -126,8 +122,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'sakura',
     options: [
-      { id: 'promise', effects: [{ kind: 'talent', n: 1 }, { kind: 'healTeam', hp: 50, chakra: 15 }] },
-      { id: 'jokenpo', minigame: 'jokenpo', effects: [{ kind: 'relic', tier: 'event' }], onLose: [{ kind: 'ryo', n: 20 }] },
+      { id: 'promise', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'jokenpo', minigame: 'jokenpo', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   // Cronologia da v0.68.0 (docs/jornada/cronologia.md): treinos, cenas presenciadas e narrativas novas.
@@ -142,8 +138,8 @@ export const events: EventDef[] = [
     category: 'training',
     face: 'naruto',
     options: [
-      { id: 'scroll', minigame: 'seals', effects: [{ kind: 'xp', n: 20 }], onLose: [{ kind: 'xp', n: 10 }] },
-      { id: 'stubborn', effects: [{ kind: 'xp', n: 12 }, { kind: 'hurtTeam', pct: 0.1 }] },
+      { id: 'scroll', minigame: 'seals', effects: [] },
+      { id: 'stubborn', effects: [{ kind: 'hurtTeam', pct: 0.1 }, { kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   {
@@ -151,9 +147,9 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'kakashiAlly',
     options: [
-      { id: 'hokage', effects: [{ kind: 'talent', n: 1 }] },
+      { id: 'hokage', effects: [] },
       // Pegar o sino antes da hora, para se exibir (v0.91.0): o ensaio da luta do teste do sino.
-      { id: 'rival', minigame: 'bell', effects: [{ kind: 'xp', n: 60 }], onLose: [{ kind: 'xp', n: 20 }] },
+      { id: 'rival', minigame: 'bell', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   {
@@ -163,8 +159,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'hakuUnmasked',
     options: [
-      { id: 'precious', effects: [{ kind: 'healTeam', hp: 30, chakra: 9 }] },
-      { id: 'stronger', effects: [{ kind: 'talent', n: 1 }] },
+      { id: 'precious', effects: [] },
+      { id: 'stronger', effects: [] },
     ],
   },
   {
@@ -174,8 +170,8 @@ export const events: EventDef[] = [
     category: 'witness',
     face: 'zabuza',
     options: [
-      { id: 'ownWay', effects: [{ kind: 'talent', n: 1 }] },
-      { id: 'bury', effects: [{ kind: 'healTeam', hp: 50, chakra: 15 }, { kind: 'xp', n: 20 }] },
+      { id: 'ownWay', effects: [] },
+      { id: 'bury', effects: [] },
     ],
   },
   {
@@ -186,8 +182,8 @@ export const events: EventDef[] = [
     category: 'witness',
     face: 'gaara',
     options: [
-      { id: 'watch', effects: [{ kind: 'xp', n: 40 }, { kind: 'flag', id: 'viuGaara' }] },
-      { id: 'visit', effects: [{ kind: 'healTeam', hp: 40, chakra: 12 }, { kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'watch', effects: [{ kind: 'flag', id: 'viuGaara' }] },
+      { id: 'visit', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -195,8 +191,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'hinata',
     options: [
-      { id: 'thanks', effects: [{ kind: 'healTeam', hp: 40, chakra: 0 }] },
-      { id: 'weird', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'thanks', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'weird', effects: [] },
     ],
   },
   {
@@ -208,7 +204,7 @@ export const events: EventDef[] = [
     face: 'neji',
     options: [
       { id: 'promise', effects: [{ kind: 'flag', id: 'promessaNeji' }] },
-      { id: 'carry', effects: [{ kind: 'healTeam', hp: 40, chakra: 12 }, { kind: 'xp', n: 30 }] },
+      { id: 'carry', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -216,8 +212,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'jiraiya',
     options: [
-      { id: 'teach', effects: [{ kind: 'xp', n: 40 }] },
-      { id: 'find', effects: [{ kind: 'ryo', n: 20 }] },
+      { id: 'teach', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
+      { id: 'find', effects: [] },
     ],
   },
   {
@@ -225,8 +221,8 @@ export const events: EventDef[] = [
     category: 'training',
     face: 'jiraiya',
     options: [
-      { id: 'water', minigame: 'water', skin: 'balloon', effects: [{ kind: 'talent', n: 1 }], onLose: [{ kind: 'xp', n: 30 }] },
-      { id: 'grind', effects: [{ kind: 'xp', n: 40 }, { kind: 'hurtTeam', pct: 0.1 }] },
+      { id: 'water', minigame: 'water', skin: 'balloon', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
+      { id: 'grind', effects: [{ kind: 'hurtTeam', pct: 0.1 }] },
     ],
   },
   {
@@ -236,8 +232,8 @@ export const events: EventDef[] = [
     category: 'training',
     face: 'jiraiya',
     options: [
-      { id: 'rubber', minigame: 'kunai', skin: 'power', effects: [{ kind: 'talent', n: 1 }], onLose: [{ kind: 'xp', n: 30 }] },
-      { id: 'grind', effects: [{ kind: 'xp', n: 40 }, { kind: 'hurtTeam', pct: 0.1 }] },
+      { id: 'rubber', minigame: 'kunai', skin: 'power', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
+      { id: 'grind', effects: [{ kind: 'hurtTeam', pct: 0.1 }] },
     ],
   },
   {
@@ -247,8 +243,8 @@ export const events: EventDef[] = [
     category: 'narrative',
     face: 'tsunade',
     options: [
-      { id: 'challenge', effects: [{ kind: 'maxStat', who: 'hero', stat: 'hp', n: 10 }] },
-      { id: 'bet', effects: [{ kind: 'ryo', n: 40 }] },
+      { id: 'challenge', effects: [] },
+      { id: 'bet', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
   {
@@ -259,8 +255,8 @@ export const events: EventDef[] = [
     category: 'witness',
     face: 'tsunade',
     options: [
-      { id: 'thank', effects: [{ kind: 'storyRelic', id: 'firstHokageNecklace' }, { kind: 'healFull' }, { kind: 'talent', n: 1 }] },
-      { id: 'spar', effects: [{ kind: 'storyRelic', id: 'firstHokageNecklace' }, { kind: 'talent', n: 1 }, { kind: 'maxStat', who: 'hero', stat: 'hp', n: 8 }] },
+      { id: 'thank', effects: [{ kind: 'storyRelic', id: 'firstHokageNecklace' }] },
+      { id: 'spar', effects: [{ kind: 'storyRelic', id: 'firstHokageNecklace' }, { kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   {
@@ -271,7 +267,7 @@ export const events: EventDef[] = [
     face: 'choji',
     options: [
       { id: 'pills', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
-      { id: 'promise', effects: [{ kind: 'xp', n: 40 }] },
+      { id: 'promise', effects: [] },
     ],
   },
   {
@@ -281,7 +277,7 @@ export const events: EventDef[] = [
     category: 'witness',
     face: 'nejiAlly',
     options: [
-      { id: 'trust', effects: [{ kind: 'xp', n: 50 }] },
+      { id: 'trust', effects: [] },
       { id: 'kit', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
     ],
   },
@@ -290,8 +286,8 @@ export const events: EventDef[] = [
     category: 'witness',
     face: 'shikamaru',
     options: [
-      { id: 'go', effects: [{ kind: 'talent', n: 1 }] },
-      { id: 'plan', effects: [{ kind: 'xp', n: 50 }] },
+      { id: 'go', effects: [] },
+      { id: 'plan', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
     ],
   },
   {
@@ -300,7 +296,7 @@ export const events: EventDef[] = [
     face: 'kibaAlly',
     options: [
       { id: 'kit', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
-      { id: 'shout', effects: [{ kind: 'xp', n: 40 }] },
+      { id: 'shout', effects: [] },
     ],
   },
   {

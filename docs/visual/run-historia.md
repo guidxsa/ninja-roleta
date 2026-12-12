@@ -1,6 +1,6 @@
 # Contrato visual: Run da História
 
-Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). A trilha, o HUD, a loja e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-história). A **Ficha da equipe** (abas da equipe e as páginas Técnicas, Talentos e Bolsa) é a mesma da Campanha ([Ficha da equipe](run-campanha.md#ficha-da-equipe)).
+Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, as cenas e as paradas. A luta tem contrato próprio ([Combate](combate.md)). O HUD e o fim da run são peças comuns com a Campanha ([Base](../visual.md#cartões-e-peças-comuns-das-runs)); o layout da trilha no desktop está no contrato da [Campanha](run-campanha.md#trilha-história). A **Ficha da equipe** (abas da equipe e as páginas Técnicas, Talentos e Bolsa) é a mesma da Campanha ([Ficha da equipe](run-campanha.md#ficha-da-equipe)).
 
 > A prancha, a abertura do capítulo e as cenas de evento e passagem usam chumbo e requadro de mangá. O pergaminho e as tiras de papel ainda aparecem nos painéis auxiliares da trilha, no descanso e nas cenas de resultado.
 
@@ -25,6 +25,7 @@ A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/his
 - No alto, uma faixa de chumbo com o selo do arco, o nome do capítulo em destaque e "Capítulo n de 11" em dourado.
 - **Três faixas** numa grade de 60 colunas (o TS dá a largura de cada quadro em `--span`): os **vividos** em cima, o **atual** no meio, os **próximos** embaixo. A medianiz é **inclinada**: cada quadro é recortado em paralelogramo (`--slant`), com as bordas de fora da página retas, e o filete dourado vem do fundo do próprio quadro.
 - O **quadro atual** ocupa a largura toda e tem filete dourado mais grosso. A arte preenche o quadro e, à esquerda, sobre um escurecido, vêm o tipo, o nome em letreiro, uma linha (o objetivo especial da luta ou a descrição do tipo) e, no desktop, o botão de seguir dentro do quadro. No celular, o botão fica preso no pé da tela.
+- A Ficha da História mostra o nível atual, os talentos disponíveis, o equipamento e as provisões na Bolsa. A faixa de ganhos registra os avanços do roteiro.
 - Os **vividos** mostram a arte e o nome numa tarja com o sinal de feito. No celular, vão de dois em dois.
 - Os **próximos** são quadros baixos, só com o ícone e o tipo; o nome fica para o leitor de tela, para a trilha não entregar o que vem. O chefe leva o vermelho e a elite o dourado.
 - A faixa **Ver quadro extra** (`.jextras`) fecha a página com um botão por quadro extra das paradas já vividas do arco, mesmo de capítulos anteriores.

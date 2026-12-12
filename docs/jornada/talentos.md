@@ -2,7 +2,7 @@
 
 > Implementada na v0.35.0; bifurcações, níveis, seis ramos do Naruto e a tela nova na v0.41.0 ([README.md](README.md)). Dados em `src/data/jornada/talents.ts`.
 
-A árvore **reinicia a cada run** e custa pontos de talento ([progressao.md](progressao.md)).
+A árvore **reinicia a cada run** e custa pontos de talento ([progressão](progressao.md)). Na História, os pontos vêm dos marcos do roteiro.
 
 - **Liberar**: cada nó pede o anterior do mesmo ramo, ou um dos nós indicados depois de uma bifurcação. Basta o anterior no **nível 1**.
 - **Bifurcação**: alguns pontos do ramo oferecem dois caminhos. Escolher um fecha o outro nesta run ("Você escolheu o outro caminho").
@@ -21,7 +21,7 @@ O rascunho entrou na v0.93.0, só no Comum: um **núcleo** de graça no começo 
 
 ## Árvore completa
 
-Implementada na v0.44.0. Quando não sobra nada para aprender nem subir na árvore do protagonista, **cada ponto de talento ganho vira 30 ryō na hora** (metade do Treino do mercador; `talentTree.completeRyoPerPoint`). O ryō convertido não passa pelo multiplicador de ryō das relíquias.
+Na Campanha, quando não sobra nada para aprender nem subir na árvore do protagonista, **cada ponto de talento ganho vira 30 ryō na hora** (metade do Treino do mercador; `talentTree.completeRyoPerPoint`). O ryō convertido não passa pelo multiplicador de ryō das relíquias.
 
 - Conta como "nunca": o caminho fechado de uma bifurcação, o nó escondido pelo elemento e o nó preso a uma conquista que a conta ainda não tem. O nó preso a um estágio da História conta como "ainda vem".
 - Vale para todo ponto: nível, recompensa de luta, evento, relíquia, descanso. Comprar o último talento converte o que sobrou.
