@@ -227,6 +227,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.trail:meio', title: 'Prancha no meio do capítulo: vividos, o atual e os próximos', group: 'Jornada', mount: stop(() => story('zabuza')) },
   { id: 'jornada.chapter', title: 'Abertura do capítulo (Na estrada das Ondas)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('demonBrothers'))) },
   { id: 'jornada.event:panels', title: 'Cena em quadros: o quadro de abertura antes da escolha', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuForest'))) },
+  { id: 'jornada.event:ponte', title: 'Abertura ilustrada: Adeus ao Haku e ao Zabuza', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuFarewell', EASY_SEED))) },
   { id: 'jornada.passage', title: 'Passagem: o funeral do Terceiro (sem escolha)', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('funeral', EASY_SEED))) },
   { id: 'jornada.extra', title: 'Quadro extra: o Inari', group: 'Narrativa', mount: (ctx) => extraScene(ctx.jornadaHost, withRun(ctx, story('treasure1')), 'inari') },
   { id: 'jornada.trail:late', title: 'Trilha no último estágio', group: 'Jornada', mount: stop(() => story('valley', EASY_SEED)) },
@@ -289,6 +290,7 @@ export const jornadaRun: Scenario[] = [
 
   // Combate
   { id: 'jornada.battle', title: 'Luta comum da História', group: 'Combate', mount: fight(() => story('thugs')) },
+  { id: 'jornada.battle:mizuki', title: 'Mizuki: perto do quadro em que Iruka protege Naruto', group: 'Combate', mount: fightFrom(() => story('mizuki'), hpAt(1, 0.65)) },
   { id: 'jornada.battle:elite', title: 'Luta de elite (equipe de 3)', group: 'Combate', mount: fight(() => story('demonBrothers')) },
   { id: 'jornada.battle:boss', title: 'Chefe com falas (Haku)', group: 'Combate', mount: fight(() => story('haku')) },
   { id: 'jornada.battle:lesson', title: 'Teste do sino (derrota vira lição)', group: 'Combate', mount: fight(() => story('bells')) },

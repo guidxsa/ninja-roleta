@@ -34,6 +34,13 @@ describe('cenas da História', () => {
     }
   });
 
+  it('despedida na ponte: a abertura e o quadro com as escolhas têm vagas próprias', () => {
+    const farewell = data.events.hakuFarewell!;
+    expect(farewell.panels).toEqual([{ art: 'ponte-vazia' }]);
+    expect(farewell.art).toBe('ponte-neve');
+    expect(farewell.options.map((option) => option.id)).toEqual(['ownWay', 'bury']);
+  });
+
   it('passagens: a parada avança sem dar nada', () => {
     let run = newRun(3, 'adventurer', data);
     const stops = data.stages[1]!.stops;

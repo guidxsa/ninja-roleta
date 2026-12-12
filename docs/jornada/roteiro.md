@@ -43,7 +43,7 @@ Uma regra pode ter a condição **`if: { flag }`**: só vale com aquela marca (o
 
 | Ação | Efeito |
 |---|---|
-| `say` | fala de um personagem no banner e no histórico da luta (o texto fica em `strings/jornada.ts`, `script`). Com `narrator`, a fala sai sem nome |
+| `say` | fala de um personagem no corte de quadro e no histórico da luta. O texto fica em `strings/jornada.ts`, `script`. Com `narrator`, a fala sai sem nome. O campo opcional `art` dá à fala uma [vaga de ilustração](historia.md#vagas-de-arte) |
 | `knock` | o lutador cai pelo roteiro, sem ser derrotado (o Sasuke protegendo o Naruto do Haku) |
 | `form` | liga uma **forma** do lutador (veja abaixo) |
 | `enter` | um lutador da reserva entra na luta |
@@ -55,6 +55,8 @@ Uma regra pode ter a condição **`if: { flag }`**: só vale com aquela marca (o
 | `teach` | o lutador ganha uma técnica até o fim da luta (a Cabeçada contra o Shukaku) |
 | `flag` | deixa uma marca na run, para eventos e paradas seguintes |
 | `end` | encerra a luta com o resultado declarado (vitória ou derrota roteirizada) |
+
+A arte de uma fala é apresentação. A ação continua no mesmo ponto da regra, registra a fala uma vez e retoma a sequência depois do corte. Na luta contra Mizuki, o quadro acompanha a fala de Iruka entre a queda dele e a reação de Naruto.
 
 - A **reserva** sai do próprio roteiro: todo lutador citado em `enter` ou `replace` é montado com a força da run (inimigos) ou a ficha da run (aliados), um por ação (três mercenários iguais entram como três).
 - A mesma forma não liga duas vezes no mesmo lutador. Depois que a luta acabou, uma regra que também a encerraria não dispara (duas saídas para o mesmo fim não repetem as falas).

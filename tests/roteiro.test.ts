@@ -430,7 +430,14 @@ describe('História canônica: Sannin e Resgate (v0.67.0)', () => {
     expect(end.status).toBe('won');
     const iruka = end.fighters.find((f) => f.defId === 'iruka')!;
     expect([iruka.guest, iruka.down]).toEqual([true, true]);
-    expect(end.log.some((e) => e.type === 'form' && e.form === 'massClones')).toBe(true);
+    const knock = end.log.findIndex((e) => e.type === 'down' && e.target === iruka.uid && e.scripted);
+    expect(knock).toBeGreaterThanOrEqual(0);
+    expect(end.log.slice(knock + 1, knock + 4)).toMatchObject([
+      { type: 'say', who: 'iruka', line: 'irukaShield', art: 'iruka-shuriken' },
+      { type: 'say', who: 'naruto', line: 'mizukiClones' },
+      { type: 'form', form: 'massClones' },
+    ]);
+    expect(says(end).filter((line) => line === 'irukaShield')).toHaveLength(1);
     // O Iruka é convidado: não entra na equipe da run.
     expect(finishFight(run, end, data).run.members.iruka).toBeUndefined();
   });

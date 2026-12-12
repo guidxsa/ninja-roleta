@@ -28,7 +28,7 @@ export const stages: StageDef[] = [
             do: [
               { do: 'say', who: 'mizuki', line: 'mizukiShuriken' },
               { do: 'knock', who: 'iruka' },
-              { do: 'say', who: 'iruka', line: 'irukaShield' },
+              { do: 'say', who: 'iruka', line: 'irukaShield', art: 'iruka-shuriken' },
               { do: 'say', who: 'naruto', line: 'mizukiClones' },
               { do: 'form', who: 'naruto', form: 'massClones' },
             ],
