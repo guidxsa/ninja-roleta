@@ -603,6 +603,7 @@ export const jornadaPtBR = {
         available: ['Pode aprender', 'Talentos liberados que cabem no saldo.'],
         noPoints: ['Sem pontos', 'Talentos liberados que custam mais que o saldo.'],
         next: ['Próximo passo', 'Talentos revelados com requisitos pendentes.'],
+        storyLocked: ['Vem pela história', 'Esta raiz é obtida em uma cena. Os níveis pagos aparecem depois.'],
         fog: ['Névoa', 'Talentos que aparecem conforme a árvore avança.'],
         excluded: ['Caminho fechado', 'O outro lado da bifurcação já foi escolhido.'],
         route: ['Rota sugerida', 'O tracejado liga os passos da rota.'],

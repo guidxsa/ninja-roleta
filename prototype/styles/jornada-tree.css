@@ -452,6 +452,8 @@
   background: var(--gold-2);
   box-shadow: 0 0 0 1px var(--chumbo-fundo);
 }
+.jt-rseal.look-storyLocked { --fill: var(--chumbo-fundo); --stroke: var(--filete); --symbol: var(--gold-2); }
+.jt-rseal.look-storyLocked::before { border-style: dashed; }
 .jt-rseal.look-excluded { --symbol: var(--muted); }
 .jt-rseal.look-excluded::before { border-style: dashed; }
 .jt-rseal.look-excluded::after {

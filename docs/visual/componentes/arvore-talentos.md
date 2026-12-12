@@ -2,7 +2,7 @@
 
 Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e da Campanha. As regras dos talentos estão em [talentos.md](../../jornada/talentos.md).
 
-> **Campanha em raízes.** As quatro árvores da Campanha usam a mesma mesa com placas de chumbo. A História segue com a carta pintada, a ficha e os ramos em abas.
+> **Árvore em raízes.** Os seis ramos do Naruto e as quatro árvores da Campanha usam a mesma mesa com placas de chumbo.
 
 ## Resumo
 
@@ -10,11 +10,11 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 |---|---|
 | **Finalidade** | Ver a build inteira, escolher o próximo talento e sentir cada aprendizado |
 | **Modo (Impeccable)** | *Operate*, com um momento de *Experience* ao aprender |
-| **Identidade** | A mesa de chumbo em círculos gravados na Campanha e a carta pintada na História |
+| **Identidade** | A mesa de chumbo em círculos gravados, com o brasão do protagonista |
 | **Herda da Base** | Materiais, foco (anel próprio nos selos), alvos de toque, acabamento (estado ativo com anel e sombra dura) |
 | **Pode quebrar** | O tema de cor de cada classe, que é parte da identidade dela |
 | **Código** | `prototype/jornada/talentTree.ts`, `prototype/jornada/branchScenery.ts`; árvore em raízes em `rootTreeScreen.ts` (tela) e `rootTree.ts` (posições, ícone do ramo e névoa); estilos `jornada-tree.css`, `shinobi/mapa-arvore.css` |
-| **Cenários** | `jornada.talents`; árvore em raízes: `jornada.talents:raizes-inicio`, `:raizes`, `:raizes-centro`, `:path`, `:prodigy`, `:hyuuga`, `:uchiha` |
+| **Cenários** | Naruto: `jornada.talents:start`, `jornada.talents`, `jornada.talents:late`; Campanha: `jornada.talents:raizes-inicio`, `:raizes`, `:raizes-centro`, `:path`, `:prodigy`, `:hyuuga`, `:uchiha` |
 
 **Peças que são contrato com o código**: `data-tab`, `data-branch`, os botões dos selos e o botão Aprender. Na árvore em raízes: `.jt-rooted`, `.jt-rlayout` (`.detail-on`), `.jt-plot` (`.is-sector`), `.jt-rnode` (`data-node`, `.mark`, `.sel`, `.is-route`, `.dim`, `.just`), `.jt-rseal` (`look-*`, `tier-*`), `.jt-ricons`, `.jt-rtag`, `.jt-rname`, `.jt-rrow`, `.jt-rbranches` (`data-goto`), `.jt-rkey` (`data-filter`), `.jt-rroute` (`.jt-rroute-go`), `.jt-rdetail` (`data-dismiss`, `data-buy`, `data-learn`), `data-overview`, `data-route`.
 
@@ -22,9 +22,8 @@ Herda a [Base](../../visual.md). Vale para a árvore de talentos da História e 
 
 - **Tema da classe**: o fundo de cada árvore repete discretamente o símbolo da classe na roleta do Arcade. As abas mantêm as cores da classe e a paisagem e o símbolo da carta acompanham a classe e o ramo.
 - **Selos e traços**: cada talento é um selo em losango; os traços acendem na cor da classe quando aprendidos. O que dá para aprender pulsa algumas vezes; o caminho fechado fica tracejado e riscado. Talentos com níveis mostram marcas de nível embaixo.
-- **Ramos em abas na História**, com a marca de quem tem algo para comprar. No desktop largo, a carta do ramo fica à esquerda e o detalhe do talento (nome, efeito, nível e custo) à direita. No celular, o detalhe fica no rodapé.
 - **Tocar seleciona**: o detalhe mostra o efeito, o nível e o botão **Aprender** ou **Subir para o nível N**.
-- **Combinações**: aparecem no pé dos dois ramos que ligam, com selo redondo, linha tracejada e o nome do ramo parceiro. A ficha mostra os ramos envolvidos e o que falta aprender. Na Campanha, os talentos que juntam ramos ocupam os anéis internos ([abaixo](#árvore-em-raízes)).
+- **Combinações**: ocupam os anéis internos e aparecem no recorte de todos os ramos que ligam. A ficha mostra os ramos envolvidos e os requisitos que faltam.
 
 ## Árvore em raízes
 
@@ -40,6 +39,7 @@ Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprova
   - contorno dourado com ponto: sem pontos;
   - contorno claro sobre chumbo: próximo passo;
   - contorno tracejado com risco: caminho fechado;
+  - cadeado com contorno tracejado: raiz obtida pela História, já consultável. Depois do marco, o selo muda para aprendido e os níveis pagos seguem o fluxo normal;
   - névoa: contorno apagado, sem nome nem toque. O emblema do centro é a única marca na névoa com símbolo.
 - **Recorte do ramo**: a lista dos ramos mostra o ícone e o progresso nas etapas individuais e abre o recorte. As fileiras começam na raiz e seguem até os talentos que juntam ramos. Os alvos têm 44 px e os nomes ficam sob os selos. **Mapa inteiro** volta.
 - **Legenda de estados**: cada estado é um botão que filtra o mapa e apaga o resto; tocar de novo desfaz.
@@ -51,6 +51,7 @@ Tela única (`prototype/jornada/rootTreeScreen.ts`), do estudo de desenho aprova
 - **PC**: coluna da esquerda com os ramos e o progresso, a rota e a legenda; o mapa à direita; todo selo que não está na névoa aceita clique.
 - **Monitor grande** (a partir de 2200 × 1200 px): a mesa usa a largura útil até 3600 px. A árvore tem sua própria unidade fluida, até 1,8×, para dimensionar a coluna, a ficha, os textos, os selos e os alvos. O mapa ocupa a altura disponível acima da faixa reservada para a ficha.
 - **Teclado**: Tab segue a ordem do mapa; as setas andam até o selo tocável mais perto naquela direção.
+- **Naruto**: Clones, Pegadinhas, Laços, Sapos, Kyuubi e Rasengan aparecem em seis raízes, com o brasão Uzumaki ao centro. A rota respeita os marcos já vividos.
 - **Outras classes da Campanha**: Prodígio, Hyuuga e Uchiha têm uma fileira própria para o talento final de cada ramo. Combinações e assinaturas ficam em anéis separados e no recorte de cada ramo participante. O centro exibe o brasão da classe, com o mesmo tom discreto no anel externo. No mapa inteiro do celular, as raízes aceitam toque e os demais nós se escolhem pelo recorte. As casas do Hyuuga são espelhadas em relação ao Byakugan.
 
 ## Movimento próprio

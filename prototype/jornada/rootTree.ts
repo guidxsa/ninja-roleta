@@ -11,6 +11,7 @@ export interface Point {
 /** Todo selo do ramo leva o mesmo ícone. Elemento acompanha a natureza da run. */
 const BRANCH_ICON: Record<string, string> = {
   element: 'ninjutsu', tools: 'kunai', leafStyle: 'taijutsu', clones: 'clones', team: 'medical', will: 'willOfFire',
+  pranks: 'smoke', bonds: 'heart', toads: 'scroll', kyuubi: 'fire', rasengan: 'wind',
   gates: 'gates', youth: 'willOfFire', drunken: 'dodge', training: 'taijutsu', rivalry: 'swords', mentor: 'trophy',
   sharingan: 'sharingan', fire: 'fire', illusions: 'genjutsu', weapons: 'kunai', pride: 'medal', police: 'stance',
   byakugan: 'byakugan', gentleFist: 'taijutsu', rotation: 'barrier', trigrams: 'crit', mainHouse: 'trophy', branchHouse: 'stance',
@@ -33,10 +34,10 @@ export const familyOf = (n: TalentNode, nodes: readonly TalentNode[]) => (n.requ
  * Névoa: o jogador vê o que já tem, o que pode comprar e o passo seguinte (bloqueado com um requisito já aprendido ou
  * à venda). O resto fica na névoa, sem nome e sem toque.
  */
-export type RootLook = 'owned' | 'available' | 'noPoints' | 'next' | 'fog' | 'excluded';
+export type RootLook = 'owned' | 'available' | 'noPoints' | 'next' | 'fog' | 'excluded' | 'storyLocked';
 export function rootLook(n: TalentNode, st: TalentState, nodes: readonly TalentNode[], stateOf: (id: string) => TalentState): RootLook {
   if (st === 'owned' || st === 'upgradable' || st === 'maxed') return 'owned';
-  if (st === 'available' || st === 'noPoints' || st === 'excluded') return st;
+  if (st === 'available' || st === 'noPoints' || st === 'excluded' || st === 'storyLocked') return st;
   if (st !== 'locked') return 'fog';
   const near = talentRequirements(n, nodes).some((id) => ['owned', 'upgradable', 'maxed', 'available', 'noPoints'].includes(stateOf(id)));
   return near ? 'next' : 'fog';
