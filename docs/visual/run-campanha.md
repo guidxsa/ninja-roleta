@@ -38,12 +38,7 @@ O mapa do estágio (caminho A do [estudo](https://claude.ai/artifact/Y3zCLwBdWFA
 
 ## Trilha (História)
 
-A trilha da História ainda usa o layout antigo de colunas (a conversão é da tarefa da run da História). A tela cabe na janela no desktop, e só a trilha e as colunas rolam por dentro.
-
-- **Topo do centro**: o **título do estágio** ("Estágio n/t" e o nome em letreiro), com o ciclo, o caminho e o botão **Abandonar**.
-- **Notebook**: a build e o que vem, empilhados ao lado.
-- **Widescreen**: a **build** à esquerda (HUD e a loja, que começa minimizada na primeira visita; o botão Loja some), a trilha no centro e **o que vem** à direita: a próxima parada com os inimigos, as seguintes e o Seguir, com a dica de jogo. Os painéis laterais são minimizáveis ([Base](../visual.md#cartões-e-peças-comuns-das-runs)).
-- **Celular**: título, HUD, a trilha e a legenda, nessa ordem. O botão Ficha do HUD abre a [Ficha da equipe](#ficha-da-equipe).
+A [prancha da História](run-historia.md#prancha) tem composição própria. A [Ficha da equipe](#ficha-da-equipe) atende os dois modos.
 
 ## Carta do mapa
 

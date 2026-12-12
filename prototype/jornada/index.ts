@@ -20,7 +20,6 @@ import {
   membersSeen,
   currentStop,
   elementOf,
-  fightTeam,
   finishFight,
   gainRelic,
   leaveStop,
@@ -798,83 +797,123 @@ export function hud(host: JornadaHost, run: JRun): string {
   </section>`;
 }
 
-/** Vaga de arte de uma parada na prancha: a do evento (o primeiro da parada) ou a da própria parada. */
+function storyStopEvent(stop: StopDef) {
+  return stop.kind === 'event' ? data.events[stop.then?.at(-1) ?? stop.event] : undefined;
+}
+
+/** A prancha representa a parada principal, inclusive quando uma passagem abre a cena. */
 function stopArt(stop: StopDef): string | undefined {
-  return (stop.kind === 'event' ? data.events[stop.event]?.art : undefined) ?? stop.art;
+  return storyStopEvent(stop)?.art ?? stop.art;
 }
 
 /** A arte entra depois da página: o quadro já tem forma e a imagem só o preenche quando chega. */
 const lazyArt = (html: string): string => html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
 
-/**
- * Trilha da História: a prancha do capítulo como página de mangá (docs/visual/run-historia.md#prancha). Três faixas:
- * os quadros vividos em cima, com a arte e o nome; o atual, largo, com o tipo, o nome, uma linha e o botão; os
- * próximos embaixo, baixos, só com o ícone e o tipo. Cada quadro tem forma fixa e a arte da vaga (ou a do arco) o
- * preenche com recorte. Embaixo, os quadros extras (StopDef.extra) das paradas já vividas do arco. Sem capítulos,
- * todas as paradas.
- */
-function trail(run: JRun): string {
+const STORY_ARC_BANNER: Record<string, string> = {
+  waves: 'historia/ponte-vazia',
+  exam: 'g3',
+  sannin: 'g1',
+  retrieval: 'historia/trilha-vale',
+};
+
+const STORY_TRAIL_LOCATIONS: Record<string, string> = {
+  demonBrothers: 'historia/trilha-emboscada',
+  thugs: 'historia/trilha-casa-tazuna',
+  rest1: 'historia/trilha-casa-tazuna',
+  haku: 'historia/ponte-vazia',
+  valleyTalk: 'historia/trilha-vale',
+};
+
+/** Usa a cena da parada ou um quadro de ambientação do local. */
+function storyTrailIllustration(run: JRun, stop: StopDef): string {
+  const stage = currentStage(run, data);
+  const place = stop.scene ?? stage.scene;
+  const art = storyArt(stopArt(stop)) ?? sceneMedia(STORY_TRAIL_LOCATIONS[stop.id] ?? '');
+  if (art) return art;
+  if (place === 'deathForest' || stop.id === 'mizuki') return sceneMedia('g3') ?? '';
+  if (place === 'konoha') return '<span class="scene-media"><img src="img/shinobi/telhado.webp" alt=""></span>';
+  if (place === 'arena') return '<span class="jstory-scenery jscene scene-arena"></span>';
+  if (stage.id === 'waves') return sceneMedia('historia/trilha-emboscada') ?? '';
+  return sceneMedia(STORY_ARC_BANNER[stage.id] ?? 'g1') ?? '';
+}
+
+function storyTrailHead(run: JRun): string {
   const stage = currentStage(run, data);
   const ch = chapterAt(storyStages(run, data), run.stageIndex, run.stopIndex);
-  const from = ch?.start ?? 0;
-  const stops = stage.stops.slice(from, ch?.end ?? stage.stops.length);
-  const arcArt = arcMedia(stage.id);
-  const head = ch
-    ? `<header class="jprancha-head"><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span><b>${esc(J.chapters[ch.id]?.name ?? '')}</b><small>${esc(J.chapterOf(ch.n, ch.total))} · ${J.stages[stage.id] ?? ''}</small></header>`
-    : '';
-  const states = stops.map((_, k) => (from + k < run.stopIndex ? 'done' : from + k === run.stopIndex ? 'here' : 'next'));
-  const count = (st: string) => states.filter((x) => x === st).length;
-  const done = count('done');
-  const next = count('next');
-  // A página tem 60 colunas: cabe 1 a 6 quadros por faixa sem sobra. No celular, os vividos vão de dois em dois.
-  const place = (state: string, nth: number): string => {
-    const row = state === 'done' ? done : state === 'next' ? next : 1;
-    const mobile = state === 'done' && !(done % 2 === 1 && nth === done - 1) ? 30 : 60;
-    const edge = `${nth === 0 ? ' row-first' : ''}${nth === row - 1 ? ' row-last' : ''}`;
-    return `${edge}" style="--span:${60 / row};--span-m:${mobile}`;
-  };
-  const seen: Record<string, number> = { done: 0, here: 0, next: 0 };
-  return `<div class="jtrail-scene jprancha jmanga scene-${stopScene(run, data)}" data-arc="${stage.id}">${head}<ol class="jtrail jmanga-page">${stops
-    .map((s, k) => {
-      const state = states[k]!;
-      const nth = seen[state]!++;
-      const scene = `scene-${s.scene ?? stageScene(run, data)}`;
-      const media = storyArt(stopArt(s)) ?? arcArt ?? '';
-      // Sem arte nenhuma (nem vaga nem arco), o quadro mostra o ícone do tipo em marca d'água.
-      const fill = media ? (state === 'done' ? lazyArt(media) : media) : `<span class="jmanga-glyph">${icon(STOP_ICONS[s.kind]!)}</span>`;
-      const art = state === 'next' ? '' : `<span class="jstop-art jmanga-art art-frame ${scene}" aria-hidden="true">${fill}</span>`;
-      const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
-      const name = state === 'next' ? `<span class="sr-only">${stopName(s)}</span>` : `<b>${stopName(s)}</b>`;
-      const line = state === 'here' ? `<p class="jstop-line">${esc((isFight(s) ? goalText(s) : null) ?? storyStopDescription(s.kind))}</p>` : '';
-      const go = state === 'here' ? `<button class="btn primary big jstop-go" data-choice="go">${icon(STOP_ICONS[s.kind]!)} ${U.go(stopName(s))}</button>` : '';
-      return `<li class="jstop jpanel-cell ${state} k-${s.kind}${place(state, nth)}"${state === 'here' ? ' aria-current="step"' : ''}>${art}
-        <div class="jstop-caption">${mark}<span class="jstop-txt"><small class="jstop-kind">${J.stopKinds[s.kind]}</small>${name}</span></div>${line}${go}</li>`;
-    })
-    .join('')}</ol>${extrasStrip(run)}</div>`;
+  const arc = J.stages[stage.id] ?? '';
+  const title = (ch && J.chapters[ch.id]?.name) || arc;
+  const banner = sceneMedia(STORY_ARC_BANNER[stage.id] ?? '');
+  return `<div class="jstory-head"><header class="jprancha-head" data-arc="${esc(stage.id)}">
+    ${banner ? `<span class="jstory-arc-art art-frame" aria-hidden="true">${banner}</span>` : ''}
+    <div class="jstory-head-copy"><p class="jstory-arc-name">${esc(arc)}</p><h2>${esc(title)}</h2></div>
+    ${ch ? `<small${tip(esc(arc), '')}>${esc(U.storyTrail.chapter(run.stageIndex + 1, ch.n, ch.total))}</small>` : ''}
+    <div class="jstory-head-actions" data-hud>
+      <button type="button" class="btn small jstory-team-sheet" data-open="sheet" aria-label="${esc(U.storyTrail.sheet)}">${icon('book')} <span>${U.sheetBtn}</span></button>
+      <button type="button" class="btn small" data-choice="chapter-menu" aria-haspopup="dialog">${icon('dossier')} ${U.storyTrail.options}</button>
+    </div>
+  </header>${gainsStrip()}</div>`;
 }
 
-/** Quadros extras das paradas já vividas do arco: um botão cada, com o título da passagem. */
-function extrasStrip(run: JRun): string {
+function storyTrailGo(stop: StopDef): string {
+  const copy = U.storyTrail;
+  const verb = isFight(stop) ? copy.fight : copy[stop.kind];
+  const description = stop.kind === 'rest' || stop.kind === 'treasure' ? U.storyRules.supplies : J.stopKindDesc[stop.kind] ?? '';
+  return `<button type="button" class="btn primary big jstop-go" data-choice="go"${tip(esc(stopName(stop)), esc(description))}>${icon(STOP_ICONS[stop.kind]!)} ${verb}</button>`;
+}
+
+/** O quadro atual abre a prancha. Os vividos são quadros inteiros, com ampliação pela própria imagem. */
+function storyTrailPage(run: JRun, stop: StopDef): string {
+  const stage = currentStage(run, data);
+  const ch = chapterAt(storyStages(run, data), run.stageIndex, run.stopIndex);
+  const done = stage.stops.slice(ch?.start ?? 0, run.stopIndex);
+  const future = stage.stops.slice(run.stopIndex + 1, ch?.end ?? stage.stops.length);
+  const art = (media: string) => `<span class="jstop-art jmanga-art art-frame" aria-hidden="true">${media}</span>`;
+  const title = stopName(stop);
+  const goal = isFight(stop) ? goalText(stop) : null;
+  const lead = goal ?? (stop.id === 'zabuza' ? U.storyTrail.zabuzaLead : '');
+  const lived = done.map((panel) => {
+    const media = storyTrailIllustration(run, panel);
+    const name = stopName(panel);
+    const enlarge = esc(U.storyTrail.enlarge(name));
+    const body = `${art(lazyArt(media))}
+      <span class="jstop-caption"><span class="jstop-ico">${icon('check')}</span><span class="jstop-txt"><b>${esc(name)}</b></span></span>`;
+    const tile = media
+      ? `<button type="button" class="jstory-memory" data-choice="art:${esc(panel.id)}" aria-label="${enlarge}" aria-haspopup="dialog" title="${enlarge}">${body}</button>`
+      : `<div class="jstory-memory">${body}</div>`;
+    return `<li class="jstop jpanel-cell done k-${panel.kind}">${tile}</li>`;
+  }).join('');
+  const upcoming = future.map((panel) => `<li class="jstop jpanel-cell next k-${panel.kind}"><div class="jstop-caption">
+    <span class="jstop-ico">${icon(STOP_ICONS[panel.kind]!)}</span><small class="jstop-kind">${J.stopKinds[panel.kind]}</small></div></li>`).join('');
+  return `<div class="jtrail-scene jprancha jmanga scene-${stopScene(run, data)}" data-arc="${stage.id}"><div class="jtrail jmanga-page">
+    <article class="jstop jpanel-cell here k-${stop.kind}" data-stop="${esc(stop.id)}" aria-current="step" aria-labelledby="jstory-stop-title" aria-describedby="jstory-stop-phase">
+      <div class="jstory-stop-copy">
+        <div class="jstory-stop-heading">
+          <p class="jstory-stop-phase" id="jstory-stop-phase"><span>${U.storyTrail.nextStop}</span><small class="jstop-kind">${J.stopKinds[stop.kind]}</small></p>
+          <h3 id="jstory-stop-title">${esc(title)}</h3>
+        </div>
+        ${lead ? `<p class="jstop-line">${esc(lead)}</p>` : ''}
+      </div>
+      ${art(storyTrailIllustration(run, stop))}
+      <div class="jstory-stop-actions">${storyTrailGo(stop)}${isFight(stop) ? `<button type="button" class="btn small jstory-scout" data-choice="scout">${icon('info')} ${U.storyTrail.scout}</button>` : ''}</div>
+    </article>
+    ${lived ? `<ol class="jstory-lived" aria-label="${U.storyTrail.lived}">${lived}</ol>` : ''}
+    ${upcoming ? `<div class="jstory-later"><span id="jstory-later-title">${U.storyTrail.upcoming}</span>
+      <ol class="jstory-upcoming" aria-labelledby="jstory-later-title">${upcoming}</ol></div>` : ''}
+  </div></div>`;
+}
+
+/** Acesso às opções da trilha e às passagens já liberadas no arco. */
+function storyTrailOptions(run: JRun): string {
   const ids = currentStage(run, data).stops.slice(0, run.stopIndex).flatMap((s) => (s.extra && data.events[s.extra] ? [s.extra] : []));
-  if (!ids.length) return '';
-  return `<div class="jextras"><small>${U.extraPanel}</small>${ids
-    .map((id) => `<button class="btn small jstop-extra" data-choice="extra:${esc(id)}"${tip(J.events[id]?.title ?? '', U.extraPanelDesc)}>${icon('scroll')} ${esc(J.events[id]?.title ?? id)}</button>`)
-    .join('')}</div>`;
-}
-
-function storyStopDescription(kind: StopDef['kind']): string {
-  return kind === 'rest' || kind === 'treasure' ? U.storyRules.supplies : J.stopKindDesc[kind] ?? '';
-}
-
-function trailLegend(): string {
-  return `<details class="jlegend"><summary>${U.legend}</summary><ul>${Object.keys(J.stopKinds)
-    .map((k) => `<li>${icon(STOP_ICONS[k]!)} <b>${J.stopKinds[k]}</b> · ${storyStopDescription(k as StopDef['kind'])}</li>`)
-    .join('')}</ul></details>`;
+  const extras = ids.map((id) => `<button type="button" class="btn jstop-extra" data-story-command="extra:${esc(id)}">${icon('scroll')} ${esc(J.events[id]?.title ?? id)}</button>`).join('');
+  return `<div class="jstory-options">
+    ${extras}<button type="button" class="btn" data-story-command="hint">${icon('info')} ${U.hintTitle}</button>
+    <button type="button" class="btn jgiveup" data-story-command="abandon">${icon('warning')} ${U.abandon}</button>
+  </div>`;
 }
 
 // ---------------------------------------------------------------------------
-// Painéis do widescreen (docs/visual.md, "Celular e desktop"): o que vem pela frente, dicas e a loja ao lado.
-// Abaixo da faixa WIDE (../layout) o CSS esconde a próxima parada e a dica; a loja embutida nem é montada.
+// Dicas da trilha e detalhes do confronto atual.
 
 
 
@@ -902,40 +941,39 @@ function hintText(run: JRun, salt: number): string {
   return all[(run.stageIndex * 5 + salt) % all.length]!;
 }
 
-function hintCard(run: JRun, salt: number): string {
-  return `<section class="parchment jhint"${foldAttrs('hint')}>${foldButton('hint')}<h3>${icon('scroll')} ${U.hintTitle}</h3><p>${hintText(run, salt)}</p></section>`;
+function storyScout(run: JRun, stop: Extract<StopDef, { enemies: string[] }>): string {
+  const goal = goalText(stop);
+  const foes = battleSetup(run, data).enemies.map((foe) => {
+    const id = foe.defId!;
+    const def = data.enemies[id]!;
+    const element = def.element ? `${icon(def.element)} ${S.elements[def.element]}` : '';
+    const behavior = J.ai[def.ai];
+    return `<li>${fighterPortrait(id, def.portrait, 'sm')}<span><b>${esc(J.names[id] ?? id)}</b><small>${U.foeLine(element, foe.maxHp)}</small>${behavior ? `<small class="muted">${esc(behavior)}</small>` : ''}</span></li>`;
+  }).join('');
+  return `<ul class="jnext-foes">${foes}</ul>${goal ? `<p class="jnext-goal">${esc(goal)}</p>` : ''}`;
 }
 
-/** Próxima parada da História: quem espera na luta (ou o que é a parada) e as seguintes. */
-function trailNext(run: JRun, stop: StopDef): string {
-  let body: string;
-  if (isFight(stop)) {
-    const foes = battleSetup(run, data).enemies;
-    const goal = goalText(stop);
-    body = `<ul class="jnext-foes">${foes
-      .map((f) => {
-        const id = f.defId!;
-        const def = data.enemies[id]!;
-        const el = def.element ? `${icon(def.element)} ${S.elements[def.element]}` : '';
-        const ai = J.ai[def.ai];
-        return `<li>${fighterPortrait(id, def.portrait, 'sm')}<span><b>${J.names[id] ?? id}</b><small>${U.foeLine(el, f.maxHp)}</small>${ai ? `<small class="muted">${ai}</small>` : ''}</span></li>`;
-      })
-      .join('')}</ul>${goal ? `<p class="jnext-goal">${esc(goal)}</p>` : ''}`;
-  } else body = `<p class="muted small">${storyStopDescription(stop.kind)}</p>`;
-  const after = currentStage(run, data).stops.slice(run.stopIndex + 1, run.stopIndex + 4);
-  return `<section class="parchment jnext"${foldAttrs('next')}>${foldButton('next')}
-    <h3>${U.nextTitle}</h3>
-    <div class="jnext-stop k-${stop.kind}">${icon(STOP_ICONS[stop.kind]!)}<span><b>${stopName(stop)}</b><small>${J.stopKinds[stop.kind]}</small></span></div>
-    ${body}
-    ${after.length ? `<h4>${U.afterTitle}</h4><ol class="jnext-list">${after.map((s) => `<li class="k-${s.kind}">${icon(STOP_ICONS[s.kind]!)}<span>${stopName(s)}<small>${J.stopKinds[s.kind]}</small></span></li>`).join('')}</ol>` : ''}
-  </section>`;
+function storyTrailDialog(title: string, body: string, image = false): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const overlay = h(`<div class="modal jstory-trail-dialog${image ? ' jstory-art-dialog' : ''}" aria-label="${esc(title)}"><section class="modal-body">
+      <div class="modal-head"><h2>${esc(title)}</h2><button type="button" class="btn small" data-close>${S.ui.close}</button></div>
+      ${body}
+    </section></div>`);
+    overlay.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('[data-close], [data-story-command]');
+      if (event.target !== overlay && !button) return;
+      overlay.remove();
+      resolve(button?.dataset.storyCommand);
+    });
+    openDialog(overlay);
+  });
 }
 
 /**
  * Miolo da loja: prateleira de relíquias, bolsa, treino e tratamento. Serve à tela cheia (celular, botão Loja)
  * e ao painel fixo do widescreen; as regras são as mesmas (`shopOffer`, `canBuy`, `buy`). Devolve o redesenho.
  */
-function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r: JRun) => void, onBuy: () => void, initialRelic?: string): () => void {
+function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r: JRun) => void, onBuy: () => void, initialRelic?: string): void {
   const first = shopOffer(get(), data);
   host.discoverRelics(first.relics.map((r) => r.id));
   let shelfPick = first.relics.find((r) => r.id === initialRelic)?.id
@@ -1020,7 +1058,6 @@ function shopPanel(el: HTMLElement, host: JornadaHost, get: () => JRun, set: (r:
     onBuy();
   });
   render();
-  return render;
 }
 
 function inflationChip(el: HTMLElement, run: JRun): void {
@@ -1085,33 +1122,30 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
   }
   const stop = currentStop(run, data)!;
   let cur = run;
-  const team = isFight(stop) ? fightTeam(run, stop, data) : [];
-  const teamLine = isFight(stop)
-    ? `<p class="jteam">${[run.hero, ...team].map((id) => fighterPortrait(id, portraitSpec(id), 'sm')).join('')}<span class="muted small">${team.length ? team.map((id) => esc(memberLabel(run, id, host.playerName()))).join(', ') : U.solo}</span></p>`
-    : '';
-  // Colunas: build (HUD e loja) | trilha | o que vem (próxima parada, dica, seguir). No celular as colunas se desfazem.
   const root = show(
     h(`<div class="screen jtrail-screen jstory-trail">
-      ${stageTitle(run, 'data-choice="abandon"', '', gainsStrip())}
-      <div class="jcol jcol-l"><div data-hud>${hud(host, cur)}</div></div>
-      ${trail(cur)}
-      <div class="jcol jcol-r">${trailNext(cur, stop)}${hintCard(cur, cur.stopIndex)}${trailLegend()}
-        <div class="sticky-cta">${teamLine}<button class="btn primary big" data-choice="go">${icon(STOP_ICONS[stop.kind]!)} ${U.go(stopName(stop))}</button></div></div>
+      ${storyTrailHead(run)}
+      ${storyTrailPage(cur, stop)}
     </div>`),
   );
-  const refreshHud = () => {
-    root.querySelector('[data-hud]')!.innerHTML = hud(host, cur);
-    persist(host, cur);
-  };
-  wireHud(root, host, () => cur, (r) => (cur = r), refreshHud);
+  wireHud(root, host, () => cur, (r) => (cur = r), () => persist(host, cur));
   for (;;) {
-    const c = await choose<string>(root);
+    const pick = await choose<string>(root);
+    const c = pick === 'chapter-menu' ? await storyTrailDialog(U.storyTrail.options, storyTrailOptions(cur)) : pick;
+    if (!c) continue;
     if (c === 'go') break;
     if (c.startsWith('extra:')) {
       await extraScene(host, cur, c.slice(6));
       return playStop(host, cur);
     }
-    if (await confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying)) return { ...cur, status: 'defeat' };
+    if (c === 'hint') await storyTrailDialog(U.hintTitle, `<p>${esc(hintText(cur, cur.stopIndex))}</p>`);
+    if (c === 'scout' && isFight(stop)) await storyTrailDialog(stopName(stop), storyScout(cur, stop));
+    if (c.startsWith('art:')) {
+      const panel = currentStage(cur, data).stops.slice(0, cur.stopIndex).find((s) => s.id === c.slice(4));
+      const media = panel && storyTrailIllustration(cur, panel);
+      if (panel && media) await storyTrailDialog(stopName(panel), media, true);
+    }
+    if (c === 'abandon' && await confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying)) return { ...cur, status: 'defeat' };
   }
   return runStop(host, cur, stop);
 }

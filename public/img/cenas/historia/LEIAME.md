@@ -48,3 +48,7 @@ comum. Regras em [docs/jornada/historia.md](../../../../docs/jornada/historia.md
 | `extra-inari` | Quadro extra: o Inari |
 | `extra-neji-kidomaru` | Quadro extra: Neji e Kidomaru |
 | `extra-choji-jirobo` | Quadro extra: Chōji e Jirobo |
+
+## Paisagens da prancha
+
+`trilha-emboscada` mostra a estrada das Ondas, `trilha-casa-tazuna` ambienta o ataque e o descanso na casa, e `trilha-vale` mostra a chegada ao Vale do Fim. São ilustrações da trilha e do letreiro, com os enquadramentos definidos em `prototype/jornada/index.ts`.
