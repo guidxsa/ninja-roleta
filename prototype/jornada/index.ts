@@ -806,10 +806,15 @@ function stopArt(stop: StopDef): string | undefined {
   return (stop.kind === 'event' ? data.events[stop.event]?.art : undefined) ?? stop.art;
 }
 
+/** A arte entra depois da página: o quadro já tem forma e a imagem só o preenche quando chega. */
+const lazyArt = (html: string): string => html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
+
 /**
- * Trilha da História: a prancha do capítulo (docs/visual/run-historia.md#prancha). Um quadro por parada do capítulo;
- * o atual é o maior, os vividos mostram a arte da vaga (ou a do arco) e os próximos só o tipo. Embaixo, os quadros
- * extras (StopDef.extra) das paradas já vividas do arco, mesmo de capítulos anteriores. Sem capítulos, todas as paradas.
+ * Trilha da História: a prancha do capítulo como página de mangá (docs/visual/run-historia.md#prancha). Três faixas:
+ * os quadros vividos em cima, com a arte e o nome; o atual, largo, com o tipo, o nome, uma linha e o botão; os
+ * próximos embaixo, baixos, só com o ícone e o tipo. Cada quadro tem forma fixa e a arte da vaga (ou a do arco) o
+ * preenche com recorte. Embaixo, os quadros extras (StopDef.extra) das paradas já vividas do arco. Sem capítulos,
+ * todas as paradas.
  */
 function trail(run: JRun): string {
   const stage = currentStage(run, data);
@@ -820,15 +825,33 @@ function trail(run: JRun): string {
   const head = ch
     ? `<header class="jprancha-head"><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span><b>${esc(J.chapters[ch.id]?.name ?? '')}</b><small>${esc(J.chapterOf(ch.n, ch.total))} · ${J.stages[stage.id] ?? ''}</small></header>`
     : '';
-  return `<div class="jtrail-scene jprancha scene-${stopScene(run, data)}" data-arc="${stage.id}">${head}<ol class="jtrail">${stops
+  const states = stops.map((_, k) => (from + k < run.stopIndex ? 'done' : from + k === run.stopIndex ? 'here' : 'next'));
+  const count = (st: string) => states.filter((x) => x === st).length;
+  const done = count('done');
+  const next = count('next');
+  // A página tem 60 colunas: cabe 1 a 6 quadros por faixa sem sobra. No celular, os vividos vão de dois em dois.
+  const place = (state: string, nth: number): string => {
+    const row = state === 'done' ? done : state === 'next' ? next : 1;
+    const mobile = state === 'done' && !(done % 2 === 1 && nth === done - 1) ? 30 : 60;
+    const edge = `${nth === 0 ? ' row-first' : ''}${nth === row - 1 ? ' row-last' : ''}`;
+    return `${edge}" style="--span:${60 / row};--span-m:${mobile}`;
+  };
+  const seen: Record<string, number> = { done: 0, here: 0, next: 0 };
+  return `<div class="jtrail-scene jprancha jmanga scene-${stopScene(run, data)}" data-arc="${stage.id}">${head}<ol class="jtrail jmanga-page">${stops
     .map((s, k) => {
-      const i = from + k;
-      const state = i < run.stopIndex ? 'done' : i === run.stopIndex ? 'here' : 'next';
-      const art = state === 'next' ? '' : `<span class="jstop-art jstory-frame art-frame scene-${s.scene ?? stageScene(run, data)}" aria-hidden="true">${storyArt(stopArt(s)) ?? arcArt ?? ''}</span>`;
+      const state = states[k]!;
+      const nth = seen[state]!++;
+      const scene = `scene-${s.scene ?? stageScene(run, data)}`;
+      const media = storyArt(stopArt(s)) ?? arcArt ?? '';
+      // Sem arte nenhuma (nem vaga nem arco), o quadro mostra o ícone do tipo em marca d'água.
+      const fill = media ? (state === 'done' ? lazyArt(media) : media) : `<span class="jmanga-glyph">${icon(STOP_ICONS[s.kind]!)}</span>`;
+      const art = state === 'next' ? '' : `<span class="jstop-art jmanga-art art-frame ${scene}" aria-hidden="true">${fill}</span>`;
       const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
       const name = state === 'next' ? `<span class="sr-only">${stopName(s)}</span>` : `<b>${stopName(s)}</b>`;
-      return `<li class="jstop jpanel-cell ${state} k-${s.kind}"${state === 'here' ? ' aria-current="step"' : ''}>${art}
-        <div class="jstop-caption">${mark}<span class="jstop-txt">${name}<small class="jstop-kind">${J.stopKinds[s.kind]}</small></span></div></li>`;
+      const line = state === 'here' ? `<p class="jstop-line">${esc((isFight(s) ? goalText(s) : null) ?? J.stopKindDesc[s.kind] ?? '')}</p>` : '';
+      const go = state === 'here' ? `<button class="btn primary big jstop-go" data-choice="go">${icon(STOP_ICONS[s.kind]!)} ${U.go(stopName(s))}</button>` : '';
+      return `<li class="jstop jpanel-cell ${state} k-${s.kind}${place(state, nth)}"${state === 'here' ? ' aria-current="step"' : ''}>${art}
+        <div class="jstop-caption">${mark}<span class="jstop-txt"><small class="jstop-kind">${J.stopKinds[s.kind]}</small>${name}</span></div>${line}${go}</li>`;
     })
     .join('')}</ol>${extrasStrip(run)}</div>`;
 }
@@ -1433,8 +1456,8 @@ export async function chapterOpening(run: JRun): Promise<void> {
   if (!art) return;
   const c = J.chapters[ch.id]!;
   const root = show(
-    h(`<div class="screen jopening jchapter" data-chapter="${esc(ch.id)}">
-      <span class="jopening-art jstory-frame art-frame" aria-hidden="true">${art}</span>
+    h(`<div class="screen jopening jchapter jmanga-opening" data-chapter="${esc(ch.id)}">
+      <span class="jopening-art jmanga-art art-frame" aria-hidden="true">${art}</span>
       <div class="jopening-foot">
         <div class="jopening-name"><small>${esc(J.chapterOf(ch.n, ch.total))} · ${esc(stageName(run))}</small><h2>${esc(c.name)}</h2>
           ${c.intro.map((l) => `<p class="jchapter-line">${esc(l)}</p>`).join('')}</div>
