@@ -1006,3 +1006,7 @@ Pedido do usuário: as trilhas com espaço e sem parecerem coladas, como na refe
 | Hyuuga | 80 → 82 | 48 → 51 | 81 → 83 | 51 → 48 |
 
 Na seed 3, com 600 runs, todas as classes ficam na faixa do Ninja Experiente. No Aventureiro, Uchiha ficou em 67% e Hyuuga em 83%, fora da faixa de 70–80%. O `check:meta` passou essa rodada com os agregados da Jornada em 76% e 46%. Os números ficaram para a revisão de balanceamento.
+
+## Artes das cenas da História (tarefa historia-artes, 11/12/2026)
+
+As vagas com arte própria passam de 0 para 27 de 31. O quadro extra de Neji e Kidōmaru usa a revisão mais recente entre as duas versões da galeria (`final2/extra-neji-kidomaru-2.png`).
