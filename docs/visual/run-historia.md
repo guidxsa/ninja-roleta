@@ -14,23 +14,24 @@ Herda a [Base](../visual.md). Vale para a run da História: a trilha dos arcos, 
 | **Herda da Base** | Materiais, tipografia, movimento (carimbo, pincelada, faixa "O que mudou"), faixas de tela |
 | **Pode quebrar** | Os picos usam o carimbo grande e o título em letreiro |
 | **Código** | `prototype/jornada/scene.ts`, `prototype/jornada/index.ts` (trilha e paradas), `prototype/art.ts` (`arcMedia`, `hasOwnPortrait`); estilos `jornada-scene.css`, `jornada.css`, `scenes.css`, `shinobi/jornada-cena.css`, `shinobi/jornada-titulo.css` |
-| **Cenários** | `jornada.trail:prancha`, `jornada.trail:late`, `jornada.chapter`, `jornada.event:panels`, `jornada.event`, `jornada.passage`, `jornada.extra`, `jornada.rest`, `jornada.treasure`, `jornada.story-relic*`, `jornada.notice`, `jornada.end` |
+| **Cenários** | `jornada.trail:prancha`, `jornada.trail:meio`, `jornada.trail:late`, `jornada.chapter`, `jornada.event:panels`, `jornada.event`, `jornada.passage`, `jornada.extra`, `jornada.rest`, `jornada.treasure`, `jornada.story-relic*`, `jornada.notice`, `jornada.end` |
 
 **Peças que são contrato com o código**: `.jstaged`, `.jstage-bg`, `.jc-peak`, `data-arc`, os `data-choice` das opções.
 
 ## Prancha
 
-A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/historia.md#capítulos)): um quadro por parada do capítulo atual, no lugar da lista do arco.
+A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/historia.md#capítulos)): uma página de mangá com um quadro por parada do capítulo atual, no lugar da lista do arco. A referência é a maquete da trilha do estudo do modo História.
 
-- No alto, o selo com o número do arco, o nome do capítulo e "Capítulo n de 11".
-- O **quadro atual** vem primeiro, ocupa toda a largura útil e tem filete dourado. A arte aparece inteira em 3:2, com o nome e o tipo numa faixa de chumbo abaixo.
-- Os **vividos** são quadros menores, com a arte inteira e o nome fora dela. No celular, cada parada tem sua linha e o quadro vivido usa uma miniatura ao lado do nome. Em telas mais largas, a grade reúne os vividos na mesma linha.
-- Uma medianiz fina separa os quadros. A faixa **Ver quadro extra** (`.jextras`) fecha a prancha com um botão por quadro extra das paradas já vividas do arco, mesmo de capítulos anteriores.
-- Os **próximos** mostram só o ícone e o tipo; o nome fica para o leitor de tela, para a trilha não entregar o que vem.
-- No desktop, as colunas auxiliares cedem espaço à prancha. A ação de seguir fica na coluna da direita nas telas largas e, no celular, fica presa no pé da tela.
-- **Abertura do capítulo** (`.jchapter`): a arte da primeira parada ocupa um requadro inteiro, com a arte do arco quando a vaga está vazia. O número do capítulo, o arco, o nome e a narração ocupam uma placa de chumbo à parte. No desktop, a placa e o Começar ficam ao lado da arte. Na composição vertical, a placa vem abaixo e o Começar fica no pé.
+- No alto, uma faixa de chumbo com o selo do arco, o nome do capítulo em destaque e "Capítulo n de 11" em dourado.
+- **Três faixas** numa grade de 60 colunas (o TS dá a largura de cada quadro em `--span`): os **vividos** em cima, o **atual** no meio, os **próximos** embaixo. A medianiz é **inclinada**: cada quadro é recortado em paralelogramo (`--slant`), com as bordas de fora da página retas, e o filete dourado vem do fundo do próprio quadro.
+- O **quadro atual** ocupa a largura toda e tem filete dourado mais grosso. A arte preenche o quadro e, à esquerda, sobre um escurecido, vêm o tipo, o nome em letreiro, uma linha (o objetivo especial da luta ou a descrição do tipo) e, no desktop, o botão de seguir dentro do quadro. No celular, o botão fica preso no pé da tela.
+- Os **vividos** mostram a arte e o nome numa tarja com o sinal de feito. No celular, vão de dois em dois.
+- Os **próximos** são quadros baixos, só com o ícone e o tipo; o nome fica para o leitor de tela, para a trilha não entregar o que vem. O chefe leva o vermelho e a elite o dourado.
+- A faixa **Ver quadro extra** (`.jextras`) fecha a página com um botão por quadro extra das paradas já vividas do arco, mesmo de capítulos anteriores.
+- **Imagens**: cada quadro tem forma e tamanho fixos, e a arte da vaga (ou a do arco) só o preenche, recortada para caber (`object-fit: cover`, foco do `SCENE_ART`). Nos vividos a imagem carrega depois da página (`loading="lazy"`). Sem arte nenhuma, o quadro mostra o ícone do tipo em marca d'água.
+- **Abertura do capítulo** (`.jchapter.jmanga-opening`): no desktop, o texto numa coluna (capítulo e arco em dourado, o nome em letreiro, a narração e o Começar) e a arte da primeira parada num quadro grande, com o lado esquerdo cortado em diagonal. No celular, a arte em cima, o texto abaixo e o Começar no pé. Sem vaga, a arte do arco.
 
-**Contrato com o código**: `.jprancha`, `.jstop` com `done`, `here` e `next`, `.jstop-extra` e o `data-choice="extra:<id>"`, `.jchapter` e `data-chapter`.
+**Contrato com o código**: `.jprancha`, `.jstop` com `done`, `here` e `next`, `.jstop-go` (o seguir do quadro atual), `.jstop-extra` e o `data-choice="extra:<id>"`, `.jchapter` e `data-chapter`.
 
 ## Trilha dos arcos (antes dos capítulos)
 
@@ -43,10 +44,12 @@ A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/his
 
 Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scene.ts`) com arte e leitura em células próprias.
 
-- **Quadro**: a arte aparece inteira num requadro 3:2, com borda de nanquim e canto em diagonal. Só **quem está em cena** ocupa o canto da arte, identificado pelo nome em uma placa pequena. A vaga vazia usa a arte do arco ou o cenário em nanquim. O Time 7 usa a pintura do telhado quando a cena não tem arte de vaga.
+- **Página** (`.jmanga-scene`): a cena é uma página de mangá com quatro quadros na mesma grade. A figura e a coluna de texto se desfazem (`display: contents`) para que a arte, quem está em cena, a narração e as respostas sejam quadros próprios.
+- **Arte**: preenche o quadro com recorte, com o filete dourado e o lado de dentro inclinado. A vaga vazia usa a arte do arco ou o cenário em nanquim. O Time 7 usa a pintura do telhado quando a cena não tem arte de vaga.
+- **Quem está em cena**: no desktop, um quadro alto ao lado da arte, com a medianiz inclinada e o nome numa tarja no pé; no celular, um quadro pequeno encaixado no canto da arte. Sem retrato, só o nome, no canto da arte.
 - **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
 - **Placa de leitura**: título em fonte de HUD, narração em fonte de corpo e selo do momento no canto. As opções ficam em chumbo com filete de laca. A escolhida leva o carimbo 道.
-- **Desktop**: o requadro ocupa a coluna maior e a placa e as ações ocupam a coluna de leitura. No celular e no tablet em pé, vêm primeiro a arte, depois a placa e as ações presas no pé.
+- **Desktop**: arte e quem está em cena em cima, lado a lado; a narração embaixo, à esquerda, e as respostas à direita. No celular e no tablet em pé, vêm a arte (com quem está em cena no canto), a narração e as respostas presas no pé.
 
 Vitória, lição, estágio concluído, ciclo, relíquia e fim usam a composição de resultado da mesma tela.
 

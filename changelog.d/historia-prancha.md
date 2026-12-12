@@ -1,0 +1,1 @@
+**A prancha da História vira página de mangá.** Os quadros do capítulo têm medianiz inclinada: os vividos em cima, o atual largo com o botão dentro e os próximos embaixo. A cena e a abertura do capítulo seguem o mesmo desenho, com quem está em cena num quadro próprio.

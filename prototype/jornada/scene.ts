@@ -32,7 +32,7 @@ export interface SceneView {
   footer: string;
   /** Mantém as ações à mão nas composições de celular e tablet. */
   stickyFooter?: boolean;
-  /** Cena da História com arte inteira em requadro e leitura em chumbo. */
+  /** Cena da História como página de mangá: a arte, quem está em cena, a narração e as respostas, cada um no seu quadro. */
   storyFrame?: boolean;
   /** Progresso dos quadros de abertura, junto ao título. */
   panelLabel?: string;
@@ -63,10 +63,10 @@ export function sceneScreen(v: SceneView): string {
   const chapterSeal = v.chapterSeal ? `<span class="seal jtitle-seal" aria-hidden="true">${esc(v.chapterSeal)}</span>` : '';
   const chapter = v.chapter ? `<div class="chapter-banner">${chapterSeal}<b class="jtitle-name">${esc(v.chapter)}</b></div>` : '';
   const arc = v.arcArt || v.storyFrame
-    ? `<span class="jc-arc-art art-frame${v.storyFrame ? ' jstory-frame' : ''}" aria-hidden="true">${v.arcArt ?? ''}</span>`
+    ? `<span class="jc-arc-art art-frame${v.storyFrame ? ' jmanga-art' : ''}" aria-hidden="true">${v.arcArt ?? ''}</span>`
     : '';
   const count = v.panelLabel ? `<p class="jc-count muted small">${esc(v.panelLabel)}</p>` : '';
-  return `<div class="screen jcene${v.storyFrame ? ' jstory-scene' : ''}${v.cls ? ` ${v.cls}` : ''}">${chapter}${v.above ?? ''}
+  return `<div class="screen jcene${v.storyFrame ? ' jstory-scene jmanga-scene' : ''}${v.cls ? ` ${v.cls}` : ''}">${chapter}${v.above ?? ''}
     <div class="jc-frame">
       <figure class="jc-panel jscene scene-${v.place}${portrait ? '' : ' empty'}" aria-hidden="${cast ? 'false' : 'true'}">${arc}${cast}</figure>
       <div class="jc-side">

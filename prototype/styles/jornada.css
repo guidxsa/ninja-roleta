@@ -693,51 +693,154 @@
   }
 }
 
-/* Prancha do capítulo da História (docs/visual/run-historia.md#prancha). */
-.jtrail-scene.jprancha {
-  display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-3);
-  background: var(--chumbo-fundo); border: 1px solid var(--filete);
+/*
+ * Prancha do capítulo da História (docs/visual/run-historia.md#prancha): uma página de mangá. Três faixas de quadros
+ * numa grade de 60 colunas (o TS dá o --span de cada quadro), com a medianiz inclinada: cada quadro é recortado em
+ * paralelogramo (--slant) e o filete dourado vem do fundo do próprio quadro, 2px para dentro.
+ */
+.jtrail-scene.jprancha.jmanga {
+  --slant: clamp(10px, 1.6vw, 22px);
+  --rule: 2px;
+  display: flex; flex-direction: column; gap: var(--sp-3); min-height: 0;
+  padding: var(--sp-3); background: var(--chumbo-fundo); border: 1px solid var(--filete);
 }
+.jtrail-scene.jprancha.jmanga::before, .jtrail-scene.jprancha.jmanga::after { display: none; }
+.jprancha.jmanga > * { flex: none; }
 .jprancha-head {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0 var(--sp-3);
-  padding: var(--sp-2) var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--filete);
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--sp-1) var(--sp-3);
+  padding: var(--sp-2) var(--sp-3); background: var(--chumbo-painel); border: 1px solid var(--filete);
 }
-.jprancha-head .seal { grid-row: span 2; }
-.jprancha-head b { font: 700 var(--fs-2xl)/1.15 var(--font-hud); color: var(--text); }
-.jprancha-head small { color: var(--muted); font: 600 var(--fs-sm)/1.3 var(--font-hud); }
-.jprancha .jtrail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); padding: 0; border: 0; }
-.jprancha > * { flex: none; }
-.jprancha .jstop {
-  display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 0; margin: 0; padding: 0;
-  border: 1px solid var(--line-strong); background: var(--chumbo-painel);
-}
-.jprancha .jstop.here { order: -1; grid-column: 1 / -1; border-color: var(--gold-2); }
-.jprancha .jstop.done { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); opacity: 1; }
-.jstop-caption { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; padding: var(--sp-2) var(--sp-3); }
-.jprancha .jstop.here .jstop-caption { border-top: 1px solid var(--filete); background: var(--chumbo-placa); }
-.jprancha .jstop.here .jstop-txt b { font: 700 var(--fs-2xl)/1.1 var(--font-hud); }
-.jprancha .jstop-ico { transform: none; border: 0; background: none; color: var(--muted); }
-.jprancha .jstop-ico > * { transform: none; }
-.jprancha .done .jstop-ico { color: var(--gold-2); }
-.jprancha .jstop.next { background: var(--chumbo-fundo); }
-.jprancha .next .jstop-caption { gap: var(--sp-2); padding-block: var(--sp-1); }
-.jprancha .jstop-kind { color: var(--muted); font: 600 var(--fs-sm)/1.15 var(--font-hud); }
-.jextras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding-top: var(--sp-3); border-top: 1px solid var(--filete); }
-.jextras small { color: var(--gold-2); font: 700 var(--fs-sm)/1.15 var(--font-hud); width: 100%; }
-.jextras .jstop-extra { max-width: 100%; min-height: var(--tap); white-space: normal; }
+.jprancha-head b { font: 700 clamp(var(--fs-2xl), 2.2vw, var(--fs-4xl))/1.05 var(--font-hud); color: var(--text); letter-spacing: .01em; }
+.jprancha-head small { color: var(--gold-2); font: 700 var(--fs-md)/1.2 var(--font-hud); text-align: end; }
 
-@media (min-width: 600px) {
-  .jprancha .jtrail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .jprancha .jstop.done { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
-  .jprancha .done .jstop-caption { gap: var(--sp-1); padding-inline: var(--sp-2); }
-  .jprancha .done + .here + .next { grid-column-start: 1; }
+.jprancha.jmanga .jmanga-page {
+  display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); grid-auto-flow: row dense;
+  gap: var(--sp-2) var(--sp-1); margin: 0; padding: 0; border: 0; list-style: none;
+}
+.jprancha.jmanga .jstop {
+  --cut-shape: polygon(var(--slant) 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end;
+  grid-column: span var(--span-m, 60); order: 0; min-width: 0; margin: 0; padding: 0;
+  background: none; border: 0; opacity: 1; overflow: hidden;
+  clip-path: var(--cut-shape);
+}
+.jprancha.jmanga .jstop.row-first { --cut-shape: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+.jprancha.jmanga .jstop.row-last { --cut-shape: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+.jprancha.jmanga .jstop.row-first.row-last { --cut-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+/* O filete: o fundo do quadro em dourado e, por cima, o miolo em chumbo com o mesmo recorte, 2px menor. */
+.jprancha.jmanga .jstop::before, .jprancha.jmanga .jstop::after {
+  content: ''; position: absolute; z-index: -3; pointer-events: none;
+}
+.jprancha.jmanga .jstop::before { inset: 0; background: var(--filete); }
+.jprancha.jmanga .jstop::after { inset: var(--rule); z-index: -2; background: var(--chumbo-painel); clip-path: var(--cut-shape); }
+.jprancha.jmanga .jstop.here::before { background: var(--gold-2); }
+.jprancha.jmanga .jstop.here { --rule: 3px; }
+
+/* A arte preenche o quadro com recorte; sem vaga, a arte do arco; sem nenhuma, o chumbo. */
+.jmanga-art {
+  position: absolute; inset: var(--rule, 2px); z-index: -1; overflow: hidden;
+  clip-path: var(--cut-shape, none); background: var(--story-local, var(--scene, var(--chumbo-fundo))) center / cover;
+}
+.jmanga-art > .scene-media { position: absolute; inset: 0; display: block; }
+.jmanga-art > .scene-media > :is(img, video) {
+  width: 100%; height: 100%; object-fit: cover; object-position: var(--fx, 50%) var(--fy, 35%);
+}
+
+/* Vividos: a arte e o nome numa tarja no pé, com o selo de feito. */
+.jprancha.jmanga .jstop.done { height: clamp(96px, 15vh, 180px); }
+.jmanga-glyph { position: absolute; inset: 0; display: grid; place-items: center; color: color-mix(in srgb, var(--filete) 55%, transparent); }
+.jmanga-glyph .ico { width: 38%; height: auto; max-height: 64%; aspect-ratio: 1; }
+.jprancha.jmanga .jstop.done .jmanga-art > .scene-media { filter: saturate(.8); }
+.jprancha.jmanga .jstop-caption {
+  display: flex; align-items: center; gap: var(--sp-2); min-width: 0; margin: 0; padding: var(--sp-2) var(--sp-3);
+  background: none; border: 0;
+}
+.jprancha.jmanga .done .jstop-caption {
+  align-self: flex-start; max-width: calc(100% - var(--slant) * 2); margin: 0 var(--slant) var(--sp-2);
+  padding: var(--sp-1) var(--sp-2); background: color-mix(in srgb, var(--chumbo-fundo) 90%, transparent);
+}
+.jprancha.jmanga .jstop-ico { width: auto; height: auto; transform: none; border: 0; background: none; color: var(--muted); }
+.jprancha.jmanga .jstop-ico > * { transform: none; }
+.jprancha.jmanga .done .jstop-ico { color: var(--gold-2); }
+.jprancha.jmanga .jstop-txt { display: flex; flex-direction: column; min-width: 0; }
+.jprancha.jmanga .jstop-txt b { font: 700 var(--fs-md)/1.15 var(--font-hud); color: var(--text); overflow-wrap: anywhere; }
+.jprancha.jmanga .jstop-kind {
+  position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal;
+  color: var(--gold-2); font: 700 var(--fs-xs)/1.2 var(--font-hud); letter-spacing: .06em; text-transform: uppercase;
+}
+.jprancha.jmanga .done .jstop-kind { display: none; }
+
+/* O atual: largo, a arte inteira ao fundo e, à esquerda, o tipo, o nome, uma linha e o botão em chumbo. */
+.jprancha.jmanga .jstop.here {
+  grid-column: 1 / -1; min-height: clamp(240px, 38vh, 440px); justify-content: flex-end;
+}
+.jprancha.jmanga .here .jmanga-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--chumbo-fundo) 92%, transparent) 0%, color-mix(in srgb, var(--chumbo-fundo) 78%, transparent) 38%, transparent 66%);
+}
+.jprancha.jmanga .here > :not(.jmanga-art) { max-width: min(66%, calc(600 * var(--ui-unit))); }
+.jprancha.jmanga .here .jstop-caption { align-items: flex-end; padding: 0 var(--sp-5); gap: var(--sp-3); }
+.jprancha.jmanga .here .jstop-kind { font-size: var(--fs-sm); }
+.jprancha.jmanga .here .jstop-hero { width: calc(52 * var(--ui-unit)); height: calc(52 * var(--ui-unit)); margin: 0; }
+.jprancha.jmanga .here .jstop-hero .portrait { width: 100%; height: 100%; }
+.jprancha.jmanga .here .jstop-txt b {
+  font: 400 clamp(var(--fs-2xl), 2.3vw, calc(36 * var(--ui-unit)))/1.1 var(--font-display); color: var(--text);
+  text-shadow: 2px 2px 0 var(--chumbo-fundo); text-wrap: balance;
+}
+.jprancha.jmanga .jstop-line {
+  margin: var(--sp-2) var(--sp-5) 0; max-width: 54ch; color: var(--text);
+  font: 400 var(--fs-md)/1.45 var(--font-body); text-shadow: 1px 1px 0 var(--chumbo-fundo);
+}
+.jprancha.jmanga .jstop-go { align-self: flex-start; margin: var(--sp-3) var(--sp-5) var(--sp-5); width: auto; max-width: calc(100% - 2 * var(--sp-5)); }
+
+/* Próximos: quadros baixos, só o ícone e o tipo; o nome fica para o leitor de tela. */
+.jprancha.jmanga .jstop.next { height: clamp(52px, 7.5vh, 76px); justify-content: center; }
+.jprancha.jmanga .jstop.next::after { background: var(--chumbo-fundo); }
+.jprancha.jmanga .next .jstop-caption { justify-content: center; padding-inline: calc(var(--slant) + var(--sp-2)); }
+.jprancha.jmanga .next .jstop-ico .ico { width: var(--fs-2xl); height: var(--fs-2xl); }
+.jprancha.jmanga .next .jstop-kind { color: var(--muted); font-size: var(--fs-sm); }
+.jprancha.jmanga .next.k-boss .jstop-ico, .jprancha.jmanga .next.k-boss .jstop-kind { color: var(--accent-2); }
+.jprancha.jmanga .next.k-elite .jstop-ico { color: var(--gold-2); }
+
+/* Quadros extras: a última faixa da página. */
+.jprancha.jmanga .jextras {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+  background: var(--chumbo-painel); border: 1px dashed var(--filete);
+}
+.jprancha.jmanga .jextras small { color: var(--gold-2); font: 700 var(--fs-sm)/1.15 var(--font-hud); width: auto; margin-inline-end: var(--sp-2); }
+.jprancha.jmanga .jextras .jstop-extra { max-width: 100%; min-height: var(--tap); white-space: normal; }
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .jprancha.jmanga .jstop { grid-column: span var(--span, 60); }
+  .jprancha.jmanga .jstop.here { grid-column: 1 / -1; }
+}
+@media (max-width: 899px), (max-height: 559px) {
+  /* No celular, a faixa de cima vai de dois em dois e os próximos, um por linha: o recorte segue a linha do celular. */
+  .jprancha.jmanga .jstop.done:nth-child(odd) { --cut-shape: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+  .jprancha.jmanga .jstop.done:nth-child(even) { --cut-shape: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); }
+  .jprancha.jmanga .jstop.done[style*='--span-m:60'] { --cut-shape: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  .jprancha.jmanga .jstop.next { --cut-shape: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%); }
+  .jprancha-head { grid-template-columns: auto minmax(0, 1fr); }
+  .jprancha-head .seal { grid-row: span 2; }
+  .jprancha-head small { text-align: start; }
+  /* No celular, o botão fica preso no pé da tela (o da coluna da direita). */
+  .jprancha.jmanga .jstop-go { display: none; }
+  .jprancha.jmanga .jstop.here { min-height: clamp(260px, 62vw, 420px); }
+  .jprancha.jmanga .here .jstop-caption { padding-inline: var(--sp-4); }
+  .jprancha.jmanga .jstop-line { margin: var(--sp-2) var(--sp-4) var(--sp-4); }
+  .jprancha.jmanga .here > :not(.jmanga-art) { max-width: none; }
+  .jprancha.jmanga .here .jmanga-art::after {
+    background: linear-gradient(0deg, color-mix(in srgb, var(--chumbo-fundo) 94%, transparent) 0%, color-mix(in srgb, var(--chumbo-fundo) 72%, transparent) 40%, transparent 70%);
+  }
 }
 @media (max-width: 899px), (max-height: 559px) {
   .jstory-trail .jcol-r { display: contents; }
 }
 @media (min-width: 900px) and (min-height: 560px) {
   .jstory-trail.jtrail-screen { grid-template-columns: minmax(220px, 24%) minmax(0, 1fr); }
-  .jstory-trail > .jprancha { align-self: start; max-height: 100%; }
+  .jstory-trail > .jprancha { align-self: start; max-height: 100%; overflow-y: auto; scrollbar-width: thin; }
+  /* No PC, o botão está dentro do quadro atual; o da coluna da direita sai, e quem vai junto continua. */
+  .jstory-trail .jcol-r .sticky-cta > .btn[data-choice='go'] { display: none; }
 }
 @media (min-width: 1280px) and (min-height: 560px) {
   .jstory-trail.jtrail-screen { grid-template-columns: clamp(228px, 19vw, 340px) minmax(0, 1fr) clamp(220px, 19vw, 360px); }
