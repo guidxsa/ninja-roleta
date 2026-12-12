@@ -95,7 +95,7 @@ export const events: EventDef[] = [
     // Itachi e Kisame vêm atrás do Naruto; o Sasuke o enfrenta na pousada e o Jiraiya intervém (cap. 139 a 147).
     id: 'itachiKisame',
     art: 'itachi-kisame',
-    panels: [{}],
+    panels: [{ art: 'extra-itachi-sasuke' }],
     category: 'narrative',
     face: 'itachiKisame',
     options: [
@@ -243,7 +243,7 @@ export const events: EventDef[] = [
   {
     id: 'tsunade',
     art: 'tsunade',
-    panels: [{}],
+    panels: [{ art: 'extra-jiraiya-tsunade' }],
     category: 'narrative',
     face: 'tsunade',
     options: [
@@ -325,11 +325,14 @@ export const events: EventDef[] = [
     ],
   },
   // Passagens (docs/jornada/historia.md#passagens): cenas curtas, sem escolha e sem efeito.
-  passage('funeral', 'naruto', 'funeral', [{ face: 'iruka' }, {}]),
+  passage('funeral', 'naruto', 'funeral', [{ face: 'iruka' }, { face: 'hiruzen' }]),
   passage('sasukeWakes', 'sasuke', 'sasuke-acorda', [{ face: 'sakura' }]),
   passage('gaaraSavesLee', 'gaara', 'gaara-lee', [{ face: 'lee' }]),
   // Quadros extras: passagens fora da trilha, abertas da prancha (StopDef.extra).
+  passage('treeTrainingAfter', 'sasuke', 'extra-sasuke-arvore', []),
   passage('inari', 'inari', 'extra-inari', [{}]),
+  passage('sasukeChidori', 'sasuke', 'extra-kakashi-sasuke', []),
+  passage('shikamaruTemari', 'shikamaru', 'extra-shikamaru-temari', []),
   passage('nejiKidomaru', 'neji', 'extra-neji-kidomaru', [{ face: 'kidomaru' }]),
   passage('chojiJirobo', 'choji', 'extra-choji-jirobo', [{ face: 'jirobo' }]),
 ];

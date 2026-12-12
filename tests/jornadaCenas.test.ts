@@ -41,11 +41,20 @@ describe('cenas da História', () => {
     expect(farewell.options.map((option) => option.id)).toEqual(['ownWay', 'bury']);
   });
 
+  it.each([
+    ['itachiKisame', 'extra-itachi-sasuke', 'itachi-kisame'],
+    ['tsunade', 'extra-jiraiya-tsunade', 'tsunade'],
+  ])('evento %s: o quadro de abertura tem arte própria', (id, opening, main) => {
+    expect(data.events[id]!.panels).toEqual([{ art: opening }]);
+    expect(data.events[id]!.art).toBe(main);
+  });
+
   it('passagens: a parada avança sem dar nada', () => {
     let run = newRun(3, 'adventurer', data);
     const stops = data.stages[1]!.stops;
     run = { ...run, stageIndex: 1, stopIndex: stops.findIndex((s) => s.id === 'funeral') };
     expect(isPassage(currentEvent(run, data)!)).toBe(true);
+    expect(currentEvent(run, data)!.panels).toEqual([{ face: 'iruka' }, { face: 'hiruzen' }]);
     const out = resolveEvent(run, 'continue', true, data);
     expect(out.gains).toEqual([]);
     expect([out.run.ryo, out.run.xp, out.run.talentPoints]).toEqual([run.ryo, run.xp, run.talentPoints]);
@@ -63,5 +72,15 @@ describe('cenas da História', () => {
       expect(J.names[def.face!], id).toBeTruthy();
       expect(played.has(id), id).toBe(false);
     }
+  });
+
+  it.each([
+    ['treeClimbing', 'treeTrainingAfter', 'extra-sasuke-arvore'],
+    ['toadSummon', 'sasukeChidori', 'extra-kakashi-sasuke'],
+    ['neji', 'shikamaruTemari', 'extra-shikamaru-temari'],
+  ])('quadro extra da parada %s: uma cena curta acessível pela prancha', (stopId, id, art) => {
+    const stop = data.stages.flatMap((stage) => stage.stops).find((stop) => stop.id === stopId);
+    expect(stop?.extra).toBe(id);
+    expect(data.events[id]).toMatchObject({ category: 'passage', art, options: [{ id: 'continue', effects: [] }] });
   });
 });
