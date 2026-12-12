@@ -46,6 +46,10 @@ Herda a [Base](../visual.md). Vale para a luta do Arcade e para o combate de equ
 
 **Corte de quadro.** A luta escurece, e quem fala entra numa faixa de papel em diagonal com o retrato: pela esquerda o aliado, pela direita o inimigo; o narrador, sem retrato. **O jogador toca para seguir** (Enter e espaço também; no modo instantâneo, segue sozinha). A faixa de pincel fica só para os jutsus. A regra de quem aparece é a mesma da cena ([Quem aparece na cena](run-historia.md#quem-aparece-na-cena)).
 
+Quando a fala aponta para uma vaga com ilustração, o corte usa um requadro 3:2 em nanquim acima de uma placa de chumbo com a fala e “Continuar”. A descrição da imagem acompanha a fala para o leitor de tela. O avanço conserva o controle do corte comum. Se a imagem faltar ou falhar ao carregar, entra a faixa de fala.
+
+No UI Lab, `jornada.battle:mizuki` começa perto do gatilho. Acerte um golpe para chegar à defesa de Iruka.
+
 ## Movimento próprio
 
 - **Formas**: o retrato acende na cor do perigo ao entrar na forma e desbota ao sair, com o banner nas duas pontas.

@@ -48,6 +48,7 @@ Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scen
 - **Arte**: preenche o quadro com recorte, com o filete dourado e o lado de dentro inclinado. A vaga vazia usa a arte do arco ou o cenário em nanquim. O Time 7 usa a pintura do telhado quando a cena não tem arte de vaga.
 - **Quem está em cena**: no desktop, um quadro alto ao lado da arte, com a medianiz inclinada e o nome numa tarja no pé; no celular, um quadro pequeno encaixado no canto da arte. Sem retrato, só o nome, no canto da arte.
 - **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
+- **Abertura ilustrada**: em “Adeus ao Haku e ao Zabuza”, a ponte vazia abre a cena e a ponte na neve aparece no quadro com as escolhas. O UI Lab tem o cenário `jornada.event:ponte`.
 - **Placa de leitura**: título em fonte de HUD, narração em fonte de corpo e selo do momento no canto. As opções ficam em chumbo com filete de laca. A escolhida leva o carimbo 道.
 - **Desktop**: arte e quem está em cena em cima, lado a lado; a narração embaixo, à esquerda, e as respostas à direita. No celular e no tablet em pé, vêm a arte (com quem está em cena no canto), a narração e as respostas presas no pé.
 

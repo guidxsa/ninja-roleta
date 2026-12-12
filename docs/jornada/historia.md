@@ -41,7 +41,7 @@ Uma cena pode ter **quadros de abertura** (`panels` no evento): cada um com a pr
 
 ### Vagas de arte
 
-Cada cena, cada quadro e cada parada de luta pode apontar para uma **vaga** (`art`). A imagem da vaga é `public/img/cenas/historia/<vaga>.webp` (lista e formato no `LEIAME.md` da pasta). Sem o arquivo, vale a arte do arco. Pôr a imagem na pasta basta: o código não muda.
+Cada cena, cada quadro, cada parada de luta e cada [fala de roteiro](roteiro.md#faça-ações) pode apontar para uma **vaga** (`art`). A imagem da vaga é `public/img/cenas/historia/<vaga>.webp` (lista e formato no `LEIAME.md` da pasta). Sem o arquivo, a cena usa a arte do arco e a fala usa o corte comum. Para preencher uma vaga já declarada, basta pôr a imagem na pasta.
 
 ## Passagens
 

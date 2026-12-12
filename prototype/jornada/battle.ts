@@ -40,7 +40,7 @@ import { jornadaData } from '../../src/data/jornada';
 import { BEATS } from '../../src/data/elements';
 import { ragePortrait } from '../../src/data/portraits';
 import { ptBR as S } from '../../src/data/strings/ptBR';
-import { fighterPortrait, hasOwnPortrait, icon } from '../art';
+import { fighterPortrait, hasOwnPortrait, icon, storyArt } from '../art';
 import { barLayers, barPct, barTone, captureTrails, patchBar, restoreTrails } from '../bars';
 import { swish, land } from '../audio';
 import { confirmDialog, esc, h, show, sleep } from '../dom';
@@ -516,19 +516,36 @@ export async function jornadaBattle(
     setTimeout(() => el.classList.remove(cls), host.instant() ? 150 : 450);
   };
   /**
-   * Fala do roteiro em corte de quadro (docs/visual.md#cena-narrativa): a luta escurece, quem fala entra numa faixa em
-   * diagonal com o retrato e o jogador toca (ou Enter, espaço) para seguir. No modo instantâneo, segue sozinha.
+   * Fala do roteiro em corte de quadro (docs/visual/combate.md#fala-na-luta). Uma vaga de arte usa o requadro da
+   * História. O jogador avança com toque ou teclado. No modo instantâneo, o corte segue sozinho.
    */
-  const cutIn = (whoId: string, f: Fighter | null, who: string, line: string): Promise<void> =>
+  const cutIn = (event: Extract<JEvent, { type: 'say' }>, f: Fighter | null, who: string, line: string): Promise<void> =>
     new Promise((resolve) => {
+      const whoId = event.who;
       const narrator = whoId === 'narrator';
       const side = narrator ? 'narrator' : f ? (f.side === 'ally' ? 'ally' : 'foe') : data.enemies[whoId] ? 'foe' : 'ally';
       const def = data.characters[whoId] ?? data.enemies[whoId];
       // Quem fala sem estar na luta só ganha retrato se tiver um próprio (nunca o ninja genérico no lugar de alguém).
       const face = narrator ? '' : f ? portraitOf(f, data) : hasOwnPortrait(whoId, def?.portrait) ? fighterPortrait(whoId, def!.portrait, 'md') : '';
-      const el = h(`<button type="button" class="jb-cut ${side}" aria-label="${esc(`${narrator ? '' : `${who}: `}${line}. ${S.jornada.ui.tapToContinue}`)}">
-        <span class="jb-cut-band">${face}<span class="jb-cut-txt">${narrator ? '' : `<b class="jb-cut-who">${who}</b>`}<span class="jb-cut-line">${esc(line)}</span></span>
+      const art = storyArt(event.art);
+      const description = art && event.art ? J.scriptArtAlt[event.art] : undefined;
+      const speaking = narrator ? '' : `<b class="jb-cut-who">${who}</b>`;
+      const label = `${narrator ? '' : `${who}: `}${line} ${J.ui.tapToContinue}`;
+      const picture = art ? `<span class="jb-cut-picture">
+        <span class="jb-cut-art art-frame" aria-hidden="true">${art}</span>
+        <span class="jb-cut-caption">${speaking}<span>${esc(line)}</span>
+          <b class="jb-cut-continue">${J.ui.continueScene}</b>
+        </span>
+      </span>` : '';
+      const el = h(`<button type="button" class="jb-cut ${side}${art ? ' jb-cut-illustrated' : ''}" aria-label="${esc(description ? `${description} ${label}` : label)}">
+        ${picture}<span class="jb-cut-band">${face}<span class="jb-cut-txt">${speaking}<span class="jb-cut-line">${esc(line)}</span></span>
         <i class="jb-cut-next" aria-hidden="true"></i></span></button>`) as HTMLButtonElement;
+      const illustration = el.querySelector('.jb-cut-picture');
+      illustration?.addEventListener('error', () => {
+        illustration.remove();
+        el.classList.remove('jb-cut-illustrated');
+        el.setAttribute('aria-label', label);
+      }, { capture: true, once: true });
       let done = false;
       const close = () => {
         if (done) return;
@@ -768,7 +785,7 @@ export async function jornadaBattle(
           const text = e.who === 'narrator' ? line : B.line(who, line);
           pushLog(text);
           // A fala é um corte de quadro e espera o toque; a faixa de pincel fica só para os jutsus.
-          await cutIn(e.who, e.uid ? fighter(next, e.uid) : null, who, line);
+          await cutIn(e, e.uid ? fighter(next, e.uid) : null, who, line);
           wait = 0;
           break;
         }

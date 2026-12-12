@@ -170,7 +170,7 @@ export const events: EventDef[] = [
   {
     id: 'hakuFarewell',
     art: 'ponte-neve',
-    panels: [{}],
+    panels: [{ art: 'ponte-vazia' }],
     category: 'witness',
     face: 'zabuza',
     options: [

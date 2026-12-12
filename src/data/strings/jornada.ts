@@ -176,6 +176,11 @@ export const jornadaPtBR = {
     valley: 'Vale do Fim',
   } as Record<string, string>,
 
+  // Descrições das artes de fala no roteiro, pelo nome da vaga.
+  scriptArtAlt: {
+    'iruka-shuriken': 'Iruka protege Naruto com o corpo e é atingido pela shuriken de Mizuki.',
+  } as Record<string, string>,
+
   // Falas do roteiro de luta (chave → texto; docs/jornada/roteiro.md).
   script: {
     bellsStart: 'Dois sinos, três de vocês. Venham para valer, ou nem venham.',
@@ -1212,7 +1217,7 @@ export const jornadaPtBR = {
     hakuFarewell: {
       title: 'Adeus ao Haku e ao Zabuza',
       text: 'O Zabuza pede para ficar ao lado do Haku. Começa a nevar sobre a ponte, fora de época.',
-      panels: ['A névoa baixa. Os mercenários do Gatō fogem pela ponte, e o silêncio volta.'],
+      panels: ['A névoa baixa. Depois que os mercenários fogem, só o vento passa pela ponte.'],
       options: { ownWay: 'Jurar que vai ser ninja do seu jeito', bury: 'Ajudar a enterrar os dois' },
     },
     leeGaara: {
