@@ -36,7 +36,7 @@ export async function arcadeLobby(): Promise<Difficulty | 'back'> {
     saveProfile(ses.storage, ses.profile);
   }
   const expertLock = expertOpen(ses.profile, 'roleta') ? undefined : { title: L.cycleCard.name, reason: L.expertLocked };
-  const hero = sceneMedia('arcade');
+  const hero = sceneMedia('arcade', true);
 
   const root = show(
     h(`<div class="screen gate jgate jhub rlobby">

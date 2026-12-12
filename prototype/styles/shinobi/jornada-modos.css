@@ -50,10 +50,6 @@
   pointer-events: none;
 }
 .gate.jhub .gate-hero img { filter: none; }
-/* Arcade e História compartilham chaves com a capa do Portão e a antiga entrada da Jornada. */
-.scene-media--menu-panel,
-.gate.jhub .gate-hero > .scene-media--original { display: none; }
-.gate.jhub .gate-hero > .scene-media--menu-panel { display: inline; }
 .gate.jhub .gate-head {
   left: var(--sp-5);
   top: var(--sp-5);

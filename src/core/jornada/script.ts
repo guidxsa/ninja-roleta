@@ -39,7 +39,7 @@ export type ScriptTrigger =
 
 /** O que a regra faz. `line` é a chave da fala em `strings/jornada.ts` (`script`). */
 export type ScriptAction =
-  | { do: 'say'; who: string; line: string }
+  | { do: 'say'; who: string; line: string; art?: string }
   /** O lutador cai pelo roteiro (o Sasuke protegendo o Naruto do Haku). */
   | { do: 'knock'; who: string }
   | { do: 'form'; who: string; form: string }
@@ -168,7 +168,7 @@ function perform(s: JBattle, a: ScriptAction, data: JornadaData, enterFighter: (
   switch (a.do) {
     case 'say': {
       const f = byDef(s, a.who);
-      s.log.push({ type: 'say', uid: f?.uid ?? null, who: a.who, line: a.line });
+      s.log.push({ type: 'say', uid: f?.uid ?? null, who: a.who, line: a.line, ...(a.art ? { art: a.art } : {}) });
       return;
     }
     case 'knock': {

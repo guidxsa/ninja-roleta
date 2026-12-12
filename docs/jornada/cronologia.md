@@ -15,15 +15,16 @@
 | **Presenciado** | Cena de uma luta ou acontecimento que o Naruto acompanha; ele escolhe como reage (2 reações de valor parecido) | Sim |
 | **Narrativo** | Diálogo, descoberta, promessa; 2 reações do Naruto, cada uma com efeito | Sim |
 | **Treino** | Aprender ou evoluir técnica; pode conceder marco | Sim: o minijogo (prêmio maior se acertar) ou a insistência (prêmio certo, com custo de HP) |
+| **Passagem** (v1.x) | Cena curta em quadros: o Naruto vê ou fica sabendo; não muda a run | Não: só "Continuar" |
 | Descanso / Tesouro | Como hoje | — |
 
 **Gatilho** é o mecanismo dentro de um combate (roteiro), não uma parada: transformação, troca de fase ou consequência.
 
 **Regras das escolhas** (v0.70.0):
-- **Toda escolha tem pelo menos 2 opções**, na História e na Campanha, com qualquer marca e mesmo sem ryō.
+- **Toda escolha tem pelo menos 2 opções**, na História e na Campanha, com qualquer marca e mesmo sem ryō. A exceção é a **passagem**, que não é escolha: uma opção só, "Continuar", sem efeito.
 - **A opção não conta a consequência**: mostra só a fala ou a ação (o ícone de carta avisa do minijogo). O que ela deu aparece depois, na faixa "O que mudou" da tela seguinte.
 - **Paradas de etapas**: eventos em sequência viraram uma parada só, e as etapas abrem uma atrás da outra. Um evento logo depois de outro também abre direto, sem voltar à trilha. A run é salva a cada etapa.
-- A História tem **48 paradas** (eram 54): cinco sequências foram juntadas.
+- A História tem **50 paradas** (eram 54; cinco sequências foram juntadas na v0.70.0, e as passagens do funeral e do Sasuke acordando entraram como paradas próprias). Os capítulos, as passagens e os quadros extras estão em [historia.md](historia.md#capítulos).
 
 ## Cronologia adaptada
 
@@ -71,6 +72,7 @@ Saem a "Emboscada no lago" (antigos Ninjas renegados) e os capangas como primeir
 | 29 | Invasão de Konoha | Combate | Perseguidos a caminho do Gaara | Equipe 7 | Comum | Já |
 | 30 | Hospital de Konoha | Descanso | | | Descanso | Já |
 | 31 | **Naruto × Gaara** | Chefe | Shukaku, Gamabunta, a Kyuubi, a raposa, a cabeçada, os laços | **3 fases**: Gaara → a 40%, Shukaku, entra o Gamabunta e o Naruto liga a Kyuubi → Shukaku a 50%: o **Gamabunta vira raposa de nove caudas** (retrato e Presas da raposa), atordoa o Shukaku por 2 turnos e o Naruto ganha a **Cabeçada** → o jogador usa a Cabeçada: o Gamabunta vai embora e volta o **Gaara exausto** (sem a cabeçada, a 15% a cena acontece sozinha) → quando ele cai, a fala sobre a solidão | Chefe | v0.70 |
+| 31a | O funeral do Terceiro | Passagem | A vila se despede do Terceiro Hokage, debaixo de chuva | Três quadros, sem escolha | Nada | v1.x |
 
 Sai a elite "Espião do Som (Kabuto)".
 
@@ -87,6 +89,7 @@ Sai a elite "Espião do Som (Kabuto)".
 | 38 | Rasengan III: bola de borracha | Treino | Combinação | Minijogo, ou virar a noite tentando | Marco: **Rasengan** (de qualquer jeito); +1 ponto se acertar (+30 XP se errar), ou +40 XP e −15% do HP | v0.70 |
 | 39 | **Naruto × Kabuto** | Chefe | O Rasengan derruba o Kabuto; o Naruto desmaia | Finalizador: só cai com o Rasengan. Kabuto a 25% → ele se cura (15% do HP, uma vez). O primeiro Rasengan o atordoa por 2 turnos. No fim, o narrador mostra o Naruto exausto | Chefe | v0.70 |
 | 40 | Os três Sannin | Presenciado | Tsunade, Jiraiya e Orochimaru; as três invocações; a Tsunade vence o medo, protege o Naruto e aceita ser Hokage | Agradecer, ou pedir um treino; cena da Tsunade entregando o colar | Nas duas, o **Colar do Primeiro Hokage** no lugar da bandana e +1 ponto; mais cura total, ou +8 de HP máximo do Naruto | v0.70 |
+| 40a | O Sasuke acorda | Passagem | O Sasuke acorda no hospital, curado pela Tsunade | Dois quadros, sem escolha | Nada | v1.x |
 
 Sai a luta "Tanzaku: Orochimaru e Kabuto" com o Jiraiya e a Tsunade.
 
@@ -105,6 +108,7 @@ Sai a luta "Tanzaku: Orochimaru e Kabuto" com o Jiraiya e a Tsunade.
 | 49 | Um a um, etapa 3: o Kiba | Presenciado | O Kiba enfrenta o Sakon | Apanhar a bolsa, ou gritar para ele aguentar | +1 kit de HP, ou +40 XP | v0.70 (etapa) |
 | 50 | Naruto × Kimimaro | Combate | O Lee chega e manda o Naruto seguir | Naruto sozinho; rodada 4, ou o Kimimaro a 50% → o Lee chega e a luta termina como vitória; o narrador conta o Gaara salvando o Lee | História | Muda |
 | 51 | Acampamento | Descanso | | | Descanso | Já |
+| 51a | O confronto no Vale, etapa 1: a areia protege o Lee | Passagem | O Gaara chega e segura o golpe do Kimimaro | Dois quadros, sem escolha | Nada | v1.x |
 | 52 | O confronto no Vale | Narrativo | O Naruto tenta convencer o Sasuke; o Sasuke recusa | "Você é meu amigo" ou "eu te levo arrastado" | No chefe: a determinação desde a abertura (+10% de dano e, uma vez, 1 de HP em vez de cair), ou o manto de uma cauda mais cedo (a 60% do HP) | Novo |
 | 53 | **Vale do Fim** | Chefe | Selo nível 2 contra o manto de uma cauda; os ataques finais | Sasuke a 60% → selo nível 2; Naruto a 45% → manto de uma cauda; Sasuke a 20% → o choque e o fim | Chefe | Já |
 | 54 | A volta a Konoha | Presenciado | O Naruto não trouxe o Sasuke, mas não desistiu | Duas falas finais: a promessa, ou ficar mais forte | Cena final da run (vitória); a fala escolhe o texto da tela de vitória | v0.70 |

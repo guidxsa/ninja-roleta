@@ -24,4 +24,40 @@ Desde a v0.68.0, a História segue a **jornada do Naruto**: entra o que ele vive
 - **Vale do Fim**: com o Sasuke a 20%, o Rasengan e o Chidori se chocam e a luta termina como vitória; o Sasuke parte.
 - As outras lutas se vencem derrubando todos os inimigos.
 
+## Capítulos
+
+Os quatro arcos se dividem em **onze capítulos** (`chapters` em cada estágio de `stages.ts`; nome e abertura em `strings/jornada.ts`, `chapters`). Cada capítulo abre com uma página: a arte da primeira parada, o nome e uma a três linhas de narração. A trilha mostra a **prancha** do capítulo atual ([contrato visual](../visual/run-historia.md#prancha)). O capítulo sai da posição da parada: o save não guarda nada a mais.
+
+| Arco | Capítulos (paradas) |
+|---|---|
+| Academia e País das Ondas | A bandana (5), Na estrada das Ondas (6), A ponte (4) |
+| Exame chunin | A floresta (6), As preliminares (4), O dia da invasão (5) |
+| Os Sannin | Na estrada com o Jiraiya (4), A aposta (4) |
+| Vale do Fim | O Sasuke foi embora (5), Um a um (4), O vale (3) |
+
+## Cenas em quadros
+
+Uma cena pode ter **quadros de abertura** (`panels` no evento): cada um com a própria arte, quem está nele e uma linha. Um toque avança; a escolha fica no último quadro, o principal. No Instantâneo e com menos movimento, as linhas dos quadros entram juntas no pergaminho do principal. Os textos são do jogo, curtos, sem reproduzir falas da obra.
+
+### Vagas de arte
+
+Cada cena, cada quadro, cada parada de luta e cada [fala de roteiro](roteiro.md#faça-ações) pode apontar para uma **vaga** (`art`). A imagem da vaga é `public/img/cenas/historia/<vaga>.webp` (lista e formato no `LEIAME.md` da pasta). Sem o arquivo, a cena usa a arte do arco e a fala usa o corte comum. Para preencher uma vaga já declarada, basta pôr a imagem na pasta.
+
+## Passagens
+
+Uma **passagem** é uma cena curta em quadros, sem escolha e sem efeito (categoria `passage`, uma opção só: "Continuar"). Não mexe no balanceamento. Hoje: o funeral do Terceiro (fim do Exame), o Sasuke acordando (fim dos Sannin) e o Gaara protegendo o Lee (abre a parada do confronto no Vale). As duas primeiras ficam no fim do arco e a terceira dentro de uma parada que já existia, para as runs salvas voltarem na mesma parada.
+
+### Quadros extras
+
+Um **quadro extra** é uma passagem fora da trilha (`extra` na parada): depois de viver a parada, a prancha mostra o botão dele na faixa "Ver quadro extra", até o fim do arco. Abrir ou não abrir não muda nada na run.
+
+| Quadro extra | Parada que libera |
+|---|---|
+| Naruto e Sasuke depois do treino | Subir na árvore |
+| O Inari | Ataque à casa do Tazuna |
+| O treino do Chidori | O mês de treino |
+| Shikamaru × Temari | Naruto × Neji |
+| Chōji e Jirobo | O Chōji fica para trás |
+| Neji e Kidomaru | Um a um |
+
 Runs salvas antes da cronologia nova voltam na primeira parada que ainda faltava, pelo id da parada (`withJourney`, `src/state/jornadaSave.ts`).

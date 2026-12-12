@@ -156,12 +156,12 @@ Para as molduras `.art-frame`, um mapa único (`SCENE_ART` em `prototype/art.ts`
 |---|---|---|---|
 | `portao` | `portao-painel.webp` | Painel do Portão: a entrada da vila e os cinco rostos do Monte Hokage ao pôr do sol (foco 72% × 45%) | Cena SVG de Konoha |
 | `arcade` | `arcade-painel.webp` | Painel do Arcade: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 50%) | Arte da capa do Arcade |
-| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Arte da entrada antiga da Jornada |
+| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Capa da História |
 | `caminho-ninja` | `caminho-ninja-painel.webp` | Painel da Campanha: ninja de costas diante da trilha bifurcada (foco 84% × 28%) | Fundo do painel |
 | `capa-arcade` | `arcade.webp` | Capa do Arcade no Portão (foco 55% × 49%) | Fundo da capa |
-| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e entrada antiga da Jornada no UI Lab (foco 62% × 46%) | Cena de Konoha |
+| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e cena inteira, fora do painel (foco 62% × 46%) | Cena de Konoha |
 | `capa-campanha` | `caminho-ninja.webp` | Capa da Campanha no Portão (foco 72% × 45%) | Fundo da capa |
-| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
+| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto foca o Naruto no telhado, abaixo do Monte Hokage (68% × 78%); no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos | Estágios da Campanha | Cenário do estágio |
 | `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |

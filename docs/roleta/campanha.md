@@ -159,7 +159,7 @@ Dois caminhos no lugar dos níveis de dificuldade ([decisões](../decisoes.md), 
 ## Histórico de runs
 
 - `localStorage`, chave versionada (`runs_v1`), separada do estado da run (que vive só em memória; F5 reseta a run).
-- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), caminho, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**.
+- Registro: data e hora, origem (linhagem, elementos, jinchuuriki), caminho, resultado (vitória, derrota, abandonada ou re-roll), até qual vilão chegou, nível final, Vontades do Fogo usadas e a **seed**. Os detalhes (vilões em ordem, quem derrotou, relíquias, eventos e maior golpe) estão em [perfil.md](../base/perfil.md#histórico-da-jornada).
 - Ao iniciar a run, grava um registro "em andamento" e atualiza a cada vilão. Ao abrir a página, qualquer registro "em andamento" vira "abandonada".
 - O botão do **Portão da Vila** (torii, no cabeçalho) volta ao menu principal sem recarregar a página. No meio de uma run, pede confirmação e a run vira "abandonada" na hora. Ele some no próprio Portão da Vila; o botão Ficha só aparece quando há uma run em andamento.
 - Re-rolls ficam ocultos por padrão na tela de histórico. Limite: últimas 100 runs.

@@ -2,7 +2,7 @@
 // relíquias. As regras ficam em src/core/jornada; aqui só a interface. A run salva a cada parada.
 import { allyResults } from '../../src/core/jornada/battle';
 import type { JBattle } from '../../src/core/jornada/types';
-import { eventOptions, type EventEffect } from '../../src/core/jornada/events';
+import { eventOptions, type EventDef, type EventEffect } from '../../src/core/jornada/events';
 import type { Difficulty } from '../../src/core/difficulty';
 import {
   afterWinRecovery,
@@ -63,13 +63,13 @@ import {
 } from '../../src/core/jornada/run';
 import type { Element } from '../../src/core/types';
 import { ELEMENT_COLORS } from '../tips';
-import { isFight, type StopDef } from '../../src/core/jornada/trail';
+import { chapterAt, isFight, type StopDef } from '../../src/core/jornada/trail';
 import { jornadaData as data } from '../../src/data/jornada';
 import { newJornadaAchievements } from '../../src/data/jornada/achievements';
 import { ptBR as S } from '../../src/data/strings/ptBR';
 import { loadJornada, saveJornada } from '../../src/state/jornadaSave';
 import { loadJornadaRuns, storyArcsCleared, type JornadaRunRecord } from '../../src/state/jornadaRuns';
-import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars } from '../art';
+import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars, storyArt } from '../art';
 import { createStoryCover, enableStoryArcPreview, type StoryCoverFace } from './storyCover';
 import { choose, confirmDialog, esc, h, openDialog, show, sleep } from '../dom';
 import { tip } from '../tooltip';
@@ -177,7 +177,12 @@ function gainLines(gains: readonly EventEffect[], before: JRun, after: JRun): { 
   const out: { icon: string; text: string }[] = [];
   for (const e of gains) {
     if (e.kind === 'ryo') out.push({ icon: 'coin', text: G.ryo(e.n) });
-    else if (e.kind === 'talent') out.push({ icon: 'scroll', text: G.talent(e.n) });
+    else if (e.kind === 'talent') {
+      // O corte do Ninja Experiente pode levar o ponto: a faixa diz o que chegou de verdade.
+      const cut = Math.min(e.n, (before.talentCut ?? 0) - (after.talentCut ?? 0));
+      if (e.n > cut) out.push({ icon: 'scroll', text: G.talent(e.n - cut) });
+      if (cut > 0) out.push({ icon: 'scroll', text: G.talentCut });
+    }
     else if (e.kind === 'xp') out.push({ icon: 'sparkle', text: G.xp(e.n) });
     else if (e.kind === 'healTeam') out.push({ icon: 'heart', text: G.healTeam(e.hp, e.chakra) });
     else if (e.kind === 'healFull') out.push({ icon: 'heart', text: G.healFull });
@@ -231,9 +236,15 @@ async function jornadaLoop(host: JornadaHost, initial: JRun): Promise<void> {
     // A Ficha do cabeçalho passa a mostrar a equipe desta run.
     host.setSheet(() => live && openTeamSheet(host, live));
     let shownStage = run.stageIndex;
+    // A abertura do capítulo aparece uma vez por chegada (voltar da loja ou de um quadro extra não repete).
+    let openedChapterAt = -1;
     while (run.status === 'inProgress') {
       persist(host, keep(run));
       if (choosingNode(run) && !run.path.length) await stageOpening(run);
+      if (run.mode !== 'generic' && run.stopIndex !== openedChapterAt) {
+        await chapterOpening(run);
+        openedChapterAt = run.stopIndex;
+      }
       run = await playStop(host, run);
       host.discoverRelics(run.relics);
       const fresh = newJornadaAchievements(run, host.unlocked());
@@ -293,34 +304,6 @@ function persist(host: JornadaHost, run: JRun): void {
   host.notify(S.ui.saveFailed, 'warning');
 }
 
-export async function entryScreen(host: JornadaHost, saved: JRun | null): Promise<'continue' | 'story' | 'path' | 'back'> {
-  const hero = sceneMedia('jornada');
-  const quote = J.start.quotes[Math.floor(Math.random() * J.start.quotes.length)]!;
-  const root = show(
-    h(`<div class="screen gate jgate">
-      <div class="gate-main">
-        <div class="gate-banner">
-          <header class="gate-head">
-            <h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${J.start.title}</span></h1>
-          </header>
-          <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
-          <blockquote class="parchment gate-quote"><p>${quote.text}</p><cite>${quote.by}</cite></blockquote>
-        </div>
-        <nav class="gate-modes">
-          ${modeCard({ id: 'story', art: arcFan(), artVars: '--ratio:1.25', seal: '史', name: J.start.storyName, desc: J.start.storyDesc, cta: J.start.storyCta })}
-          ${modeCard({ id: 'path', art: sceneMedia('modo-caminho') ?? fighterPortrait('commonNinja', 'ninja:common', 'lg'), artVars: sceneVars('modo-caminho'), seal: '道', name: G.title, desc: G.desc, cta: J.start.pathCta })}
-        </nav>
-        <button class="btn small jstart-back" data-choice="back">${J.start.back}</button>
-      </div>
-      <aside class="gate-aside">
-        ${saved ? progressCard(saved) : ''}
-        ${recentSection(host)}
-      </aside>
-    </div>`),
-  );
-  return choose<'continue' | 'story' | 'path' | 'back'>(root);
-}
-
 /** As 3 conquistas mais novas do perfil (coluna das telas da Jornada). */
 function recentSection(host: JornadaHost): string {
   const recent = host.recentAchievements(3, true);
@@ -336,18 +319,11 @@ function recentSection(host: JornadaHost): string {
  */
 /** Painel da tela de modo: o letreiro e, logo abaixo, o subtítulo (a frase do modo), sem placa sobre a arte. */
 function hubBanner(name: string, art: string, subtitle: string): string {
-  const hero = sceneMedia(art);
+  const hero = sceneMedia(art, true);
   return `<div class="gate-banner">
       <header class="gate-head"><h1 class="logo jlogo"><span class="l1">${J.start.logoTop}</span><span class="l2">${name}</span></h1>${subtitle}</header>
       <div class="gate-hero" aria-hidden="true">${hero ?? ''}${hero ? sceneFx() : ''}</div>
     </div>`;
-}
-
-/** Os arcos da História em leque, como arte do card Modo História. */
-function arcFan(): string {
-  const arts = data.stages.map((s) => arcMedia(s.id)).filter(Boolean);
-  if (!arts.length) return fighterPortrait('naruto', 'ninja:naruto', 'lg');
-  return `<span class="jarc-fan">${arts.map((a, i) => `<span class="jarc-fan-i art-frame" style="--i:${i}">${a}</span>`).join('')}</span>`;
 }
 
 /** Perspectivas da História: as campanhas dos dados e a do Sasuke, ainda em design (em breve). */
@@ -825,21 +801,68 @@ export function hud(host: JornadaHost, run: JRun): string {
   </section>`;
 }
 
+/** Vaga de arte de uma parada na prancha: a do evento (o primeiro da parada) ou a da própria parada. */
+function stopArt(stop: StopDef): string | undefined {
+  return (stop.kind === 'event' ? data.events[stop.event]?.art : undefined) ?? stop.art;
+}
+
+/** A arte entra depois da página: o quadro já tem forma e a imagem só o preenche quando chega. */
+const lazyArt = (html: string): string => html.replace(/<img /g, '<img loading="lazy" decoding="async" ');
+
+/**
+ * Trilha da História: a prancha do capítulo como página de mangá (docs/visual/run-historia.md#prancha). Três faixas:
+ * os quadros vividos em cima, com a arte e o nome; o atual, largo, com o tipo, o nome, uma linha e o botão; os
+ * próximos embaixo, baixos, só com o ícone e o tipo. Cada quadro tem forma fixa e a arte da vaga (ou a do arco) o
+ * preenche com recorte. Embaixo, os quadros extras (StopDef.extra) das paradas já vividas do arco. Sem capítulos,
+ * todas as paradas.
+ */
 function trail(run: JRun): string {
   const stage = currentStage(run, data);
-  // História: o painel mostra a arte do arco (SCENE_ART), com o número e o nome; sem arte, o cenário desenhado do local.
-  const art = sceneMedia(`arco-${stage.id}`);
-  const arc = art
-    ? `<figure class="jtrail-art art-frame" data-arc="${stage.id}" aria-hidden="true">${art}${sceneFx()}<figcaption><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span>${J.stages[stage.id] ?? ''}</figcaption></figure>`
+  const ch = chapterAt(storyStages(run, data), run.stageIndex, run.stopIndex);
+  const from = ch?.start ?? 0;
+  const stops = stage.stops.slice(from, ch?.end ?? stage.stops.length);
+  const arcArt = arcMedia(stage.id);
+  const head = ch
+    ? `<header class="jprancha-head"><span class="seal">${ARC_NUMERALS[run.stageIndex] ?? run.stageIndex + 1}</span><b>${esc(J.chapters[ch.id]?.name ?? '')}</b><small>${esc(J.chapterOf(ch.n, ch.total))} · ${J.stages[stage.id] ?? ''}</small></header>`
     : '';
-  return `<div class="jtrail-scene ${art ? 'jtrail-arc' : 'jscene'} scene-${stopScene(run, data)}">${arc}<ol class="jtrail">${stage.stops
-    .map((s, i) => {
-      const state = i < run.stopIndex ? 'done' : i === run.stopIndex ? 'here' : 'next';
+  const states = stops.map((_, k) => (from + k < run.stopIndex ? 'done' : from + k === run.stopIndex ? 'here' : 'next'));
+  const count = (st: string) => states.filter((x) => x === st).length;
+  const done = count('done');
+  const next = count('next');
+  // A página tem 60 colunas: cabe 1 a 6 quadros por faixa sem sobra. No celular, os vividos vão de dois em dois.
+  const place = (state: string, nth: number): string => {
+    const row = state === 'done' ? done : state === 'next' ? next : 1;
+    const mobile = state === 'done' && !(done % 2 === 1 && nth === done - 1) ? 30 : 60;
+    const edge = `${nth === 0 ? ' row-first' : ''}${nth === row - 1 ? ' row-last' : ''}`;
+    return `${edge}" style="--span:${60 / row};--span-m:${mobile}`;
+  };
+  const seen: Record<string, number> = { done: 0, here: 0, next: 0 };
+  return `<div class="jtrail-scene jprancha jmanga scene-${stopScene(run, data)}" data-arc="${stage.id}">${head}<ol class="jtrail jmanga-page">${stops
+    .map((s, k) => {
+      const state = states[k]!;
+      const nth = seen[state]!++;
+      const scene = `scene-${s.scene ?? stageScene(run, data)}`;
+      const media = storyArt(stopArt(s)) ?? arcArt ?? '';
+      // Sem arte nenhuma (nem vaga nem arco), o quadro mostra o ícone do tipo em marca d'água.
+      const fill = media ? (state === 'done' ? lazyArt(media) : media) : `<span class="jmanga-glyph">${icon(STOP_ICONS[s.kind]!)}</span>`;
+      const art = state === 'next' ? '' : `<span class="jstop-art jmanga-art art-frame ${scene}" aria-hidden="true">${fill}</span>`;
       const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
-      return `<li class="jstop ${state} k-${s.kind}">${mark}
-        <span class="jstop-txt"><b>${stopName(s)}</b><small class="jstop-kind">${J.stopKinds[s.kind]}</small></span></li>`;
+      const name = state === 'next' ? `<span class="sr-only">${stopName(s)}</span>` : `<b>${stopName(s)}</b>`;
+      const line = state === 'here' ? `<p class="jstop-line">${esc((isFight(s) ? goalText(s) : null) ?? J.stopKindDesc[s.kind] ?? '')}</p>` : '';
+      const go = state === 'here' ? `<button class="btn primary big jstop-go" data-choice="go">${icon(STOP_ICONS[s.kind]!)} ${U.go(stopName(s))}</button>` : '';
+      return `<li class="jstop jpanel-cell ${state} k-${s.kind}${place(state, nth)}"${state === 'here' ? ' aria-current="step"' : ''}>${art}
+        <div class="jstop-caption">${mark}<span class="jstop-txt"><small class="jstop-kind">${J.stopKinds[s.kind]}</small>${name}</span></div>${line}${go}</li>`;
     })
-    .join('')}</ol></div>`;
+    .join('')}</ol>${extrasStrip(run)}</div>`;
+}
+
+/** Quadros extras das paradas já vividas do arco: um botão cada, com o título da passagem. */
+function extrasStrip(run: JRun): string {
+  const ids = currentStage(run, data).stops.slice(0, run.stopIndex).flatMap((s) => (s.extra && data.events[s.extra] ? [s.extra] : []));
+  if (!ids.length) return '';
+  return `<div class="jextras"><small>${U.extraPanel}</small>${ids
+    .map((id) => `<button class="btn small jstop-extra" data-choice="extra:${esc(id)}"${tip(J.events[id]?.title ?? '', U.extraPanelDesc)}>${icon('scroll')} ${esc(J.events[id]?.title ?? id)}</button>`)
+    .join('')}</div>`;
 }
 
 function trailLegend(): string {
@@ -1107,7 +1130,7 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     : '';
   // Colunas: build (HUD e loja) | trilha | o que vem (próxima parada, dica, seguir). No celular as colunas se desfazem.
   const root = show(
-    h(`<div class="screen jtrail-screen">
+    h(`<div class="screen jtrail-screen jstory-trail">
       ${stageTitle(run, 'data-choice="abandon"', '', gainsStrip())}
       <div class="jcol jcol-l"><div data-hud>${hud(host, cur)}</div><section class="parchment jshop-dock" data-shop-dock hidden${foldAttrs('shop')}></section></div>
       ${trail(cur)}
@@ -1125,8 +1148,12 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     redrawShop();
   });
   for (;;) {
-    const c = await choose<'go' | 'abandon'>(root);
+    const c = await choose<string>(root);
     if (c === 'go') break;
+    if (c.startsWith('extra:')) {
+      await extraScene(host, cur, c.slice(6));
+      return playStop(host, cur);
+    }
     if (await confirmDialog(U.abandonConfirm, U.abandonYes, U.keepPlaying)) return { ...cur, status: 'defeat' };
   }
   return runStop(host, cur, stop);
@@ -1231,13 +1258,13 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     const { run: next, outcome } = finishFight(run, res.battle, data);
     host.noteFight(res.battle, outcome.won);
     if (outcome.retry) {
-      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), campaign: { host, run }, kicker: stopName(stop) });
+      await notice(J.battle.lost, U.retry, { place: stopScene(run, data), seal: 'retry', ...heroFace(host, run), campaign: { host, run: next }, kicker: stopName(stop) });
       run = next;
       continue;
     }
     if (outcome.won && run0.mode === 'generic' && !outcome.inevitable) {
       announcedTalentRyo = next.stats.talentRyo ?? 0;
-      return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next));
+      return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next, run));
     }
     if (outcome.won) {
       const lines = [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
@@ -1274,11 +1301,13 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     // Categoria da cronologia (docs/jornada/cronologia.md): presenciado, narrativo ou treino.
     const category = def.category ?? 'narrative';
     const onRooftop = def.id === 'team7';
-    // A cena: o local da parada no quadro, quem está nela e o texto no pergaminho (docs/visual.md#cena-narrativa).
+    // A cena: o local da parada no quadro, quem está nela e o texto na placa (docs/visual/run-historia.md#cena-narrativa).
     const optionsHtml = `<div class="joptions">${eventOptions(def, run.flags, run.ryo)
       .map((o) => `<button class="btn big" data-choice="${o.id}">${o.minigame ? `${icon('card')} ` : ''}${txt.options[o.id] ?? (o.id === 'continue' ? U.continueScene : o.id)}</button>`)
       .join('')}</div><div data-slot></div>`;
     const campaign = run.mode === 'generic';
+    // História: os quadros antes do principal, um toque cada (no Instantâneo, entram na placa do principal).
+    const lead = campaign ? [] : await leadPanels(host, run, def);
     const root = show(
       h(
         campaign
@@ -1295,17 +1324,19 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
             })
           : sceneScreen({
           cls: onRooftop ? 'jevent team-seven' : 'jevent',
+          storyFrame: true,
           chapter: onRooftop ? stageName(run) : undefined,
           chapterSeal: onRooftop ? ARC_NUMERALS[run.stageIndex] : undefined,
           above: gainsStrip(),
           place: stopScene(run, data),
-          arcArt: onRooftop ? null : arcMedia(stageId(run, data)),
+          arcArt: storyArt(def.art) ?? (onRooftop ? null : arcMedia(stageId(run, data))),
           face: def.face ?? null,
           ...(def.face === run.hero ? heroFace(host, run) : {}),
           title: txt.title,
           seal: U.sceneSeals[category]!,
-          body: `<p>${txt.text}</p>`,
+          body: `${lead.map((t) => `<p class="jc-lead">${esc(t)}</p>`).join('')}<p>${txt.text}</p>`,
           footer: optionsHtml,
+          stickyFooter: true,
         }),
       ),
     );
@@ -1344,6 +1375,97 @@ export async function eventStop(host: JornadaHost, run0: JRun): Promise<JRun> {
     if (!chained) return run;
     persist(host, keep(run));
   }
+}
+
+/**
+ * Quadros de uma cena da História antes do principal (docs/jornada/historia.md#cenas-em-quadros): cada um é a mesma
+ * tela da cena, com a vaga de arte do quadro, quem está nele e uma linha; um toque avança. No Instantâneo e com menos
+ * movimento não há troca de tela: devolve os textos, que entram na placa do quadro principal.
+ */
+async function leadPanels(host: JornadaHost, run: JRun, def: EventDef): Promise<string[]> {
+  const txt = J.events[def.id]!;
+  const panels = def.panels ?? [];
+  const lines = txt.panels ?? [];
+  if (!panels.length) return [];
+  if (host.instant() || prefersStill()) return lines.slice(0, panels.length);
+  const total = panels.length + 1;
+  for (const [i, p] of panels.entries()) {
+    const face = p.face ?? def.face ?? null;
+    const root = show(
+      h(
+        sceneScreen({
+          cls: 'jevent jpanel',
+          storyFrame: true,
+          place: stopScene(run, data),
+          arcArt: storyArt(p.art ?? def.art) ?? arcMedia(stageId(run, data)),
+          face,
+          ...(face === run.hero ? heroFace(host, run) : {}),
+          title: txt.title,
+          panelLabel: U.panelOf(i + 1, total),
+          body: `<p>${esc(lines[i] ?? '')}</p>`,
+          footer: `<button class="btn primary big" data-choice="next">${U.nextPanel}</button>`,
+          stickyFooter: true,
+        }),
+      ),
+    );
+    if (i > 0) inkWipe(root, host.instant());
+    await choose<'next'>(root);
+  }
+  return [];
+}
+
+/** Quadro extra (StopDef.extra): a passagem inteira, aberta da prancha. Não passa pelo core e não muda a run. */
+export async function extraScene(host: JornadaHost, run: JRun, id: string): Promise<void> {
+  const def = data.events[id];
+  if (!def) return;
+  const txt = J.events[id]!;
+  const lead = await leadPanels(host, run, def);
+  const root = show(
+    h(
+      sceneScreen({
+        cls: 'jevent jextra',
+        storyFrame: true,
+        place: stopScene(run, data),
+        arcArt: storyArt(def.art) ?? arcMedia(stageId(run, data)),
+        face: def.face ?? null,
+        ...(def.face === run.hero ? heroFace(host, run) : {}),
+        title: txt.title,
+        seal: U.sceneSeals.passage!,
+        body: `${lead.map((t) => `<p class="jc-lead">${esc(t)}</p>`).join('')}<p>${txt.text}</p>`,
+        footer: `<button class="btn primary big" data-choice="back">${U.continueScene}</button>`,
+        stickyFooter: true,
+      }),
+    ),
+  );
+  inkWipe(root, host.instant());
+  await choose<'back'>(root);
+}
+
+/**
+ * Abertura do capítulo da História (a abertura de estágio da Campanha, com narração): aparece ao chegar na primeira
+ * parada de um capítulo. Sem arte do arco, não aparece.
+ */
+export async function chapterOpening(run: JRun): Promise<void> {
+  if (run.mode === 'generic') return;
+  const stages = storyStages(run, data);
+  const ch = chapterAt(stages, run.stageIndex, run.stopIndex);
+  if (!ch || ch.start !== run.stopIndex || run.beat) return;
+  const first = stages[run.stageIndex]!.stops[ch.start]!;
+  const firstEvent = first.kind === 'event' ? data.events[first.event] : undefined;
+  const art = storyArt(firstEvent?.art ?? first.art) ?? arcMedia(stageId(run, data));
+  if (!art) return;
+  const c = J.chapters[ch.id]!;
+  const root = show(
+    h(`<div class="screen jopening jchapter jmanga-opening" data-chapter="${esc(ch.id)}">
+      <span class="jopening-art jmanga-art art-frame" aria-hidden="true">${art}</span>
+      <div class="jopening-foot">
+        <div class="jopening-name"><small>${esc(J.chapterOf(ch.n, ch.total))} · ${esc(stageName(run))}</small><h2>${esc(c.name)}</h2>
+          ${c.intro.map((l) => `<p class="jchapter-line">${esc(l)}</p>`).join('')}</div>
+      </div>
+      <div class="jchapter-action sticky-cta"><button class="btn primary big" data-choice="go">${U.chapterGo}</button></div>
+    </div>`),
+  );
+  await choose<'go'>(root);
 }
 
 /**
@@ -1482,6 +1604,8 @@ function restTrainButton(run: JRun): string {
     const P = U.plate;
     const ryo = data.j.talentTree.completeRyoPerPoint;
     const done = talentTreeComplete(run, data);
+    // O corte do Ninja Experiente leva este ponto: a tela avisa antes de trocar a cura por ele.
+    if (!done && run.talentCut) return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${tip(P.trainName, M.trainingCut)}>${icon('scroll')}<b>${P.trainName}</b><small>${P.trainCut}</small></button>`;
     return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${done ? tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo)) : tip(P.trainName, P.trainGain)}>${icon(done ? 'coin' : 'scroll')}<b>${P.trainName}</b><small>${done ? P.trainRyoGain(ryo) : P.trainGain}</small></button>`;
   }
   if (!talentTreeComplete(run, data)) return `<button class="btn big jrest-opt" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
@@ -1567,17 +1691,19 @@ export function victoryRows(next: JRun, o: Pick<FightOutcome, 'ryo' | 'xp' | 'ta
 /** O que a tela da vitória conta da luta, além dos ganhos: as rodadas e o que cada um recuperou depois dela. */
 export interface FightSummary {
   rounds: number;
+  /** Pontos de talento que ficaram, com os do nível, já sem o corte. */
+  talent?: number;
   healed: Record<string, { hp: number; chakra: number }>;
 }
 
 /** A recuperação real de cada integrante: o que ele tem agora menos o que tinha no fim da luta. */
-export function fightSummary(battle: JBattle, next: JRun): FightSummary {
+export function fightSummary(battle: JBattle, next: JRun, before: JRun): FightSummary {
   const healed: FightSummary['healed'] = {};
   for (const r of allyResults(battle)) {
     const now = memberState(next, r.defId, data);
     healed[r.defId] = { hp: Math.max(0, now.hp - Math.max(0, r.hp)), chakra: Math.max(0, now.chakra - r.chakra) };
   }
-  return { rounds: battle.round, healed };
+  return { rounds: battle.round, talent: Math.max(0, next.talentPoints - before.talentPoints), healed };
 }
 
 /** O registro da luta na coluna da equipe (PC). No celular, as mesmas linhas ficam no corpo da tela. */
@@ -1599,7 +1725,7 @@ export async function campaignVictory(host: JornadaHost, next: JRun, o: FightOut
   const boss = next.bossChoice;
   const options = boss ?? (o.relic ? [o.relic] : []);
   const chest = options.length > 0;
-  const rows = victoryRows(next, o, stop.kind === 'boss');
+  const rows = victoryRows(next, { ...o, talent: summary?.talent ?? o.talent }, stop.kind === 'boss');
   const notes = Object.fromEntries(
     Object.entries(summary?.healed ?? {}).map(([id, h]) => [id, [...(h.hp ? [P.healedHp(h.hp)] : []), ...(h.chakra ? [P.healedChakra(h.chakra)] : [])].join(' · ')]),
   );
@@ -1822,10 +1948,11 @@ function missionReport(host: JornadaHost, run: JRun, won: boolean): string {
         return `<li class="k-${st.kind} ${i < at ? '' : i === at ? 'fell' : 'todo'}"${tip(name, '')}>${i === at ? icon('warning') : icon(STOP_ICONS[st.kind] ?? 'check')}<span class="sr-only">${name}</span></li>`;
       })
       .join('')}</ol>`;
-  } else if (run.map && run.path.length) {
-    // Campanha: a rota do estágio em que a run parou, um losango por nó; o último fica vermelho na derrota.
-    const nodes = run.path.map((id) => run.map!.nodes.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
-    const fellAt = won ? -1 : nodes.length - 1;
+  } else if (run.map && (run.path.length || run.nodeId)) {
+    // Campanha: a rota do estágio em que a run parou, um losango por nó. `path` só tem os nós vencidos: o da queda (e o
+    // chefe da vitória) é o `nodeId`. Abandonar no mapa não tem nó aberto, e nada fica vermelho.
+    const nodes = [...run.path, ...(run.nodeId && !run.path.includes(run.nodeId) ? [run.nodeId] : [])].map((id) => run.map!.nodes.find((n) => n.id === id)).filter((n): n is NonNullable<typeof n> => Boolean(n));
+    const fellAt = won || !run.nodeId ? -1 : nodes.length - 1;
     const label = U.plate.route(stageName(run));
     path = `<h3 class="jreport-head">${esc(label)}</h3><ol class="jreport-path jcp-route" role="list" aria-label="${esc(label)}">${nodes
       .map((n, i) => {

@@ -8,25 +8,28 @@ web
 
 ## Users
 
-Fãs de Naruto que também curtem roguelike. Jogam principalmente no celular, em sessões curtas (1 a 3 minutos por luta), e também no desktop. Querem uma partida rápida na Roleta ou profundidade estratégica na Jornada (equipe, talentos, relíquias).
+Fãs de Naruto que também curtem roguelike. Jogam principalmente no celular, em sessões curtas (1 a 3 minutos por luta), e também no desktop. Querem uma partida rápida no Arcade, viver a história do mangá na História ou montar builds na Campanha (equipe, talentos, relíquias).
 
 ## Product Purpose
 
-Ninshu Roots é um jogo de browser inspirado no universo ninja de Naruto. Origem, iniciativa, acerto, dano, eventos e recompensas passam por uma roleta visual, e os status do jogador sempre pesam nas chances. Sucesso: partidas curtas e satisfatórias, com a sensação de estar dentro do mundo shinobi.
+Ninshu Roots é um jogo de browser inspirado no universo ninja de Naruto. Origem, iniciativa, acerto, dano, eventos e recompensas passam por sorteio, e os status do jogador sempre pesam nas chances. A roleta aparece na tela no Arcade; na História e na Campanha, só o resultado aparece. Sucesso: partidas curtas e satisfatórias, com a sensação de estar dentro do mundo shinobi.
 
-Dois modos:
-- **Roleta**: rápido e simples; a run segue em ciclos infinitos.
-- **Jornada**: roguelike de equipe com talentos e relíquias; runs História e Caminho Ninja.
+Três modos:
+- **Arcade**: rápido e simples; origem sorteada e ciclos de seis lutas, infinitos no Ninja Experiente.
+- **História**: longa e narrativa; segue o mangá, com equipe, cenas e treinos.
+- **Campanha**: roguelike de builds; classe e elemento escolhidos, mapa ramificado, relíquias e loja, com o infinito no Ninja Experiente.
+
+No código, o Arcade se chama `roleta/`, e o sistema comum da História e da Campanha, `jornada/`.
 
 ## Positioning
 
-A roleta visual como identidade e como motor das regras (inspiração: pokemon-roulette.zeroxm.com.br), combinada com um roguelike de equipe, dentro de uma interface que parece parte do universo shinobi (pergaminhos, selos, carimbos, kanji) e não um site com tema de Naruto.
+A roleta visual como identidade e como motor das regras (inspiração: pokemon-roulette.zeroxm.com.br), combinada com um roguelike de equipe, dentro de uma interface que parece parte do universo shinobi (chumbo, filetes dourados, laca vermelha, selos, carimbos e kanji) e não um site com tema de Naruto.
 
 ## Operating Context
 
 - Celular e desktop são pares: toque único, layout vertical e botões grandes no celular; composição própria (colunas, painéis fixos) no desktop.
 - PWA offline, publicado no GitHub Pages; sem backend.
-- Run do Roleta só em memória; a Jornada é salva a cada parada; perfil e histórico em `localStorage`.
+- Run do Arcade só em memória; a História e a Campanha são salvas a cada parada; perfil e histórico em `localStorage`.
 
 ## Capabilities and Constraints
 
@@ -45,7 +48,7 @@ Jogo jogável online (https://guidxsa.github.io/ninja-roleta/), docs de design e
 
 ## Product Principles
 
-- A roleta é o coração: o sorteio visível é a identidade e nada se resolve sem ele.
+- O sorteio é o coração: nada se resolve sem ele, e a roleta visível, no Arcade, é a identidade do jogo.
 - O mundo reconhecível mesmo sem personagens: objetos do universo no lugar de componentes genéricos.
 - Função primeiro: legibilidade, toque e layout de celular não cedem à ambientação.
 - Sessões curtas, decisões claras: botões simples, detalhes na dica.

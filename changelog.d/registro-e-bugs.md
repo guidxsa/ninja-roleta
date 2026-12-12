@@ -1,0 +1,1 @@
+**Registro.** Os filtros do Livro Bingo e das Relíquias não voltam mais ao padrão ao trocar de aba, e o Histórico separa as conquistas da História e da Campanha. **Correções.** O lobby do Arcade e a tela da História carregam mais leves, e a música toca com o jogo aberto direto do disco.

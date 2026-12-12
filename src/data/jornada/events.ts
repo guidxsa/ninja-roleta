@@ -5,9 +5,16 @@ import { SHOP_CURSE, type EventDef } from '../../core/jornada/events';
 // `face` é quem está de fato na cena (só apresentação). Nunca é um substituto: quem não tem retrato próprio (Hinata,
 // Tazuna, Ebisu, Ibiki, Itachi e Kisame, o Haku sem máscara, o Iruka) aparece só com o nome, até existir um recurso visual.
 
+/** Passagem: uma opção só, `continue`, sem efeito (`isPassage`). */
+function passage(id: string, face: string, art: string, panels: EventDef['panels']): EventDef {
+  return { id, category: 'passage', face, art, panels, options: [{ id: 'continue', effects: [] }] };
+}
+
 export const events: EventDef[] = [
   {
     id: 'graduation',
+    art: 'formatura',
+    panels: [{}],
     category: 'narrative',
     face: 'iruka',
     options: [
@@ -18,6 +25,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'tazuna',
+    art: 'tazuna',
+    panels: [{}],
     category: 'narrative',
     face: 'tazuna',
     options: [
@@ -27,6 +36,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'treeClimbing',
+    art: 'arvore',
+    panels: [{}],
     category: 'training',
     face: 'kakashiAlly',
     options: [
@@ -42,6 +53,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'writtenTest',
+    art: 'prova-escrita',
+    panels: [{}],
     category: 'narrative',
     face: 'ibiki',
     options: [
@@ -81,6 +94,8 @@ export const events: EventDef[] = [
   {
     // Itachi e Kisame vêm atrás do Naruto; o Sasuke o enfrenta na pousada e o Jiraiya intervém (cap. 139 a 147).
     id: 'itachiKisame',
+    art: 'itachi-kisame',
+    panels: [{ art: 'extra-itachi-sasuke' }],
     category: 'narrative',
     face: 'itachiKisame',
     options: [
@@ -106,6 +121,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'sasukeLeft',
+    art: 'portao',
+    panels: [{}],
     category: 'narrative',
     face: 'sakura',
     options: [
@@ -120,6 +137,8 @@ export const events: EventDef[] = [
   {
     // O pergaminho proibido: o Kage Bunshin vem de qualquer jeito (marco da campanha).
     id: 'sealScroll',
+    art: 'pergaminho',
+    panels: [{}],
     category: 'training',
     face: 'naruto',
     options: [
@@ -139,6 +158,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'hakuForest',
+    art: 'haku-floresta',
+    panels: [{}],
     category: 'narrative',
     face: 'hakuUnmasked',
     options: [
@@ -148,6 +169,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'hakuFarewell',
+    art: 'ponte-neve',
+    panels: [{ art: 'ponte-vazia' }],
     category: 'witness',
     face: 'zabuza',
     options: [
@@ -158,6 +181,8 @@ export const events: EventDef[] = [
   {
     // Quem guarda os movimentos da areia entra na luta do Gaara já sabendo desviar dela (marca `viuGaara`).
     id: 'leeGaara',
+    art: 'lee-gaara',
+    panels: [{}],
     category: 'witness',
     face: 'gaara',
     options: [
@@ -177,6 +202,8 @@ export const events: EventDef[] = [
   {
     // A promessa liga a determinação na luta contra o Neji (marca `promessaNeji`).
     id: 'hinataNeji',
+    art: 'hinata-neji',
+    panels: [{}],
     category: 'witness',
     face: 'neji',
     options: [
@@ -204,6 +231,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'rasengan2',
+    art: 'rasengan',
+    panels: [{}],
     category: 'training',
     face: 'jiraiya',
     options: [
@@ -213,6 +242,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'tsunade',
+    art: 'tsunade',
+    panels: [{ art: 'extra-jiraiya-tsunade' }],
     category: 'narrative',
     face: 'tsunade',
     options: [
@@ -223,6 +254,8 @@ export const events: EventDef[] = [
   {
     // A Tsunade entrega o colar do Primeiro Hokage nas duas escolhas (toma o lugar da bandana do Iruka).
     id: 'sannin',
+    art: 'sannin',
+    panels: [{}],
     category: 'witness',
     face: 'tsunade',
     options: [
@@ -232,6 +265,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'chojiStays',
+    art: 'choji',
+    panels: [{}],
     category: 'witness',
     face: 'choji',
     options: [
@@ -241,6 +276,8 @@ export const events: EventDef[] = [
   },
   {
     id: 'nejiStays',
+    art: 'neji',
+    panels: [{}],
     category: 'witness',
     face: 'nejiAlly',
     options: [
@@ -278,6 +315,8 @@ export const events: EventDef[] = [
   {
     // A última fala muda o texto da tela de vitória (marcas `endPromise` e `endStronger`).
     id: 'returnKonoha',
+    art: 'volta',
+    panels: [{}],
     category: 'witness',
     face: 'kakashiAlly',
     options: [
@@ -285,6 +324,17 @@ export const events: EventDef[] = [
       { id: 'stronger', effects: [{ kind: 'flag', id: 'endStronger' }] },
     ],
   },
+  // Passagens (docs/jornada/historia.md#passagens): cenas curtas, sem escolha e sem efeito.
+  passage('funeral', 'naruto', 'funeral', [{ face: 'iruka' }, { face: 'hiruzen' }]),
+  passage('sasukeWakes', 'sasuke', 'sasuke-acorda', [{ face: 'sakura' }]),
+  passage('gaaraSavesLee', 'gaara', 'gaara-lee', [{ face: 'lee' }]),
+  // Quadros extras: passagens fora da trilha, abertas da prancha (StopDef.extra).
+  passage('treeTrainingAfter', 'sasuke', 'extra-sasuke-arvore', []),
+  passage('inari', 'inari', 'extra-inari', [{}]),
+  passage('sasukeChidori', 'sasuke', 'extra-kakashi-sasuke', []),
+  passage('shikamaruTemari', 'shikamaru', 'extra-shikamaru-temari', []),
+  passage('nejiKidomaru', 'neji', 'extra-neji-kidomaru', [{ face: 'kidomaru' }]),
+  passage('chojiJirobo', 'choji', 'extra-choji-jirobo', [{ face: 'jirobo' }]),
 ];
 
 /** Eventos do Caminho Ninja (docs/jornada/caminho-ninja.md#eventos), sorteados pelo desconhecido. */

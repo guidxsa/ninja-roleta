@@ -1,7 +1,7 @@
 /* Evento e relatório de missão (docs/visual/run-historia.md): papel na frente da arte do arco. */
 .jc-panel:has(> .jc-arc-art)::before { display: none; }
 .jc-panel > .jc-arc-art { position: absolute; inset: 0; }
-.jc-arc-art::after,
+.jc-arc-art:not(.jmanga-art)::after,
 .jc-panel.jscene:not(:has(> .jc-arc-art))::after,
 .jstaged > .jstage-bg::after {
   content: ''; position: absolute; inset: 0; pointer-events: none;
@@ -9,19 +9,175 @@
 }
 
 /* O filete de laca marca a ação, como nas escolhas de descanso. */
-.jevent .jc-foot .joptions .btn[data-choice] {
+.jevent:not(.jmanga-scene) .jc-foot .joptions .btn[data-choice] {
   padding-inline-start: var(--sp-5);
   background: var(--grain-dark), var(--sh-papel-5);
   border-inline-start: var(--sp-1) solid var(--primary);
   box-shadow: 3px 4px 0 var(--shadow-soft);
   font-weight: 700;
 }
-.jevent .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
+.jevent:not(.jmanga-scene) .jc-foot .joptions .btn[data-choice]:is(:hover, :focus-visible):not([aria-disabled='true']) {
   background: var(--grain-dark), var(--paper);
   border-inline-start-color: var(--gold);
 }
-.jevent .jc-foot .joptions .btn[data-choice].chosen[aria-disabled='true'] {
+.jevent:not(.jmanga-scene) .jc-foot .joptions .btn[data-choice].chosen[aria-disabled='true'] {
   background: var(--grain-dark), var(--paper);
+}
+
+/*
+ * Cena da História como página de mangá (docs/visual/run-historia.md#cena-narrativa): a arte da vaga num quadro
+ * largo, quem está em cena num quadro próprio ao lado, a narração numa caixa de chumbo e as respostas no seu quadro.
+ * A figura e a coluna de texto se desfazem (display: contents) para que os quatro sejam quadros da mesma grade.
+ */
+.jmanga-scene { --slant: clamp(12px, 2vw, 28px); --rule: 2px; }
+.jmanga-scene .jc-frame {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'art' 'paper' 'foot';
+  gap: var(--sp-3); min-height: 0;
+}
+.jmanga-scene .jc-panel.jscene, .jmanga-scene .jc-frame > .jc-side { display: contents; }
+.jmanga-scene .chapter-banner { color: var(--text); }
+.jmanga-scene .chapter-banner::before { background: var(--chumbo-painel); clip-path: var(--recorte-chanfro); }
+.jmanga-scene .chapter-banner .jtitle-name { font-family: var(--font-hud); }
+
+/* Quadro da arte: forma fixa, a imagem preenche com recorte e o filete vem do contorno em dourado. */
+.jmanga-scene .jc-panel > .jmanga-art {
+  --cut-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--slant)), 0 100%);
+  grid-area: art; position: relative; inset: auto; z-index: auto; aspect-ratio: 16 / 10; width: 100%;
+}
+/* Na cena e na abertura, o quadro é o filete e a arte entra 2px para dentro, com o mesmo recorte. */
+:is(.jmanga-scene .jc-panel, .jmanga-opening) > .jmanga-art { background-color: var(--filete); }
+:is(.jmanga-scene .jc-panel, .jmanga-opening) > .jmanga-art > .scene-media { inset: var(--rule, 2px); clip-path: var(--cut-shape); }
+.jmanga-scene .jc-panel > .jmanga-art::after { display: none; }
+.jmanga-scene.team-seven .jmanga-art { --story-local: url('img/shinobi/telhado.webp'); }
+
+/* Quem está em cena: no celular, um quadro pequeno encaixado no canto da arte; no PC, um quadro alto ao lado. */
+.jmanga-scene .jc-panel > .jc-cast {
+  grid-area: art; justify-self: end; align-self: end; position: relative; inset: auto; z-index: 2;
+  display: flex; flex-direction: column; align-items: stretch; gap: 0; width: 34%; max-width: 168px;
+  margin: 0 var(--sp-2) calc(var(--slant) * -.5); padding: 0; background: var(--chumbo-fundo);
+  border: var(--rule) solid var(--gold-2); box-shadow: 4px 4px 0 var(--chumbo-fundo); rotate: 0deg;
+}
+.jmanga-scene .jc-cast .portrait {
+  display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0; border: 0; box-shadow: none; border-radius: 0;
+}
+.jmanga-scene .jc-cast .portrait :is(img, svg) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.jmanga-scene .jc-cast .jc-name {
+  margin: 0; padding: var(--sp-1) var(--sp-2); rotate: 0deg; text-align: center;
+  background: var(--chumbo-placa); color: var(--text); border: 0; border-top: 1px solid var(--filete);
+  font: 700 var(--fs-sm)/1.15 var(--font-hud); box-shadow: none; overflow-wrap: anywhere;
+}
+.jmanga-scene .jc-cast.no-face { width: auto; max-width: 60%; }
+
+/* A narração: caixa de chumbo com filete, como o recordatório do mangá. */
+.jmanga-scene .jc-side > .jc-paper {
+  grid-area: paper; position: relative; isolation: isolate; min-width: 0; margin: 0;
+  padding: clamp(var(--sp-4), 2vw, var(--sp-6)); color: var(--text); background: none; border: 0; box-shadow: none;
+}
+.jmanga-scene .jc-side > .jc-paper::before {
+  content: ''; display: block; position: absolute; inset: 0; z-index: -2; background: var(--filete); clip-path: var(--recorte-chanfro);
+}
+.jmanga-scene .jc-side > .jc-paper::after {
+  content: ''; display: block; position: absolute; inset: 1px; z-index: -1; background: var(--chumbo-painel); clip-path: var(--recorte-chanfro);
+}
+.jmanga-scene .jc-paper .jc-title {
+  margin: 0 0 var(--sp-2); color: var(--text); text-align: start;
+  font: 700 clamp(var(--fs-3xl), 2.6vw, calc(40 * var(--ui-unit)))/1.08 var(--font-hud);
+}
+.jmanga-scene .jc-title::after { display: none; }
+.jmanga-scene .jc-paper:has(> .jc-seal) .jc-title { margin-inline-end: calc(var(--fs-6xl) + var(--sp-2)); }
+.jmanga-scene .jc-paper > .jc-seal { --s: var(--fs-6xl); position: absolute; margin: 0; }
+.jmanga-scene .jc-paper p { color: var(--text); font: 400 var(--fs-lg)/1.55 var(--font-body); }
+.jmanga-scene .jc-paper .jc-count { margin: 0 0 var(--sp-3); color: var(--gold-2); font: 700 var(--fs-sm)/1.2 var(--font-hud); }
+.jmanga-scene .jc-paper .jc-lead { padding-inline-start: var(--sp-3); border-inline-start: 1px solid var(--filete); color: var(--muted); }
+
+/* As respostas: um quadro só para elas, cada uma uma faixa de chumbo com o filete de laca. */
+.jmanga-scene .jc-side > .jc-foot { grid-area: foot; border: 0; }
+.jmanga-scene .jc-foot .joptions { display: grid; gap: var(--sp-2); }
+.jmanga-scene .jc-foot .joptions .btn {
+  justify-content: flex-start; text-align: start;
+  padding: var(--sp-3) var(--sp-4); min-height: max(var(--tap), var(--sp-6));
+  background: var(--chumbo-placa); color: var(--text); border: 1px solid var(--filete);
+  border-inline-start: var(--sp-1) solid var(--primary); box-shadow: none; font-size: var(--fs-lg);
+}
+.jmanga-scene .jc-foot .joptions .btn:is(:hover, :focus-visible):not([aria-disabled='true']) { background: var(--surface-3); border-color: var(--gold-2); }
+.jmanga-scene .jc-foot .joptions .btn.chosen[aria-disabled='true'] { background: var(--chumbo-placa); border-color: var(--accent-2); }
+.jmanga-scene .jc-foot .joptions .btn .ico { color: var(--gold-2); }
+
+/* Abertura do capítulo: o texto numa coluna e a arte num quadro grande, cortado em diagonal. */
+body.mode-jornada main#screen:has(> .jopening.jchapter) { padding-inline: var(--gap); }
+body.mode-jornada main > .jopening.jchapter.jmanga-opening.screen {
+  --slant: clamp(24px, 6vw, 110px);
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'art' 'copy' 'action';
+  align-content: start; gap: var(--gap); width: 100%; max-width: var(--col-max); min-height: 0;
+  margin: var(--gap) auto; overflow: visible;
+}
+.jmanga-opening > .jopening-art {
+  --cut-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--slant) * .5), 0 100%);
+  grid-area: art; position: relative; inset: auto; z-index: auto; aspect-ratio: 16 / 10; width: 100%;
+}
+.jmanga-opening > .jopening-art::after { display: none; }
+.jmanga-opening > .jopening-foot {
+  grid-area: copy; display: block; position: static; padding: 0; background: none; border: 0;
+}
+.jmanga-opening > .jopening-foot::before, .jmanga-opening > .jopening-foot::after { display: none; }
+.jmanga-opening .jopening-name small { color: var(--gold-2); font: 700 var(--fs-md)/1.2 var(--font-hud); text-shadow: none; letter-spacing: .04em; }
+.jmanga-opening .jopening-name h2 {
+  margin: var(--sp-2) 0 var(--sp-4); color: var(--text); text-shadow: none; text-wrap: balance;
+  font: 400 clamp(var(--fs-5xl), 4.4vw, calc(68 * var(--ui-unit)))/1.05 var(--font-display);
+}
+.jmanga-opening .jchapter-line { margin: var(--sp-2) 0 0; max-width: 44ch; color: var(--text); font: 400 var(--fs-lg)/1.55 var(--font-body); }
+.jmanga-opening > .jchapter-action { grid-area: action; }
+.jchapter-action .btn { width: 100%; margin: 0; }
+
+@media (max-width: 899px), (max-height: 559px) {
+  body.mode-jornada main:has(> .jmanga-scene) { display: flex; flex-direction: column; }
+  .jcene.jmanga-scene, .jmanga-scene .jc-frame { flex: 1 0 auto; }
+  .jmanga-scene .jc-frame { grid-template-rows: auto auto 1fr; }
+  .jmanga-scene .jc-foot.sticky-cta { align-self: end; }
+  .jmanga-scene .jc-foot:has([data-slot] .mg) { position: static; }
+  body.mode-jornada main > .jopening.jchapter.jmanga-opening.screen { flex: 1 0 auto; grid-template-rows: auto auto 1fr; }
+  .jmanga-opening > .jchapter-action { align-self: end; }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  /* PC: arte e quem está em cena em cima, lado a lado com a medianiz inclinada; narração e respostas embaixo. */
+  .jcene.jmanga-scene { justify-content: center; }
+  .jmanga-scene .jc-frame {
+    flex: 0 0 auto; width: 100%; max-width: calc(1360 * var(--ui-unit)); margin-inline: auto;
+    grid-template-columns: minmax(0, 13fr) minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: minmax(0, clamp(260px, 50vh, 560px)) auto;
+    grid-template-areas: 'art art cast' 'paper paper foot';
+    gap: var(--sp-3) var(--sp-2);
+  }
+  .jmanga-scene .jc-frame:not(:has(.jc-cast .portrait)) { grid-template-areas: 'art art art' 'paper paper foot'; }
+  .jmanga-scene .jc-panel > .jmanga-art {
+    --cut-shape: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+    aspect-ratio: auto; height: 100%;
+  }
+  .jmanga-scene .jc-panel > .jc-cast:has(.portrait) {
+    grid-area: cast; justify-self: stretch; align-self: stretch; width: auto; max-width: none;
+    margin: 0 0 0 calc(-1 * var(--slant)); border: 0; box-shadow: none;
+    clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%); background: var(--filete); padding: var(--rule);
+  }
+  .jmanga-scene .jc-cast:has(.portrait) .portrait { flex: 1 1 auto; min-height: 0; aspect-ratio: auto; clip-path: polygon(calc(var(--slant) - 2px) 0, 100% 0, 100% 100%, 0 100%); }
+  .jmanga-scene .jc-cast:has(.portrait) .jc-name { font-size: var(--fs-lg); padding-block: var(--sp-2); }
+  .jmanga-scene .jc-panel > .jc-cast.no-face { grid-area: art; justify-self: start; align-self: end; margin: var(--sp-3); }
+  .jmanga-scene .jc-side > .jc-paper { align-self: start; }
+  .jmanga-scene .jc-foot.sticky-cta { position: static; padding: 0; background: none; align-self: start; }
+  .jcene.jmanga-scene:has([data-slot] .mg) .jc-frame { grid-template-areas: 'art art cast' 'foot foot foot' 'paper paper paper'; }
+
+  body.mode-jornada main#screen:has(> .jopening.jchapter) { padding-inline: var(--gap-lg); }
+  body.mode-jornada main > .jopening.jchapter.jmanga-opening.screen {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: 1fr auto;
+    grid-template-areas: 'copy art' 'action art'; align-content: center; align-items: end;
+    gap: var(--gap) var(--gap-lg); max-width: calc(1360 * var(--ui-unit)); min-height: min(72vh, calc(680 * var(--ui-unit)));
+  }
+  .jmanga-opening > .jopening-art {
+    --cut-shape: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+    aspect-ratio: auto; height: 100%; min-height: calc(420 * var(--ui-unit));
+  }
+  .jmanga-opening > .jchapter-action { align-self: start; }
+  .jmanga-opening > .jchapter-action .btn { width: auto; min-width: calc(240 * var(--ui-unit)); }
+  .jchapter-action.sticky-cta { position: static; padding: 0; background: none; }
 }
 
 .jreport-path li { width: var(--fs-4xl); height: var(--fs-4xl); }

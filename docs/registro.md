@@ -2,6 +2,30 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Estrutura das cenas da História (tarefa historia-cenas, 11/12/2026)
+
+Contrato aprovado pelo usuário. A História ganha onze capítulos com abertura, a prancha do capítulo no lugar da lista, quadros de abertura nas cenas, três passagens (funeral, o Sasuke acordando, a areia protegendo o Lee) e três quadros extras, com uma vaga de arte por cena em `public/img/cenas/historia/`. Decidido sozinho: as passagens do funeral e do Sasuke ficam no fim do arco, e a do Gaara abre a parada do confronto no Vale, para as runs salvas voltarem na mesma parada sem migração; os quadros extras saem do quadro da prancha e vão para uma faixa com os do arco já vividos, porque o do Inari fica no último quadro do capítulo e nunca apareceria. Simulação (`sim:jornada 300 2`), História no Aventureiro: 69% antes e 70% depois (variação de sorteio: as passagens não dão nada); Campanha igual.
+
+## Issues de processo (tarefa harness-issues-111-179-223, 10/12/2026)
+
+Issues 111, 179 e 223, com o plano aprovado pelo usuário. O `.claude/settings.json` passa a negar o `-n` do commit junto de outra letra (`-an`, `-nm`, `-anm` e parecidas), sem o padrão largo que barraria commits comuns; combinações raras continuam com o pre-push e a CI.
+
+## Textos e docs das issues (tarefa textos-issues, 10/12/2026)
+
+Issues 67, 69, 96, 186, 193 e 202. Decidido sozinho: a segunda ficha do Gaara passa a se chamar "Gaara (exausto)", o nome que já estava em `docs/jornada/inimigos.md`, no Livro Bingo e na luta; e a entrada antiga da Jornada, que só existia no UI Lab (`jornada.entry`), sai de vez.
+
+## Issues visuais (tarefa visual-issues, 10/12/2026)
+
+Issues 153, 187, 205 e 231. Decidido sozinho: a Georgia do sistema (`--shinobi-serif`) sai de todos os estilos; título, nome e rótulo vão para a fonte do HUD, e a leitura, para a do corpo, que são os papéis do guia. O menu lateral subiu de tamanho, porque a HUD é mais estreita. No aviso de ciclo do Arcade em tela pequena, o carimbo sai para o texto caber dentro do anel.
+
+## Registro e bugs das issues (tarefa registro-e-bugs, 10/12/2026)
+
+Issues 66, 169, 185, 209, 210 e 214. Decidido sozinho: as conquistas com um modo só (vencer a História, o infinito da Campanha, as classes) aparecem apenas no Histórico dele, e as outras, nos dois; e a ficha do Livro Bingo sem afinidade elemental perde a linha Elemento, em vez de dizer "Nenhum".
+
+## Achados da revisão da v0.99.0 (tarefa campanha-achados, 10/12/2026)
+
+A revisão de IA do lote chegou depois da publicação e achou seis erros de informação na Campanha, corrigidos junto com a issue 243. Decidido sozinho: com o corte de pontos do Ninja Experiente ativo, o descanso diz "Só tira o corte de pontos" no Treinar, e o evento avisa que o corte levou o ponto; a regra do corte não mudou.
+
 ## Recompensa da Campanha com o baú em destaque (tarefa campanha-recompensa, 10/12/2026)
 
 O usuário achou o baú pequeno no PC e pediu o registro dos ganhos em outro lugar. No [estudo](https://claude.ai/artifact/XqGR4XJWN7fyBmKm6s4Ker), escolheu a opção A (registro na coluna da equipe, baú grande à direita), juntando a vitória sobre o chefe e a escolha da relíquia numa tela só. Decidido sozinho: o cartão mostra o que cada um recuperou de verdade, então quem já estava cheio não mostra nada; e a vitória sobre o chefe é salva antes da escolha.
@@ -982,3 +1006,7 @@ Pedido do usuário: as trilhas com espaço e sem parecerem coladas, como na refe
 | Hyuuga | 80 → 82 | 48 → 51 | 81 → 83 | 51 → 48 |
 
 Na seed 3, com 600 runs, todas as classes ficam na faixa do Ninja Experiente. No Aventureiro, Uchiha ficou em 67% e Hyuuga em 83%, fora da faixa de 70–80%. O `check:meta` passou essa rodada com os agregados da Jornada em 76% e 46%. Os números ficaram para a revisão de balanceamento.
+
+## Artes das cenas da História (tarefa historia-artes, 11/12/2026)
+
+As vagas com arte própria passam de 0 para 27 de 31. O quadro extra de Neji e Kidōmaru usa a revisão mais recente entre as duas versões da galeria (`final2/extra-neji-kidomaru-2.png`).

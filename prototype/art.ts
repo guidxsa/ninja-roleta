@@ -393,15 +393,14 @@ const ORIGINAL_MENU_ART: Partial<Record<string, string>> = { arcade: 'capa-arcad
 
 /**
  * Ilustração de uma vaga de `cenas/` no modo atual: a imagem (Leve) ou o vídeo (Animado), num invólucro que o
- * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio).
+ * `applySceneMode` redesenha. Sem imagem nem vídeo, `null` (quem chama usa o desenho próprio). `panel`: a panorâmica do
+ * painel das telas de modo, em vez da cena original. Só uma das duas vai para a tela, para o navegador não baixar a outra.
  */
-export function sceneMedia(name: string): string | null {
+export function sceneMedia(name: string, panel = false): string | null {
   const original = ORIGINAL_MENU_ART[name];
   if (!original) return sceneSlot(name) || null;
 
-  // A casca dos quatro menus mostra a panorâmica. Os outros usos da mesma chave conservam a cena original.
-  const panel = sceneSlot(name, ' scene-media--menu-panel');
-  return panel ? panel + sceneSlot(original, ' scene-media--original') : sceneSlot(original) || null;
+  return (panel && sceneSlot(name)) || sceneSlot(original) || null;
 }
 
 /**
@@ -426,6 +425,12 @@ export function sceneFx(mode: 'day' | 'night' = 'night'): string {
   return `<span class="scene-fx" aria-hidden="true">${bits('scene-mist', 2)}<span class="scene-fx-set">${particles}</span></span>`;
 }
 
+/**
+ * Vaga de arte de uma cena da História (docs/jornada/historia.md#vagas-de-arte): `public/img/cenas/historia/<vaga>.webp`.
+ * Sem o arquivo, `null` (quem chama usa a arte do arco). Pôr a imagem na pasta basta: o código não muda.
+ */
+export const storyArt = (vaga: string | undefined): string | null => (vaga ? sceneMedia(`historia/${vaga}`) : null);
+
 /** Arte do arco (estágio) da História, ou a vaga com o id do estágio (Caminho Ninja: g1, g2, g3). */
 export const arcMedia = (stageId: string): string | null => sceneMedia(`arco-${stageId}`) ?? sceneMedia(stageId);
 
@@ -441,7 +446,6 @@ export function installSceneRatios(): void {
     const ratio = (w / h).toFixed(3);
     const media = el.closest<HTMLElement>('[data-scene]');
     media?.style.setProperty('--ratio', ratio);
-    if (media?.matches('.scene-media--menu-panel, .scene-media--original') && getComputedStyle(media).display === 'none') return;
     (el.closest<HTMLElement>(HOSTS) ?? el.parentElement)?.style.setProperty('--ratio', ratio);
   };
   document.addEventListener('load', (e) => {

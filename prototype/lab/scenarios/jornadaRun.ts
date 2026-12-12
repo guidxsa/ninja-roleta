@@ -7,6 +7,8 @@ import { ptBR as S } from '../../../src/data/strings/ptBR';
 import { show, h } from '../../dom';
 import {
   bossChoiceScreen,
+  chapterOpening,
+  extraScene,
   campaignVictory,
   endScreen,
   eventStop,
@@ -70,7 +72,7 @@ const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?
   const s = currentStop(run, data)!;
   const levelUps = extra.levelUps ?? 0;
   const next = { ...run, level: run.level + levelUps };
-  const summary = { rounds: 6, healed: Object.fromEntries([run.hero, ...run.supports].map((id) => [id, { hp: 25, chakra: 8 }])) };
+  const summary = { rounds: 6, talent: levelUps, healed: Object.fromEntries([run.hero, ...run.supports].map((id) => [id, { hp: 25, chakra: 8 }])) };
   return campaignVictory(ctx.jornadaHost, next, { won: true, ryo: kind === 'elite' ? 40 : 15, xp: kind === 'elite' ? 90 : 44, talent: levelUps, talentRyo: 0, levelUps, retry: false, relic: extra.relic ? ELITE_RELIC() : null }, s, summary);
 };
 
@@ -176,9 +178,10 @@ const MEETINGS = ['tCElementalSeal', 'tCKunaiFist', 'tCLeafShadow', 'tCCover', '
 
 /** Toca num botão da tela já montada (para os cenários de um passo adiante). */
 const tapIn = (sel: string) => document.querySelector<HTMLElement>(sel)?.click();
-/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir. */
+/** Passos depois de montar: um a cada 900 ms, o tempo do baú abrir; no Instantâneo, quase juntos (antes da foto). */
 function afterMount(...steps: (() => void)[]): void {
-  steps.forEach((step, i) => setTimeout(step, 50 + i * 900));
+  const gap = 'instant' in document.documentElement.dataset ? 80 : 900;
+  steps.forEach((step, i) => setTimeout(step, 50 + i * gap));
 }
 
 export const jornadaRun: Scenario[] = [
@@ -219,7 +222,17 @@ export const jornadaRun: Scenario[] = [
     },
   },
   { id: 'jornada.trail:exam', title: 'Trilha no 2º estágio (Exame Chunin)', group: 'Jornada', mount: stop(() => story('orochimaruForest', EASY_SEED)) },
+  { id: 'jornada.trail:finais', title: 'Prancha das finais, com os quadros extras do Exame', group: 'Jornada', mount: stop(() => story('invasion', EASY_SEED)) },
   { id: 'jornada.trail:sannin', title: 'Trilha no 3º estágio (Sannin)', group: 'Jornada', mount: stop(() => story('tsunade', EASY_SEED)) },
+  { id: 'jornada.trail:prancha', title: 'Prancha do capítulo, com a faixa de quadros extras', group: 'Jornada', mount: stop(() => story('treasure1')) },
+  { id: 'jornada.trail:meio', title: 'Prancha no meio do capítulo: vividos, o atual e os próximos', group: 'Jornada', mount: stop(() => story('zabuza')) },
+  { id: 'jornada.chapter', title: 'Abertura do capítulo (Na estrada das Ondas)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('demonBrothers'))) },
+  { id: 'jornada.event:panels', title: 'Cena em quadros: o quadro de abertura antes da escolha', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuForest'))) },
+  { id: 'jornada.event:ponte', title: 'Abertura ilustrada: Adeus ao Haku e ao Zabuza', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuFarewell', EASY_SEED))) },
+  { id: 'jornada.event:itachi', title: 'Abertura ilustrada: Itachi e Sasuke na pousada', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, { ...story('itachiKisame', EASY_SEED), beat: 1 })) },
+  { id: 'jornada.event:tsunade', title: 'Abertura ilustrada: Tsunade na taverna', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('tsunade', EASY_SEED))) },
+  { id: 'jornada.passage', title: 'Passagem: o funeral do Terceiro (sem escolha)', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('funeral', EASY_SEED))) },
+  { id: 'jornada.extra', title: 'Quadro extra: o Inari', group: 'Narrativa', mount: (ctx) => extraScene(ctx.jornadaHost, withRun(ctx, story('treasure1')), 'inari') },
   { id: 'jornada.trail:late', title: 'Trilha no último estágio', group: 'Jornada', mount: stop(() => story('valley', EASY_SEED)) },
   ...[0, 1, 2].map((i): Scenario => ({ id: `jornada.opening:g${i + 1}`, title: `Campanha: abertura do estágio ${i + 1}`, group: 'Jornada', mount: (ctx) => stageOpening(withRun(ctx, { ...pathRun(7), stageIndex: i })) })),
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },
@@ -280,6 +293,7 @@ export const jornadaRun: Scenario[] = [
 
   // Combate
   { id: 'jornada.battle', title: 'Luta comum da História', group: 'Combate', mount: fight(() => story('thugs')) },
+  { id: 'jornada.battle:mizuki', title: 'Mizuki: perto do quadro em que Iruka protege Naruto', group: 'Combate', mount: fightFrom(() => story('mizuki'), hpAt(1, 0.65)) },
   { id: 'jornada.battle:elite', title: 'Luta de elite (equipe de 3)', group: 'Combate', mount: fight(() => story('demonBrothers')) },
   { id: 'jornada.battle:boss', title: 'Chefe com falas (Haku)', group: 'Combate', mount: fight(() => story('haku')) },
   { id: 'jornada.battle:lesson', title: 'Teste do sino (derrota vira lição)', group: 'Combate', mount: fight(() => story('bells')) },
