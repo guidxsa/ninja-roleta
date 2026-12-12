@@ -49,6 +49,7 @@ Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scen
 - **Quem está em cena**: no desktop, um quadro alto ao lado da arte, com a medianiz inclinada e o nome numa tarja no pé; no celular, um quadro pequeno encaixado no canto da arte. Sem retrato, só o nome, no canto da arte.
 - **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
 - **Abertura ilustrada**: em “Adeus ao Haku e ao Zabuza”, a ponte vazia abre a cena e a ponte na neve aparece no quadro com as escolhas. O UI Lab tem o cenário `jornada.event:ponte`.
+- Itachi e Sasuke na pousada abrem “Itachi e Kisame”, e a taverna abre “A Tsunade”. No UI Lab, aparecem em `jornada.event:itachi` e `jornada.event:tsunade`. Abra `jornada.trail:prancha` para o quadro extra da árvore e `jornada.trail:finais` para os do Chidori e de Shikamaru × Temari.
 - **Placa de leitura**: título em fonte de HUD, narração em fonte de corpo e selo do momento no canto. As opções ficam em chumbo com filete de laca. A escolhida leva o carimbo 道.
 - **Desktop**: arte e quem está em cena em cima, lado a lado; a narração embaixo, à esquerda, e as respostas à direita. No celular e no tablet em pé, vêm a arte (com quem está em cena no canto), a narração e as respostas presas no pé.
 
@@ -68,6 +69,8 @@ Vitória, lição, estágio concluído, ciclo, relíquia e fim usam a composiç�
 ### Quem aparece na cena
 
 **A cena nunca usa o rosto de outro personagem no lugar de alguém, nem o ninja genérico.** Quem não tem retrato próprio aparece só com o nome até existir um. Pôr uma imagem em `public/img/jornada/<id>` resolve o caso sem mudar código (`hasOwnPortrait` em `prototype/art.ts`). O corte de quadro da luta segue a mesma regra ([Combate](combate.md#fala-na-luta)).
+
+O retrato próprio de Hiruzen aparece no segundo quadro do funeral do Terceiro, no cenário `jornada.passage` do UI Lab.
 
 | Situação | Personagens | Na cena |
 |---|---|---|

@@ -17,6 +17,7 @@ comum. Regras em [docs/jornada/historia.md](../../../../docs/jornada/historia.md
 | `tazuna` | O construtor Tazuna |
 | `zabuza` | Zabuza |
 | `arvore` | Subir na árvore |
+| `extra-sasuke-arvore` | Quadro extra depois de Subir na árvore |
 | `haku-floresta` | O Haku na floresta |
 | `ponte-vazia` | Quadro de abertura de Adeus ao Haku e ao Zabuza |
 | `ponte-neve` | Quadro principal de Adeus ao Haku e ao Zabuza |
@@ -24,12 +25,16 @@ comum. Regras em [docs/jornada/historia.md](../../../../docs/jornada/historia.md
 | `floresta-morte` | Ninjas da Grama |
 | `lee-gaara` | Lee × Gaara |
 | `hinata-neji` | Hinata × Neji |
+| `extra-kakashi-sasuke` | Quadro extra do Chidori depois de O mês de treino |
 | `arena-dia` | Naruto × Neji |
+| `extra-shikamaru-temari` | Quadro extra das finais depois de Naruto × Neji |
 | `shukaku` | Naruto × Gaara |
 | `funeral` | O funeral do Terceiro (passagem) |
-| `itachi-kisame` | Itachi e Kisame |
+| `extra-itachi-sasuke` | Abertura de Itachi e Kisame |
+| `itachi-kisame` | Quadro principal de Itachi e Kisame |
 | `rasengan` | Rasengan II |
-| `tsunade` | A Tsunade |
+| `extra-jiraiya-tsunade` | Abertura de A Tsunade |
+| `tsunade` | Quadro principal de A Tsunade |
 | `sannin` | Os três Sannin |
 | `sasuke-acorda` | O Sasuke acorda (passagem) |
 | `telhado` | Naruto × Sasuke no hospital |

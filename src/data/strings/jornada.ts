@@ -283,6 +283,7 @@ export const jornadaPtBR = {
     kakashi: 'Kakashi',
     kakashiAlly: 'Kakashi',
     iruka: 'Iruka',
+    hiruzen: 'Terceiro Hokage',
     gatoMerc: 'Mercenário do Gatō',
     gaaraWeak: 'Gaara (exausto)',
     gamabuntaAlly: 'Gamabunta',
@@ -1189,7 +1190,7 @@ export const jornadaPtBR = {
     itachiKisame: {
       title: 'Itachi e Kisame',
       text: 'Dois homens de capa preta com nuvens vermelhas batem na porta do seu quarto. No corredor, o Sasuke aparece e só enxerga o irmão.',
-      panels: ['Uma estalagem barata, no meio do caminho. O Jiraiya saiu atrás de uma moça e deixou você sozinho.'],
+      panels: ['Jiraiya saiu. No corredor da pousada, Sasuke dá de cara com o irmão.'],
       options: { chase: 'Ir para cima junto com o Sasuke', stay: 'Segurar a porta até o Jiraiya chegar' },
     },
     rasenganTraining: {
@@ -1256,7 +1257,7 @@ export const jornadaPtBR = {
     tsunade: {
       title: 'A Tsunade',
       text: 'A Tsunade ri do seu sonho de ser Hokage. Você não deixa barato, e ela aposta o colar do Primeiro Hokage: uma semana para dominar a técnica.',
-      panels: ['Um bar enfumaçado em Tanzaku. A loira na mesa do canto já bebeu três garrafas e perdeu todas as apostas.'],
+      panels: ['Em Tanzaku, você e Jiraiya encontram Tsunade à mesa de uma taverna.'],
       options: { challenge: 'Partir para cima dela agora', bet: 'Apertar a mão e aceitar a aposta' },
     },
     sannin: {
@@ -1358,7 +1359,7 @@ export const jornadaPtBR = {
     funeral: {
       title: 'O funeral do Terceiro',
       text: 'A vila inteira de preto, debaixo de chuva. Você ainda não entende por que alguém dá a vida por quem nem conhece.',
-      panels: ['O Iruka fala baixo: o Terceiro cuidava da vila como de uma família.', 'Uma fila de bandanas molhadas. A foto do velho sorri lá na frente.'],
+      panels: ['O Iruka fala baixo: o Terceiro cuidava da vila como de uma família.', 'A chuva não para. À frente da fila, está o retrato do Terceiro.'],
       options: { continue: 'Continuar' },
     },
     sasukeWakes: {
@@ -1373,10 +1374,25 @@ export const jornadaPtBR = {
       panels: ['O Lee mal para em pé. O Kimimaro levanta o braço para o último golpe.'],
       options: { continue: 'Continuar' },
     },
+    treeTrainingAfter: {
+      title: 'Quadro extra: depois do treino na árvore',
+      text: 'Na volta, Naruto e Sasuke se apoiam um no ombro do outro.',
+      options: { continue: 'Continuar' },
+    },
     inari: {
       title: 'Quadro extra: o Inari',
       text: 'O menino que dizia que heróis não existem ficou na porta de casa, de besta na mão. Hoje ele não chorou.',
       panels: ['Na casa do Tazuna, o Inari chora sozinho na varanda, olhando o mar.'],
+      options: { continue: 'Continuar' },
+    },
+    sasukeChidori: {
+      title: 'Quadro extra: o treino do Chidori',
+      text: 'Enquanto Naruto aprende a invocar sapos, Kakashi ensina o Chidori a Sasuke.',
+      options: { continue: 'Continuar' },
+    },
+    shikamaruTemari: {
+      title: 'Quadro extra: Shikamaru × Temari',
+      text: 'Temari abre o leque. Shikamaru observa por onde a sombra pode alcançá-la.',
       options: { continue: 'Continuar' },
     },
     nejiKidomaru: {

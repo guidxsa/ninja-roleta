@@ -94,6 +94,7 @@
     { "arquivo": "viloes/zabuzaUnmasked.webp", "chave": "zabuzaUnmasked", "uso": "dados", "origem": "ia", "ferramenta": null, "data": "2026-11-18", "referencias": null, "prompt": null, "ajustes": null, "parametros": null, "aprovado": true },
     { "arquivo": "viloes/zaku.webp", "chave": "zaku", "uso": "dados", "origem": "ia", "ferramenta": null, "data": "2026-11-18", "referencias": null, "prompt": null, "ajustes": null, "parametros": null, "aprovado": true },
     { "arquivo": "jornada/hinata.webp", "chave": "hinata", "uso": "dados", "origem": "ia", "ferramenta": null, "data": "2026-11-18", "referencias": null, "prompt": null, "ajustes": null, "parametros": null, "aprovado": true },
-    { "arquivo": "jornada/hinataByakugan.webp", "chave": "hinataByakugan", "uso": "variante", "origem": "ia", "ferramenta": null, "data": "2026-11-18", "referencias": null, "prompt": null, "ajustes": null, "parametros": null, "aprovado": true }
+    { "arquivo": "jornada/hinataByakugan.webp", "chave": "hinataByakugan", "uso": "variante", "origem": "ia", "ferramenta": null, "data": "2026-11-18", "referencias": null, "prompt": null, "ajustes": null, "parametros": null, "aprovado": true },
+    { "arquivo": "jornada/hiruzen.webp", "chave": "hiruzen", "uso": "dados", "origem": "ia", "ferramenta": "OpenAI ImageGen", "data": "2026-12-11", "referencias": ["prototype/lab/refs/hiruzen.png", "historia-artes/ia/rosto-hiruzen.png", "historia-artes/manga3/rosto-hiruzen-ref-1.webp"], "prompt": null, "ajustes": ["Kanji 火 em vermelho no chapéu do Terceiro Hokage."], "parametros": null, "aprovado": true }
   ]
 }

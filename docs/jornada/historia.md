@@ -49,6 +49,15 @@ Uma **passagem** é uma cena curta em quadros, sem escolha e sem efeito (categor
 
 ### Quadros extras
 
-Um **quadro extra** é uma passagem fora da trilha (`extra` na parada): depois de viver a parada, a prancha mostra o botão dele na faixa "Ver quadro extra", até o fim do arco. Abrir ou não abrir não muda nada na run. Hoje: o Inari (depois dos capangas do Gatō), Neji e Kidomaru (no Um a um) e Chōji e Jirobo (depois do domo).
+Um **quadro extra** é uma passagem fora da trilha (`extra` na parada): depois de viver a parada, a prancha mostra o botão dele na faixa "Ver quadro extra", até o fim do arco. Abrir ou não abrir não muda nada na run.
+
+| Quadro extra | Parada que libera |
+|---|---|
+| Naruto e Sasuke depois do treino | Subir na árvore |
+| O Inari | Ataque à casa do Tazuna |
+| O treino do Chidori | O mês de treino |
+| Shikamaru × Temari | Naruto × Neji |
+| Chōji e Jirobo | O Chōji fica para trás |
+| Neji e Kidomaru | Um a um |
 
 Runs salvas antes da cronologia nova voltam na primeira parada que ainda faltava, pelo id da parada (`withJourney`, `src/state/jornadaSave.ts`).

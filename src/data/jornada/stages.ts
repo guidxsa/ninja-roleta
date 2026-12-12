@@ -76,7 +76,7 @@ export const stages: StageDef[] = [
           },
         ],
       },
-      { kind: 'event', id: 'treeClimbing', event: 'treeClimbing' },
+      { kind: 'event', id: 'treeClimbing', event: 'treeClimbing', extra: 'treeTrainingAfter' },
       { kind: 'event', id: 'hakuForest', event: 'hakuForest' },
       // Os capangas do Gatō atacam a casa do Tazuna; a besta do Inari tira um deles do começo da luta.
       {
@@ -169,13 +169,14 @@ export const stages: StageDef[] = [
       { kind: 'story', id: 'kiba', enemies: ['kiba', 'akamaru'], team: [] },
       // As preliminares (a pomada e a luta da Hinata) e o mês de treino (Ebisu ou hospital, depois o Jiraiya).
       { kind: 'event', id: 'hinataNeji', event: 'hinataOintment', then: ['hinataNeji'] },
-      { kind: 'event', id: 'toadSummon', event: 'preliminaries', then: ['toadSummon'] },
+      { kind: 'event', id: 'toadSummon', event: 'preliminaries', then: ['toadSummon'], extra: 'sasukeChidori' },
       { kind: 'treasure', id: 'treasure2' },
       // Neji fecha os pontos de chakra; o Naruto pede o chakra da Kyuubi. A promessa à Hinata dá determinação.
       {
         kind: 'story',
         id: 'neji',
         art: 'arena-dia',
+        extra: 'shikamaruTemari',
         enemies: ['neji'],
         team: [],
         script: [
