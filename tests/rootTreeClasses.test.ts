@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { branchMap, familyOf, fullMap, rootBranches } from '../prototype/jornada/rootTree';
+import { branchMap, familyOf, fullMap, rootBranches, rootLook } from '../prototype/jornada/rootTree';
 import { jornadaData } from '../src/data/jornada';
 
 const { talents } = jornadaData;
 
-describe.each(['prodigy', 'hyuugaNinja', 'uchihaNinja'])('árvore da Campanha de %s', (owner) => {
+describe.each(['prodigy', 'hyuugaNinja', 'uchihaNinja', 'naruto'])('árvore em raízes de %s', (owner) => {
   const mine = talents.filter((n) => n.owner === owner);
 
   it('distribui todos os talentos reais no círculo, com o centro reservado para o brasão', () => {
@@ -27,6 +27,14 @@ describe.each(['prodigy', 'hyuugaNinja', 'uchihaNinja'])('árvore da Campanha de
       expect(new Set([...positions.values()].map(({ x, y }) => `${x},${y}`)).size).toBe(expected.length);
     }
   });
+});
+
+it('mantém as raízes narrativas do Naruto visíveis antes do marco e aprendidas depois', () => {
+  for (const node of talents.filter((n) => n.owner === 'naruto' && n.grantedBy)) {
+    expect(rootLook(node, 'storyLocked', talents, () => 'locked')).toBe('storyLocked');
+    expect(rootLook(node, 'owned', talents, () => 'locked')).toBe('owned');
+    expect(rootLook(node, 'upgradable', talents, () => 'locked')).toBe('owned');
+  }
 });
 
 it('espelha as duas raízes das casas Hyuuga em torno do Byakugan', () => {
