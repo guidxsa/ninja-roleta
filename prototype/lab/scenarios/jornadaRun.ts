@@ -238,6 +238,7 @@ export const jornadaRun: Scenario[] = [
       return stop(() => run)(ctx);
     },
   },
+  { id: 'jornada.trail:cinco-vividos', title: 'Prancha com cinco quadros vividos', group: 'Jornada', mount: stop(() => story('thugs')) },
   { id: 'jornada.chapter', title: 'Abertura do capítulo (Na estrada das Ondas)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('demonBrothers'))) },
   { id: 'jornada.event:panels', title: 'Cena em quadros: o quadro de abertura antes da escolha', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuForest'))) },
   { id: 'jornada.event:ponte', title: 'Abertura ilustrada: Adeus ao Haku e ao Zabuza', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuFarewell', EASY_SEED))) },
