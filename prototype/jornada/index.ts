@@ -33,6 +33,7 @@ import {
   newRun,
   nextFightTeam,
   openTreasure,
+  takeStorySupplies,
   resolveEvent,
   rest,
   restHeal,
@@ -48,7 +49,6 @@ import {
   storyStages,
   syncUnlocks,
   talentTreeComplete,
-  xpToNext,
   type ElementChoice,
   type JRun,
   type Purchase,
@@ -79,7 +79,6 @@ import { movesetScreen } from './moveset';
 import type { JornadaHost } from './host';
 import { playMinigame } from './minigames';
 import { minigameBonus } from '../../src/core/jornada/minigames';
-import { themeOf, themeStyle } from './theme';
 import { markRelicsSeen, relicBar, relicCard, relicName, relicSlot, relicsModal, relicTier } from './relics';
 import { inkWipe, stampChoice } from './motion';
 import { sceneLines, scenePortrait, sceneScreen } from './scene';
@@ -90,7 +89,7 @@ import { relicChest } from './relicChest';
 import { plateRows, plateScreen, plateText, type PlateRow, type PlateStamp, type Sumi } from './campaignPlate';
 import { campaignSidebar, runBar as runBarHtml, centerHero, nodeKindName, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
 import { openJornadaSheet as openTeamSheet } from './teamSheet';
-import { prefersStill, WIDE } from '../layout';
+import { prefersStill } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
 import { mountCarousel } from '../carousel.cjs';
 
@@ -195,11 +194,12 @@ function gainLines(gains: readonly EventEffect[], before: JRun, after: JRun): { 
     else if (e.kind === 'flag' && U.flagGains[e.id]) out.push({ icon: 'sparkle', text: U.flagGains[e.id]! });
   }
   // Técnica que veio com a escolha (efeito do evento ou marco da campanha: o Kage Bunshin do pergaminho).
+  if (before.mode === 'canon' && after.level > before.level) out.unshift({ icon: 'sparkle', text: U.storyRules.level(after.level) });
   if (before.hero === after.hero) {
     const known = new Set(heroKnown(before, data));
     for (const id of heroKnown(after, data)) if (!known.has(id)) out.push({ icon: 'scroll', text: G.learn(techName(id)) });
   }
-  return out.length ? out : [{ icon: 'sparkle', text: G.nothing }];
+  return out.length || before.mode === 'canon' ? out : [{ icon: 'sparkle', text: G.nothing }];
 }
 
 /** Faixa "O que mudou": entra no topo da tela seguinte e some com ela. Lê e esvazia o que estava guardado. */
@@ -773,13 +773,11 @@ export async function revealScreen(host: JornadaHost, run: JRun): Promise<void> 
 // HUD e trilha
 
 export function hud(host: JornadaHost, run: JRun): string {
-  const need = xpToNext(run.level, data);
   const bag = (['hpKit', 'chakraKit', 'reviveKit'] as const).filter((id) => run.bag[id] > 0).map((id) => `${J.items[id]!.name} ×${run.bag[id]}`);
   return `<section class="card jhud">
     <div class="jhud-top">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}<b>${heroName(host, run)}</b>
-      <span class="chip lvl-chip">${U.level(run.level)}</span><span class="chip">${icon('coin')} ${U.ryo(run.ryo)}</span>
+      <span class="chip lvl-chip">${U.level(run.level)}</span>
       ${run.willOfFire ? `<span class="chip jin">${icon('willOfFire')} ${run.willOfFire}</span>` : ''}</div>
-    <div class="bar bar-xp"><div class="fill" style="width:${Math.min(100, (run.xp / need) * 100)}%"></div><span>${U.xp(run.xp, need)}</span></div>
     <div class="jhud-team">${[run.hero, ...nextFightTeam(run, data)]
       .map((id) => {
         const st = memberState(run, id, data);
@@ -793,7 +791,6 @@ export function hud(host: JornadaHost, run: JRun): string {
       <button class="btn small" data-open="sheet">${icon('book')} ${U.sheetBtn}</button>
       <button class="btn small" data-open="talents">${icon('scroll')} ${U.talentsBtn}${run.talentPoints ? ` <span class="badge">${run.talentPoints}</span>` : ''}</button>
       <button class="btn small" data-open="moveset">${icon('swords')} ${U.movesetBtn}</button>
-      <button class="btn small jhud-shop" data-open="shop"${tip(U.shopBtn, U.shopTip)}>${icon('tag')} ${U.shopBtn}</button>
     </div>
     <div class="jhud-extra"${foldAttrs('extras')}>${foldButton('extras')}<h4 class="jfold-title">${U.extrasTitle}</h4>
       ${relicBar(run)}
@@ -848,7 +845,7 @@ function trail(run: JRun): string {
       const art = state === 'next' ? '' : `<span class="jstop-art jmanga-art art-frame ${scene}" aria-hidden="true">${fill}</span>`;
       const mark = state === 'here' ? `<span class="jstop-hero">${fighterPortrait(run.hero, portraitSpec(run.hero, run), 'sm')}</span>` : `<span class="jstop-ico">${state === 'done' ? icon('check') : icon(STOP_ICONS[s.kind]!)}</span>`;
       const name = state === 'next' ? `<span class="sr-only">${stopName(s)}</span>` : `<b>${stopName(s)}</b>`;
-      const line = state === 'here' ? `<p class="jstop-line">${esc((isFight(s) ? goalText(s) : null) ?? J.stopKindDesc[s.kind] ?? '')}</p>` : '';
+      const line = state === 'here' ? `<p class="jstop-line">${esc((isFight(s) ? goalText(s) : null) ?? storyStopDescription(s.kind))}</p>` : '';
       const go = state === 'here' ? `<button class="btn primary big jstop-go" data-choice="go">${icon(STOP_ICONS[s.kind]!)} ${U.go(stopName(s))}</button>` : '';
       return `<li class="jstop jpanel-cell ${state} k-${s.kind}${place(state, nth)}"${state === 'here' ? ' aria-current="step"' : ''}>${art}
         <div class="jstop-caption">${mark}<span class="jstop-txt"><small class="jstop-kind">${J.stopKinds[s.kind]}</small>${name}</span></div>${line}${go}</li>`;
@@ -865,9 +862,13 @@ function extrasStrip(run: JRun): string {
     .join('')}</div>`;
 }
 
+function storyStopDescription(kind: StopDef['kind']): string {
+  return kind === 'rest' || kind === 'treasure' ? U.storyRules.supplies : J.stopKindDesc[kind] ?? '';
+}
+
 function trailLegend(): string {
   return `<details class="jlegend"><summary>${U.legend}</summary><ul>${Object.keys(J.stopKinds)
-    .map((k) => `<li>${icon(STOP_ICONS[k]!)} <b>${J.stopKinds[k]}</b> · ${J.stopKindDesc[k]}</li>`)
+    .map((k) => `<li>${icon(STOP_ICONS[k]!)} <b>${J.stopKinds[k]}</b> · ${storyStopDescription(k as StopDef['kind'])}</li>`)
     .join('')}</ul></details>`;
 }
 
@@ -891,11 +892,9 @@ function hintText(run: JRun, salt: number): string {
     H.rest(c.restChakra),
     H.bag(r.bagLimit),
     H.revive(pct(c.reviveHpPct)),
-    H.downed(pct(r.downedAllyReturnPct)),
-    H.recovery(rec.hp, rec.chakra),
-    H.elite,
-    H.restStop,
-    U.shopPriceRule(pct(data.j.shop.perStage)),
+    ...(run.mode === 'canon' ? [U.storyRules.recoveryRule, U.storyRules.progression] : [
+      H.downed(pct(r.downedAllyReturnPct)), H.recovery(rec.hp, rec.chakra), H.elite, H.restStop, U.shopPriceRule(pct(data.j.shop.perStage)),
+    ]),
     H.moveset,
     H.tooltips,
   ];
@@ -922,7 +921,7 @@ function trailNext(run: JRun, stop: StopDef): string {
         return `<li>${fighterPortrait(id, def.portrait, 'sm')}<span><b>${J.names[id] ?? id}</b><small>${U.foeLine(el, f.maxHp)}</small>${ai ? `<small class="muted">${ai}</small>` : ''}</span></li>`;
       })
       .join('')}</ul>${goal ? `<p class="jnext-goal">${esc(goal)}</p>` : ''}`;
-  } else body = `<p class="muted small">${J.stopKindDesc[stop.kind] ?? ''}</p>`;
+  } else body = `<p class="muted small">${storyStopDescription(stop.kind)}</p>`;
   const after = currentStage(run, data).stops.slice(run.stopIndex + 1, run.stopIndex + 4);
   return `<section class="parchment jnext"${foldAttrs('next')}>${foldButton('next')}
     <h3>${U.nextTitle}</h3>
@@ -1034,46 +1033,6 @@ function inflationChip(el: HTMLElement, run: JRun): void {
   el.dataset.tip = `<b class="tip-title">${U.shopTitle}</b>${rules}`;
 }
 
-/**
- * Loja fixa na coluna da build, só no widescreen. Montar abre a loja (`openShop` grava a prateleira e as relíquias
- * contam como vistas), por isso ela só existe quando aparece de fato e some se a janela estreitar.
- * Devolve a função que redesenha a loja quando a run muda por fora (talentos, moveset).
- */
-function dockShop(root: HTMLElement, host: JornadaHost, get: () => JRun, set: (r: JRun) => void, changed: () => void): () => void {
-  const dock = root.querySelector<HTMLElement>('[data-shop-dock]');
-  if (!dock) return () => {};
-  const mq = window.matchMedia(WIDE);
-  let redraw: (() => void) | null = null;
-  const chip = () => {
-    const c = dock.querySelector<HTMLElement>('[data-inflation]');
-    if (c) inflationChip(c, get());
-  };
-  const sync = () => {
-    if (!root.isConnected) return mq.removeEventListener('change', sync);
-    if (mq.matches && !redraw) {
-      set(keep(openShop(get(), data)));
-      persist(host, get());
-      dock.innerHTML = `${foldButton('shop')}<h3 class="jdock-title">${icon('tag')} ${U.shopTitle} <span class="chip" data-inflation></span></h3><div data-shop></div>`;
-      dock.hidden = false;
-      redraw = shopPanel(dock.querySelector<HTMLElement>('[data-shop]')!, host, get, set, () => {
-        chip();
-        changed();
-      });
-      chip();
-    } else if (!mq.matches && redraw) {
-      dock.hidden = true;
-      dock.innerHTML = '';
-      redraw = null;
-    }
-  };
-  mq.addEventListener('change', sync);
-  sync();
-  return () => {
-    redraw?.();
-    chip();
-  };
-}
-
 /** Botões do HUD e da Ficha (talentos, moveset, loja, relíquias) funcionam em qualquer tela que os mostre. */
 function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r: JRun) => void, refresh: () => void) {
   const set = (r: JRun) => set0(keep(r));
@@ -1081,7 +1040,9 @@ function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r
     if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k), member);
     if (kind === 'talents') set(await talentTreeScreen(host, get(), heroName(host, get())));
     else if (kind === 'moveset') set(await movesetScreen(get()));
-    else if (kind === 'shop') set(await shopScreen(host, get(), relic));
+    else if (kind === 'shop') {
+      if (get().mode === 'generic') set(await shopScreen(host, get(), relic));
+    }
     else relicsModal(get(), relic);
     refresh();
   };
@@ -1132,7 +1093,7 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
   const root = show(
     h(`<div class="screen jtrail-screen jstory-trail">
       ${stageTitle(run, 'data-choice="abandon"', '', gainsStrip())}
-      <div class="jcol jcol-l"><div data-hud>${hud(host, cur)}</div><section class="parchment jshop-dock" data-shop-dock hidden${foldAttrs('shop')}></section></div>
+      <div class="jcol jcol-l"><div data-hud>${hud(host, cur)}</div></div>
       ${trail(cur)}
       <div class="jcol jcol-r">${trailNext(cur, stop)}${hintCard(cur, cur.stopIndex)}${trailLegend()}
         <div class="sticky-cta">${teamLine}<button class="btn primary big" data-choice="go">${icon(STOP_ICONS[stop.kind]!)} ${U.go(stopName(stop))}</button></div></div>
@@ -1142,11 +1103,7 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     root.querySelector('[data-hud]')!.innerHTML = hud(host, cur);
     persist(host, cur);
   };
-  const redrawShop = dockShop(root, host, () => cur, (r) => (cur = r), refreshHud);
-  wireHud(root, host, () => cur, (r) => (cur = r), () => {
-    refreshHud();
-    redrawShop();
-  });
+  wireHud(root, host, () => cur, (r) => (cur = r), refreshHud);
   for (;;) {
     const c = await choose<string>(root);
     if (c === 'go') break;
@@ -1267,10 +1224,10 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
       return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next, run));
     }
     if (outcome.won) {
-      const lines = [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
+      const lines = run.mode === 'canon' ? [U.storyRules.recovery] : [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
+      if (run.mode === 'canon' && outcome.talent) lines.push(U.gains.talent(outcome.talent));
       if (outcome.talentRyo) lines.push(U.talentRyo(outcome.talentRyo));
-      if (next.status === 'inProgress') lines.push(stop.kind === 'boss' ? U.restoredAll : U.recovered(afterWinRecovery(next, data).hp, afterWinRecovery(next, data).chakra));
-      if (outcome.levelUps) lines.push(U.levelUp(next.level, outcome.talentRyo > 0));
+      if (outcome.levelUps) lines.push(run.mode === 'canon' ? U.storyRules.level(next.level) : U.levelUp(next.level, outcome.talentRyo > 0));
       announcedTalentRyo = next.stats.talentRyo ?? 0;
       // Derrota inevitável (teste do sino): a tela diz "Lição", conta o que o Naruto aprendeu e segue a run.
       if (outcome.inevitable) lines.unshift(J.inevitableLesson[stop.id] ?? U.inevitableLoss);
@@ -1503,18 +1460,14 @@ export async function storyRelicScene(host: JornadaHost, run: JRun, id: string, 
 
 /** Na Campanha, a loja abre sobre a mesa e pode focar a relíquia recomendada. */
 export function shopScreen(host: JornadaHost, run0: JRun, initialRelic?: string): Promise<JRun> {
+  if (run0.mode === 'canon') return Promise.resolve(run0);
   let run = keep(openShop(run0, data));
   persist(host, run);
-  const campaign = run.mode === 'generic';
   // Sair é secundário: o vermelho é das compras; com ele em destaque, o maior chamado da loja era ir embora.
   const balance = `<span class="chip" data-ryo></span><span class="chip" data-inflation></span>`;
-  const root = campaign ? h(`<div class="sheet-wrap jcampaign-shop" role="dialog" aria-label="${U.shopTitle}">
+  const root = h(`<div class="sheet-wrap jcampaign-shop" role="dialog" aria-label="${U.shopTitle}">
     <div class="jcampaign-shop-frame"><header><h2>${icon('tag')} ${U.shopTitle}</h2>${balance}<button class="btn small" data-close aria-label="${S.ui.close}">${icon('close')}</button></header>
-    <section class="jcampaign-shop-body" data-shop></section></div></div>`) :
-  h(`<div class="jtree-screen jshop-screen ${themeOf(run.hero).cls}" role="dialog" aria-label="${U.shopTitle}"${themeStyle(run)}><div class="jt-body">
-    <div class="jt-head"><h2>${icon('tag')} ${U.shopTitle}</h2>${balance}</div>
-    <section class="parchment jshop-paper"><div data-shop></div></section>
-    <div class="sticky-cta"><button class="btn big" data-close>${U.leave}</button></div></div></div>`);
+    <section class="jcampaign-shop-body" data-shop></section></div></div>`);
   openDialog(root);
   const chips = () => {
     root.querySelector('[data-ryo]')!.innerHTML = `${icon('coin')} ${U.ryo(run.ryo)}`;
@@ -1525,7 +1478,7 @@ export function shopScreen(host: JornadaHost, run0: JRun, initialRelic?: string)
     persist(host, run);
   }, initialRelic);
   chips();
-  if (campaign && initialRelic) {
+  if (initialRelic) {
     const card = root.querySelector<HTMLElement>('.jrcard');
     if (card) {
       card.tabIndex = -1;
@@ -1535,31 +1488,15 @@ export function shopScreen(host: JornadaHost, run0: JRun, initialRelic?: string)
   }
   return new Promise((resolve) => {
     root.addEventListener('click', (event) => {
-      if (!(event.target as HTMLElement).closest('[data-close]') && !(campaign && event.target === root)) return;
+      if (!(event.target as HTMLElement).closest('[data-close]') && event.target !== root) return;
       root.remove();
       resolve(run);
     });
   });
 }
 
-export async function restStop(host: JornadaHost, run0: JRun): Promise<JRun> {
-  let run = run0;
-  if (run.mode === 'generic') return campaignRest(host, run);
-  // As escolhas vêm primeiro, como tiras de papel (as opções da cena); a equipe fica embaixo, para conferir.
-  const root = show(h(`<div class="screen jrest jstaged">${stageBg(run)}<h2>${stopName(currentStop(run, data)!)}</h2>
-    <div class="jrest-choices">
-    <button class="btn big jrest-opt" data-choice="heal"${tip(J.stopKinds.rest!, U.restHealTip(restHeal(run, data).hp, restHeal(run, data).chakra))}>${icon('rest')} ${U.restHeal(restHeal(run, data).hp, restHeal(run, data).chakra)}</button>
-    <span data-train>${restTrainButton(run)}</span></div>
-    <div data-hud>${hud(host, run)}</div></div>`));
-  // Talentos e loja continuam à mão: o HUD muda a run (e a árvore pode fechar, trocando o Treinar).
-  wireHud(root, host, () => run, (r) => (run = r), () => {
-    root.querySelector('[data-hud]')!.innerHTML = hud(host, run);
-    root.querySelector('[data-train]')!.innerHTML = restTrainButton(run);
-    persist(host, run);
-  });
-  const c = await choose<'heal' | 'train'>(root);
-  host.mood('good');
-  return rest(run, c, data);
+export function restStop(host: JornadaHost, run: JRun): Promise<JRun> {
+  return run.mode === 'generic' ? campaignRest(host, run) : storySuppliesStop(host, run);
 }
 
 /**
@@ -1600,23 +1537,27 @@ async function campaignRest(host: JornadaHost, run0: JRun): Promise<JRun> {
 
 /** Treinar no descanso: +1 ponto de talento, ou o ryō dele com a árvore completa. */
 function restTrainButton(run: JRun): string {
-  if (run.mode === 'generic') {
-    const P = U.plate;
-    const ryo = data.j.talentTree.completeRyoPerPoint;
-    const done = talentTreeComplete(run, data);
-    // O corte do Ninja Experiente leva este ponto: a tela avisa antes de trocar a cura por ele.
-    if (!done && run.talentCut) return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${tip(P.trainName, M.trainingCut)}>${icon('scroll')}<b>${P.trainName}</b><small>${P.trainCut}</small></button>`;
-    return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${done ? tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo)) : tip(P.trainName, P.trainGain)}>${icon(done ? 'coin' : 'scroll')}<b>${P.trainName}</b><small>${done ? P.trainRyoGain(ryo) : P.trainGain}</small></button>`;
-  }
-  if (!talentTreeComplete(run, data)) return `<button class="btn big jrest-opt" data-choice="train">${icon('scroll')} ${U.restTrain}</button>`;
+  const P = U.plate;
   const ryo = data.j.talentTree.completeRyoPerPoint;
-  return `<button class="btn big jrest-opt" data-choice="train"${tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo))}>${icon('coin')} ${U.restTrainRyo(ryo)}</button>`;
+  const done = talentTreeComplete(run, data);
+  // O corte do Ninja Experiente leva este ponto: a tela avisa antes de trocar a cura por ele.
+  if (!done && run.talentCut) return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${tip(P.trainName, M.trainingCut)}>${icon('scroll')}<b>${P.trainName}</b><small>${P.trainCut}</small></button>`;
+  return `<button type="button" class="jcp-opt jrest-opt" data-choice="train"${done ? tip(U.restTrainRyo(ryo), U.restTrainRyoTip(ryo)) : tip(P.trainName, P.trainGain)}>${icon(done ? 'coin' : 'scroll')}<b>${P.trainName}</b><small>${done ? P.trainRyoGain(ryo) : P.trainGain}</small></button>`;
+}
+
+async function storySuppliesStop(host: JornadaHost, run: JRun): Promise<JRun> {
+  const title = stopName(currentStop(run, data)!);
+  const { run: next, gain } = takeStorySupplies(run, data);
+  const line = gain ? U.gains.item(J.items[gain.id]!.name, gain.n) : U.storyRules.bagFull;
+  await notice(title, line, { place: stopScene(run, data), seal: 'supplies', ...heroFace(host, run) });
+  return next;
 }
 
 /** Tesouro: o baú da relíquia com um medalhão (relicChest.ts). Sem relíquia para dar, o baú abre vazio. */
 export async function treasureStop(host: JornadaHost, run: JRun): Promise<JRun> {
   const title = stopName(currentStop(run, data)!);
-  const root = run.mode === 'generic' ? chestPlate(host, run, title, J.stopKinds.treasure) : show(h(`<div class="screen jrtreasure jchest-screen jstaged">${stageBg(run)}<h2>${title}</h2><div data-slot></div></div>`));
+  if (run.mode === 'canon') return storySuppliesStop(host, run);
+  const root = chestPlate(host, run, title, J.stopKinds.treasure);
   const id = openTreasure(run, data);
   const slot = root.querySelector<HTMLElement>('[data-slot]')!;
   if (!id) {

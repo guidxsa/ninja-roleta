@@ -38,6 +38,7 @@ import {
   newRun,
   openShop,
   openTreasure,
+  takeStorySupplies,
   resolveEvent,
   rest,
   shopOffer,
@@ -373,7 +374,7 @@ function playCycle(run0: JRun, rng: Rng, mode: Mode): { run: JRun; stop: string 
     run = spendTalents(run);
     auditStep(t0, run, 'talents');
     const s0 = run;
-    run = shopTurn(run);
+    if (run.mode === 'generic') run = shopTurn(run);
     auditStep(s0, run, 'shop');
     const before = run;
     if (run.bossChoice) {
@@ -397,8 +398,11 @@ function playCycle(run0: JRun, rng: Rng, mode: Mode): { run: JRun; stop: string 
       run = rest(run, (run.members[run.hero]?.hp ?? hero.maxHp) < hero.maxHp * 0.7 ? 'heal' : 'train', data);
       auditStep(before, run, 'rest');
     } else if (stop.kind === 'treasure') {
-      const id = openTreasure(run, data);
-      run = leaveStop(id ? gainRelic(run, id, data) : run, data);
+      if (run.mode === 'canon') run = takeStorySupplies(run, data).run;
+      else {
+        const id = openTreasure(run, data);
+        run = leaveStop(id ? gainRelic(run, id, data) : run, data);
+      }
       auditStep(before, run, 'other');
     } else {
       run = fight(run, rng);

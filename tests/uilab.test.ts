@@ -88,7 +88,7 @@ describe('fixtures', () => {
     for (const cls of ['uchiha', 'hyuuga']) expect(playUntil(pathRun(2, 'adventurer', cls), (r) => choosingNode(r) && r.stageIndex === 1).talentPoints).toBeGreaterThan(0);
     expect(playUntil(pathRun(7), (r) => Boolean(r.bossChoice)).bossChoice).toHaveLength(3);
     expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
-    expect(playToEnd(storyRun(7)).status).toBe('defeat');
+    expect(playToEnd(storyRun(2)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
     // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue pelos ciclos, e num deles o bot cai.
     const expert = { ...playToEnd(pathRun(7)), difficulty: 'expert' as const };

@@ -11,12 +11,12 @@ São quatro arcos, um por estágio (v0.58.0): **País das Ondas, Exame chunin, S
 Desde a v0.68.0, a História segue a **jornada do Naruto**: entra o que ele vive, presencia ou descobre. As lutas de outros personagens que ele não protagoniza (os duelos do Quarteto do Som, os Sannin em Tanzaku) viram cenas presenciadas. **Cada parada, na ordem, com categoria, acontecimento, mecânica e recompensa, está em [cronologia.md](cronologia.md)**, a fonte única. Os roteiros das lutas (falas, formas, fases) seguem [roteiro.md](roteiro.md).
 
 - Cada estágio é uma sequência fixa de paradas; a última luta de cada um é o chefe. Depois do chefe pode vir uma cena (o adeus ao Haku, os três Sannin, a volta a Konoha).
-- Categorias das paradas: combate, chefe, **presenciado** (cena sem escolha, com efeito fixo; no 3º estágio, cada cena presenciada dá **+20 ryō**, `storyWitnessRyo`, v0.82.0), **narrativo** (2 reações do Naruto), **treino** (minijogo; às vezes dá um marco), descanso e tesouro. A tela do evento mostra a categoria.
-- A árvore de talentos decide *como* o Naruto cresce, nunca *se* os momentos fundamentais acontecem ([roteiro.md](roteiro.md)).
+- Categorias das paradas: combate, chefe, **presenciado** (cena sem escolha, com efeito fixo; com recompensas descritas na cronologia), **narrativo** (2 reações do Naruto), **treino** (minijogo; às vezes dá um marco), descanso e tesouro. A tela do evento mostra a categoria.
+- Os marcos do roteiro concedem níveis, pontos de talento e técnicas. O jogador distribui os pontos na árvore do Naruto ([progressão](progressao.md#história) e [roteiro](roteiro.md)).
 
 ## Vitórias especiais
 
-- **Teste do sino**: **derrota inevitável, em campo** (v0.70.0). Ninguém pega o sino: o Kakashi derruba a Sakura (75% do HP dele), o Sasuke (50%) e o Naruto (25%, ou na rodada 5), e a luta termina. A tela diz "Lição", não "Derrota"; não gasta Vontade do Fogo nem encerra a run, e a equipe sai como entrou. Detalhes em [roteiro.md](roteiro.md#exemplo-o-teste-do-sino).
+- **Teste do sino**: **derrota inevitável, em campo** (v0.70.0). Ninguém pega o sino: o Kakashi derruba a Sakura (75% do HP dele), o Sasuke (50%) e o Naruto (25%, ou na rodada 5), e a luta termina. A tela diz "Lição", não "Derrota"; não gasta Vontade do Fogo nem encerra a run, e a equipe recebe o avanço da lição e recupera todo o HP e chakra. Detalhes em [roteiro.md](roteiro.md#exemplo-o-teste-do-sino).
 - **Orochimaru na Floresta da Morte**: aguentar 4 rodadas, ou levar o HP dele a 80%, vence.
 - **Kabuto**: só cai com o Rasengan (finalizador, [roteiro.md](roteiro.md#condições-de-vitória)).
 - **Hospital**: aguentar 5 rodadas de pé, ou levar o HP do Sasuke a 50%, vence (o Kakashi interrompe).

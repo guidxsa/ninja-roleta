@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { downed, emptyMods, openBattle, playerAct, startBattle, type BattleSetup, type FighterSeed } from '../src/core/jornada/battle';
 import type { JornadaData } from '../src/core/jornada/data';
-import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, newRun, resolveEvent } from '../src/core/jornada/run';
+import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, memberSheet, newRun, resolveEvent } from '../src/core/jornada/run';
 import type { ScriptRule } from '../src/core/jornada/script';
 import type { JBattle } from '../src/core/jornada/types';
 import { jornadaData } from '../src/data/jornada';
@@ -245,7 +245,7 @@ describe('acréscimos do roteiro (v0.67.0)', () => {
     expect(currentEvent(run, d)!.id).toBe('graduation');
     const first = resolveEvent(run, 'train', true, d);
     expect([first.done, first.run.stopIndex, first.run.beat]).toEqual([false, 0, 1]);
-    expect(first.gains).toContainEqual({ kind: 'talent', n: 1 });
+    expect(first.gains).toContainEqual({ kind: 'item', id: 'chakraKit', n: 1 });
     expect(first.gains).toContainEqual({ kind: 'storyRelic', id: 'irukaHeadband' });
     expect(currentEvent(first.run, d)!.id).toBe('team7');
     const second = resolveEvent(first.run, d.events.team7!.options[0]!.id, true, d);
@@ -524,10 +524,15 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
     const lines = says(end);
     expect(lines[0]).toBe('bellsStart');
     expect(lines.some((l) => l === 'bellsNaruto' || l === 'bellsTime')).toBe(true);
-    // A lição não custa nada: a equipe sai da luta com o HP e o chakra com que entrou, mesmo derrubada pelo roteiro.
+    // A lição termina a parada, dá o avanço previsto e restaura a equipe.
     const before = { ...run, members: { naruto: { hp: 60, chakra: 11 }, sasuke: { hp: 50, chakra: 9 }, sakura: { hp: 40, chakra: 7 } } };
     const after = finishFight(before, end, data).run;
-    expect(after.members).toMatchObject(before.members);
+    expect(after.level).toBe(run.level + 1);
+    expect(after.willOfFire).toBe(run.willOfFire);
+    for (const id of Object.keys(before.members)) {
+      const sheet = memberSheet(after, id, data);
+      expect(after.members[id]).toEqual({ hp: sheet.maxHp, chakra: sheet.maxChakra });
+    }
     expect(after.stats.alliesLost).toBe(0);
     expect(J.inevitableLesson.bells).toBeTruthy();
   });

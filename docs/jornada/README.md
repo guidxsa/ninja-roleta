@@ -44,7 +44,7 @@ A Jornada tem um combate de equipe próprio, que usa as fórmulas da base ([fund
 
 ## Campanhas
 
-A História é organizada em **campanhas** (`CampaignDef` em `src/core/jornada/data.ts`, dados em `src/data/jornada/campaigns.ts`). Cada campanha é a perspectiva de um personagem, com seus arcos em ordem, e se liga ao dia ou à noite da identidade visual. Combate, loja, relíquias, talentos e eventos são os mesmos para todas; muda o que se conta e como.
+A História é organizada em **campanhas** (`CampaignDef` em `src/core/jornada/data.ts`, dados em `src/data/jornada/campaigns.ts`). Cada campanha é a perspectiva de um personagem, com seus arcos em ordem, e se liga ao dia ou à noite da identidade visual. Cada perspectiva usa o combate de equipe, a árvore de talentos e os eventos da Jornada. Os avanços e as provisões vêm dos marcos de cada roteiro.
 
 - **Naruto** (dia): a única jogável, em 4 arcos ([historia.md](historia.md)).
 - **Sasuke** (noite): em desenvolvimento ([historia-sasuke.md](historia-sasuke.md)).

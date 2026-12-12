@@ -11,6 +11,19 @@ export const campaigns: Record<string, CampaignDef> = {
     perspective: 'naruto',
     time: 'day',
     stages,
+    // Níveis e pontos concedidos ao sair de cada marco, na ordem da História.
+    milestones: {
+      mizuki: { levels: 1, talents: 2 }, bells: { levels: 1, talents: 4 },
+      treeClimbing: { levels: 1, talents: 3 }, haku: { levels: 1, talents: 3 },
+      orochimaruForest: { levels: 1, talents: 3 }, toadSummon: { levels: 1, talents: 4 },
+      gaara: { levels: 1, talents: 3 }, rasengan2: { talents: 2 },
+      rasenganTraining: { levels: 1, talents: 3 }, sasukeLeft: { talents: 2 },
+      kimimaro: { levels: 1, talents: 2 }, valleyTalk: { talents: 1 },
+    },
+    supplies: {
+      treasure1: 'hpKit', rest1: 'chakraKit', treasure2: 'chakraKit', rest2: 'hpKit',
+      rest4: 'hpKit', treasure3: 'reviveKit', rest3: 'chakraKit',
+    },
     // Marcos da história (docs/jornada/roteiro.md#marcos): o Sasuke aprende o Chidori no exame (estágio 1, contando do 0).
     grants: [
       // O pergaminho proibido ensina o Kage Bunshin; depois do Mizuki, o Mil Clones fica no kit (v0.70.0).

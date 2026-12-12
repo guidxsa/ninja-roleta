@@ -1010,3 +1010,7 @@ Na seed 3, com 600 runs, todas as classes ficam na faixa do Ninja Experiente. No
 ## Artes das cenas da História (tarefa historia-artes, 11/12/2026)
 
 As vagas com arte própria passam de 0 para 27 de 31. O quadro extra de Neji e Kidōmaru usa a revisão mais recente entre as duas versões da galeria (`final2/extra-neji-kidomaru-2.png`).
+
+## História sem economia e com progressão pelo roteiro · 12/12/2026
+
+O piloto concentra níveis, talentos e técnicas em marcos canônicos, concede provisões pelas cenas e restaura a equipe ao concluir cada luta. Em 300 partidas com seed 2, o Aventureiro passou de 70% para 73% de conclusão. Haku caiu de 12% das partidas encerradas para fora dos cinco maiores pontos de derrota. A Emboscada do Som passou a encerrar 11%. Os inimigos usam os valores da linha de base.

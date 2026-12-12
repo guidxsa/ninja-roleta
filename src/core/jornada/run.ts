@@ -193,6 +193,7 @@ function baseRun(seed: number, difficulty: Difficulty, hero: string, data: Jorna
 /** História do Naruto (docs/jornada/historia.md). `unlocked`: conquistas do perfil (nós da conta na árvore). */
 export function newRun(seed: number, difficulty: Difficulty, data: JornadaData, unlocked: ReadonlySet<string> = new Set()): JRun {
   const run = baseRun(seed, difficulty, HERO, data);
+  run.ryo = 0;
   run.unlocks = talentUnlocks(unlocked, data);
   return run;
 }
@@ -749,7 +750,7 @@ function addTalentPoints(run: JRun, n: number, data: JornadaData): number {
     if (!run.talentCut) delete run.talentCut;
   }
   if (n <= 0) return 0;
-  if (!talentTreeComplete(run, data)) {
+  if (run.mode === 'canon' || !talentTreeComplete(run, data)) {
     run.talentPoints += n;
     return 0;
   }
@@ -765,7 +766,7 @@ function convertTalentPoints(run: JRun, n: number, data: JornadaData): number {
 
 /** Pontos guardados viram ryō quando a árvore fecha (último nó comprado, save antigo). */
 function settleTalentPoints(run: JRun, data: JornadaData): number {
-  if (run.talentPoints <= 0 || !talentTreeComplete(run, data)) return 0;
+  if (run.mode === 'canon' || run.talentPoints <= 0 || !talentTreeComplete(run, data)) return 0;
   const n = run.talentPoints;
   run.talentPoints = 0;
   return convertTalentPoints(run, n, data);
@@ -806,7 +807,7 @@ function healAll(run: JRun, heal: Heal, data: JornadaData, ids: string[]): void 
   }
 }
 
-/** Cura total (chefe vencido, ramen da formatura). */
+/** Cura total (fim do combate na História, chefe da Campanha e eventos). */
 function healFull(run: JRun, data: JornadaData, ids: string[]): void {
   for (const id of ids) {
     const sheet = memberSheet(run, id, data);
@@ -863,6 +864,14 @@ export function finishFight(prev: JRun, battle: JBattle, data: JornadaData): { r
   }
   run.stats.wins++;
   run.cleared.push(stop.id);
+  if (run.mode === 'canon') {
+    if (!inevitable) run.stats.alliesLost += results.filter((r) => r.down).length;
+    const team = [...membersSeen(run, data), ...results.map((r) => r.defId)];
+    advanceStop(run, data);
+    healFull(run, data, [...new Set([...team, ...membersSeen(run, data)])]);
+    return { run, outcome: { won: true, ryo: 0, talent: run.talentPoints - prev.talentPoints, talentRyo: 0, xp: 0,
+      levelUps: run.level - prev.level, retry: false, relic: null, ...(inevitable ? { inevitable: true } : {}) } };
+  }
   // A recuperação vem da dificuldade (mais as relíquias que somam) e vale para a equipe do estágio inteira:
   // quem lutou e terminou de pé e quem ficou de fora desta luta.
   const rec = afterWinRecovery(run, data);
@@ -907,9 +916,15 @@ export function finishFight(prev: JRun, battle: JBattle, data: JornadaData): { r
 }
 
 /** Vai para a próxima parada (ou o próximo estágio, ou a vitória). */
-function advanceStop(run: JRun, data: JornadaData): void {
+function advanceStop(run: JRun, data: JornadaData, awardMilestone = true): void {
   if (run.mode === 'generic') return advanceNode(run, data);
   const before = grantedTechniques(run, run.hero, data);
+  const stop = currentStop(run, data)!;
+  const milestone = data.campaigns[run.campaign ?? 'naruto']?.milestones?.[stop.id];
+  if (awardMilestone && milestone) {
+    run.level += milestone.levels ?? 0;
+    addTalentPoints(run, milestone.talents, data);
+  }
   stepStop(run, data);
   // Marco novo do protagonista entra no moveset se houver espaço.
   for (const id of grantedTechniques(run, run.hero, data)) if (!before.includes(id)) addToMoveset(run, id, data);
@@ -1002,7 +1017,8 @@ export function chooseBossRelic(prev: JRun, relicId: string, data: JornadaData):
   if (!prev.bossChoice?.includes(relicId)) throw new Error('relíquia fora da escolha');
   const run = gainRelic(prev, relicId, data);
   run.bossChoice = null;
-  advanceStop(run, data);
+  // Uma escolha pendente de um save antigo já premiou o combate pelas regras anteriores.
+  advanceStop(run, data, false);
   return run;
 }
 
@@ -1019,9 +1035,11 @@ export function gainRelic(prev: JRun, relicId: string, data: JornadaData): JRun 
   else run.relics.push(relicId);
   for (const [k, n] of Object.entries(def.grant?.items ?? {})) run.bag[k as ConsumableId] = (run.bag[k as ConsumableId] ?? 0) + (n ?? 0);
   run.willOfFire += def.grant?.willOfFire ?? 0;
-  run.ryo += def.grant?.ryo ?? 0;
-  addTalentPoints(run, def.grant?.talentPoints ?? 0, data);
-  if (def.grant?.xp) gainXp(run, def.grant.xp, data);
+  if (run.mode === 'generic') {
+    run.ryo += def.grant?.ryo ?? 0;
+    addTalentPoints(run, def.grant?.talentPoints ?? 0, data);
+    if (def.grant?.xp) gainXp(run, def.grant.xp, data);
+  }
   // HP a mais (bandana) entra cheio; na evolução, só a diferença para a relíquia que saiu.
   const hpGain = (def.stats?.hp ?? 0) - (old?.stats?.hp ?? 0);
   if (hpGain > 0 && run.members[run.hero]) run.members[run.hero]!.hp += hpGain;
@@ -1030,6 +1048,7 @@ export function gainRelic(prev: JRun, relicId: string, data: JornadaData): JRun 
 
 /** Tesouro: relíquia sorteada pela classificação. */
 export function openTreasure(run: JRun, data: JornadaData): string | null {
+  if (run.mode === 'canon') return null;
   return dropRelic(fitRelics(run, data), run.relics, data.j.relics.treasureWeights, stopRng(run, 3));
 }
 
@@ -1043,11 +1062,10 @@ export interface ShopOffer {
   treatment: number;
 }
 
-/** Desconto da loja: relíquias e, na História, ajudar o Tazuna (só no País das Ondas). Tem teto. */
+/** Desconto das relíquias na loja da Campanha, com teto. */
 export function shopDiscount(run: JRun, data: JornadaData): number {
-  const tazuna = run.mode === 'canon' && run.stageIndex === 0 && run.flags.includes('helpedTazuna') ? 0.2 : 0;
   const relics = relicDefs(run, data).reduce((a, r) => a + (r.shopDiscount ?? 0), 0);
-  return Math.min(data.j.shop.maxDiscount, tazuna + relics);
+  return Math.min(data.j.shop.maxDiscount, relics);
 }
 
 const shopKey = (run: JRun) => `${run.cycle ?? 0}:${run.stageIndex}`;
@@ -1086,6 +1104,7 @@ function rollShelf(run: JRun, data: JornadaData, refreshes = 0, avoid: readonly 
 
 /** Abre a loja: no primeiro acesso do estágio, sorteia e guarda o estoque. */
 export function openShop(prev: JRun, data: JornadaData): JRun {
+  if (prev.mode === 'canon') return prev;
   if (prev.shop?.key === shopKey(prev)) return prev;
   return { ...clone(prev), shop: { key: shopKey(prev), relics: rollShelf(prev, data) } };
 }
@@ -1099,7 +1118,7 @@ export function refreshPrice(run: JRun, data: JornadaData): number {
   return Math.floor((base + step * (used - free)) * (1 - shopDiscount(run, data)));
 }
 
-export const canRefreshShelf = (run: JRun, data: JornadaData) => run.ryo >= refreshPrice(run, data);
+export const canRefreshShelf = (run: JRun, data: JornadaData) => run.mode === 'generic' && run.ryo >= refreshPrice(run, data);
 
 /** Atualiza a prateleira: paga e sorteia relíquias novas (as da prateleira anterior não voltam, se houver outras). */
 export function refreshShelf(prev: JRun, data: JornadaData): JRun {
@@ -1113,7 +1132,7 @@ export function refreshShelf(prev: JRun, data: JornadaData): JRun {
 
 /** Preço do amuleto que tira a maldição (null sem maldição: o item não aparece). */
 export const cleansePrice = (run: JRun, data: JornadaData): number | null =>
-  isCursed(run) ? Math.floor(data.j.shop.cleansePrice * (1 - shopDiscount(run, data))) : null;
+  run.mode === 'generic' && isCursed(run) ? Math.floor(data.j.shop.cleansePrice * (1 - shopDiscount(run, data))) : null;
 
 /** Tira a maldição do mercador (evento ou amuleto da loja): os preços voltam ao normal. */
 function liftCurse(run: JRun): void {
@@ -1151,7 +1170,7 @@ export const bagFull = (run: JRun, data: JornadaData) => bagCount(run) >= bagLim
 export type Purchase = { kind: 'relic'; id: string; price: number } | { kind: 'item'; id: ConsumableId; price: number } | { kind: 'training'; price: number } | { kind: 'treatment'; price: number };
 
 export function canBuy(run: JRun, p: Purchase, data: JornadaData): boolean {
-  if (run.ryo < p.price) return false;
+  if (run.mode === 'canon' || run.ryo < p.price) return false;
   if (p.kind === 'relic') return !run.relics.includes(p.id);
   if (p.kind === 'item') return !bagFull(run, data);
   // Com a árvore completa, o Treino some da loja (o ponto viraria ryō).
@@ -1186,6 +1205,7 @@ export function restHeal(run: JRun, data: JornadaData): Heal {
 }
 
 export function rest(prev: JRun, choice: RestChoice, data: JornadaData): JRun {
+  if (prev.mode === 'canon') return takeStorySupplies(prev, data).run;
   const run = clone(prev);
   if (choice === 'heal') {
     healAll(run, restHeal(run, data), data, membersSeen(run, data));
@@ -1205,6 +1225,18 @@ export function rest(prev: JRun, choice: RestChoice, data: JornadaData): JRun {
 
 // ---------------------------------------------------------------------------
 // Eventos
+
+/** Entrega a provisão prevista para a parada, se houver espaço na Bolsa. */
+export function takeStorySupplies(prev: JRun, data: JornadaData): { run: JRun; gain: Extract<EventEffect, { kind: 'item' }> | null } {
+  const stop = currentStop(prev, data);
+  if (prev.mode !== 'canon' || (stop?.kind !== 'rest' && stop?.kind !== 'treasure')) throw new Error('parada sem provisões da História');
+  const run = clone(prev);
+  const id = data.campaigns[run.campaign ?? 'naruto']?.supplies?.[stop.id];
+  const gain = id && !bagFull(run, data) ? { kind: 'item' as const, id, n: 1 } : null;
+  if (gain) run.bag[gain.id]++;
+  advanceStop(run, data);
+  return { run, gain };
+}
 
 /** Eventos de uma parada, na ordem: o principal e as etapas seguintes (`then`, v0.70.0). */
 export const stopEvents = (stop: Extract<StopDef, { kind: 'event' }>): string[] => [stop.event, ...(stop.then ?? [])];
@@ -1241,12 +1273,9 @@ export function resolveEvent(prev: JRun, optionId: string, wonMinigame: boolean,
   const gains: EventEffect[] = [];
   run.ryo -= opt.cost ?? 0;
   run.flags = [...new Set([...run.flags, `ev:${def.id}`])];
-  const picked: EventEffect[] = opt.minigame && !wonMinigame ? (opt.onLose ?? []) : opt.effects;
-  // H3 (v0.82.0): as cenas presenciadas do estágio 3 da História dão ryō a mais.
-  const w = data.j.storyWitnessRyo;
-  const witness = prev.mode === 'canon' && def.category === 'witness' && prev.stageIndex === w.stageIndex && w.ryo > 0;
-  const effects: EventEffect[] = witness ? [...picked, { kind: 'ryo', n: w.ryo }] : picked;
+  const effects = opt.minigame && !wonMinigame ? (opt.onLose ?? []) : opt.effects;
   for (const e of effects) {
+    if (run.mode === 'canon' && (e.kind === 'ryo' || e.kind === 'xp' || e.kind === 'talent' || e.kind === 'relic')) continue;
     const relicBefore: string | null = relic;
     if (e.kind === 'ryo') {
       const n = ryoGain(run, e.n, data);
@@ -1263,8 +1292,12 @@ export function resolveEvent(prev: JRun, optionId: string, wonMinigame: boolean,
         const st = memberState(run, id, data);
         run.members[id] = { ...st, hp: Math.max(1, st.hp - Math.floor(st.hp * e.pct)) };
       }
-    } else if (e.kind === 'item') run.bag[e.id] = Math.min(run.bag[e.id] + e.n, run.bag[e.id] + Math.max(0, bagLimit(run, data) - bagCount(run)));
-    else if (e.kind === 'flag') run.flags = [...new Set([...run.flags, e.id])];
+    } else if (e.kind === 'item') {
+      const n = Math.min(e.n, Math.max(0, bagLimit(run, data) - bagCount(run)));
+      run.bag[e.id] += n;
+      if (n > 0) gains.push({ ...e, n });
+      continue;
+    } else if (e.kind === 'flag') run.flags = [...new Set([...run.flags, e.id])];
     else if (e.kind === 'curse') {
       if (!isCursed(run)) run.cursedPurchases = 0;
       run.flags = [...new Set([...run.flags, SHOP_CURSE])];
@@ -1296,6 +1329,7 @@ export function resolveEvent(prev: JRun, optionId: string, wonMinigame: boolean,
   if (done) {
     delete run.beat;
     advanceStop(run, data);
+    if (run.mode === 'canon' && run.talentPoints > prev.talentPoints) gains.push({ kind: 'talent', n: run.talentPoints - prev.talentPoints });
   } else run.beat = beat;
   return { run, relic, gains, done };
 }
