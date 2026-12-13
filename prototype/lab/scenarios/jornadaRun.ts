@@ -85,7 +85,8 @@ const campaignBossWin = (ctx: LabContext) => {
 
 /** Resultado de uma luta já vencida, com os ganhos reais e a trilha jogável na parada seguinte. */
 const storyWin = (id: string) => async (ctx: LabContext) => {
-  const before = withRun(ctx, story(id, EASY_SEED));
+  const run = story(id, EASY_SEED);
+  const before = withRun(ctx, id === 'invasion' ? { ...run, bag: { hpKit: 0, chakraKit: 0, reviveKit: 0 } } : run);
   const fight = currentStop(before, data)!;
   const battle = battleAt(before, (b) => ({ ...b, status: 'won' }));
   const { run: next, outcome } = finishFight(before, battle, data);
@@ -258,7 +259,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.trail:exam', title: 'Trilha no 2º estágio (Exame Chunin)', group: 'Jornada', mount: stop(() => story('orochimaruForest', EASY_SEED)) },
   { id: 'jornada.trail:finais', title: 'Prancha das finais, com os quadros extras do Exame', group: 'Jornada', mount: stop(() => story('invasion', EASY_SEED)) },
   { id: 'jornada.trail:sannin', title: 'Trilha no 3º estágio (Sannin)', group: 'Jornada', mount: stop(() => story('tsunade', EASY_SEED)) },
-  { id: 'jornada.trail:prancha', title: 'Prancha do capítulo, com a faixa de quadros extras', group: 'Jornada', mount: stop(() => story('treasure1')) },
+  { id: 'jornada.trail:prancha', title: 'Prancha do capítulo, com a faixa de quadros extras', group: 'Jornada', mount: stop(() => story('rest1')) },
   { id: 'jornada.trail:meio', title: 'Prancha no meio do capítulo: vividos, o atual e os próximos', group: 'Jornada', mount: stop(() => story('zabuza')) },
   {
     id: 'jornada.trail:marco-arvore', title: 'História: avanço depois do treino na árvore', group: 'Jornada',
@@ -280,7 +281,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.event:itachi', title: 'Abertura ilustrada: Itachi e Sasuke na pousada', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, { ...story('itachiKisame', EASY_SEED), beat: 1 })) },
   { id: 'jornada.event:tsunade', title: 'Abertura ilustrada: Tsunade na taverna', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('tsunade', EASY_SEED))) },
   { id: 'jornada.passage', title: 'Passagem: o funeral do Terceiro (sem escolha)', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('funeral', EASY_SEED))) },
-  { id: 'jornada.extra', title: 'Quadro extra: o Inari', group: 'Narrativa', mount: (ctx) => extraScene(ctx.jornadaHost, withRun(ctx, story('treasure1')), 'inari') },
+  { id: 'jornada.extra', title: 'Quadro extra: o Inari', group: 'Narrativa', mount: (ctx) => extraScene(ctx.jornadaHost, withRun(ctx, story('rest1')), 'inari') },
   { id: 'jornada.trail:late', title: 'Trilha no último estágio', group: 'Jornada', mount: stop(() => story('valley', EASY_SEED)) },
   ...[0, 1, 2].map((i): Scenario => ({ id: `jornada.opening:g${i + 1}`, title: `Campanha: abertura do estágio ${i + 1}`, group: 'Jornada', mount: (ctx) => stageOpening(withRun(ctx, { ...pathRun(7), stageIndex: i })) })),
   { id: 'jornada.map', title: 'Mapa do Caminho Ninja (começo)', group: 'Jornada', mount: stop(() => pathRun(7)) },
@@ -292,6 +293,8 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.notice:victory', title: 'História: fecho de Naruto × Mizuki', group: 'Recompensas', mount: storyWin('mizuki') },
   { id: 'jornada.victory:story-brothers', title: 'História: vitória sobre os Irmãos Demônio', group: 'Recompensas', mount: storyWin('demonBrothers') },
   { id: 'jornada.victory:story-haku', title: 'História: fecho da luta contra Haku', group: 'Recompensas', mount: storyWin('haku') },
+  { id: 'jornada.victory:story-invasion', title: 'História: provisão na Invasão de Konoha', group: 'Recompensas', mount: storyWin('invasion') },
+  { id: 'jornada.victory:story-valley', title: 'História: confronto encerrado no Vale do Fim', group: 'Recompensas', mount: storyWin('valley') },
   ...(
     [
       ['stage', U.stageClear(J.stages.waves ?? ''), J.stages.exam ?? ''],
@@ -380,7 +383,7 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.moveset:path', title: 'Moveset em janela na Campanha', group: 'Progressão', mount: campaignMoveset(() => pathRun(7)) },
 
   // Recompensas
-  { id: 'jornada.treasure', title: 'História: provisões no esconderijo do Gatō', group: 'Recompensas', mount: (ctx) => treasureStop(ctx.jornadaHost, withRun(ctx, story('treasure1'))) },
+  { id: 'jornada.treasure', title: 'História: provisões no Pergaminho do Céu', group: 'Recompensas', mount: (ctx) => treasureStop(ctx.jornadaHost, withRun(ctx, story('treasure2', EASY_SEED))) },
   { id: 'jornada.rest', title: 'História: provisões na casa do Tazuna', group: 'Recompensas', mount: (ctx) => {
     const run = story('rest1');
     return restStop(ctx.jornadaHost, withRun(ctx, { ...run, bag: { hpKit: 1, chakraKit: 1, reviveKit: 0 } }));

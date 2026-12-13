@@ -119,6 +119,8 @@ export interface JRun {
   journey?: 1;
   /** Paradas juntadas e colar da Tsunade da v0.70.0 já aplicados (sem o campo: migrado ao carregar). */
   merged?: 1;
+  /** Ordem das paradas da revisão narrativa já aplicada pelo save. */
+  storyRevision?: 1;
   /** Árvore do Naruto refeita na v0.71.0 já aplicada (sem o campo: os pontos gastos voltam ao carregar). */
   tree071?: 1;
   /** Etapa do evento em andamento na parada atual (paradas com mais de um evento, v0.70.0); sem o campo, a primeira. */
@@ -186,6 +188,7 @@ function baseRun(seed: number, difficulty: Difficulty, hero: string, data: Jorna
     canonTree: 1,
     journey: 1,
     merged: 1,
+    storyRevision: 1,
     tree071: 1,
   };
 }
@@ -675,8 +678,9 @@ export function battleSetup(run: JRun, data: JornadaData): BattleSetup {
   const win = stop.win ?? { kind: 'defeatAll' as const };
   const allies = [run.hero, ...fightTeam(run, stop, data)].map((id) => {
     const seed = memberSeed(run, id, data);
-    // Finalizador: a técnica exigida entra na luta mesmo fora do moveset (ninguém fica preso).
-    const finisher = win.kind === 'finisher' && seed.protagonist && heroKnown(run, data).includes(win.technique) && !seed.techniques.includes(win.technique);
+    // A técnica exigida entra mesmo fora do moveset. Uma luta pode ser o próprio marco em que Naruto a completa.
+    const finisher = win.kind === 'finisher' && seed.protagonist && !seed.techniques.includes(win.technique) &&
+      (stop.preparedFinisher || heroKnown(run, data).includes(win.technique));
     return { ...seed, hp: Math.max(1, seed.hp), ...(finisher ? { techniques: [...seed.techniques, win.technique] } : {}) };
   });
   const opening = relicDefs(run, data).reduce((a, r) => a + (r.openingDamage ?? 0), 0);
@@ -685,7 +689,7 @@ export function battleSetup(run: JRun, data: JornadaData): BattleSetup {
     return opening ? { ...seed, hp: Math.max(1, seed.hp - opening) } : seed;
   });
   // Roteiro: os lutadores que ele pode pôr na luta (inimigos com a força da run; aliados com a ficha da run).
-  // Um lutador por ação (três mercenários iguais entram como três).
+  // Uma vaga para cada entrada que o roteiro declara.
   const reserveIds = (stop.script ?? []).flatMap((r) => r.do.flatMap((a) => (a.do === 'enter' ? [a.who] : a.do === 'replace' ? [a.with] : [])));
   const reserve = reserveIds.map((id) =>
     data.enemies[id]
@@ -830,6 +834,8 @@ export interface FightOutcome {
   relic: string | null;
   /** Derrota inevitável que conta como progresso (teste do sino): a tela mostra "Derrota" e a lição. */
   inevitable?: boolean;
+  /** Provisão da História que coube na bolsa. */
+  supply?: Extract<EventEffect, { kind: 'item' }>;
 }
 
 /** Fecha a luta da parada atual: HP da equipe, recompensas e avanço (ou fim da run). */
@@ -869,8 +875,9 @@ export function finishFight(prev: JRun, battle: JBattle, data: JornadaData): { r
     const team = [...membersSeen(run, data), ...results.map((r) => r.defId)];
     advanceStop(run, data);
     healFull(run, data, [...new Set([...team, ...membersSeen(run, data)])]);
+    const supply = grantStorySupply(run, stop.id, data);
     return { run, outcome: { won: true, ryo: 0, talent: run.talentPoints - prev.talentPoints, talentRyo: 0, xp: 0,
-      levelUps: run.level - prev.level, retry: false, relic: null, ...(inevitable ? { inevitable: true } : {}) } };
+      levelUps: run.level - prev.level, retry: false, relic: null, ...(inevitable ? { inevitable: true } : {}), ...(supply ? { supply } : {}) } };
   }
   // A recuperação vem da dificuldade (mais as relíquias que somam) e vale para a equipe do estágio inteira:
   // quem lutou e terminou de pé e quem ficou de fora desta luta.
@@ -926,6 +933,8 @@ function advanceStop(run: JRun, data: JornadaData, awardMilestone = true): void 
     addTalentPoints(run, milestone.talents, data);
   }
   stepStop(run, data);
+  // Em saves anteriores à revisão, Lee × Gaara pode já ter acontecido antes de Kiba e Hinata.
+  if (currentStop(run, data)?.id === 'leeGaara' && run.flags.includes('ev:leeGaara')) stepStop(run, data);
   // Marco novo do protagonista entra no moveset se houver espaço.
   for (const id of grantedTechniques(run, run.hero, data)) if (!before.includes(id)) addToMoveset(run, id, data);
   syncGrantedTalents(run, data);
@@ -1231,11 +1240,17 @@ export function takeStorySupplies(prev: JRun, data: JornadaData): { run: JRun; g
   const stop = currentStop(prev, data);
   if (prev.mode !== 'canon' || (stop?.kind !== 'rest' && stop?.kind !== 'treasure')) throw new Error('parada sem provisões da História');
   const run = clone(prev);
-  const id = data.campaigns[run.campaign ?? 'naruto']?.supplies?.[stop.id];
-  const gain = id && !bagFull(run, data) ? { kind: 'item' as const, id, n: 1 } : null;
-  if (gain) run.bag[gain.id]++;
+  const gain = grantStorySupply(run, stop.id, data);
   advanceStop(run, data);
   return { run, gain };
+}
+
+/** Entrega a provisão fixa de uma luta ou cena concluída. Muda a bolsa da run no lugar. */
+export function grantStorySupply(run: JRun, id: string, data: JornadaData): Extract<EventEffect, { kind: 'item' }> | null {
+  const item = data.campaigns[run.campaign ?? 'naruto']?.supplies?.[id];
+  if (!item || bagFull(run, data)) return null;
+  run.bag[item]++;
+  return { kind: 'item', id: item, n: 1 };
 }
 
 /** Eventos de uma parada, na ordem: o principal e as etapas seguintes (`then`, v0.70.0). */
@@ -1323,6 +1338,10 @@ export function resolveEvent(prev: JRun, optionId: string, wonMinigame: boolean,
     if (e.kind === 'relic' || e.kind === 'storyRelic') {
       if (relic && relic !== relicBefore) gains.push({ kind: 'storyRelic', id: relic });
     } else gains.push(e);
+  }
+  if (run.mode === 'canon') {
+    const supply = grantStorySupply(run, def.id, data);
+    if (supply) gains.push(supply);
   }
   const beat = (prev.beat ?? 0) + 1;
   const done = beat >= stopEvents(stop).length;

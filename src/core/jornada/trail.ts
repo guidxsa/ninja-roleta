@@ -14,6 +14,8 @@ export type StopDef = (
       /** Suportes desta luta (ids); `[]` = o Naruto sozinho. Sem o campo, a equipe do estágio. */
       team?: string[];
       win?: WinCondition;
+      /** A técnica finalizadora pode ser executada nesta luta antes do marco que a concede. */
+      preparedFinisher?: boolean;
       /** Roteiro da luta: gatilhos e ações (docs/jornada/roteiro.md). */
       script?: ScriptRule[];
       /**

@@ -1090,8 +1090,10 @@ describe('run da Jornada', () => {
     expect(tazuna.flags).toContain('helpedTazuna');
     expect(tazuna).toMatchObject({ ryo: 0, bag: { hpKit: 2 } });
     expect(canBuy({ ...tazuna, ryo: 999 }, { kind: 'training', price: offer.training }, data)).toBe(false);
-    const treasure = { ...tazuna, stopIndex: at0('treasure1') };
-    expect(takeStorySupplies(treasure, data)).toMatchObject({ gain: { id: 'hpKit', n: 1 }, run: { stopIndex: at0('rest1') } });
+    const forest = resolveEvent({ ...tazuna, stopIndex: at0('hakuForest') }, 'stronger', true, data);
+    expect(forest.gains).toContainEqual({ kind: 'item', id: 'hpKit', n: 1 });
+    const treasure = { ...tazuna, stageIndex: 1, stopIndex: data.stages[1]!.stops.findIndex((s) => s.id === 'treasure2') };
+    expect(takeStorySupplies(treasure, data)).toMatchObject({ gain: { id: 'chakraKit', n: 1 }, run: { stopIndex: treasure.stopIndex + 1 } });
     expect(takeStorySupplies({ ...treasure, bag: { hpKit: 5, chakraKit: 0, reviveKit: 0 } }, data).gain).toBeNull();
   });
 
@@ -2234,7 +2236,7 @@ describe('save de antes da História canônica (v0.67.0)', () => {
   it('desloca o Exame pela parada nova, dá a marca da Kyuubi e devolve os pontos dos nós que mudaram', () => {
     const mem = new Map<string, string>();
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
-    const { canonTree: _c, ...old } = {
+    const { canonTree: _c, storyRevision: _sr, ...old } = {
       ...newRun(4, 'adventurer', data),
       stageIndex: 1,
       stopIndex: 2,
@@ -2246,7 +2248,7 @@ describe('save de antes da História canônica (v0.67.0)', () => {
     };
     mem.set(JORNADA_SAVE_KEYS.canon, JSON.stringify(old));
     const run = loadJornada(storage, 'canon')!;
-    // Antes estava no Trio do Som (índice 2); com o Orochimaru antes dele, o Trio é o índice 3.
+    // Com a revisão, o Orochimaru incorpora o disfarce e o Trio do Som volta a ser a parada de índice 2.
     expect(data.stages[1]!.stops[run.stopIndex]!.id).toBe('forest');
     expect(run.flags).toContain('kyuubiAwakened');
     expect(run.talents).toContain('tKyuubiRegen');
@@ -2321,13 +2323,14 @@ describe('save de antes das paradas juntadas (v0.70.0)', () => {
     expect(where(load(at(3, 'kibaStays')))).toEqual(['kibaStays', 'kibaStays', 2]);
   });
 
-  it('as outras paradas continuam as mesmas, achadas pelo id', () => {
+  it('as outras paradas seguem pelo id ou pela continuação da revisão', () => {
+    const moved: Record<string, string> = { treasure1: 'rest1', grass: 'orochimaruForest', leeGaara: 'kiba', rest2: 'gaara' };
     for (const [stage, ids] of V069.entries()) {
       for (const id of ids) {
         const r = load(at(stage, id));
         const stop = data.stages[r.stageIndex]!.stops[r.stopIndex]!;
         const events = stop.kind === 'event' ? [stop.event, ...(stop.then ?? [])] : [stop.id];
-        expect(stop.id === id || events.includes(id), `${id} → ${stop.id}`).toBe(true);
+        expect(stop.id === (moved[id] ?? id) || events.includes(id), `${id} → ${stop.id}`).toBe(true);
         expect(r.merged).toBe(1);
       }
     }
@@ -2349,6 +2352,54 @@ describe('save de antes das paradas juntadas (v0.70.0)', () => {
     const fresh = { ...freshRun(5, 'adventurer', data), stageIndex: 1, stopIndex: 3 };
     const mem = new Map<string, string>([[JORNADA_SAVE_KEYS.canon, JSON.stringify(fresh)]]);
     expect(loadJornada({ getItem: (k: string) => mem.get(k) ?? null, setItem: () => undefined }, 'canon')).toMatchObject({ stageIndex: 1, stopIndex: 3 });
+  });
+});
+
+describe('save da História anterior à revisão narrativa', () => {
+  const loadOld = (stageIndex: number, stopIndex: number, fields: Partial<JRun> = {}) => {
+    const { storyRevision: _sr, ...old } = { ...newRun(3, 'adventurer', data), stageIndex, stopIndex, ...fields };
+    const mem = new Map([[JORNADA_SAVE_KEYS.canon, JSON.stringify(old)]]);
+    const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v) };
+    const run = loadJornada(storage, 'canon')!;
+    saveJornada(storage, run);
+    expect(loadJornada(storage, 'canon')).toEqual(run);
+    return run;
+  };
+
+  it('retoma as provisões movidas uma vez só e mantém o kit de quem já passou', () => {
+    const bag = { hpKit: 1, chakraKit: 2, reviveKit: 0 };
+    const waves = loadOld(0, 11, { bag });
+    expect(data.stages[0]!.stops[waves.stopIndex]!.id).toBe('rest1');
+    expect(waves.bag).toEqual({ ...bag, hpKit: 2 });
+    expect(loadOld(0, 12, { bag }).bag).toEqual(bag);
+    const exam = loadOld(1, 12, { bag, cleared: ['invasion'] });
+    expect(data.stages[1]!.stops[exam.stopIndex]!.id).toBe('gaara');
+    expect(exam.bag).toEqual({ ...bag, hpKit: 2 });
+    expect(exam.cleared).toEqual(['invasion']);
+    expect(loadOld(1, 13, { bag }).bag).toEqual(bag);
+  });
+
+  it('retoma a escolha que faltava e conserva Lee × Gaara quando já foi vivido', () => {
+    const unplayed = loadOld(1, 5);
+    expect(data.stages[1]!.stops[unplayed.stopIndex]!.id).toBe('kiba');
+    expect(unplayed.flags).not.toContain('ev:leeGaara');
+    const atHinata = loadOld(1, 7, { beat: 1, flags: ['ev:leeGaara', 'viuGaara', 'ev:hinataOintment'] });
+    expect(currentEvent(atHinata, data)?.id).toBe('hinataNeji');
+    const after = resolveEvent(atHinata, 'promise', true, data).run;
+    expect(currentEvent(after, data)?.id).toBe('preliminaries');
+    expect(after.flags).toEqual(expect.arrayContaining(['viuGaara', 'promessaNeji']));
+  });
+
+  it('continua no Kabuto com Rasengan, talento, pontos e moveset que o save já possuía', () => {
+    const fields: Partial<JRun> = {
+      talents: ['tRasengan'], talentRanks: { tRasengan: 3 }, talentPoints: 2,
+      moveset: ['jStrike', 'jRasengan'],
+    };
+    const run = loadOld(2, 5, fields);
+    expect(data.stages[2]!.stops[run.stopIndex]!.id).toBe('kabuto');
+    expect(run).toMatchObject(fields);
+    expect(run.learned).toContain('jRasengan');
+    expect(battleSetup(run, data).allies[0]!.techniques.filter((id) => id === 'jRasengan')).toHaveLength(1);
   });
 });
 

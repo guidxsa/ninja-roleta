@@ -48,7 +48,7 @@ Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scen
 - **Arte**: preenche o quadro com recorte, com o filete dourado e o lado de dentro inclinado. A vaga vazia usa a arte do arco ou o cenário em nanquim.
 - **O Time 7**: a placa do arco traz o selo e o nome em fonte de HUD. O quadro do telhado mostra Sakura, Sasuke e Naruto nos degraus da Academia, com Kakashi no quadro de personagem. O recorte mantém os três rostos visíveis acima ou ao lado do retrato. No UI Lab, use `jornada.event:retrato-team7`.
 - **Quem está em cena**: no desktop, um quadro alto ao lado da arte, com a medianiz inclinada e o nome numa tarja no pé; no celular, um quadro pequeno encaixado no canto da arte. Os retratos ilustrados dos eventos, aberturas e quadros extras usam versões de 512 ou 1024 px conforme a tela, seguindo o personagem do quadro. Sem retrato, só o nome, no canto da arte.
-- **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
+- **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha ou o avanço. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
 - **Abertura ilustrada**: em “Adeus ao Haku e ao Zabuza”, a trilha mostra a ponte vazia, a mesma que abre a cena. A imagem da despedida na neve fica reservada ao quadro com as escolhas. O UI Lab tem o cenário `jornada.event:ponte`.
 - Itachi e Sasuke na pousada abrem “Itachi e Kisame”, e a taverna abre “A Tsunade”. No UI Lab, aparecem em `jornada.event:itachi` e `jornada.event:tsunade`. Abra `jornada.trail:prancha` para o quadro extra da árvore e `jornada.trail:finais` para os do Chidori e de Shikamaru × Temari.
 - **Placa de leitura**: título em fonte de HUD, narração em fonte de corpo e selo do momento no canto. As opções ficam em chumbo com filete de laca. A escolhida leva o carimbo 道.
@@ -56,10 +56,10 @@ Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scen
 
 ## Vitórias
 
-- A placa mostra o confronto, o selo dourado, a recuperação e os ganhos concedidos ao fechar a luta. Técnicas aprendidas na luta aparecem junto de quem as aprendeu.
+- A placa mostra o confronto, o selo dourado, a recuperação e os ganhos concedidos ao fechar a luta. Técnicas aprendidas na luta aparecem junto de quem as aprendeu. A vitória durante a invasão registra a provisão obtida. No Vale do Fim, o fechamento informa que o confronto terminou.
 - O registro compacto reserva uma área para os retratos da equipe. Mizuki e Haku têm fecho ilustrado, com o quadro inteiro e uma frase curta. A proporção da arte reserva o espaço antes do carregamento. No desktop, a arte fica ao lado do resultado. No celular, ela vem no alto, com espaçamento reduzido em janelas baixas para manter Continuar ao alcance.
 - Continuar volta à trilha. O nome da próxima parada acompanha o botão enquanto a História ainda estiver em andamento. No desktop, os controles ficam na mesma faixa da trilha. Na luta contra Haku, a ponte vazia liga a vitória à abertura da despedida.
-- Cenários do UI Lab: `jornada.notice:victory`, `jornada.victory:story-brothers` e `jornada.victory:story-haku`.
+- Cenários do UI Lab: `jornada.notice:victory`, `jornada.victory:story-brothers` `jornada.victory:story-haku`, `jornada.victory:story-invasion` e `jornada.victory:story-valley`.
 
 ## Outros resultados
 

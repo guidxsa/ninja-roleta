@@ -4,7 +4,7 @@
 
 ## História
 
-A História avança pelos marcos de [cada capítulo](cronologia.md#marcos-de-progressão). Um marco concluído pode conceder nível, pontos de talento e liberações do roteiro. Os pontos são distribuídos na árvore do Naruto. Os suprimentos vêm de cenas, descansos e achados. As relíquias do protagonista evoluem com a Bandana do Iruka e o Colar do Primeiro Hokage.
+A História avança pelos marcos de [cada capítulo](cronologia.md#marcos-de-progressão). Um marco concluído pode conceder nível, pontos de talento e liberações do roteiro. Os pontos são distribuídos na árvore do Naruto. Os suprimentos vêm de cenas, descansos, achados e da perseguição na invasão. As provisões fixas de cada parada ou etapa estão na [cronologia](cronologia.md). As relíquias do protagonista evoluem com a Bandana do Iruka e o Colar do Primeiro Hokage.
 
 Ao concluir uma parada de combate, a equipe toda recupera HP e chakra, inclusive quem caiu ou ficou de fora. Isso vale na lição roteirizada do sino. Uma derrota que reinicia o confronto segue a Vontade do Fogo. Efeitos de eventos que ocorrem depois da cura podem afetar o próximo combate.
 

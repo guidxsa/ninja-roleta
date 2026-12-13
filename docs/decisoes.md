@@ -8,6 +8,8 @@ O que espera o usuário. Um item por decisão; o histórico e os números comple
 
 ## Balanceamento
 
+59. **História acima da faixa após a revisão narrativa** (13/12/2026). Aventureiro, 300 partidas com seed 2: **72,7% → 85,3%** de conclusão, para alvo de 75±5. A mudança veio junto dos cortes e da redistribuição de provisões. Conferir no rebalanceamento final do item 50. A duração do Domo do Jirobo também ficou para revisão ([issue #275](https://github.com/guidxsa/ninja-roleta/issues/275)).
+
 58. **Árvore em raízes do Comum: conferir** (PR `arvore-raizes`, 05/12/2026, [registro](registro.md#árvore-em-raízes-do-comum-pr-arvore-raizes-05122026)). O usuário escolheu os custos de antes (bifurcação 2, avançado 3) e o corte de 1 ponto de talento do Comum no Ninja Experiente (`expertTalentCut`). Comum na Campanha: 75% no Aventureiro e 55% no Ninja Experiente (antes da árvore nova, 68 e 46), dentro de ±5. Para revisar: o efeito do centro (Caminho ninja, +15% de dano e +10% de HP dos suportes), provisório; o encontro, que com esses custos sai perto do fim da run ou no infinito; e a diferença entre ramos no Ninja Experiente (Estilo da Folha 55%, Clones 38%; 17 pontos).
 
 55. **Infinito quase não aperta** (PR `infinito-experiente`, 28/11/2026, [registro](registro.md#infinito-do-ninja-experiente-ligado-pr-infinito-experiente-28112026)). No Ninja Experiente, quem vence o 1º ciclo da Campanha segue vencendo (Uchiha 46% nos 5 ciclos; Hyuuga 50 → 48%), e no Arcade o Hyuuga não cai (47% do ciclo 2 ao 5); só o Senju e o Prodígio somem até o ciclo 5. A escala por ciclo (`r.infinite.perCycle`, `j.infinite.enemyCycleMult`) não mudou. Vai junto com os modificadores por ciclo (item 53, PR 6) e com a meta da profundidade, que ainda não existe.

@@ -27,6 +27,10 @@ function resultRows(before: JRun, next: JRun, outcome: FightOutcome): PlateRow[]
     }
   }
 
+  if (outcome.supply) {
+    const { id, n } = outcome.supply;
+    rows.push({ icon: 'bag', text: U.gains.item(J.items[id]!.name, n), tone: 'good' });
+  }
   rows.push({ icon: 'heart', text: V.recovery, tone: 'good' });
   return rows;
 }
@@ -43,6 +47,7 @@ function teamFrame(before: JRun): string {
 /** Fecho ilustrado nos marcos com quadro próprio e placa breve nas demais vitórias da História. */
 export async function showStoryVictory(before: JRun, next: JRun, outcome: FightOutcome, fight: { id: string; name: string }, nextName?: string): Promise<void> {
   const closing = CLOSINGS[fight.id];
+  const valley = fight.id === 'valley';
   const scene = closing && `historia/${closing.art}`;
   const image = scene && sceneImage(scene);
   const frame = closing && scene && image
@@ -53,8 +58,8 @@ export async function showStoryVictory(before: JRun, next: JRun, outcome: FightO
       ${frame}
       <div class="jstory-win-result">
         <header class="jstory-win-head">
-          <span class="jcp-stamp tone-gold" aria-hidden="true" lang="ja">${U.sceneSeals.victory!.kanji}</span>
-          <div><p class="jstory-win-fight">${esc(fight.name)}</p><h2 id="jstory-win-title">${esc(U.victoryTitle)}</h2></div>
+          <span class="jcp-stamp tone-gold" aria-hidden="true" lang="ja">${U.sceneSeals[valley ? 'witness' : 'victory']!.kanji}</span>
+          <div><p class="jstory-win-fight">${esc(fight.name)}</p><h2 id="jstory-win-title">${esc(valley ? V.valleyTitle : U.victoryTitle)}</h2></div>
         </header>
         ${frame && closing ? `<p class="jstory-win-lead">${esc(closing.line)}</p>` : `<h3 class="jstory-win-register">${U.plate.register}</h3>`}
         ${plateRows(resultRows(before, next, outcome))}
