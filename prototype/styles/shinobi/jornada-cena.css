@@ -48,7 +48,10 @@
 :is(.jmanga-scene .jc-panel, .jmanga-opening) > .jmanga-art { background-color: var(--filete); }
 :is(.jmanga-scene .jc-panel, .jmanga-opening) > .jmanga-art > .scene-media { inset: var(--rule, 2px); clip-path: var(--cut-shape); }
 .jmanga-scene .jc-panel > .jmanga-art::after { display: none; }
-.jmanga-scene.team-seven .jmanga-art { --story-local: url('img/shinobi/telhado.webp'); }
+.jmanga-scene.team-seven .jmanga-art {
+  --story-local: url('img/cenas/historia/time-7-telhado.webp');
+  background-position: 50% 22%;
+}
 
 /* Quem está em cena: no celular, um quadro pequeno encaixado no canto da arte; no PC, um quadro alto ao lado. */
 .jmanga-scene .jc-panel > .jc-cast {
@@ -134,6 +137,7 @@ body.mode-jornada main > .jopening.jchapter.jmanga-opening.screen {
   body.mode-jornada main:has(> .jmanga-scene) { display: flex; flex-direction: column; }
   .jcene.jmanga-scene, .jmanga-scene .jc-frame { flex: 1 0 auto; }
   .jmanga-scene .jc-frame { grid-template-rows: auto auto 1fr; }
+  .jmanga-scene.team-seven .jmanga-art { background-position: 86% 50%; }
   .jmanga-scene .jc-foot.sticky-cta { align-self: end; }
   .jmanga-scene .jc-foot:has([data-slot] .mg) { position: static; }
   body.mode-jornada main > .jopening.jchapter.jmanga-opening.screen { flex: 1 0 auto; }

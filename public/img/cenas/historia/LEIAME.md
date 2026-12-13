@@ -55,3 +55,7 @@ comum. Regras em [docs/jornada/historia.md](../../../../docs/jornada/historia.md
 ## Paisagens da prancha
 
 `trilha-emboscada` mostra a estrada das Ondas, `trilha-casa-tazuna` ambienta o ataque e o descanso na casa, e `trilha-vale` mostra a chegada ao Vale do Fim. São ilustrações da trilha e do letreiro, com os enquadramentos definidos em `prototype/jornada/index.ts`.
+
+## O Time 7
+
+`time-7-telhado.webp` é a ilustração larga da apresentação do Time 7 na Academia. A cena carrega a imagem e define os enquadramentos em `prototype/styles/shinobi/jornada-cena.css`.
