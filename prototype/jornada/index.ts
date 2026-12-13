@@ -70,6 +70,7 @@ import { loadJornada, saveJornada } from '../../src/state/jornadaSave';
 import { loadJornadaRuns, storyArcsCleared, type JornadaRunRecord } from '../../src/state/jornadaRuns';
 import { arcMedia, fighterPortrait, icon, sceneFx, sceneMedia, sceneVars, storyArt } from '../art';
 import { createStoryCover, enableStoryArcPreview, type StoryCoverFace } from './storyCover';
+import { showStoryVictory } from './storyVictory';
 import { choose, confirmDialog, esc, h, openDialog, show, sleep } from '../dom';
 import { tip } from '../tooltip';
 import { achievementIcon } from '../achievementIcons';
@@ -87,7 +88,7 @@ import { foldAttrs, foldButton, installFolds } from './fold';
 import { relicChest } from './relicChest';
 import { plateRows, plateScreen, plateText, type PlateRow, type PlateStamp, type Sumi } from './campaignPlate';
 import { campaignSidebar, runBar as runBarHtml, centerHero, nodeKindName, shopRecommendations, STOP_ICONS, tableView } from './mapTable';
-import { openJornadaSheet as openTeamSheet } from './teamSheet';
+import { openJornadaSheet as openTeamSheet, storyNinjaHtml } from './teamSheet';
 import { prefersStill } from '../layout';
 import { modeCard, modeCoverBackground } from '../modeCard';
 import { mountCarousel } from '../carousel.cjs';
@@ -801,9 +802,10 @@ function storyStopEvent(stop: StopDef) {
   return stop.kind === 'event' ? data.events[stop.then?.at(-1) ?? stop.event] : undefined;
 }
 
-/** A prancha representa a parada principal, inclusive quando uma passagem abre a cena. */
-function stopArt(stop: StopDef): string | undefined {
-  return storyStopEvent(stop)?.art ?? stop.art;
+/** Arte de prévia da parada. Na despedida, a prancha usa a ponte vazia do quadro de abertura. */
+function stopArt(stop: StopDef, event = storyStopEvent(stop)): string | undefined {
+  if (event?.id === 'hakuFarewell') return event.panels?.[0]?.art ?? stop.art;
+  return event?.art ?? stop.art;
 }
 
 /** A arte entra depois da página: o quadro já tem forma e a imagem só o preenche quando chega. */
@@ -824,11 +826,17 @@ const STORY_TRAIL_LOCATIONS: Record<string, string> = {
   valleyTalk: 'historia/trilha-vale',
 };
 
+const STORY_FIGHT_FRAMES: Record<string, { art: string; lead: string }> = {
+  mizuki: { art: 'mizuki', lead: U.storyTrail.mizukiLead },
+  demonBrothers: { art: 'irmaos-demonio', lead: U.storyTrail.brothersLead },
+  thugs: { art: 'ataque-casa-tazuna', lead: U.storyTrail.tazunaAttackLead },
+};
+
 /** Usa a cena da parada ou um quadro de ambientação do local. */
 function storyTrailIllustration(run: JRun, stop: StopDef): string {
   const stage = currentStage(run, data);
   const place = stop.scene ?? stage.scene;
-  const art = storyArt(stopArt(stop)) ?? sceneMedia(STORY_TRAIL_LOCATIONS[stop.id] ?? '');
+  const art = storyArt(stopArt(stop) ?? STORY_FIGHT_FRAMES[stop.id]?.art) ?? sceneMedia(STORY_TRAIL_LOCATIONS[stop.id] ?? '');
   if (art) return art;
   if (place === 'deathForest' || stop.id === 'mizuki') return sceneMedia('g3') ?? '';
   if (place === 'konoha') return '<span class="scene-media"><img src="img/shinobi/telhado.webp" alt=""></span>';
@@ -851,7 +859,13 @@ function storyTrailHead(run: JRun): string {
       <button type="button" class="btn small jstory-team-sheet" data-open="sheet" aria-label="${esc(U.storyTrail.sheet)}">${icon('book')} <span>${U.sheetBtn}</span></button>
       <button type="button" class="btn small" data-choice="chapter-menu" aria-haspopup="dialog">${icon('dossier')} ${U.storyTrail.options}</button>
     </div>
-  </header>${gainsStrip()}</div>`;
+  </header>
+  <nav class="jstory-pages" aria-label="${U.storyTrail.pages}">
+    <button type="button" class="btn small" data-story-page="trail" aria-current="true">${U.storyTrail.trail}</button>
+    <button type="button" class="btn small" data-story-page="ninja">${icon('scroll')} ${U.storyTrail.ninja}
+      <span class="badge" data-story-points ${run.talentPoints ? '' : 'hidden'}>${run.talentPoints}</span>
+    </button>
+  </nav>${gainsStrip()}</div>`;
 }
 
 function storyTrailGo(stop: StopDef): string {
@@ -870,7 +884,7 @@ function storyTrailPage(run: JRun, stop: StopDef): string {
   const art = (media: string) => `<span class="jstop-art jmanga-art art-frame" aria-hidden="true">${media}</span>`;
   const title = stopName(stop);
   const goal = isFight(stop) ? goalText(stop) : null;
-  const lead = goal ?? (stop.id === 'zabuza' ? U.storyTrail.zabuzaLead : '');
+  const lead = goal ?? STORY_FIGHT_FRAMES[stop.id]?.lead ?? (stop.id === 'zabuza' ? U.storyTrail.zabuzaLead : '');
   const lived = done.map((panel) => {
     const media = storyTrailIllustration(run, panel);
     const name = stopName(panel);
@@ -1071,7 +1085,7 @@ function inflationChip(el: HTMLElement, run: JRun): void {
 }
 
 /** Botões do HUD e da Ficha (talentos, moveset, loja, relíquias) funcionam em qualquer tela que os mostre. */
-function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r: JRun) => void, refresh: () => void) {
+function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r: JRun) => void, refresh: (opened?: string) => void) {
   const set = (r: JRun) => set0(keep(r));
   const act = async (kind: string | undefined, relic?: string, member?: string) => {
     if (kind === 'sheet') return openTeamSheet(host, get(), (k) => void act(k), member);
@@ -1081,7 +1095,7 @@ function wireHud(root: HTMLElement, host: JornadaHost, get: () => JRun, set0: (r
       if (get().mode === 'generic') set(await shopScreen(host, get(), relic));
     }
     else relicsModal(get(), relic);
-    refresh();
+    refresh(kind);
   };
   root.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-open]');
@@ -1126,9 +1140,44 @@ export async function playStop(host: JornadaHost, run: JRun): Promise<JRun> {
     h(`<div class="screen jtrail-screen jstory-trail">
       ${storyTrailHead(run)}
       ${storyTrailPage(cur, stop)}
+      <div class="jstory-ninja" hidden></div>
     </div>`),
   );
-  wireHud(root, host, () => cur, (r) => (cur = r), () => persist(host, cur));
+  const trail = root.querySelector<HTMLElement>('.jtrail-scene')!;
+  const ninja = root.querySelector<HTMLElement>('.jstory-ninja')!;
+  const points = root.querySelector<HTMLElement>('[data-story-points]')!;
+  let trailScroll = 0;
+  let pageScroll = 0;
+  const renderNinja = () => { ninja.innerHTML = storyNinjaHtml(host, cur); };
+  wireHud(root, host, () => cur, (r) => (cur = r), (opened) => {
+    persist(host, cur);
+    points.hidden = !cur.talentPoints;
+    points.textContent = String(cur.talentPoints);
+    if (!ninja.hidden) {
+      renderNinja();
+      if (opened === 'talents' || opened === 'moveset') {
+        ninja.querySelector<HTMLElement>(`[data-open="${opened}"]`)?.focus({ preventScroll: true });
+      }
+    }
+  });
+  root.addEventListener('click', (e) => {
+    const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-story-page]');
+    if (!tab || tab.hasAttribute('aria-current')) return;
+    root.querySelector('[data-story-page][aria-current]')?.removeAttribute('aria-current');
+    tab.setAttribute('aria-current', 'true');
+    if (tab.dataset.storyPage === 'ninja') {
+      trailScroll = trail.scrollTop;
+      pageScroll = window.scrollY;
+      trail.hidden = true;
+      ninja.hidden = false;
+      renderNinja();
+    } else {
+      ninja.hidden = true;
+      trail.hidden = false;
+      trail.scrollTop = trailScroll;
+      window.scrollTo({ top: pageScroll });
+    }
+  });
   for (;;) {
     const pick = await choose<string>(root);
     const c = pick === 'chapter-menu' ? await storyTrailDialog(U.storyTrail.options, storyTrailOptions(cur)) : pick;
@@ -1257,6 +1306,11 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
       announcedTalentRyo = next.stats.talentRyo ?? 0;
       return campaignVictory(host, next, outcome, stop, fightSummary(res.battle, next, run));
     }
+    if (outcome.won && run0.mode === 'canon' && !outcome.inevitable) {
+      announcedTalentRyo = next.stats.talentRyo ?? 0;
+      await storyVictory(run, next, outcome, stop);
+      return next;
+    }
     if (outcome.won) {
       const lines = run.mode === 'canon' ? [U.storyRules.recovery] : [U.rewards(outcome.ryo, outcome.xp, outcome.talent)];
       if (run.mode === 'canon' && outcome.talent) lines.push(U.gains.talent(outcome.talent));
@@ -1276,6 +1330,11 @@ export async function fightStop(host: JornadaHost, run0: JRun, stop: Extract<Sto
     }
     return next;
   }
+}
+
+export function storyVictory(before: JRun, next: JRun, outcome: FightOutcome, stop: StopDef): Promise<void> {
+  const following = next.status === 'inProgress' ? currentStop(next, data) : null;
+  return showStoryVictory(before, next, outcome, { id: stop.id, name: stopName(stop) }, following ? stopName(following) : undefined);
 }
 
 /**
@@ -1443,7 +1502,7 @@ export async function chapterOpening(run: JRun): Promise<void> {
   if (!ch || ch.start !== run.stopIndex || run.beat) return;
   const first = stages[run.stageIndex]!.stops[ch.start]!;
   const firstEvent = first.kind === 'event' ? data.events[first.event] : undefined;
-  const art = storyArt(firstEvent?.art ?? first.art) ?? arcMedia(stageId(run, data));
+  const art = storyArt(stopArt(first, firstEvent)) ?? arcMedia(stageId(run, data));
   if (!art) return;
   const c = J.chapters[ch.id]!;
   const root = show(
@@ -1452,8 +1511,8 @@ export async function chapterOpening(run: JRun): Promise<void> {
       <div class="jopening-foot">
         <div class="jopening-name"><small>${esc(J.chapterOf(ch.n, ch.total))} · ${esc(stageName(run))}</small><h2>${esc(c.name)}</h2>
           ${c.intro.map((l) => `<p class="jchapter-line">${esc(l)}</p>`).join('')}</div>
+        <div class="jchapter-action"><button class="btn primary big" data-choice="go">${U.chapterGo}</button></div>
       </div>
-      <div class="jchapter-action sticky-cta"><button class="btn primary big" data-choice="go">${U.chapterGo}</button></div>
     </div>`),
   );
   await choose<'go'>(root);

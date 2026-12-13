@@ -11,10 +11,13 @@ comum. Regras em [docs/jornada/historia.md](../../../../docs/jornada/historia.md
 | Vaga | Onde aparece |
 |---|---|
 | `pergaminho` | O Pergaminho dos Selos |
+| `mizuki` | Quadro de Naruto × Mizuki na trilha |
 | `iruka-shuriken` | Naruto × Mizuki, quando Iruka protege Naruto |
 | `formatura` | Formatura |
 | `sino` | Teste do sino |
 | `tazuna` | O construtor Tazuna |
+| `irmaos-demonio` | Quadro dos Irmãos Demônio na trilha |
+| `ataque-casa-tazuna` | Quadro do ataque à casa do Tazuna na trilha |
 | `zabuza` | Zabuza |
 | `arvore` | Subir na árvore |
 | `extra-sasuke-arvore` | Quadro extra depois de Subir na árvore |

@@ -1597,6 +1597,12 @@ export const jornadaPtBR = {
     go: (name: string) => `Seguir: ${name}`,
     storyTrail: {
       chapter: (arc: number, n: number, total: number) => `Arco ${arc} · Capítulo ${n} de ${total}`,
+      pages: 'Páginas do capítulo',
+      trail: 'Trilha',
+      ninja: 'Meu Ninja',
+      mizukiLead: 'Mizuki quer tomar o Pergaminho dos Selos.',
+      brothersLead: 'Gōzu e Meizu emboscam a escolta na estrada.',
+      tazunaAttackLead: 'Os homens de Gatō atacam a casa do construtor.',
       nextStop: 'A seguir',
       lived: 'Quadros vividos neste capítulo',
       upcoming: 'Mais adiante',
@@ -1609,6 +1615,18 @@ export const jornadaPtBR = {
       enlarge: (scene: string) => `Ampliar arte de ${scene}`,
       zabuzaLead: 'A névoa fecha a estrada inteira.',
       sheet: 'Ficha da equipe',
+    },
+    storyVictory: {
+      recovery: 'HP e chakra completos',
+      learned: (who: string) => `Técnica de ${who}`,
+      mizuki: {
+        line: 'Iruka protegeu Naruto, que impediu Mizuki de levar o pergaminho.',
+        alt: 'Mizuki ergue a shuriken gigante.',
+      },
+      haku: {
+        line: 'O duelo termina. A ponte fica em silêncio.',
+        alt: 'A ponte vazia depois do confronto.',
+      },
     },
     legend: 'Legenda',
     abandon: 'Abandonar run',
