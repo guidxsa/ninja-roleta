@@ -32,6 +32,7 @@ Herda a [Base](../visual.md). Vale para a luta do Arcade e para o combate de equ
 - **Celular**: o menu é uma bandeja de laca presa ao pé da tela, com abas. As ações de todo turno ficam ao alcance do polegar, sem rolar, e a bandeja tem altura mínima fixa para não pular ao trocar de aba.
 - **Notebook**: o campo e as ações em colunas, com o registro embaixo.
 - **Widescreen**: o campo clássico ao centro (inimigos em cima, equipe embaixo, o local cobrindo o fundo); à esquerda, a **ordem da rodada**, a **ficha dos inimigos** (HP e chakra, elemento, comportamento, contra o que é fraco e forte, passiva, estados e, a partir de 880px de altura, as técnicas com o dano) e o **registro recolhível** (fechado mostra quatro linhas; o toque abre); à direita, a **ficha da equipe** e as ações. As fichas acompanham cada golpe. Em janela baixa (até 760px), a ficha da equipe sai.
+- Quando uma técnica tem limite por luta, a dica do combatente informa quantos usos restam e indica quando acabaram.
 - O campo acompanha mudanças de forma e de equipe, e as ações seguem o estado do turno. As artes dos combatentes carregam na abertura.
 
 ## Luta do Arcade

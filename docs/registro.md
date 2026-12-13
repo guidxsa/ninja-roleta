@@ -2,6 +2,21 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Ritmo e desafio da História (tarefa historia-ritmo-e-desafio, 13/12/2026)
+
+Com a variante aprovada, a Muralha de Terra tem um uso por tentativa no Domo da História. O ataque dos inimigos sobe na Emboscada do Som, em todas as fases de Gaara e no Vale do Fim, conforme o [roteiro](jornada/roteiro.md#ajustes-por-encontro-na-história). O limite do Domo trata a [issue #275](https://github.com/guidxsa/ninja-roleta/issues/275).
+
+História no Aventureiro com 300 partidas e seed 2, antes e depois da implementação.
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Partidas concluídas | 256 de 300 (85,3%) | 232 de 300 (77,3%) |
+| Rodadas do Domo, mediana / percentil 90 | 42 / 54 | 26 / 31 |
+| Domo, confrontos com pelo menos 40 rodadas | 167 de 265 | 0 de 257 |
+| Muralhas no Domo, mediana | 7 | 1 |
+| Derrotas definitivas na Emboscada do Som | 4 | 12 |
+| Derrotas definitivas no Vale do Fim | 3 | 19 |
+
 ## Revisão narrativa da História (tarefa historia-revisao-narrativa, 13/12/2026)
 
 O contrato aprovado consolida o desfecho da ponte, a ordem das preliminares, a decisão de Tsunade e a despedida no Vale. Foram incorporadas três paradas à sequência, e o Rasengan passa a ser aprendido no confronto com Kabuto. A validação encontrou Sasuke manifestando o Sharingan depois da reação de Naruto quando caía cedo. A mesma regra passou a disparar uma vez, no limiar do Haku ou antes da reação na cena da queda. A migração conserva a etapa, as provisões e o moveset dos saves anteriores.

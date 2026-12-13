@@ -87,7 +87,7 @@ describe('fixtures', () => {
     // Seed 2 desde a v0.95.0 (seed 1 na v0.94.0, 7 antes): as classes reajustadas mudam onde a run simples cai.
     for (const cls of ['uchiha', 'hyuuga']) expect(playUntil(pathRun(2, 'adventurer', cls), (r) => choosingNode(r) && r.stageIndex === 1).talentPoints).toBeGreaterThan(0);
     expect(playUntil(pathRun(7), (r) => Boolean(r.bossChoice)).bossChoice).toHaveLength(3);
-    expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
+    expect(playToEnd(storyRun(17, 'adventurer')).status).toBe('victory');
     expect(playToEnd(storyRun(2)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
     // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue pelos ciclos, e num deles o bot cai.

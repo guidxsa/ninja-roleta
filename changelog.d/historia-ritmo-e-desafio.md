@@ -1,0 +1,1 @@
+- História: Jirobo pode erguer uma Muralha de Terra por tentativa no Domo. Os inimigos atacam com mais força na Emboscada do Som, na luta contra Gaara e no Vale do Fim.
