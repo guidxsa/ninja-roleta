@@ -45,7 +45,8 @@ A trilha da História é a **prancha do capítulo** ([capítulos](../jornada/his
 Eventos, passagens e quadros extras usam a tela de cena (`prototype/jornada/scene.ts`) com arte e leitura em células próprias.
 
 - **Página** (`.jmanga-scene`): a cena é uma página de mangá com quatro quadros na mesma grade. A figura e a coluna de texto se desfazem (`display: contents`) para que a arte, quem está em cena, a narração e as respostas sejam quadros próprios.
-- **Arte**: preenche o quadro com recorte, com o filete dourado e o lado de dentro inclinado. A vaga vazia usa a arte do arco ou o cenário em nanquim. O Time 7 usa a pintura do telhado quando a cena não tem arte de vaga.
+- **Arte**: preenche o quadro com recorte, com o filete dourado e o lado de dentro inclinado. A vaga vazia usa a arte do arco ou o cenário em nanquim.
+- **O Time 7**: a placa do arco traz o selo e o nome em fonte de HUD. O quadro do telhado mostra Sakura, Sasuke e Naruto nos degraus da Academia, com Kakashi no quadro de personagem. O recorte mantém os três rostos visíveis acima ou ao lado do retrato. No UI Lab, use `jornada.event:retrato-team7`.
 - **Quem está em cena**: no desktop, um quadro alto ao lado da arte, com a medianiz inclinada e o nome numa tarja no pé; no celular, um quadro pequeno encaixado no canto da arte. Os retratos ilustrados dos eventos, aberturas e quadros extras usam versões de 512 ou 1024 px conforme a tela, seguindo o personagem do quadro. Sem retrato, só o nome, no canto da arte.
 - **Quadros de abertura** (`.jpanel`): a mesma tela da cena, com "Quadro n de t" junto do título e o botão "Próximo quadro" no rodapé. O quadro principal traz a escolha. No Instantâneo e com menos movimento, as linhas são lidas na placa do quadro principal (`.jc-lead`). Quadro extra: `.jextra`, com o selo de passagem.
 - **Abertura ilustrada**: em “Adeus ao Haku e ao Zabuza”, a trilha mostra a ponte vazia, a mesma que abre a cena. A imagem da despedida na neve fica reservada ao quadro com as escolhas. O UI Lab tem o cenário `jornada.event:ponte`.
@@ -72,7 +73,6 @@ Lição, estágio concluído, ciclo, relíquia e fim usam a composição de resu
 - **Paradas e recompensas no desktop**: descanso, tesouro, relíquia de história e escolha da relíquia do chefe usam o mesmo palco. Ao fundo vai a arte do arco atual, escurecida por igual em 35%, com vinheta apenas nas bordas (`.jstage-bg.jstage-arc` em `.jstaged`). A alternativa é o cenário desenhado do local. O conteúdo fica centrado na frente, com títulos e avisos sobre papel próprio. No celular, essas paradas usam o fundo grafite.
 - **Tesouro**: usa o mesmo [baú de uma relíquia](run-campanha.md#baú-da-relíquia) da Campanha.
 - **Descanso**: as duas escolhas (Descansar e Treinar) vêm primeiro, como tiras de papel com o filete vermelho, no estilo das opções da cena. A equipe fica embaixo, para conferir.
-- **Abertura do Time 7**: a placa do arco (`.chapter-banner`) traz o número no selo e o nome em fonte de HUD. Kakashi aparece no canto do quadro do telhado. A pintura é uma vista contínua da vila, com um só sol e o símbolo da Folha no prédio à esquerda.
 - **Fim da run**: usa a composição do [relatório de missão](../visual.md#cartões-e-peças-comuns-das-runs).
 
 ### Quem aparece na cena
