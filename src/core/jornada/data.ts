@@ -35,6 +35,7 @@ export interface CampaignDef {
   /** Marcos da história: técnicas que a campanha dá (substitui o antigo `stageTechniques`, v0.66.0). */
   grants?: StoryGrant[];
   milestones?: Record<string, StoryMilestone>;
+  /** Provisão fixa entregue ao concluir uma luta, etapa de evento, descanso ou tesouro. */
   supplies?: Record<string, ConsumableId>;
 }
 

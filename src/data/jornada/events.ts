@@ -110,7 +110,7 @@ export const events: EventDef[] = [
     category: 'training',
     face: 'jiraiya',
     options: [
-      // Rasengan III (bola de borracha): o Rasengan vem de qualquer jeito (marco da campanha).
+      // Rasengan III: o treino prepara a combinação. A técnica completa vem no confronto com Kabuto.
       { id: 'ball', minigame: 'seals', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
       { id: 'allNight', effects: [{ kind: 'hurtTeam', pct: 0.15 }, { kind: 'item', id: 'hpKit', n: 1 }] },
     ],
@@ -118,13 +118,10 @@ export const events: EventDef[] = [
   {
     id: 'sasukeLeft',
     art: 'portao',
-    panels: [{}],
-    category: 'narrative',
+    panels: [{ art: 'telhado', face: 'sasuke' }, {}],
+    category: 'passage',
     face: 'sakura',
-    options: [
-      { id: 'promise', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
-      { id: 'jokenpo', minigame: 'jokenpo', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
-    ],
+    options: [{ id: 'continue', effects: [] }],
   },
   // Cronologia da v0.68.0 (docs/jornada/cronologia.md): treinos, cenas presenciadas e narrativas novas.
   // Toda escolha tem pelo menos duas opções (v0.70.0). Treino: o minijogo (prêmio maior se acertar) ou a insistência
@@ -239,7 +236,7 @@ export const events: EventDef[] = [
   {
     id: 'tsunade',
     art: 'tsunade',
-    panels: [{ art: 'extra-jiraiya-tsunade' }],
+    panels: [{ art: 'extra-jiraiya-tsunade' }, { face: 'tsunade' }],
     category: 'narrative',
     face: 'tsunade',
     options: [
@@ -251,7 +248,7 @@ export const events: EventDef[] = [
     // A Tsunade entrega o colar do Primeiro Hokage nas duas escolhas (toma o lugar da bandana do Iruka).
     id: 'sannin',
     art: 'sannin',
-    panels: [{}],
+    panels: [{}, { face: 'tsunade' }],
     category: 'witness',
     face: 'tsunade',
     options: [
@@ -263,41 +260,29 @@ export const events: EventDef[] = [
     id: 'chojiStays',
     art: 'choji',
     panels: [{}],
-    category: 'witness',
+    category: 'passage',
     face: 'choji',
-    options: [
-      { id: 'pills', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
-      { id: 'promise', effects: [] },
-    ],
+    options: [{ id: 'continue', effects: [] }],
   },
   {
     id: 'nejiStays',
     art: 'neji',
     panels: [{}],
-    category: 'witness',
+    category: 'passage',
     face: 'nejiAlly',
-    options: [
-      { id: 'trust', effects: [] },
-      { id: 'kit', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
-    ],
+    options: [{ id: 'continue', effects: [] }],
   },
   {
     id: 'shikamaruStays',
-    category: 'witness',
+    category: 'passage',
     face: 'shikamaru',
-    options: [
-      { id: 'go', effects: [] },
-      { id: 'plan', effects: [{ kind: 'item', id: 'chakraKit', n: 1 }] },
-    ],
+    options: [{ id: 'continue', effects: [] }],
   },
   {
     id: 'kibaStays',
-    category: 'witness',
+    category: 'passage',
     face: 'kibaAlly',
-    options: [
-      { id: 'kit', effects: [{ kind: 'item', id: 'hpKit', n: 1 }] },
-      { id: 'shout', effects: [] },
-    ],
+    options: [{ id: 'continue', effects: [] }],
   },
   {
     id: 'valleyTalk',

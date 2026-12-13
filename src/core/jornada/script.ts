@@ -63,6 +63,8 @@ export type ScriptAction =
 
 export interface ScriptRule {
   when: ScriptTrigger;
+  /** Gatilho alternativo para a mesma regra, com a mesma execução única. */
+  orWhen?: ScriptTrigger;
   /** A regra só vale com esta marca, da run ou posta nesta luta (o selo do Sasuke só desperta depois da Floresta da Morte). */
   if?: { flag: string };
   /** A regra não vale com esta marca, da run ou posta nesta luta (outra regra já cuidou do momento). */
@@ -274,7 +276,8 @@ export function runScript(s: JBattle, data: JornadaData, enterFighter: (s: JBatt
   try {
     const has = (flag: string) => s.runFlags.includes(flag) || s.flags.includes(flag);
     s.script.forEach((rule, i) => {
-      if (s.fired.includes(i) || (rule.if && !has(rule.if.flag)) || (rule.ifNot && has(rule.ifNot.flag)) || !triggered(s, rule.when, ctx)) return;
+      if (s.fired.includes(i) || (rule.if && !has(rule.if.flag)) || (rule.ifNot && has(rule.ifNot.flag))) return;
+      if (!triggered(s, rule.when, ctx) && (!rule.orWhen || !triggered(s, rule.orWhen, ctx))) return;
       // Luta já acabou: uma regra que também encerraria não dispara (duas saídas para o mesmo fim não repetem as falas).
       if (s.status !== 'ongoing' && rule.do.some((a) => a.do === 'end')) return;
       s.fired.push(i);

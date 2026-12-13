@@ -160,7 +160,7 @@ export const jornadaPtBR = {
     rest2: 'Hospital de Konoha',
     gaara: 'Naruto × Gaara',
     itachiKisame: 'Na estrada com o Jiraiya',
-    rasenganTraining: 'Rasengan III: bola de borracha',
+    rasenganTraining: 'Rasengan III: conter a rotação',
     rest4: 'Pousada de Tanzaku',
     tanzaku: 'Tanzaku: os Sannin',
     kabuto: 'Naruto × Kabuto',
@@ -207,8 +207,7 @@ export const jornadaPtBR = {
     hakuRage: 'Você... eu vou acabar com você!',
     hakuMask: 'Era você, lá na floresta?!',
     hakuSacrifice: 'O Haku some dos espelhos e reaparece na frente do Zabuza, no caminho do golpe do Kakashi. Na outra ponta da ponte, o Gatō chega com os mercenários dele.',
-    gatoArrives: 'O Zabuza atravessa os mercenários com uma kunai nos dentes. Os que sobram se viram para vocês.',
-    orochiStart: 'Que olhos bonitos você tem, Sasuke-kun.',
+    orochiStart: 'O ninja da Grama arranca o disfarce. Reconheceu tarde demais, Sasuke. Eu vim pelos seus olhos.',
     orochiMark: 'Fique com esta lembrança minha, Sasuke-kun.',
     orochiNaruto: 'Tira as mãos dele, sua cobra!',
     kyuubiEnd: 'Droga... o chakra da raposa acabou.',
@@ -226,10 +225,9 @@ export const jornadaPtBR = {
     gaaraWake: 'Acorda!',
     gaaraHeadbutt: 'A raposa crava os dentes no Shukaku. O Naruto salta e acorda o Gaara com uma cabeçada.',
     gaaraBonds: 'Eu já fui sozinho que nem você. Foram os meus amigos que me tiraram de lá.',
-    kabutoStart: 'Um genin contra mim? A Tsunade-sama nem vai precisar olhar.',
+    kabutoStart: 'Você ainda está tentando completar aquela técnica? Quero ver o que consegue fazer.',
     kabutoHeal: 'Viu? Já fechou. Você cansa antes de mim.',
-    kabutoRasengan: 'Essa aqui você não fecha! Rasengan!',
-    kabutoExhausted: 'O Kabuto cai. O Naruto cai logo depois, sem chakra nenhum, e a Tsunade corre até ele.',
+    kabutoRasengan: 'Um clone segura a rotação enquanto o Naruto concentra o chakra na palma. A esfera enfim mantém a forma.',
     hospitalStart: 'Luta comigo, Naruto. Agora.',
     kimimaroStart: 'O Sasuke já está longe. Você fica aqui comigo.',
     kimimaroLee: 'Naruto-kun, vai! Este aqui é meu!',
@@ -239,7 +237,7 @@ export const jornadaPtBR = {
     valleyKyuubi: 'Eu te levo de volta nem que seja arrastado!',
     valleyRasengan: 'Sasuke!',
     valleyChidori: 'Naruto!',
-    valleyEnd: 'As duas técnicas se chocam e o vale some na luz. Quando a chuva volta, o Sasuke vai embora sozinho.',
+    valleyEnd: 'Quando a luz se apaga, o Naruto está inconsciente. O Sasuke fica de pé ao lado dele. Poupa o amigo e vai embora, decidido a buscar poder do próprio jeito.',
   } as Record<string, string>,
   // Categorias dos eventos da cronologia (docs/jornada/cronologia.md).
   eventCategories: { witness: 'Presenciado', narrative: 'Narrativo', training: 'Treino' } as Record<string, string>,
@@ -1195,8 +1193,8 @@ export const jornadaPtBR = {
       options: { chase: 'Ir para cima junto com o Sasuke', stay: 'Segurar a porta até o Jiraiya chegar' },
     },
     rasenganTraining: {
-      title: 'Rasengan III: bola de borracha',
-      text: 'Última etapa: girar e apertar ao mesmo tempo, sem deixar escapar. A aposta com a Tsunade vence amanhã.',
+      title: 'Rasengan III: conter a rotação',
+      text: 'O Jiraiya entrega um balão de ar. Faça o chakra girar com força e mantenha a esfera dentro dele, sem estourá-lo. A aposta com a Tsunade vence amanhã.',
       options: { ball: 'Juntar tudo de uma vez', allNight: 'Virar a noite tentando' },
     },
     sealScroll: {
@@ -1212,14 +1210,14 @@ export const jornadaPtBR = {
     },
     hakuForest: {
       title: 'O Haku na floresta',
-      text: 'Você acorda no meio do mato com alguém colhendo ervas do seu lado. "Você tem alguém importante para proteger?"',
+      text: 'Você acorda no meio do mato com alguém colhendo ervas do seu lado. A pessoa lhe deixa material para cuidar dos ferimentos e pergunta quem você quer proteger.',
       panels: ['Você treinou até apagar. O orvalho já secou quando alguém se abaixa do seu lado.'],
       options: { precious: '"Tenho. É por eles que eu treino."', stronger: '"Eu só quero ser o mais forte."' },
     },
     hakuFarewell: {
       title: 'Adeus ao Haku e ao Zabuza',
       text: 'O Zabuza pede para ficar ao lado do Haku. Começa a nevar sobre a ponte, fora de época.',
-      panels: ['A névoa baixa. Depois que os mercenários fogem, só o vento passa pela ponte.'],
+      panels: ['O Zabuza atravessa os mercenários e derruba o Gatō. Os homens restantes ameaçam a vila. O Inari chega com os moradores, e os clones do Naruto e do Kakashi fazem o bando recuar.'],
       options: { ownWay: 'Jurar que vai ser ninja do seu jeito', bury: 'Ajudar a enterrar os dois' },
     },
     leeGaara: {
@@ -1258,36 +1256,42 @@ export const jornadaPtBR = {
     tsunade: {
       title: 'A Tsunade',
       text: 'A Tsunade ri do seu sonho de ser Hokage. Você não deixa barato, e ela aposta o colar do Primeiro Hokage: uma semana para dominar a técnica.',
-      panels: ['Em Tanzaku, você e Jiraiya encontram Tsunade à mesa de uma taverna.'],
+      panels: [
+        'Na taverna de Tanzaku, a Tsunade aperta o colar que já deu a Nawaki e Dan. Os dois sonhavam em ser Hokage. Ela perdeu os dois.',
+        'O Orochimaru lhe ofereceu os dois de volta em troca de curar os braços dele. O Jiraiya quer que ela volte para proteger a vila.',
+      ],
       options: { challenge: 'Partir para cima dela agora', bet: 'Apertar a mão e aceitar a aposta' },
     },
     sannin: {
       title: 'Os três Sannin',
-      text: 'Sapo, lesma e cobra do tamanho de prédios. A Tsunade para de tremer, luta, e depois pendura o colar no seu pescoço. "Vai que você vira Hokage mesmo."',
-      panels: ['A poeira não baixa. No alto do campo, três sombras gigantes se encaram.'],
+      text: 'Depois que o Orochimaru recua, a Tsunade aceita voltar como Quinta Hokage. Ela põe o colar no seu pescoço. Desta vez, quer estar lá para ver até onde o sonho vai.',
+      panels: [
+        'O Rasengan derruba o Kabuto. Você cai com o peito ferido. Ao ver o sangue, a Tsunade hesita, então se ajoelha e estanca o ferimento. Quando o Orochimaru avança, ela fica entre vocês.',
+        'Sapo, lesma e cobra se encaram sobre a poeira. A Tsunade e o Jiraiya atacam juntos. O Orochimaru recua.',
+      ],
       options: { thank: '"Eu vou virar, pode apostar!"', spar: '"Então me treina, vovó Tsunade!"' },
     },
     chojiStays: {
       title: 'O Chōji fica para trás',
-      text: 'O Chōji fica para segurar o Jirobo. Antes de vocês irem, ele estende as pílulas do clã.',
+      text: 'O Chōji entrega um kit de chakra para a equipe seguir e guarda as pílulas do clã. Quando o Jirobo avança, ele fica entre vocês e o inimigo.',
       panels: ['Uma barreira de terra fecha vocês num domo. Do lado de fora, o grandalhão ri.'],
-      options: { pills: 'Aceitar as pílulas', promise: '"A gente volta para te buscar!"' },
+      options: { continue: 'Deixar o Chōji cobrir a retirada' },
     },
     nejiStays: {
       title: 'O Neji fica para trás',
-      text: 'Teias por todo lado. O Neji para e vira de costas para vocês. "Este aqui é meu. Vão."',
+      text: 'O Neji vê o Kidomaru entre as teias. Joga a bolsa de primeiros socorros para trás e manda vocês seguirem. Ele fica para cobrir a passagem.',
       panels: ['A mata fica escura de repente. Fios brancos brilham entre as árvores.'],
-      options: { trust: 'Confiar e correr', kit: 'Pegar a bolsa que ele joga para trás' },
+      options: { continue: 'Confiar no Neji e seguir' },
     },
     shikamaruStays: {
       title: 'O Shikamaru fica para trás',
-      text: 'A flauta da Tayuya ecoa na mata. O Shikamaru suspira, estica a sombra e manda você seguir.',
-      options: { go: 'Seguir sem olhar para trás', plan: 'Ouvir o plano dele até o fim' },
+      text: 'A flauta da Tayuya ecoa na mata. O Shikamaru lhe passa um kit de chakra e estica a sombra para abrir caminho. A ordem é alcançar o Sasuke.',
+      options: { continue: 'Seguir o plano do Shikamaru' },
     },
     kibaStays: {
       title: 'O Kiba fica para trás',
-      text: 'O Kiba e o Akamaru despencam no desfiladeiro agarrados nos dois irmãos do Som.',
-      options: { kit: 'Apanhar a bolsa que ficou na beira', shout: 'Gritar para ele aguentar firme' },
+      text: 'O Kiba e o Akamaru despencam no desfiladeiro agarrados nos dois irmãos do Som. Na beira, o Naruto recolhe a bolsa de primeiros socorros do Kiba e segue.',
+      options: { continue: 'Continuar a perseguição' },
     },
     valleyTalk: {
       title: 'O confronto no Vale',
@@ -1302,9 +1306,12 @@ export const jornadaPtBR = {
     },
     sasukeLeft: {
       title: 'O Sasuke foi embora',
-      text: 'O Sasuke saiu da vila de madrugada. No portão, a Sakura pede chorando: traz ele de volta.',
-      panels: ['Madrugada. Ninguém viu o Sasuke passar pelo portão, só a Sakura.'],
-      options: { promise: 'Prometer, com o polegar para cima', jokenpo: 'Disputar a liderança com o Shikamaru no jokenpô' },
+      text: 'No portão, a Sakura pede que você traga o Sasuke de volta. Você promete. O Shikamaru tem a ordem de resgate e prepara a equipe para partir.',
+      panels: [
+        'No telhado, o Kakashi desvia os dois golpes para as caixas-d’água. O Sasuke olha atrás da que o Rasengan atingiu e vê a chapa aberta de dentro para fora.',
+        'De madrugada, a Sakura viu o Sasuke deixar a vila. Quando a manhã chega, ela ainda está esperando no portão.',
+      ],
+      options: { continue: 'Partir com a equipe' },
     },
     gOldLady: {
       title: 'A velhinha',
@@ -1617,6 +1624,7 @@ export const jornadaPtBR = {
       sheet: 'Ficha da equipe',
     },
     storyVictory: {
+      valleyTitle: 'Confronto encerrado',
       recovery: 'HP e chakra completos',
       learned: (who: string) => `Técnica de ${who}`,
       mizuki: {

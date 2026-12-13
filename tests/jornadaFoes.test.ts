@@ -22,7 +22,7 @@ describe('Livro Bingo da Jornada: seções', () => {
     expect(waves.foes.find((f) => f.id === 'haku')?.tier).toBe('boss');
     expect(waves.foes.find((f) => f.id === 'zabuza')?.tier).toBe('elite');
     expect(waves.foes.find((f) => f.id === 'gatoThug')?.tier).toBe('common');
-    expect(waves.foes.some((f) => f.id === 'gatoMerc')).toBe(true);
+    expect(waves.foes.some((f) => f.id === 'gatoMerc')).toBe(false);
     const g3 = path.find((g) => g.id === 'g3')!;
     expect(g3.foes.find((f) => f.id === 'itachi')?.tier).toBe('elite');
   });
@@ -33,9 +33,9 @@ describe('Livro Bingo da Jornada: seções', () => {
     expect(ids).not.toContain('iruka');
   });
 
-  it('todo inimigo da Jornada aparece em alguma seção', () => {
+  it('todo inimigo jogável aparece, e o mercenário antigo fica fora dos encontros', () => {
     const shown = new Set([...story, ...path].flatMap((g) => g.foes.map((f) => f.id)));
-    expect(enemies.filter((e) => !shown.has(e.id)).map((e) => e.id)).toEqual([]);
+    expect(enemies.filter((e) => !shown.has(e.id)).map((e) => e.id)).toEqual(['gatoMerc']);
   });
 });
 

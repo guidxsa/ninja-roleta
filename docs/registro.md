@@ -2,6 +2,21 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Revisão narrativa da História (tarefa historia-revisao-narrativa, 13/12/2026)
+
+O contrato aprovado consolida o desfecho da ponte, a ordem das preliminares, a decisão de Tsunade e a despedida no Vale. Foram incorporadas três paradas à sequência, e o Rasengan passa a ser aprendido no confronto com Kabuto. A validação encontrou Sasuke manifestando o Sharingan depois da reação de Naruto quando caía cedo. A mesma regra passou a disparar uma vez, no limiar do Haku ou antes da reação na cena da queda. A migração conserva a etapa, as provisões e o moveset dos saves anteriores.
+
+História no Aventureiro, 300 partidas com seed 2:
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Partidas concluídas | 218 de 300 (72,7%) | 256 de 300 (85,3%) |
+| Nível médio, contando as derrotas | 9,5 | 9,7 |
+| Quedas na Emboscada do Som | 11% | 1% |
+| Quedas contra Neji | 3% | 5% |
+
+A faixa do rebalanceamento final é 70–80%. Os valores dos inimigos foram mantidos. A duração do Domo do Jirobo fica para revisão com evidência no [GitHub #275](https://github.com/guidxsa/ninja-roleta/issues/275).
+
 ## Estrutura das cenas da História (tarefa historia-cenas, 11/12/2026)
 
 Contrato aprovado pelo usuário. A História ganha onze capítulos com abertura, a prancha do capítulo no lugar da lista, quadros de abertura nas cenas, três passagens (funeral, o Sasuke acordando, a areia protegendo o Lee) e três quadros extras, com uma vaga de arte por cena em `public/img/cenas/historia/`. Decidido sozinho: as passagens do funeral e do Sasuke ficam no fim do arco, e a do Gaara abre a parada do confronto no Vale, para as runs salvas voltarem na mesma parada sem migração; os quadros extras saem do quadro da prancha e vão para uma faixa com os do arco já vividos, porque o do Inari fica no último quadro do capítulo e nunca apareceria. Simulação (`sim:jornada 300 2`), História no Aventureiro: 69% antes e 70% depois (variação de sorteio: as passagens não dão nada); Campanha igual.

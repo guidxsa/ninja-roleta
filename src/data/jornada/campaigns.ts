@@ -21,8 +21,9 @@ export const campaigns: Record<string, CampaignDef> = {
       kimimaro: { levels: 1, talents: 2 }, valleyTalk: { talents: 1 },
     },
     supplies: {
-      treasure1: 'hpKit', rest1: 'chakraKit', treasure2: 'chakraKit', rest2: 'hpKit',
-      rest4: 'hpKit', treasure3: 'reviveKit', rest3: 'chakraKit',
+      hakuForest: 'hpKit', rest1: 'chakraKit', treasure2: 'chakraKit', invasion: 'hpKit',
+      rest4: 'hpKit', sasukeLeft: 'hpKit', chojiStays: 'chakraKit', treasure3: 'reviveKit',
+      nejiStays: 'hpKit', shikamaruStays: 'chakraKit', kibaStays: 'hpKit', rest3: 'chakraKit',
     },
     // Marcos da história (docs/jornada/roteiro.md#marcos): o Sasuke aprende o Chidori no exame (estágio 1, contando do 0).
     grants: [
@@ -34,8 +35,8 @@ export const campaigns: Record<string, CampaignDef> = {
       { who: 'sasuke', learn: 'jChidori', at: { stop: 'toadSummon' } },
       // Contrato com os sapos (Exame): Kuchiyose no Jutsu, com o sapo sorteado.
       { who: 'naruto', learn: 'jKuchiyose', at: { stop: 'toadSummon' } },
-      // Treino com o Jiraiya (Sannin): o Rasengan, que derruba o Kabuto.
-      { who: 'naruto', learn: 'jRasengan', at: { stop: 'rasenganTraining' } },
+      // O treino prepara a técnica. Naruto a completa no combate contra Kabuto.
+      { who: 'naruto', learn: 'jRasengan', at: { stop: 'kabuto' } },
     ],
   },
 };

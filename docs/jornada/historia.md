@@ -11,17 +11,18 @@ São quatro arcos, um por estágio (v0.58.0): **País das Ondas, Exame chunin, S
 Desde a v0.68.0, a História segue a **jornada do Naruto**: entra o que ele vive, presencia ou descobre. As lutas de outros personagens que ele não protagoniza (os duelos do Quarteto do Som, os Sannin em Tanzaku) viram cenas presenciadas. **Cada parada, na ordem, com categoria, acontecimento, mecânica e recompensa, está em [cronologia.md](cronologia.md)**, a fonte única. Os roteiros das lutas (falas, formas, fases) seguem [roteiro.md](roteiro.md).
 
 - Cada estágio é uma sequência fixa de paradas; a última luta de cada um é o chefe. Depois do chefe pode vir uma cena (o adeus ao Haku, os três Sannin, a volta a Konoha).
-- Categorias das paradas: combate, chefe, **presenciado** (cena sem escolha, com efeito fixo; com recompensas descritas na cronologia), **narrativo** (2 reações do Naruto), **treino** (minijogo; às vezes dá um marco), descanso e tesouro. A tela do evento mostra a categoria.
+- Categorias das paradas: combate, chefe, **presenciado** (reação de Naruto a uma situação que viveu ou observou), **passagem** (cena com avanço direto), **narrativo** (2 reações do Naruto), **treino** (minijogo; às vezes dá um marco), descanso e tesouro. A tela do evento mostra a categoria.
 - Os marcos do roteiro concedem níveis, pontos de talento e técnicas. O jogador distribui os pontos na árvore do Naruto ([progressão](progressao.md#história) e [roteiro](roteiro.md)).
 
 ## Vitórias especiais
 
 - **Teste do sino**: **derrota inevitável, em campo** (v0.70.0). Ninguém pega o sino: o Kakashi derruba a Sakura (75% do HP dele), o Sasuke (50%) e o Naruto (25%, ou na rodada 5), e a luta termina. A tela diz "Lição", não "Derrota"; não gasta Vontade do Fogo nem encerra a run, e a equipe recebe o avanço da lição e recupera todo o HP e chakra. Detalhes em [roteiro.md](roteiro.md#exemplo-o-teste-do-sino).
 - **Orochimaru na Floresta da Morte**: aguentar 4 rodadas, ou levar o HP dele a 80%, vence.
-- **Kabuto**: só cai com o Rasengan (finalizador, [roteiro.md](roteiro.md#condições-de-vitória)).
+- **Haku**: aos 20% de HP, Haku protege Zabuza e encerra a luta. Inari e os moradores aparecem na despedida.
+- **Kabuto**: só cai com o Rasengan. A técnica está disponível no combate e permanece com Naruto ao vencê-lo (finalizador, [roteiro.md](roteiro.md#condições-de-vitória)).
 - **Hospital**: aguentar 5 rodadas de pé, ou levar o HP do Sasuke a 50%, vence (o Kakashi interrompe).
 - **Kimimaro**: na rodada 4, ou com o Kimimaro a 50%, o Lee chega e manda o Naruto seguir: a luta termina como vitória.
-- **Vale do Fim**: com o Sasuke a 20%, o Rasengan e o Chidori se chocam e a luta termina como vitória; o Sasuke parte.
+- **Vale do Fim**: com Sasuke a 20%, os golpes se chocam e a luta conta como concluída. Naruto cai inconsciente, Sasuke poupa o amigo e parte. A jornada termina com o retorno a Konoha.
 - As outras lutas se vencem derrubando todos os inimigos.
 
 ## Capítulos
@@ -30,8 +31,8 @@ Os quatro arcos se dividem em **onze capítulos** (`chapters` em cada estágio d
 
 | Arco | Capítulos (paradas) |
 |---|---|
-| Academia e País das Ondas | A bandana (5), Na estrada das Ondas (6), A ponte (4) |
-| Exame chunin | A floresta (6), As preliminares (4), O dia da invasão (5) |
+| Academia e País das Ondas | A bandana (5), Na estrada das Ondas (6), A ponte (3) |
+| Exame chunin | A floresta (4), As preliminares (5), O dia da invasão (4) |
 | Os Sannin | Na estrada com o Jiraiya (4), A aposta (4) |
 | Vale do Fim | O Sasuke foi embora (5), Um a um (4), O vale (3) |
 
@@ -45,7 +46,7 @@ Cada cena, cada quadro, cada parada de luta e cada [fala de roteiro](roteiro.md#
 
 ## Passagens
 
-Uma **passagem** é uma cena curta em quadros, sem escolha e sem efeito (categoria `passage`, uma opção só: "Continuar"). Não mexe no balanceamento. Hoje: o funeral do Terceiro (fim do Exame), o Sasuke acordando (fim dos Sannin) e o Gaara protegendo o Lee (abre a parada do confronto no Vale). As duas primeiras ficam no fim do arco e a terceira dentro de uma parada que já existia, para as runs salvas voltarem na mesma parada.
+Uma **passagem** é uma cena curta em quadros com uma opção de avanço (categoria `passage`). O funeral do Terceiro, Sasuke acordando e Gaara protegendo Lee são passagens narrativas. A promessa a Sakura e as despedidas de Chōji, Neji, Shikamaru e Kiba têm provisões fixas previstas na [cronologia](cronologia.md).
 
 ### Quadros extras
 
@@ -60,4 +61,4 @@ Um **quadro extra** é uma passagem fora da trilha (`extra` na parada): depois d
 | Chōji e Jirobo | O Chōji fica para trás |
 | Neji e Kidomaru | Um a um |
 
-Runs salvas antes da cronologia nova voltam na primeira parada que ainda faltava, pelo id da parada (`withJourney`, `src/state/jornadaSave.ts`).
+A revisão retoma saves pela parada equivalente, incluindo a etapa no meio de cenas encadeadas. A escolha de Lee × Gaara fica registrada se já aconteceu na ordem anterior.

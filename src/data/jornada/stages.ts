@@ -86,9 +86,8 @@ export const stages: StageDef[] = [
         enemies: ['gatoThug', 'gatoThug', 'gatoThug'],
         script: [{ when: { on: 'start' }, do: [{ do: 'say', who: 'narrator', line: 'thugsInari' }, { do: 'effect', who: 'gatoThug', effect: 'stun', turns: 2 }] }],
       },
-      { kind: 'treasure', id: 'treasure1' },
       { kind: 'rest', id: 'rest1' },
-      // Ponte: o Sharingan do Sasuke, o Sasuke cai, a Kyuubi; o Haku se sacrifica e chegam os mercenários do Gatō.
+      // Ponte: o Sharingan do Sasuke, o Sasuke cai, a Kyuubi. O sacrifício de Haku encerra a luta.
       {
         kind: 'boss',
         id: 'haku',
@@ -96,7 +95,11 @@ export const stages: StageDef[] = [
         team: ['sasuke'],
         script: [
           { when: { on: 'start' }, do: [{ do: 'say', who: 'haku', line: 'hakuStart' }, { do: 'boost', who: 'haku', tech: 'jeMirrorStep' }] },
-          { when: { on: 'hpBelow', who: 'haku', pct: 0.75 }, do: [{ do: 'say', who: 'sasuke', line: 'hakuSharingan' }, { do: 'form', who: 'sasuke', form: 'sharingan' }] },
+          {
+            when: { on: 'hpBelow', who: 'haku', pct: 0.75 },
+            orWhen: { on: 'down', who: 'sasuke' },
+            do: [{ do: 'say', who: 'sasuke', line: 'hakuSharingan' }, { do: 'form', who: 'sasuke', form: 'sharingan' }],
+          },
           // Se o Sasuke ainda estiver de pé, ele se joga na frente do Naruto; se já caiu, a regra seguinte já disparou.
           { when: { on: 'hpBelow', who: 'haku', pct: 0.55 }, do: [{ do: 'knock', who: 'sasuke' }] },
           {
@@ -113,10 +116,8 @@ export const stages: StageDef[] = [
             do: [
               { do: 'say', who: 'naruto', line: 'hakuMask' },
               { do: 'say', who: 'narrator', line: 'hakuSacrifice' },
-              { do: 'replace', who: 'haku', with: 'gatoMerc' },
-              { do: 'enter', who: 'gatoMerc' },
-              { do: 'enter', who: 'gatoMerc' },
-              { do: 'say', who: 'narrator', line: 'gatoArrives' },
+              { do: 'leave', who: 'haku' },
+              { do: 'end', status: 'won' },
             ],
           },
         ],
@@ -126,7 +127,7 @@ export const stages: StageDef[] = [
     chapters: [
       { id: 'bandana', stops: 5 },
       { id: 'wavesRoad', stops: 6 },
-      { id: 'bridge', stops: 4 },
+      { id: 'bridge', stops: 3 },
     ],
   },
   {
@@ -135,11 +136,11 @@ export const stages: StageDef[] = [
     scene: 'arena',
     stops: [
       { kind: 'event', id: 'writtenTest', event: 'writtenTest' },
-      { kind: 'fight', id: 'grass', art: 'floresta-morte', scene: 'deathForest', enemies: ['grassNinja', 'grassNinja'] },
       // Orochimaru na Floresta da Morte: resistir; o Sasuke sai com o selo amaldiçoado.
       {
         kind: 'story',
         id: 'orochimaruForest',
+        art: 'floresta-morte',
         scene: 'deathForest',
         enemies: ['orochimaru'],
         win: { kind: 'survive', rounds: 4, target: 'orochimaru', pct: 0.8 },
@@ -165,10 +166,10 @@ export const stages: StageDef[] = [
         ],
       },
       { kind: 'elite', id: 'rainTrio', scene: 'deathForest', enemies: ['rainNinja', 'rainNinja', 'rainNinja'] },
-      { kind: 'event', id: 'leeGaara', event: 'leeGaara' },
       { kind: 'story', id: 'kiba', enemies: ['kiba', 'akamaru'], team: [] },
       // As preliminares (a pomada e a luta da Hinata) e o mês de treino (Ebisu ou hospital, depois o Jiraiya).
       { kind: 'event', id: 'hinataNeji', event: 'hinataOintment', then: ['hinataNeji'] },
+      { kind: 'event', id: 'leeGaara', event: 'leeGaara' },
       { kind: 'event', id: 'toadSummon', event: 'preliminaries', then: ['toadSummon'], extra: 'sasukeChidori' },
       { kind: 'treasure', id: 'treasure2' },
       // Neji fecha os pontos de chakra; o Naruto pede o chakra da Kyuubi. A promessa à Hinata dá determinação.
@@ -188,7 +189,6 @@ export const stages: StageDef[] = [
         ],
       },
       { kind: 'fight', id: 'invasion', scene: 'konoha', enemies: ['soundNinja', 'soundNinja', 'grassNinja'] },
-      { kind: 'rest', id: 'rest2', scene: 'konoha' },
       // Gaara em três fases: Gaara, Shukaku contra o Gamabunta (com a Kyuubi), e o Gaara exausto depois da cabeçada.
       // Com o Shukaku a 50%, o Gamabunta vira raposa e o segura; o jogador dá a cabeçada (`jHeadbutt`) que acorda o
       // Gaara. Sem a cabeçada, a 15% a cena acontece sozinha.
@@ -247,9 +247,9 @@ export const stages: StageDef[] = [
       { kind: 'event', id: 'funeral', scene: 'konoha', event: 'funeral' },
     ],
     chapters: [
-      { id: 'forest', stops: 6 },
-      { id: 'preliminaries', stops: 4 },
-      { id: 'invasion', stops: 5 },
+      { id: 'forest', stops: 4 },
+      { id: 'preliminaries', stops: 5 },
+      { id: 'invasion', stops: 4 },
     ],
   },
   {
@@ -263,19 +263,19 @@ export const stages: StageDef[] = [
       { kind: 'event', id: 'tsunade', event: 'tsunade' },
       { kind: 'rest', id: 'rest4' },
       { kind: 'event', id: 'rasenganTraining', event: 'rasenganTraining' },
-      // Kabuto: só o Rasengan o derruba (finalizador); o Naruto termina exausto.
+      // Kabuto: a técnica preparada no treino fica disponível aqui e só ela encerra o confronto.
       {
         kind: 'boss',
         id: 'kabuto',
         enemies: ['kabuto'],
         team: [],
         win: { kind: 'finisher', target: 'kabuto', technique: 'jRasengan' },
+        preparedFinisher: true,
         script: [
           { when: { on: 'start' }, do: [{ do: 'say', who: 'kabuto', line: 'kabutoStart' }] },
           { when: { on: 'hpBelow', who: 'kabuto', pct: 0.25 }, do: [{ do: 'say', who: 'kabuto', line: 'kabutoHeal' }, { do: 'heal', who: 'kabuto', pct: 0.15 }] },
           // O primeiro Rasengan pega o Kabuto de surpresa: dois turnos atordoado.
           { when: { on: 'tech', tech: 'jRasengan', who: 'naruto' }, do: [{ do: 'say', who: 'naruto', line: 'kabutoRasengan' }, { do: 'effect', who: 'kabuto', effect: 'stun', turns: 2 }] },
-          { when: { on: 'down', who: 'kabuto' }, do: [{ do: 'say', who: 'narrator', line: 'kabutoExhausted' }] },
         ],
       },
       { kind: 'event', id: 'sannin', event: 'sannin' },
@@ -325,7 +325,7 @@ export const stages: StageDef[] = [
       { kind: 'rest', id: 'rest3' },
       // O Gaara salva o Lee (passagem) abre a parada, antes da conversa no vale: o id da parada não muda (saves).
       { kind: 'event', id: 'valleyTalk', scene: 'valleyEnd', event: 'gaaraSavesLee', then: ['valleyTalk'] },
-      // Vale do Fim: selo nível 2 contra o manto de uma cauda; no fim, o choque e o Sasuke parte.
+      // Vale do Fim: as formas do duelo e a decisão de Sasuke após o choque.
       {
         kind: 'boss',
         id: 'valley',

@@ -1,4 +1,4 @@
-import { heroMovable, MOVESET_SIZE, silentNatures, STORY_ARCS, storyStages, syncGrantedTalents, type JRun } from '../core/jornada/run';
+import { grantStorySupply, heroMovable, MOVESET_SIZE, silentNatures, STORY_ARCS, storyStages, syncGrantedTalents, type JRun } from '../core/jornada/run';
 import type { Difficulty } from '../core/difficulty';
 import { jornadaData } from '../data/jornada';
 import { RELIC_RENAMES } from '../data/jornada/relics';
@@ -111,6 +111,14 @@ const V069_STOPS: string[][] = [
   ['jiraiyaJourney', 'itachiKisame', 'rasengan1', 'rasengan2', 'tsunade', 'rest4', 'rasenganTraining', 'kabuto', 'sannin'],
   ['hospital', 'sasukeLeft', 'soundAmbush', 'jirobo', 'chojiStays', 'treasure3', 'nejiStays', 'shikamaruStays', 'kibaStays', 'kimimaro', 'rest3', 'valleyTalk', 'valley', 'returnKonoha'],
 ];
+// Ordem em uso entre a junção das paradas e a revisão narrativa. Inclui as passagens com parada própria.
+const PRE_REVIEW_STOPS: readonly string[][] = [
+  ['sealScroll', 'mizuki', 'graduation', 'team7', 'bells', 'demonBrothers', 'tazuna', 'zabuza', 'treeClimbing', 'hakuForest', 'thugs', 'treasure1', 'rest1', 'haku', 'hakuFarewell'],
+  ['writtenTest', 'grass', 'orochimaruForest', 'forest', 'rainTrio', 'leeGaara', 'kiba', 'hinataNeji', 'toadSummon', 'treasure2', 'neji', 'invasion', 'rest2', 'gaara', 'funeral'],
+  ['itachiKisame', 'rasengan2', 'tsunade', 'rest4', 'rasenganTraining', 'kabuto', 'sannin', 'sasukeWakes'],
+  ['hospital', 'sasukeLeft', 'soundAmbush', 'jirobo', 'chojiStays', 'treasure3', 'kibaStays', 'kimimaro', 'rest3', 'valleyTalk', 'valley', 'returnKonoha'],
+];
+
 /** Paradas que viraram etapa de outra na v0.70.0 (eventos em sequência na mesma parada): id antigo → parada e etapa. */
 const MERGED_STOPS: Record<string, { stop: string; beat: number }> = {
   hinataOintment: { stop: 'hinataNeji', beat: 0 },
@@ -137,10 +145,11 @@ export function withMergedStops(run: JRun): JRun {
   const next: JRun = { ...run, merged: 1, relics: [...run.relics], moveset: [...run.moveset] };
   if (next.mode !== 'canon') return next;
   const oldId = V069_STOPS[next.stageIndex]?.[next.stopIndex];
-  const stops = storyStages(next, jornadaData)[next.stageIndex]?.stops ?? [];
+  const stops = PRE_REVIEW_STOPS[next.stageIndex] ?? [];
+  delete next.storyRevision;
   if (oldId) {
     const to = MERGED_STOPS[oldId] ?? { stop: oldId, beat: 0 };
-    const at = stops.findIndex((s) => s.id === to.stop);
+    const at = stops.indexOf(to.stop);
     if (at >= 0) {
       next.stopIndex = at;
       if (to.beat > 0) next.beat = to.beat;
@@ -150,7 +159,42 @@ export function withMergedStops(run: JRun): JRun {
   const sannin = V069_STOPS.findIndex((arc) => arc.includes('sannin'));
   const pastSannin = run.stageIndex > sannin || (run.stageIndex === sannin && run.stopIndex > V069_STOPS[sannin]!.indexOf('sannin'));
   if (pastSannin) next.relics = next.relics.map((id) => (id === STARTER_RELICS[1] ? STARTER_EVOLVED : id));
-  if (heroMovable(next, jornadaData).includes('jTajuuBunshin') && !next.moveset.includes('jTajuuBunshin') && next.moveset.length < MOVESET_SIZE) next.moveset.push('jTajuuBunshin');
+  const pastMizuki = run.stageIndex > 0 || run.stopIndex > V069_STOPS[0]!.indexOf('mizuki');
+  if (pastMizuki && !next.moveset.includes('jTajuuBunshin') && next.moveset.length < MOVESET_SIZE) next.moveset.push('jTajuuBunshin');
+  return next;
+}
+
+const REVIEW_CONTINUATIONS: Readonly<Record<string, string>> = {
+  treasure1: 'rest1',
+  grass: 'orochimaruForest',
+  leeGaara: 'kiba',
+  rest2: 'gaara',
+};
+
+/** Converte o índice antigo pelo id e conserva o que já aconteceu antes da troca de ordem. */
+function withStoryRevision(run: JRun): JRun {
+  if (run.mode !== 'canon' || run.storyRevision || (run.campaign && run.campaign !== 'naruto')) return run;
+  const stops = storyStages(run, jornadaData)[run.stageIndex]?.stops;
+  const oldStops = PRE_REVIEW_STOPS[run.stageIndex];
+  if (!oldStops || !stops) return run;
+  const oldId = oldStops[run.stopIndex];
+  if (!oldId) return run;
+  const stopIndex = stops.findIndex((stop) => stop.id === (REVIEW_CONTINUATIONS[oldId] ?? oldId));
+  if (stopIndex < 0) return run;
+  const next: JRun = { ...run, storyRevision: 1, stopIndex };
+  // Lee × Gaara já rendera sua escolha quando a aventura antiga chegou a Kiba ou à pomada.
+  if (run.stageIndex === 1 && run.stopIndex > oldStops.indexOf('leeGaara') && !run.flags.includes('ev:leeGaara')) {
+    next.flags = [...run.flags, 'ev:leeGaara'];
+  }
+  if (oldId === 'kabuto' && !run.learned.includes('jRasengan')) {
+    next.learned = [...run.learned, 'jRasengan'];
+  }
+  // Um save parado no tesouro ou descanso ainda não recebeu a provisão que mudou para antes.
+  const movedSupply = oldId === 'treasure1' || oldId === 'thugs' ? 'hakuForest' : oldId === 'rest2' ? 'invasion' : null;
+  if (movedSupply) {
+    next.bag = { ...run.bag };
+    grantStorySupply(next, movedSupply, jornadaData);
+  }
   return next;
 }
 
@@ -310,7 +354,9 @@ export function loadJornada(storage: KeyValueStorage, mode: JRun['mode'], diffic
     const runDifficulty = knownDifficulty(run.difficulty) ?? 'adventurer';
     const loaded: JRun = { ...legacy, ...run, difficulty: runDifficulty, cycle, unlocks, learned: known(run.learned ?? []), moveset: known(run.moveset ?? []), cleared: run.cleared ?? [], relics, talentRanks: run.talentRanks ?? {} };
     if (loaded.mode !== mode || (mode === 'generic' && loaded.difficulty !== difficulty)) return null;
-    return withRootTree(withNewTree(withMergedStops(withJourney(withCanonStory(withSilentNatures(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined))))))));
+    const beforeReview = withMergedStops(withJourney(withCanonStory(inFourArcs(withoutShopStops(loaded, run.shopPurchases === undefined)))));
+    // Só filtra o moveset depois de acertar a parada e restaurar as técnicas concedidas pela história.
+    return withSilentNatures(withRootTree(withNewTree(withStoryRevision(beforeReview))));
   } catch {
     return null;
   }

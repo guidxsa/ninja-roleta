@@ -45,7 +45,7 @@ describe('cenas da História', () => {
     ['itachiKisame', 'extra-itachi-sasuke', 'itachi-kisame'],
     ['tsunade', 'extra-jiraiya-tsunade', 'tsunade'],
   ])('evento %s: o quadro de abertura tem arte própria', (id, opening, main) => {
-    expect(data.events[id]!.panels).toEqual([{ art: opening }]);
+    expect(data.events[id]!.panels?.[0]).toEqual({ art: opening });
     expect(data.events[id]!.art).toBe(main);
   });
 
