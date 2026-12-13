@@ -62,7 +62,7 @@ body::before {
   background: var(--scrim); opacity: 0; transition: opacity var(--dur-1) var(--ease);
 }
 body:has(> .registry-window)::before { opacity: 1; }
-.modal.registry-window { align-items: stretch; background: var(--bg); animation: none; }
+.modal.registry-window { align-items: stretch; padding: 0; background: var(--bg); animation: none; }
 .registry-window:focus { outline: none; }
 
 /* A especificidade da janela prevalece sobre as medidas dos diálogos da Jornada. */
@@ -77,7 +77,7 @@ body:has(> .registry-window)::before { opacity: 1; }
   animation: registry-in var(--dur-2) var(--ease-out);
 }
 @keyframes registry-in {
-  from { opacity: 0; translate: 0 var(--sp-2); }
+  from { opacity: 0; }
 }
 .registry-head {
   position: relative; isolation: isolate; display: flex; flex: none; align-items: center; gap: var(--sp-3);

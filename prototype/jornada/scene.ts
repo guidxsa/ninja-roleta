@@ -5,7 +5,7 @@
 import { scenePortraits } from '../../src/data/portraits';
 import { jornadaData as data } from '../../src/data/jornada';
 import { ptBR as S } from '../../src/data/strings/ptBR';
-import { fighterPortrait, hasOwnPortrait } from '../art';
+import { fighterPortrait, hasOwnPortrait, sceneImage } from '../art';
 import { esc } from '../dom';
 
 const J = S.jornada;
@@ -54,10 +54,21 @@ export function scenePortrait(id: string, spec?: string): string {
   return hasOwnPortrait(id, own) ? fighterPortrait(id, own ?? 'ninja:common', 'lg') : '';
 }
 
+/** Cada versão de cena acompanha o arquivo que o quadro realmente escolheu para o personagem. */
+function scenePortraitResolution(portrait: string): string {
+  return portrait.replace(/<img src="img\/((?:ninja|viloes|jornada)\/[^"/]+)\.(?:webp|png|jpe?g|svg)"/, (source, key: string) => {
+    const mobile = sceneImage(`retratos/${key}-512`);
+    const desktop = sceneImage(`retratos/${key}-1024`);
+    if (!mobile || !desktop) return source;
+    return `${source} srcset="${mobile} 512w, ${desktop} 1024w" sizes="(min-width: 900px) and (min-height: 560px) 560px, 168px"`;
+  });
+}
+
 /** A tela da cena: quadro do local com quem está em cena, pergaminho e o rodapé de ações. */
 export function sceneScreen(v: SceneView): string {
   const name = v.face ? (v.faceName ?? J.names[v.face] ?? '') : '';
-  const portrait = v.face ? (v.ownFace ? fighterPortrait(v.face, v.faceSpec ?? 'ninja:common', 'lg') : scenePortrait(v.face, v.faceSpec)) : '';
+  const basePortrait = v.face ? (v.ownFace ? fighterPortrait(v.face, v.faceSpec ?? 'ninja:common', 'lg') : scenePortrait(v.face, v.faceSpec)) : '';
+  const portrait = v.storyFrame ? scenePortraitResolution(basePortrait) : basePortrait;
   const cast = portrait || name ? `<span class="jc-cast${portrait ? '' : ' no-face'}">${portrait}${name ? `<b class="jc-name">${esc(name)}</b>` : ''}</span>` : '';
   const seal = v.seal ? `<span class="seal jc-seal${v.seal.gold ? ' gold' : ''}" role="img" aria-label="${esc(v.seal.label)}">${v.seal.kanji}</span>` : '';
   const chapterSeal = v.chapterSeal ? `<span class="seal jtitle-seal" aria-hidden="true">${esc(v.chapterSeal)}</span>` : '';

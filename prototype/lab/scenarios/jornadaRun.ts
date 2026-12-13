@@ -1,6 +1,6 @@
 // Cenários da Jornada com run em andamento. A run chega à parada jogando pelas regras reais (fixtures/jornada.ts);
 // as paradas do fim da História usam a seed 2 porque o bot da fixture não gasta talentos e cai antes com a 7.
-import { canContinueCycle, continueCycle, currentStop, memberState, newGenericRun, choosingNode, resolveEvent, stopScene, type JRun } from '../../../src/core/jornada/run';
+import { canContinueCycle, continueCycle, currentStop, finishFight, memberState, newGenericRun, choosingNode, resolveEvent, stopEvents, stopScene, type JRun } from '../../../src/core/jornada/run';
 import { isFight } from '../../../src/core/jornada/trail';
 import { jornadaData as data } from '../../../src/data/jornada/index';
 import { ptBR as S } from '../../../src/data/strings/ptBR';
@@ -24,6 +24,7 @@ import {
   shopScreen,
   stopName,
   storyRelicScene,
+  storyVictory,
   treasureStop,
 } from '../../jornada';
 import { jornadaBattle } from '../../jornada/battle';
@@ -80,6 +81,16 @@ const campaignWin = (kind: 'fight' | 'elite', extra: { levelUps?: number; relic?
 const campaignBossWin = (ctx: LabContext) => {
   const run = withRun(ctx, path((r) => Boolean(r.bossChoice)));
   return campaignVictory(ctx.jornadaHost, run, { won: true, ryo: 60, xp: 150, talent: 1, talentRyo: 0, levelUps: 1, retry: false, relic: null }, currentStop(run, data)!, { rounds: 9, healed: {} });
+};
+
+/** Resultado de uma luta já vencida, com os ganhos reais e a trilha jogável na parada seguinte. */
+const storyWin = (id: string) => async (ctx: LabContext) => {
+  const before = withRun(ctx, story(id, EASY_SEED));
+  const fight = currentStop(before, data)!;
+  const battle = battleAt(before, (b) => ({ ...b, status: 'won' }));
+  const { run: next, outcome } = finishFight(before, battle, data);
+  await storyVictory(before, next, outcome, fight);
+  return playStop(ctx.jornadaHost, withRun(ctx, next));
 };
 
 /** Aviso da Campanha na placa de chumbo. */
@@ -184,7 +195,29 @@ function afterMount(...steps: (() => void)[]): void {
   steps.forEach((step, i) => setTimeout(step, 50 + i * gap));
 }
 
+/** Abre cada cena com elenco na própria parada, inclusive as etapas e os quadros extras. */
+const storyCast = data.campaigns.naruto!.stages.flatMap((stage, stageIndex) =>
+  stage.stops.flatMap((stop, stopIndex) => {
+    const panels = stop.kind === 'event' ? stopEvents(stop).map((id, beat) => ({ id, beat, extra: false })) : [];
+    if (stop.extra) panels.push({ id: stop.extra, beat: 0, extra: true });
+    return panels.flatMap(({ id, beat, extra }): Scenario[] => {
+      const event = data.events[id];
+      if (!event || (!event.face && !event.panels?.some((panel) => panel.face))) return [];
+      return [{
+        id: `jornada.event:retrato-${id.toLowerCase()}`,
+        title: `Retrato em cena · ${J.events[id]?.title ?? id}`,
+        group: 'Narrativa',
+        mount: (ctx) => {
+          const run = withRun(ctx, { ...storyRun(EASY_SEED), stageIndex, stopIndex, beat });
+          return extra ? extraScene(ctx.jornadaHost, run, id) : eventStop(ctx.jornadaHost, run);
+        },
+      }];
+    });
+  }),
+);
+
 export const jornadaRun: Scenario[] = [
+  ...storyCast,
   // Início do Caminho Ninja
   { id: 'jornada.path.reveal', title: 'Revelação: elemento sorteado', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7))) },
   { id: 'jornada.path.reveal:uchiha', title: 'Revelação: Uchiha com Fogo fixo', group: 'Jornada', mount: (ctx) => revealScreen(ctx.jornadaHost, withRun(ctx, pathRun(7, 'adventurer', 'uchiha'))) },
@@ -207,6 +240,7 @@ export const jornadaRun: Scenario[] = [
     },
   },
   { id: 'jornada.trail:fight', title: 'Trilha: próxima parada é luta de elite (inimigos e equipe)', group: 'Jornada', mount: stop(() => story('demonBrothers')) },
+  { id: 'jornada.trail:mizuki', title: 'Trilha: Naruto × Mizuki', group: 'Jornada', mount: stop(() => story('mizuki')) },
   { id: 'jornada.trail:boss', title: 'Trilha: chefe do estágio', group: 'Jornada', mount: stop(() => story('haku')) },
   {
     id: 'jornada.trail:gains',
@@ -240,6 +274,7 @@ export const jornadaRun: Scenario[] = [
   },
   { id: 'jornada.trail:cinco-vividos', title: 'Prancha com cinco quadros vividos', group: 'Jornada', mount: stop(() => story('thugs')) },
   { id: 'jornada.chapter', title: 'Abertura do capítulo (Na estrada das Ondas)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('demonBrothers'))) },
+  { id: 'jornada.chapter:bandana', title: 'Abertura do capítulo (A bandana)', group: 'Narrativa', mount: (ctx) => chapterOpening(withRun(ctx, story('sealScroll'))) },
   { id: 'jornada.event:panels', title: 'Cena em quadros: o quadro de abertura antes da escolha', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuForest'))) },
   { id: 'jornada.event:ponte', title: 'Abertura ilustrada: Adeus ao Haku e ao Zabuza', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, story('hakuFarewell', EASY_SEED))) },
   { id: 'jornada.event:itachi', title: 'Abertura ilustrada: Itachi e Sasuke na pousada', group: 'Narrativa', mount: (ctx) => eventStop(ctx.jornadaHost, withRun(ctx, { ...story('itachiKisame', EASY_SEED), beat: 1 })) },
@@ -254,11 +289,13 @@ export const jornadaRun: Scenario[] = [
   { id: 'jornada.map:shopping', title: 'Mapa da Campanha com recomendações de compra', group: 'Jornada', mount: stop(campaignShopping) },
 
   // Avisos
+  { id: 'jornada.notice:victory', title: 'História: fecho de Naruto × Mizuki', group: 'Recompensas', mount: storyWin('mizuki') },
+  { id: 'jornada.victory:story-brothers', title: 'História: vitória sobre os Irmãos Demônio', group: 'Recompensas', mount: storyWin('demonBrothers') },
+  { id: 'jornada.victory:story-haku', title: 'História: fecho da luta contra Haku', group: 'Recompensas', mount: storyWin('haku') },
   ...(
     [
       ['stage', U.stageClear(J.stages.waves ?? ''), J.stages.exam ?? ''],
       ['cycle', U.cycle(2), U.cycleStartText(12)],
-      ['victory', U.victoryTitle, `${U.gains.talent(2)}\n${U.storyRules.recovery}`],
       ['lesson', U.lessonTitle, U.inevitableLoss],
       ['retry', J.battle.lost, U.retry],
       ['unknown', J.map.unknown, J.map.became(J.stopKinds.treasure ?? '')],

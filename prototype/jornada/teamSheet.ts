@@ -185,6 +185,24 @@ function talentsPage(host: JornadaHost, run: JRun, o: MemberOpts): string {
     ${o.actions ? `<button type="button" class="btn small jteam-go" data-open="talents">${icon('scroll')} ${M.talentsBtn(points)}</button>` : ''}`;
 }
 
+/** Quadros da aba Meu Ninja, com os mesmos valores e editores da ficha. */
+export function storyNinjaHtml(host: JornadaHost, run: JRun): string {
+  const def = data.characters[run.hero]!;
+  const name = memberLabel(run, run.hero, host.playerName());
+  return `<header class="jstory-ninja-profile">
+    ${fighterPortrait(run.hero, def.portrait, 'md')}
+    <div><h3>${esc(name)}</h3><span class="chip lvl-chip">${J.ui.level(run.level)}</span></div>
+  </header>
+  <div class="jstory-ninja-panels">
+    <section class="jstory-ninja-card" aria-labelledby="jstory-ninja-talents">
+      <h4 id="jstory-ninja-talents">${F.pageTalents}</h4>${talentsPage(host, run, { actions: true })}
+    </section>
+    <section class="jstory-ninja-card" aria-label="${F.moveset}">
+      ${techsPage(run, run.hero, heroMods(run, data), { actions: true })}
+    </section>
+  </div>`;
+}
+
 function bagPage(run: JRun): string {
   const relics = run.relics
     .map((id) => `<li>${relicSlot(id, 'span')}<span><b>${esc(relicName(id))}</b> <small>${relicDesc(id)}</small></span></li>`)
