@@ -14,7 +14,7 @@ export interface RTechniqueDef {
   type: AttackType;
   base: number;
   perLevel: number;
-  /** Golpes: uma roleta só resolve todos (acerto, erro ou crítico vale para a técnica inteira). */
+  /** Golpes: cada golpe gira a sua roleta (acerto, erro ou crítico vale só para aquele golpe; v0.77.0). */
   hits?: number;
   chakra: number;
   /** Omitido = `balance.hit.defaultAccuracy` (85%). */

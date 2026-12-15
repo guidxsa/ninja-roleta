@@ -47,7 +47,7 @@ export const jornadaBalance = {
   // Uma troca por turno (abrir, subir, descer ou fechar), sem gastar a vez. Abrir ou subir custa
   // `activationPerLevel` de chakra por portão aberto a mais; descer é grátis. Aberto, paga no fim de cada turno a
   // manutenção comum (src/core/gates.ts) × (1 + `upkeepLevelStep` × (nível − 1)); sem chakra para ela, fecha
-  // sozinho. Sem limite de turnos e sem custo de HP (v0.59.0). Fechou: espera `cooldown` turnos. Começa com o 1º.
+  // sozinho. Sem limite de turnos; desde a v0.79.0 a manutenção cobra também HP (`balance.gateCosts`). Fechou: espera `cooldown` turnos. Começa com o 1º.
   gates: {
     activationPerLevel: 3,
     upkeepLevelStep: 0.25,
@@ -170,7 +170,7 @@ export const jornadaBalance = {
   // J3 (diagnóstico 2, C1; v0.88.1, escolhido pelo usuário): força por estágio do Caminho Ninja, por cima da dificuldade
   // (e do ciclo do infinito). Menos no começo, mais no fim (registro, v0.88.1).
   genericStageStrength: [0.95, 1.05, 1.25] as readonly number[],
-  // Rebalanceamento para a meta 90/65/40/15 (v0.95.0, decisoes.md): força por dificuldade própria de cada tipo de run,
+  // Rebalanceamento da v0.95.0, para a meta de então (90/65/40/15; a de hoje está em decisoes.md): força por dificuldade própria de cada tipo de run,
   // por cima de `enemyStrength` (a História e o Caminho Ninja reagem diferente ao mesmo degrau). Calibrada pela simulação.
   difficultyMult: {
     story: { adventurer: 1.34, expert: 1.04 } as Record<Difficulty, number>,

@@ -44,7 +44,7 @@ export type RActive =
 /** O que a passiva faz sozinha na luta (v0.92.0). */
 export type RAuto =
   | 'effort' // Esforço na 1ª rodada (nível 7: volta uma vez abaixo de 50% do HP)
-  | 'expansion' // Expansão na 1ª vez abaixo de 50% do HP, até o fim da luta
+  | 'expansion' // Expansão na 1ª vez abaixo de 60% do HP, até o fim da luta
   | 'clanPill' // nível 7: abaixo de 25% do HP, taijutsu maior até o fim da luta
   | 'beast' // Fera de quatro patas nas primeiras rodadas
   | 'gates' // Portões que abrem sozinhos pelo HP perdido
