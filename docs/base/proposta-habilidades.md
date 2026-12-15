@@ -1,0 +1,94 @@
+# Proposta: habilidades comuns aos três modos e ativas de volta ao Arcade
+
+> **Desenho aprovado pelo usuário em 15/12/2026** ([decisoes.md](../decisoes.md), item 60). Ainda não implementado: o próximo passo é o estudo com simulação ([abaixo](#estudo)). Os números deste arquivo são ponto de partida; os finais saem da simulação, contra a meta (Aventureiro 75, Ninja Experiente 50, ±5).
+
+## Pedido
+
+O Arcade perdeu as habilidades ativas na v0.92.0 ("rápido e explosivo", item 40) e os movimentos ficaram menos diversos. O usuário quer um meio-termo: **ação ativa do jogador sem ser algo maçante**. E pediu que as habilidades sejam **comuns aos outros modos**, mesmo com implementação e balanceamento diferentes em cada um.
+
+## Princípio: a mesma habilidade, um volume por modo
+
+Cada origem ou classe tem um **catálogo de habilidades** com o mesmo nome, a mesma identidade e a mesma decisão para o jogador nos três modos. O que muda por modo é a implementação e os números:
+
+| Camada | Igual nos três modos | Muda por modo |
+|---|---|---|
+| Nome e identidade | Esforço é o Esforço; o Manto é o Manto | — |
+| A decisão do jogador | **Quando** usar (o momento), não **se** usar | — |
+| Regra de uso | A ativa **não gasta a vez** e sai **uma por turno**, como o item da bolsa ([jornada/combate.md](../jornada/combate.md#turno)) | — |
+| Limite | — | Arcade: **usos por luta**. História e Campanha: chakra e espera (já é assim) |
+| Efeito e números | — | Cada modo calibra pela própria meta e pelo próprio ritmo de luta |
+| Evolução | — | Arcade: nos níveis 4 e 7. História e Campanha: pela árvore de talentos |
+
+O núcleo comum (acerto, dano, efeitos, barreiras) segue a proposta de unificação das regras de combate, que ainda vai virar tarefa própria.
+
+## O que tornava as ativas antigas maçantes
+
+Entre a v0.80.0 e a v0.91.0, o Arcade usava os kits completos do clássico. O problema era o excesso de botão e de conta, não a ativa em si:
+
+| Problema de antes | Regra nova no Arcade |
+|---|---|
+| Ativa com manutenção: ligar, pagar a cada rodada, desligar (Sharingan, Byakugan) | **Nenhuma ativa com manutenção.** O que fica sempre aceso continua passiva |
+| Várias ativas por origem | **Uma ativa por origem**, que evolui nos níveis 4 e 7 |
+| Ativa que gastava a vez e competia com o ataque | A ativa **não gasta a vez** |
+| Usar toda rodada virava rotina | **1 uso por luta, 2 no nível 7** |
+| Técnicas que só diferiam no número | Técnicas com **papéis** diferentes e uma **combinação** entre elas |
+
+## O desenho
+
+1. **A passiva continua automática.** Ela é o piso: quem nunca toca na ativa ainda joga bem.
+2. **Uma ativa de momento por origem.** No Arcade, várias ativas viram **mini-roletas de risco** (Forçar os Portões, Pílulas do clã, Esforço), que são a identidade do jogo.
+3. **Aviso do golpe forte do vilão.** A intenção do vilão já é sorteada no fim da rodada anterior ([viloes.md](viloes.md#regras-de-combate-dos-vilões)). A tela mostra só a intenção perigosa ("Zabuza prepara o Dragão de água"). Isso dá sentido a Defender e às ativas de resposta (Rotação, Selamento, Fera), sem botão novo.
+4. **Técnicas com papel.** Cada origem tem 3 técnicas além do Taijutsu básico: uma **barata e certeira**, uma de **efeito** e um **finalizador**, que fica mais forte se o efeito estiver no alvo. São cerca de 6 botões no turno (3 técnicas, o básico, Defender e Concentrar), mais a ativa, perto da Jornada.
+
+## Catálogo de habilidades por origem ou classe
+
+A coluna Jornada mostra o que já existe na História e na Campanha ([classes.md](../jornada/classes.md#ativas-de-classe), [talentos.md](../jornada/talentos.md)) e onde a mesma habilidade entraria. As classes que ainda não existem na Jornada (item 11 de [decisoes.md](../decisoes.md)) entram com a mesma identidade.
+
+| Origem ou classe | Habilidade comum | Arcade (proposta) | História e Campanha |
+|---|---|---|---|
+| Comum | **Esforço** | Vira botão (hoje é automático na 1ª rodada): roleta de +3, +5 ou +7 nos ataques por 3 rodadas | Já é a ativa: +3 por 3 turnos, com chakra e espera |
+| Akimichi | **Expansão** e **Pílulas do clã** | Expansão no momento escolhido; no nível 7, Pílulas em roleta (verde, amarela, vermelha: mais força e mais risco) | Com a classe Akimichi (item 11) |
+| Inuzuka | **Fera de quatro patas** | 2 rodadas de speed, esquiva e Dupla alta | Com a classe Inuzuka (item 11) |
+| Prodígio | **Portões** e **Forçar o portão** | Os Portões continuam abrindo pelo HP; a ativa é **Forçar**: roleta que abre o próximo portão agora, com chance de ferir a si mesmo | Portões já são a ativa; Forçar pode entrar como talento |
+| Uchiha | **Sharingan** e **Cópia** | O Sharingan continua aceso; a ativa é a **Cópia**: usa a última técnica do vilão contra ele | O Sharingan já é a ativa (fortalecimento); a Cópia pode entrar como talento |
+| Hyuuga | **Byakugan** e **Rotação** | O Byakugan continua aceso; a ativa é a **Rotação**: os próximos 2 golpes recebidos caem pela metade e devolvem dano | O Byakugan já é a ativa (postura); a Rotação existe como técnica de escudo |
+| Uzumaki | **Selamento** | O jogador **escolhe qual técnica** do vilão selar | Com a classe Uzumaki (item 11) |
+| Senju | **Vontade do fundador** | Cura 20% e limpa os efeitos | Com a classe Senju (item 11) |
+| Jinchuuriki | **Manto** | Deixa de ligar sozinho a 50% do HP e vira botão | O Manto da Kyuubi já é ativa de classe do Naruto |
+
+O Hyuuga mostra o princípio: o Byakugan é postura com manutenção na Jornada, onde a luta é longa, e passiva no Arcade, onde a luta é curta. É a mesma habilidade com outra implementação.
+
+### Técnicas com papel e combinação (exemplos)
+
+| Papel | Hyuuga | Uchiha |
+|---|---|---|
+| Barata e certeira | Punho Gentil | Grande Bola de Fogo |
+| Efeito | Selo dos Pontos Vitais (Bloqueio de chakra) | Ilusão da Dor (Medo) |
+| Finalizador, mais forte com o efeito no alvo | 64 Palmas, com bônus contra vilão bloqueado | Tsukuyomi, com bônus contra vilão com Medo |
+
+A Jornada já tem combinações nas árvores ([talentos.md](../jornada/talentos.md)); a ideia é a mesma, com outros números.
+
+## Estudo
+
+Antes de qualquer número entrar no jogo, um estudo com simulação, sem mexer nos dados do jogo:
+
+| Variante | Ativa no Arcade |
+|---|---|
+| A | Simples, 1× por luta (2× no nível 7) |
+| B | Roleta de risco, como no catálogo acima (recomendada: reaproveita `useActive`, onde Forçar, Pílulas, Cópia e Selamento ainda estão, com testes) |
+| C | Carrega com a luta (um medidor que enche ao dar e tomar dano) |
+
+| Medida | Para quê | Alvo sugerido |
+|---|---|---|
+| Vitória por origem | A meta continua a mesma | Aventureiro 75, Ninja Experiente 50, ±5 |
+| Rodadas por luta | Não perder o "rápido e explosivo" | 5 a 8 (chefe até 8) |
+| **Vantagem da ativa** (bot que usa bem contra bot que nunca usa) | A ativa importa sem ser obrigatória | +5 a +10 pontos de vitória |
+| Ativas usadas por luta | É momento, não rotina | 1 a 2 |
+
+O resultado vai ao usuário com a tabela de antes e depois, para escolher a variante.
+
+## Em aberto
+
+- A habilidade do Senju (Vontade do fundador) é a mais genérica do catálogo.
+- Se a História e a Campanha ganham o aviso do golpe forte também.
+- Se Forçar (Prodígio) e Cópia (Uchiha) entram como talentos na Jornada, e em qual ramo.
