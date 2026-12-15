@@ -1,1 +1,0 @@
-**Trilha narrativa na História.** A próxima parada jogável tem um quadro de destaque. Cada arco tem um letreiro próprio, e as cenas vividas abrem a ilustração inteira com um toque. A preparação da equipe fica acessível pela Ficha.
