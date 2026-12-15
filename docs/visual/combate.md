@@ -42,6 +42,8 @@ Herda a [Base](../visual.md). Vale para a luta do Arcade e para o combate de equ
 - à esquerda, a ficha do vilão (atributos, passivas, técnicas) e o registro da luta; à direita, as ações;
 - até 1279px, duas colunas: o campo e as ações, com a ficha e o registro embaixo do campo.
 
+**Ativas de momento** (tarefa arcade-ativas, [roleta/combate.md](../roleta/combate.md#na-tela)): botões `.focus-btn` com `data-active` na fileira `.free-row`, acima das técnicas; o Selamento leva `data-target` com a técnica do vilão, um botão por técnica. O **aviso do golpe forte** é um selo de estado do vilão (`warning`, tom de perigo). Por ora, só a estrutura, com o estilo dos botões e selos que já existem; o acabamento é do Codex, numa tarefa à parte. Cenário no UI Lab: `roleta.battle:actives`.
+
 ## Fala na luta
 
 **Corte de quadro.** A luta escurece, e quem fala entra numa faixa de papel em diagonal com o retrato: pela esquerda o aliado, pela direita o inimigo; o narrador, sem retrato. **O jogador toca para seguir** (Enter e espaço também; no modo instantâneo, segue sozinha). A faixa de pincel fica só para os jutsus. A regra de quem aparece é a mesma da cena ([Quem aparece na cena](run-historia.md#quem-aparece-na-cena)).

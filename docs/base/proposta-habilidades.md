@@ -87,6 +87,29 @@ Antes de qualquer número entrar no jogo, um estudo com simulação, sem mexer n
 
 O resultado vai ao usuário com a tabela de antes e depois, para escolher a variante.
 
+### Resultado da variante B no jogo (tarefa arcade-ativas, 15/12/2026)
+
+O usuário pediu para implementar as recomendadas: a **variante B** entrou no Arcade com os números de partida, e o estudo virou a medida do jogo de hoje contra o novo (`npm run sim:origens -- --runs 300 --seed 2`, e `--sem-ativas` para o bot que nunca usa). Regras em [roleta/combate.md](../roleta/combate.md#kits).
+
+| Origem | Aventureiro antes | depois | sem usar a ativa | Ninja Experiente antes | depois | sem usar a ativa | Ativas por luta (Av / NE) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Comum | 84% | 80% | 75% | 52% | 49% | 34% | 1,0 / 1,1 |
+| Akimichi | 78% | 79% | 79% | 56% | 54% | 48% | 0,4 / 0,9 |
+| Inuzuka | 90% | 85% | 86% | 55% | 56% | 56% | 1,0 / 1,4 |
+| Prodígio | 81% | 88% | 85% | 55% | **65%** | 58% | 1,0 / 1,4 |
+| Uchiha | 85% | 84% | 83% | 47% | 54% | 47% | 1,0 / 1,1 |
+| Hyuuga | 83% | 89% | 77% | 56% | **64%** | 45% | 0,8 / 0,8 |
+| Uzumaki | 81% | 83% | 76% | 51% | **57%** | 48% | 1,0 / 1,4 |
+| Senju | 85% | 90% | 78% | 55% | **72%** | 51% | 0,3 / 0,6 |
+
+Contra os alvos acima:
+- **Vantagem da ativa** no Ninja Experiente: +15 (Comum), +6 (Akimichi), 0 (Inuzuka), +7 (Prodígio), +7 (Uchiha), +19 (Hyuuga), +9 (Uzumaki) e +21 (Senju). A Fera do Inuzuka quase não pesa; a Rotação e a Vontade do fundador pesam demais.
+- **Meta**: no Ninja Experiente, Prodígio, Hyuuga, Uzumaki e Senju passam de 55%; no Aventureiro, quase todas já passavam de 80% antes. A média que a guarda da CI mede não mudou (83% e 57%, `check:meta` verde).
+- **Rodadas por luta**: 4,0 a 8,8, como antes (o Uzumaki já passava de 8 no Ninja Experiente).
+- **Ativas por luta**: perto de 1; o Akimichi e o Senju ficam abaixo, porque o bot só usa a Expansão e a Vontade do fundador com pouco HP.
+
+Os números não foram mexidos para voltar à meta; as alavancas estão no item 60 de [decisoes.md](../decisoes.md).
+
 ## Em aberto
 
 - A habilidade do Senju (Vontade do fundador) é a mais genérica do catálogo.

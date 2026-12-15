@@ -3,6 +3,8 @@
 > Turno de um toque desde a v0.45.0 (Arcade enxuto I); efeitos e barreiras unificados com a Jornada na v0.77.0; kits completos das origens desde a v0.80.0. Dados em `src/data/roleta/` (`balance.ts`, `techniques.ts`, `kits.ts`); regras em `src/core/roleta/battle.ts`. O que ficou só no combate clássico (reações, disputa de ninjutsu, estados elementais, efeitos mentais com fuga, linhas elementais) está na reserva: [reserva/README.md](../reserva/README.md).
 >
 > **v0.92.0, Arcade rápido e explosivo** ([decisoes.md](../decisoes.md), item 40): kits curtos (uma passiva que faz o que as ativas faziam e 2 ou 3 técnicas-chave), sem clones nem barreiras, lutas de 5 a 8 rodadas.
+>
+> **Ativas de momento** (tarefa arcade-ativas, [decisoes.md](../decisoes.md), item 60, variante B da [proposta](../base/proposta-habilidades.md)): cada origem do sorteio tem de novo uma ativa, grátis e sem gastar a vez, várias delas em roleta de risco. Os números são os de partida, em revisão.
 
 O Arcade é o modo rápido: lutas curtas, decisões simples e muita roleta. Acerto, crítico, dano, resistência e caminho seguem a base ([fundamentos.md](../base/fundamentos.md)); aqui fica o que é do Arcade.
 
@@ -11,7 +13,7 @@ O Arcade é o modo rápido: lutas curtas, decisões simples e muita roleta. Acer
 - **Iniciativa**: uma roleta no começo da luta (speed² contra speed²). Ramen e Velhinha trocam a roleta por vantagem ou desvantagem.
 - **Um toque por turno**: uma técnica, **Defender** (resistência inteira até o próximo turno) ou **Concentrar** (+30% do chakra máximo).
 - **Item da bolsa**: não gasta a vez, **um por turno**, antes da ação (v0.77.0, como na Jornada). Atordoado não usa.
-- **Sem ativa**: a passiva da origem faz sozinha o que as ativas faziam (v0.92.0, [Kits](#kits)).
+- **Ativa de momento**: grátis, sem chakra e sem gastar a vez, **uma por turno**, antes da ação; 1 uso por luta e 2 no nível 7 ([Kits](#kits)). O resto da passiva continua sozinho.
 - Sem painel de reação: a defesa é automática.
 
 ## Acerto, esquiva e dano
@@ -97,24 +99,26 @@ Desde a v0.92.0 (kits curtos, [decisoes.md](../decisoes.md) item 40) o kit é:
 
 ## Kits
 
-Desde a v0.92.0 (Arcade rápido e explosivo, aprovado pelo usuário), cada origem tem **uma passiva**, que evolui nos níveis 4 e 7 e faz sozinha o que as ativas faziam: **não há botão de ativa nem custo de chakra** para ela. A dica descreve o efeito em palavras, sem a conta. Os números ficam em `roletaBalance.auto` (`src/data/roleta/balance.ts`) e no `balance` da base (`passives`, `awakening`, `dojutsu`, `gates`, `vitalForce`, `jinchuuriki`); os kits em `src/data/roleta/kits.ts` (`auto`, `techniques`, `elementTechniques`).
+Desde a v0.92.0 (Arcade rápido e explosivo, aprovado pelo usuário), cada origem tem **uma passiva**, que evolui nos níveis 4 e 7. Desde a tarefa arcade-ativas (variante B do item 60 de [decisoes.md](../decisoes.md)), o **momento certo** sai por **uma ativa de momento** por origem: grátis, sem chakra, sem gastar a vez, uma por turno, **1 uso por luta e 2 no nível 7**. Várias giram uma roleta de risco. A dica descreve o efeito em palavras, sem a conta.
 
-| Origem | Passiva | Nível 4 | Nível 7 |
-|---|---|---|---|
-| Comum | **Determinação**: +25% de XP; +1 no maior ataque por nível. **Esforço** sozinho no começo da luta: +5 nos três ataques por 4 rodadas | Nunca desistir (na 1ª vez abaixo de 25% do HP, recupera 15%) | Esforço +7 por 5 rodadas, e volta uma vez abaixo de 50% do HP |
-| Akimichi | **Corpo pesado**: taijutsu pela razão HP máximo ÷ HP máximo do vilão (×1,05 / 1,1 / 1,2 / 1,3). **Expansão** sozinha na 1ª vez abaixo de 60% do HP, até o fim da luta: peso ×1,5 (libera ×1,4 e ×1,5) e speed −3 | Peso +10%; Rolo Colossal | A Expansão não tira speed; **Pílula do clã** abaixo de 25% do HP: taijutsu ×1,5 até o fim da luta, sem custo |
-| Inuzuka | **Dupla**: 18% de o cão bater junto (40% do dano). **Fera de quatro patas** na 1ª rodada: +3 de speed, +10% de esquiva e Dupla com 30% | O cão bate com 60% do dano | A Fera dura 2 rodadas; depois dela, Dupla com 25% |
-| Prodígio | **Juventude e Portões**: +5% de crítico; sem ninjutsu, genjutsu nem natureza. Os **Portões abrem sozinhos** pelo HP: 1º abaixo de 60%, 2º abaixo de 45% (taijutsu ×1,3 / ×1,5); custam 1% do HP máximo por portão aberto a cada rodada, nunca abaixo de 1, e não fecham | 3º portão abaixo de 30% (×1,7); Lótus Primária | 4º portão abaixo de 15% (×1,9); Lótus Oculta |
-| Uchiha | **Sharingan** aceso a luta inteira, sem manutenção: metade do bônus de ataque do estágio (+1/+2/+3; genjutsu também +1/+3/+4 de poder) e +1 de speed, genjutsu com +10% de acerto, Leitura de movimento (20% de o golpe recebido cair pela metade), imune a Medo. **Cópia** sozinha: 15% de copiar a técnica de taijutsu ou ninjutsu de dano que o acertou, até o fim da luta | 2 tomoe (+2 de speed, +15% no genjutsu, Leitura 25%); Cópia 20% | 3 tomoe (+3 de speed, +20%, Leitura 30%); Cópia 30%; Tsukuyomi |
-| Hyuuga | **Byakugan** aceso a luta inteira, sem manutenção: o taijutsu não erra e ignora 30% da resistência, enxerga através da névoa e o genjutsu do vilão tem −20% de acerto | **Rotação** sozinha uma vez por luta: o golpe que tiraria 20% do HP máximo ou mais cai pela metade e a metade cortada volta para o vilão | Rotação duas vezes por luta; 64 Palmas |
-| Uzumaki | **Vitalidade**: 1 de chakra e 2% do HP por rodada. **Selamento** sozinho na 1ª rodada: a técnica de mais dano do vilão sai da roleta dele por 2 rodadas | Correntes de Chakra | Selamento por 3 rodadas; Vitalidade com 2 de chakra |
-| Senju | **Força vital**: curas +25%; abaixo de 30% do HP, recupera 4% por rodada por 3 rodadas | Força vital 5% e 2 de chakra por rodada | Dispara 2 vezes por luta |
-| Jinchuuriki | Manto: uma vez por luta, abaixo de 50% do HP, ataques e speed ×1,5, resistências ×1,25 e 5% de HP por rodada, até 5 rodadas; custa 10% do chakra máximo por rodada; imune a Medo | — | — |
-| Nara (guardado) | Gênio: vê a próxima ação do vilão. Ativa Imitação de Sombra (2): 80% de atordoar | — | — |
-| Yamanaka (guardado) | Leitura mental: o vilão tem −10% de acerto. Ativa Transferência de Mente (1): 75%; o vilão perde a vez e se fere | — | — |
-| Aburame (guardado) | Colônia: o Enxame pode envenenar. Ativa Praga (1): envenena; veneno em dobro | — | — |
+Os números ficam em `roletaBalance.auto` (o que a passiva faz sozinha e o que as ativas manuais repetem), em `roletaBalance.actives` (usos e o que muda na ativa), ambos em `src/data/roleta/balance.ts`, e no `balance` da base (`passives`, `awakening`, `dojutsu`, `gates`, `pills`, `vitalForce`, `jinchuuriki`). Os kits ficam em `src/data/roleta/kits.ts`: `auto` (o que a passiva faz), `manual` (o que era da passiva e agora sai pelo botão, com os números do Arcade), `actives` (as ativas com regra própria), `techniques` e `elementTechniques`.
 
-Yamanaka, Nara e Aburame saíram do sorteio na v0.52.0 (`retiredLineages`) e seguem com os kits enxutos de antes, guardados nos dados; só eles ainda têm botão de ativa. As ativas antigas das origens do sorteio (Portões com Forçar, Punho Bêbado, Pílulas em roleta, Sharingan e Byakugan com manutenção, Cópia e Selamento no botão) continuam no motor (`useActive`), sem kit que as use.
+| Origem | Passiva | Ativa de momento | Nível 4 | Nível 7 |
+|---|---|---|---|---|
+| Comum | **Determinação**: +25% de XP; +1 no maior ataque por nível | **Esforço**: roleta de +3, +5 ou +7 (pesos iguais) nos três ataques por 4 rodadas | Nunca desistir (na 1ª vez abaixo de 25% do HP, recupera 15%) | O Esforço dura 5 rodadas; 2 usos |
+| Akimichi | **Corpo pesado**: taijutsu pela razão HP máximo ÷ HP máximo do vilão (×1,05 / 1,1 / 1,2 / 1,3) | **Expansão**: até o fim da luta, peso ×1,5 (libera ×1,4 e ×1,5) e speed −3 | Peso +10%; Rolo Colossal | A Expansão não tira speed. **Pílulas do clã** (outro botão, 1 por luta): roleta de verde (50%: taijutsu ×1,3, paga 10% do HP), amarela (35%: ×1,6 e +3 de resistência física, 20%) ou vermelha (15%: ×2 e +3 de speed, 30%, e 2 rodadas exausto depois), por 3 rodadas. O HP pago nunca deixa abaixo de 1 |
+| Inuzuka | **Dupla**: 18% de o cão bater junto (40% do dano); 30% na Fera | **Fera de quatro patas**: por 2 rodadas, +3 de speed, +10% de esquiva e a Dupla com 30% | O cão bate com 60% do dano | A Fera dura 3 rodadas; depois dela, Dupla com 25%; 2 usos |
+| Prodígio | **Juventude e Portões**: +5% de crítico; sem ninjutsu, genjutsu nem natureza. Os **Portões abrem sozinhos** pelo HP: 1º abaixo de 60%, 2º abaixo de 45% (taijutsu ×1,3 / ×1,5); custam 1% do HP máximo por portão aberto a cada rodada, nunca abaixo de 1, e não fecham | **Forçar o portão**: 60% de abrir já o próximo portão liberado pelo nível; na falha, perde 10% do HP máximo (nunca abaixo de 1). O portão forçado fica; a passiva só abre acima dele | 3º portão abaixo de 30% (×1,7); Lótus Primária | 4º portão abaixo de 15% (×1,9); Lótus Oculta; 2 usos |
+| Uchiha | **Sharingan** aceso a luta inteira, sem manutenção: metade do bônus de ataque do estágio (+1/+2/+3; genjutsu também +1/+3/+4 de poder) e +1 de speed, genjutsu com +10% de acerto, Leitura de movimento (20% de o golpe recebido cair pela metade), imune a Medo | **Cópia**: roleta de 50% de copiar a última técnica de dano (taijutsu ou ninjutsu) que o vilão usou, até o fim da luta. Só depois de ele usar uma, e não a que já está copiada; errar gasta o uso | 2 tomoe (+2 de speed, +15% no genjutsu, Leitura 25%); Cópia 65% | 3 tomoe (+3 de speed, +20%, Leitura 30%); Cópia 80%; Tsukuyomi; 2 usos |
+| Hyuuga | **Byakugan** aceso a luta inteira, sem manutenção: o taijutsu não erra e ignora 30% da resistência, enxerga através da névoa e o genjutsu do vilão tem −20% de acerto | **Rotação**, desde o nível 1: os 2 próximos golpes recebidos caem pela metade, e a metade cortada volta para o vilão | — | 64 Palmas; 2 usos |
+| Uzumaki | **Vitalidade**: 1 de chakra e 2% do HP por rodada | **Selamento**: a técnica de dano do vilão que o jogador escolher (um botão por técnica) sai da roleta dele por 2 rodadas; se era a próxima ação dele, ele sorteia outra. Um selamento por vez | Correntes de Chakra | Selamento por 3 rodadas; Vitalidade com 2 de chakra; 2 usos |
+| Senju | **Força vital**: curas +25%; abaixo de 30% do HP, recupera 4% por rodada por 3 rodadas | **Vontade do fundador**: cura 20% do HP máximo (com o +25% da Força vital) e limpa os efeitos. Só ferido ou com efeito, e não atordoado | Força vital 5% e 2 de chakra por rodada | A Força vital dispara 2 vezes por luta; 2 usos |
+| Jinchuuriki | Manto: uma vez por luta, abaixo de 50% do HP, ataques e speed ×1,5, resistências ×1,25 e 5% de HP por rodada, até 5 rodadas; custa 10% do chakra máximo por rodada; imune a Medo | — (o Manto segue sozinho) | — | — |
+| Nara (guardado) | Gênio: vê a próxima ação do vilão | Imitação de Sombra (2): 80% de atordoar | — | — |
+| Yamanaka (guardado) | Leitura mental: o vilão tem −10% de acerto | Transferência de Mente (1): 75%; o vilão perde a vez e se fere | — | — |
+| Aburame (guardado) | Colônia: o Enxame pode envenenar | Praga (1): envenena; veneno em dobro | — | — |
+
+Yamanaka, Nara e Aburame saíram do sorteio na v0.52.0 (`retiredLineages`) e seguem com os kits enxutos de antes, guardados nos dados, com os usos de antes. As ativas antigas que nenhum kit usa (Portões de abrir e fechar, Punho Bêbado, Sharingan e Byakugan com manutenção) continuam no motor (`useActive`).
 
 Invocações (até a v0.46.0, quando viram relíquias): sapo (6% do HP máximo do vilão como dano verdadeiro por ataque que acerta, +2% por nível), cobra (envenena no acerto), lesma (recupera 3% do HP por rodada, +1% por nível).
 
@@ -124,15 +128,19 @@ Mesmas fichas ([viloes.md](../base/viloes.md)), com o caminho aplicado. Escolhem
 
 - Golpe carregado vira técnica comum; a cura do Kabuto continua. As barreiras voltaram na v0.77.0: Gaara (Escudo de areia, 30) e Jirobo (Muralha de Terra, 28) erguem a deles quando não têm uma de pé.
 - Genjutsu sem dano (Onda sonora, Flauta, Intenção assassina) aplica **Medo** se acertar.
+- **Aviso do golpe forte** (tarefa arcade-ativas): quando a próxima ação sorteada é a técnica de dano mais forte do vilão (dano base × golpes) e ele tem pelo menos duas técnicas de dano, a luta avisa. Selar essa técnica faz o vilão sortear outra ação.
 - Passivas que ficam: Enganador (Mizuki escapa uma vez com 1 de HP), Espelhos (Haku age duas vezes com 60% do dano), Névoa (a chance de erro do jogador ×1,5 nas primeiras rodadas), Manto e marca da maldição (abaixo do limiar: dano e resistência maiores e cura por rodada), Bisturi (crítico a mais), Insano (Orochimaru envenena e volta com 50% do HP). As versões cruéis (Shukaku, bisturi que fura a resistência) ficam guardadas, sem uso.
 
 ## Na tela
 
-- Painel do vilão com HP, chakra, resistências, speed, passiva, técnicas e efeitos; a próxima ação aparece para o Nara e para quem tem o clone de madeira (Mokuton). A barreira de pé aparece como um selo com os pontos e os turnos.
+- Painel do vilão com HP, chakra, resistências, speed, passiva, técnicas e efeitos; a próxima ação aparece para o Nara e para quem tem o clone de madeira (Mokuton). Para os outros, o **aviso do golpe forte** aparece como um selo de perigo com o nome da técnica. A barreira de pé aparece como um selo com os pontos e os turnos.
+- **Ativas de momento** acima das técnicas: nome e usos que sobram (Forçar o portão mostra também a chance; o Selamento tem um botão por técnica de dano do vilão). A dica diz o efeito. Sem uso, o botão some; sem alvo, fica desligado (a Cópia antes de o vilão usar uma técnica de dano, a Vontade do fundador com HP cheio e sem efeito, a Rotação ainda girando).
 - Ações em seções, todas visíveis: **Técnicas**, **Ações** (Defender e Concentrar) e **Consumíveis** (só com item na bolsa; usar um item não gasta a vez e trava a seção até o próximo turno). Cada botão de técnica mostra o dano no nível atual (×golpes), a chance de acerto e o custo; efeitos e regras ficam na dica.
-- O que a passiva liga aparece como selo no painel do jogador (Esforço, Fera, Sharingan, Byakugan, Expansão, Pílula do clã, o portão aberto), sem contagem quando dura a luta inteira; a dica é a da passiva.
+- O que a passiva e a ativa ligam aparece como selo no painel do jogador (o Esforço com o bônus sorteado, a Fera, a Expansão, a pílula, a Rotação com os golpes que faltam, o portão aberto), sem contagem quando dura a luta inteira; a dica é a da passiva ou a da ativa.
 - Ritmo: a regeneração de chakra é silenciosa, e cada golpe gira a sua roleta (o título diz qual golpe é: 1/2, 2/2). Contra uma barreira, o botão da técnica mostra o encontro de elementos no escudo (×1,5, ×0,75).
 
 ## Simulação
 
 `npm run sim` e `npm run sim:origens` medem o Arcade (bot: o golpe de mais dano esperado; a passiva age sozinha; Kit médico e Pílula de soldado nos apertos). O clássico continua em `npm run sim:classico`.
+
+O bot usa a ativa de momento (`src/sim/roletaRunner.ts`): Esforço, Fera e Cópia assim que dá; o Selamento na técnica mais forte; a Expansão abaixo de 60% do HP; a Rotação no aviso do golpe forte ou abaixo de 50% do HP; Forçar o portão com mais de 50% do HP e o vilão acima de 30%; a Vontade do fundador abaixo de 40% do HP, ou abaixo de 70% com efeito ruim; as Pílulas com o vilão acima de 40% do HP. `--sem-ativas` mede o bot que nunca usa a ativa, para ver quanto ela vale.
