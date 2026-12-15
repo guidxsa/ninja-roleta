@@ -1,1 +1,0 @@
-**Revisão da História.** A ponte termina com o sacrifício de Haku e a chegada dos moradores. As preliminares seguem a ordem do mangá. Tsunade ganha cenas sobre sua decisão, Naruto completa o Rasengan contra Kabuto e Sasuke poupa Naruto no Vale do Fim. Algumas paradas e escolhas que interrompiam a perseguição viraram provisões na própria história.
