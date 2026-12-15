@@ -338,17 +338,18 @@ export const ptBR = {
   } as Record<string, { title: string; bonus: string }>,
   /** Despertar (origens.md#despertar): o que cada linhagem ganha nos níveis 4 e 7. */
   awakening: {
-    common: { 4: 'Nunca desistir: na primeira vez que fica com pouco HP na luta, recupera parte dele.', 7: 'Esforço supremo: o Esforço fica mais forte, dura mais e volta uma vez quando a luta aperta.' },
+    common: { 4: 'Nunca desistir: na primeira vez que fica com pouco HP na luta, recupera parte dele.', 7: 'Esforço supremo: o Esforço dura mais e sai duas vezes por luta.' },
     nara: { 4: 'A Imitação de Sombra fica mais forte.', 7: 'O Enforcamento por Sombra aperta mais.' },
-    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado rende mais, e libera o Rolo Colossal.', 7: 'Quase caindo, come a Pílula do clã e bate mais forte; a Expansão não deixa mais lento.' },
+    akimichi: { 4: 'Você fica mais pesado: o Corpo pesado rende mais, e libera o Rolo Colossal.', 7: 'Libera as Pílulas do clã, e a Expansão não deixa mais lento.' },
     yamanaka: { 4: 'Leitura mental mais forte: o vilão erra ainda mais, e a Transmissão ganha um uso.', 7: 'Na Possessão, o vilão se fere mais, e a Transmissão ganha outro uso.' },
     aburame: { 4: 'O Devorar causa mais dano por inseto.', 7: 'O Devorar fica ainda mais forte, e a Praga ganha um uso.' },
-    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera dura mais, e o cão segue ajudando mais depois dela.' },
-    taijutsuProdigy: { 4: 'Abre mais um portão quando a luta aperta, e libera a Lótus Primária.', 7: 'Abre o último portão quando a luta aperta, e libera a Lótus Oculta.' },
-    uchiha: { 4: 'Sharingan de 2 tomoe: mais forte e copia com mais facilidade.', 7: 'Sharingan de 3 tomoe: copia ainda mais fácil, e libera o Tsukuyomi.' },
-    hyuuga: { 4: 'Rotação: corta os golpes mais pesados e devolve parte ao vilão.', 7: 'A Rotação funciona mais uma vez por luta, e libera as 64 Palmas.' },
-    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'O Selamento dura mais, e a Vitalidade recupera mais.' },
-    senju: { 4: 'A Força vital cura mais e devolve chakra.', 7: 'A Força vital pode despertar mais de uma vez por luta.' },
+    inuzuka: { 4: 'O cão da Dupla bate mais forte.', 7: 'A Fera dura mais e sai duas vezes por luta, e o cão segue ajudando mais depois dela.' },
+    taijutsuProdigy: { 4: 'Abre mais um portão quando a luta aperta, e libera a Lótus Primária.', 7: 'Abre o último portão quando a luta aperta, força o portão duas vezes por luta, e libera a Lótus Oculta.' },
+    uchiha: { 4: 'Sharingan de 2 tomoe: mais forte e copia com mais facilidade.', 7: 'Sharingan de 3 tomoe: copia ainda mais fácil e tenta a Cópia duas vezes por luta, e libera o Tsukuyomi.' },
+    // Arcade (tarefa arcade-ativas): a Rotação vem pelo botão desde o nível 1, e o nível 4 do Hyuuga ficou sem despertar.
+    hyuuga: { 7: 'A Rotação sai duas vezes por luta, e libera as 64 Palmas.' },
+    uzumaki: { 4: 'Correntes de Chakra: prendem e drenam o chakra do vilão.', 7: 'O Selamento dura mais e sai duas vezes por luta, e a Vitalidade recupera mais.' },
+    senju: { 4: 'A Força vital cura mais e devolve chakra.', 7: 'A Força vital pode despertar mais de uma vez por luta, e a Vontade do fundador sai duas vezes.' },
   } as Record<string, Record<number, string>>,
   /** Passivas únicas dos vilões (o manto usa a variante: beast ou curseMark). */
   villainPassives: {
