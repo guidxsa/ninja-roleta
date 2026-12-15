@@ -26,12 +26,16 @@ import {
   canUseActive,
   canUseItem,
   canUseTechnique,
+  forceGateStage,
   gateForceChance,
+  isManual,
   kitActives,
   playerAttackOdds,
   playerHitDamage,
   playRoletaRound,
   startRoletaBattle,
+  strongestVillainTech,
+  strongIntent,
   useActive,
   useRoletaItem,
   type RAction,
@@ -125,14 +129,51 @@ export function chooseRoletaAction(s: RBattle, data: RoletaData): RAction {
 }
 
 /** Ordem em que o bot olha as ativas (uma por turno). */
-const ACTIVE_ORDER: RActive[] = ['gates', 'sharingan', 'byakugan', 'expansion', 'beast', 'effort', 'seal', 'copy', 'pills', 'drunkenFist', 'shadow', 'mindTransfer', 'plague'];
+const ACTIVE_ORDER: RActive[] = ['founderWill', 'rotation', 'gates', 'forceGate', 'sharingan', 'byakugan', 'expansion', 'beast', 'effort', 'seal', 'copy', 'pills', 'drunkenFist', 'shadow', 'mindTransfer', 'plague'];
+
+/** Política do bot na simulação: `actives: false` nunca aperta a ativa (mede quanto ela vale, tarefa arcade-ativas). */
+export interface RoletaBotPolicy {
+  actives: boolean;
+}
+const DEFAULT_POLICY: RoletaBotPolicy = { actives: true };
+
+/**
+ * Ativas de momento do Arcade (tarefa arcade-ativas), com 1 uso por luta (2 no nível 7): o Esforço, a Fera e o
+ * Selamento (na técnica mais forte) logo; a Expansão quando a passiva ligaria (HP abaixo de 60%); a Cópia quando dá; a
+ * Rotação contra o golpe forte avisado ou com pouco HP; Forçar o portão com HP alto; a Vontade do fundador com pouco HP
+ * ou com efeito ruim.
+ */
+function arcadeActive(s: RBattle, data: RoletaData, kind: RActive): { kind: RActive; target?: string } | null {
+  const p = s.player;
+  const bad = s.fx.effects.some((e) => e.kind !== 'stunGuard' && e.turns > 0);
+  switch (kind) {
+    case 'effort':
+    case 'beast':
+    case 'copy':
+      return { kind };
+    case 'seal': {
+      const target = strongestVillainTech(s);
+      return target && canUseActive(s, data, kind, { target: target.id }) ? { kind, target: target.id } : null;
+    }
+    case 'expansion':
+      return p.hp < p.maxHp * data.r.auto.expansion.belowPct ? { kind } : null;
+    case 'rotation':
+      return strongIntent(s) || p.hp < p.maxHp * 0.5 ? { kind } : null;
+    case 'forceGate':
+      return forceGateStage(s, data) !== null && p.hp > p.maxHp * 0.5 && s.villain.hp > s.villain.maxHp * 0.3 ? { kind } : null;
+    case 'founderWill':
+      return p.hp < p.maxHp * 0.4 || (bad && p.hp < p.maxHp * 0.7) ? { kind } : null;
+    default:
+      return null;
+  }
+}
 
 /**
  * Ativa grátis do bot (uma por turno): usa logo o que liga fortalecimento, se sobra chakra para golpear; os Portões só
  * com HP alto (e fecha abaixo de 25%), Forçar com 60% ou mais; o Selamento contra a técnica mais forte do vilão; a
  * Cópia quando não tem nada copiado; as pílulas com o vilão acima de 40% do HP.
  */
-function chooseActive(s: RBattle, data: RoletaData): { kind: RActive; force?: boolean } | null {
+function chooseActive(s: RBattle, data: RoletaData): { kind: RActive; force?: boolean; target?: string } | null {
   const p = s.player;
   const mine = kitActives(p, data);
   const cheapest = Math.min(...battleTechniques(s, data).filter((t) => t.chakra > 0 && !t.clone && !t.barrierPct).map((t) => t.chakra), 99);
@@ -143,6 +184,11 @@ function chooseActive(s: RBattle, data: RoletaData): { kind: RActive; force?: bo
       continue;
     }
     if (!canUseActive(s, data, kind)) continue;
+    if (isManual(p, kind, data) || kind === 'forceGate' || kind === 'founderWill') {
+      const pick = arcadeActive(s, data, kind);
+      if (pick) return pick;
+      continue;
+    }
     const spare = p.chakra - activeCost(s, kind, data);
     switch (kind) {
       case 'gates': {
@@ -188,12 +234,13 @@ export function runRoletaBattle(
   options: Partial<RBattleOptions> = {},
   /** Auditoria: recebe o estado da abertura (depois da iniciativa), sem mexer no rng. */
   onStart?: (s: RBattle) => void,
+  policy: RoletaBotPolicy = DEFAULT_POLICY,
 ): RBattle {
   let s = startRoletaBattle(player, villain, options, data, rng);
   onStart?.(s);
   while (s.status === 'ongoing' && s.round < MAX_ROUNDS) {
-    const active = chooseActive(s, data);
-    if (active) s = useActive(s, data, rng, active.kind, { force: active.force });
+    const active = policy.actives ? chooseActive(s, data) : null;
+    if (active) s = useActive(s, data, rng, active.kind, { force: active.force, target: active.target });
     if (s.status !== 'ongoing') break;
     const item = chooseRoletaItem(s, data);
     if (item) s = useRoletaItem(s, item, data, rng);
@@ -277,6 +324,8 @@ export interface RoletaRunResult {
   relics: string[];
   /** Vontades do Fogo usadas na run. */
   revivesUsed: number;
+  /** Ativas usadas em cada luta (tarefa arcade-ativas). */
+  actives: number[];
 }
 
 /** Auditoria (docs/balanceamento/benchmark.md): cada luta, com a categoria do vilão e o ciclo. */
@@ -292,15 +341,18 @@ export function runRoletaRun(
   maxCycles = 1,
   progression = true,
   onFight?: RoletaFightHook,
+  policy: RoletaBotPolicy = DEFAULT_POLICY,
 ): RoletaRunResult {
   let run = newRoletaRun(initial, difficulty);
   const rounds: number[] = [];
+  const actives: number[] = [];
   let cyclesWon = 0;
   const done = (won: boolean, villainReached: string | null): RoletaRunResult => ({
     won,
     cyclesWon,
     villainReached,
     rounds,
+    actives,
     level: run.player.level,
     relics: run.player.relics ?? [],
     revivesUsed: run.player.revivesUsed,
@@ -312,8 +364,9 @@ export function runRoletaRun(
       run = { ...run, player: roletaLevelUps(ev.player, data), mods: { ...run.mods, ...ev.mods } };
     }
     let start: RBattle | null = null;
-    const fight = runRoletaBattle(run.player, villainFor(run, villainsById, data), rng, data, run.mods, onFight ? (s) => (start = s) : undefined);
+    const fight = runRoletaBattle(run.player, villainFor(run, villainsById, data), rng, data, run.mods, onFight ? (s) => (start = s) : undefined, policy);
     rounds.push(fight.round);
+    actives.push(fight.log.filter((e) => e.type === 'active').length);
     if (onFight && start) onFight(auditRoletaFight(start, fight), data.cycle[run.step] ?? 'genin', run.cycle, fight.log.filter((e) => e.type === 'item').length);
     const villainId = run.villainId;
     const res = finishRoletaFight(run, fight, data, rng);

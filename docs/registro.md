@@ -2,6 +2,25 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Ativas de momento no Arcade (tarefa arcade-ativas, 15/12/2026)
+
+Variante B do item 60 (aprovada pelo usuário: "pode implementar as recomendadas"). Cada origem do sorteio tem de novo uma ativa, grátis e sem gastar a vez, 1 uso por luta e 2 no nível 7: Esforço em roleta (Comum), Expansão (Akimichi), Fera (Inuzuka), Forçar o portão (Prodígio), Cópia (Uchiha), Rotação (Hyuuga), Selamento com alvo escolhido (Uzumaki) e Vontade do fundador (Senju). O que a passiva fazia sozinha nesses momentos passa a sair pelo botão (`manual` no kit), com os números do Arcade. A luta avisa quando o vilão prepara a técnica mais forte. Decidido sozinho, para o usuário revisar (item 60): a Pílula do clã automática do Akimichi saiu, e no nível 7 ficam as Pílulas em roleta; o Hyuuga ficou sem despertar no nível 4.
+
+`npm run sim:origens -- --runs 300 --seed 2` (vence o 1º ciclo); "sem usar a ativa" é o mesmo jogo novo com `--sem-ativas`:
+
+| Origem | Aventureiro antes | depois | sem usar a ativa | Ninja Experiente antes | depois | sem usar a ativa | Ativas por luta (Av / NE) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Comum | 84% | 80% | 75% | 52% | 49% | 34% | 1,0 / 1,1 |
+| Akimichi | 78% | 79% | 79% | 56% | 54% | 48% | 0,4 / 0,9 |
+| Inuzuka | 90% | 85% | 86% | 55% | 56% | 56% | 1,0 / 1,4 |
+| Prodígio | 81% | 88% | 85% | 55% | **65%** | 58% | 1,0 / 1,4 |
+| Uchiha | 85% | 84% | 83% | 47% | 54% | 47% | 1,0 / 1,1 |
+| Hyuuga | 83% | 89% | 77% | 56% | **64%** | 45% | 0,8 / 0,8 |
+| Uzumaki | 81% | 83% | 76% | 51% | **57%** | 48% | 1,0 / 1,4 |
+| Senju | 85% | 90% | 78% | 55% | **72%** | 51% | 0,3 / 0,6 |
+
+Fora da meta no Ninja Experiente (45–55): Prodígio, Hyuuga, Uzumaki e Senju. Nada foi compensado; as alavancas estão no item 60. `check:meta`: Arcade 83% e 57% antes e depois (média das 8 origens).
+
 ## Revisão narrativa da História (tarefa historia-revisao-narrativa, 13/12/2026)
 
 O contrato aprovado consolida o desfecho da ponte, a ordem das preliminares, a decisão de Tsunade e a despedida no Vale. Foram incorporadas três paradas à sequência, e o Rasengan passa a ser aprendido no confronto com Kabuto. A validação encontrou Sasuke manifestando o Sharingan depois da reação de Naruto quando caía cedo. A mesma regra passou a disparar uma vez, no limiar do Haku ou antes da reação na cena da queda. A migração conserva a etapa, as provisões e o moveset dos saves anteriores.

@@ -48,6 +48,26 @@ export const roletaBalance = {
     // Uzumaki: Selamento na 1ª rodada, na técnica de mais dano do vilão.
     seal: { turns: 2, lv7Turns: 3 },
   },
+  // Ativas de momento (tarefa arcade-ativas, decisoes.md item 60, variante B aprovada pelo usuário; números de partida,
+  // proposta): grátis, uma por turno, sem gastar a vez e sem chakra. `uses` por luta, `lv7Uses` a partir de `lv7Level`.
+  // As manuais (`manual` no kit) repetem o que a passiva fazia sozinha, com os números de `auto`; aqui, só o que muda.
+  actives: {
+    uses: 1,
+    lv7Uses: 2,
+    lv7Level: 7,
+    // Comum: o Esforço gira uma roleta (pesos iguais) e dá um destes bônus nos três ataques, pelas rodadas de `auto.effort`.
+    effort: { bonuses: [3, 5, 7] as readonly number[] },
+    // Inuzuka: a Fera dura estas rodadas a partir do uso.
+    beast: { turns: 2, lv7Turns: 3 },
+    // Uchiha: chance de copiar a última técnica de dano do vilão, por estágio do Sharingan (1, 2 e 3 tomoe).
+    copy: { chances: [0.5, 0.65, 0.8] as readonly number[] },
+    // Hyuuga: os próximos `hits` golpes recebidos caem em `cutPct`, que volta para o vilão.
+    rotation: { hits: 2, cutPct: 0.5 },
+    // Prodígio: chance de abrir o próximo Portão já; na falha, perde esta fração do HP máximo (nunca abaixo de 1).
+    forceGate: { chance: 0.6, failHpPct: 0.1 },
+    // Senju: cura esta fração do HP máximo (com o bônus de cura da Força vital) e limpa os efeitos.
+    founderWill: { healPct: 0.2 },
+  },
   kits: {
     // Fera de quatro patas: a isca da Substituição (que não existe no Roleta) vira esquiva a mais.
     beast: { dodge: 0.1 },

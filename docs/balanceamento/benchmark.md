@@ -7,6 +7,7 @@ Cenários padronizados para acompanhar o desempenho dos três modos a cada mudan
 | Medida | Comando | Tempo aproximado |
 |---|---|---|
 | Vitória por origem (Roleta) | `npm run sim:origens -- --runs 300 --seed 2` | 2 min |
+| Roleta com o bot que nunca usa a ativa de momento (quanto a ativa vale) | `npm run sim:origens -- --runs 300 --seed 2 --sem-ativas` | 2 min |
 | Auditoria do Roleta (nível, relíquias por raridade, como as lutas correm) | `npm run sim:origens -- --runs 300 --seed 2 --auditoria` | 2 min |
 | Valor marginal das relíquias do Roleta (Comum, Ninja Experiente) | `npm run sim:origens -- --runs 400 --seed 2 --reliquias` | 4 min |
 | Vitória por run e dificuldade (Jornada) | `npm run sim:jornada -- 300 2` | 3 min |

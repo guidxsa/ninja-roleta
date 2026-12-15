@@ -1,7 +1,7 @@
 // Cenários do modo Roleta: origem, mapa, eventos (com o resultado garantido pela seed), luta, recompensas e fim.
 import { xpToNextLevel } from '../../../src/core/player';
 import { rollWeighted } from '../../../src/core/progression';
-import { startRoletaBattle, type RBattle } from '../../../src/core/roleta/battle';
+import { startRoletaBattle, strongestVillainTech, type RBattle } from '../../../src/core/roleta/battle';
 import { cycleMult, relicPool, villainFor } from '../../../src/core/roleta/run';
 import { bossChoices } from '../../../src/core/jornada/relics';
 import { createRng, type Rng } from '../../../src/core/rng';
@@ -128,6 +128,17 @@ export const roleta: Scenario[] = [
       ...s,
       villain: { ...s.villain, barrier: { points: 28, max: 28, nature: 'earth', turns: 3, techId: 'earthWall' } },
     })),
+  },
+  {
+    // Tarefa arcade-ativas: ativa de momento do Uzumaki (um botão de Selamento por técnica do vilão) e o aviso do golpe
+    // forte, com a próxima ação do vilão na técnica mais forte dele.
+    id: 'roleta.battle:actives',
+    title: 'Ativa de momento: Selamento e aviso do golpe forte',
+    group: 'Combate',
+    mount: fight({ step: 3, level: 7, lineage: 'uzumaki', elements: ['wind'], run: { villainId: 'zabuza' } }, (s) => {
+      const top = strongestVillainTech(s);
+      return top ? { ...s, villain: { ...s.villain, intent: { kind: 'tech', id: top.id } } } : s;
+    }),
   },
   {
     id: 'roleta.battle:low-hp',
