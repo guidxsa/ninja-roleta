@@ -1,5 +1,4 @@
 :root {
-  --shinobi-serif: Georgia, 'Times New Roman', serif;
   --shinobi-brush: Kalam, var(--font-hand), cursive;
   --shinobi-ink: #2d2118;
   --shinobi-muted: #5c4532;
@@ -153,7 +152,7 @@ select:focus-visible,
   display: none;
 }
 .top-bar .brand-name {
-  font: 700 18px var(--shinobi-serif);
+  font: 700 18px var(--font-hud);
   letter-spacing: 0;
 }
 @media (min-width: 1024px), (min-width: 900px) and (min-height: 560px) {
@@ -176,7 +175,7 @@ select:focus-visible,
     padding: 10px 7px;
     gap: 9px;
     color: var(--paper);
-    font: 600 clamp(12px, 0.94vw, 16px) / 1.15 var(--shinobi-serif);
+    font: 600 clamp(16px, 1.25vw, 21px) / 1.15 var(--font-hud);
     text-transform: none;
     letter-spacing: 0;
   }

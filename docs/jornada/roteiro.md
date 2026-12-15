@@ -14,7 +14,7 @@ A árvore decide *como* o personagem cresce, nunca *se* os acontecimentos fundam
 Um marco é uma técnica que a campanha dá a um personagem, protagonista ou aliado, sem passar pela árvore (`grants` na campanha).
 
 - Fica preso a um **estágio** (índice contando do 0: estágio 1 é o Exame) ou a uma **parada** (vale depois que ela passa).
-- Hoje, do Naruto: o **Kage Bunshin** no pergaminho proibido (ele começa a História sem a técnica), o **Mil Clones** depois do Mizuki (v0.70.0), o Kuchiyose e o Rasengan. Do Sasuke: o Sharingan e o Chidori.
+- Hoje, do Naruto: o **Kage Bunshin** no pergaminho proibido (ele começa a História sem a técnica), o **Mil Clones** depois do Mizuki (v0.70.0), o Kuchiyose e o Rasengan, concedido após vencer Kabuto. Do Sasuke: o Sharingan e o Chidori.
 - Marco novo do protagonista entra no moveset se houver espaço; senão fica disponível na tela de moveset.
 - Os marcos valem só na História. A Campanha não tem cânone a seguir.
 - Um evento também pode ensinar uma técnica ao protagonista: efeito `learn` ([run.md](run.md#eventos)).
@@ -33,7 +33,7 @@ Uma parada de luta pode ter um `script`: uma lista de regras **quando → faça*
 | `down` | um lutador cai |
 | `tech` | uma técnica é usada (por qualquer um, ou só por quem for indicado) |
 
-O motor confere as regras em pontos fixos: abertura da luta, toda perda de HP, toda virada de rodada e logo depois de cada técnica. Cada regra dispara **uma vez** por luta, na ordem do dado; uma regra que derruba alguém já dispara as de queda na mesma checagem.
+O motor confere as regras em pontos fixos: abertura da luta, toda perda de HP, toda virada de rodada e logo depois de cada técnica. Uma regra pode ter um gatilho alternativo (`orWhen`). Contra Haku, Sasuke manifesta o Sharingan no limiar ou durante a cena de sua queda, se ela vier primeiro. Cada regra dispara **uma vez** por luta, na ordem do dado; uma regra que derruba alguém já dispara as de queda na mesma checagem.
 
 Uma regra pode ter a condição **`if: { flag }`**: só vale com aquela marca (o selo do Sasuke só desperta depois do Orochimaru). **`ifNot: { flag }`** é o contrário: a regra some com a marca. As duas olham as marcas da run e as postas nesta luta pela ação `flag`.
 
@@ -43,7 +43,7 @@ Uma regra pode ter a condição **`if: { flag }`**: só vale com aquela marca (o
 
 | Ação | Efeito |
 |---|---|
-| `say` | fala de um personagem no banner e no histórico da luta (o texto fica em `strings/jornada.ts`, `script`). Com `narrator`, a fala sai sem nome |
+| `say` | fala de um personagem no corte de quadro e no histórico da luta. O texto fica em `strings/jornada.ts`, `script`. Com `narrator`, a fala sai sem nome. O campo opcional `art` dá à fala uma [vaga de ilustração](historia.md#vagas-de-arte) |
 | `knock` | o lutador cai pelo roteiro, sem ser derrotado (o Sasuke protegendo o Naruto do Haku) |
 | `form` | liga uma **forma** do lutador (veja abaixo) |
 | `enter` | um lutador da reserva entra na luta |
@@ -56,7 +56,9 @@ Uma regra pode ter a condição **`if: { flag }`**: só vale com aquela marca (o
 | `flag` | deixa uma marca na run, para eventos e paradas seguintes |
 | `end` | encerra a luta com o resultado declarado (vitória ou derrota roteirizada) |
 
-- A **reserva** sai do próprio roteiro: todo lutador citado em `enter` ou `replace` é montado com a força da run (inimigos) ou a ficha da run (aliados), um por ação (três mercenários iguais entram como três).
+A arte de uma fala é apresentação. A ação continua no mesmo ponto da regra, registra a fala uma vez e retoma a sequência depois do corte. Na luta contra Mizuki, o quadro acompanha a fala de Iruka entre a queda dele e a reação de Naruto.
+
+- A **reserva** sai do próprio roteiro: todo lutador citado em `enter` ou `replace` é montado com a força da run (inimigos) ou a ficha da run (aliados), um por ação de entrada.
 - A mesma forma não liga duas vezes no mesmo lutador. Depois que a luta acabou, uma regra que também a encerraria não dispara (duas saídas para o mesmo fim não repetem as falas).
 - `replace` não faz nada se quem sairia já não está na luta (outra regra fez a troca).
 - Quem **sai** por `replace` não volta nem conta para a vitória. Quem **entra** pelo roteiro é convidado: luta, mas não vira membro da equipe depois.
@@ -80,9 +82,9 @@ Uma técnica pode ter **`roll`**: ao usar, paga o custo dela e sorteia uma varia
 
 Além das que já existiam ([historia.md](historia.md#vitórias-especiais)):
 
-- **Finalizador** (`finisher`): o alvo só cai com uma técnica. Um golpe fatal de outra técnica deixa o alvo com 1 de HP. A tela mostra o objetivo ("Kabuto só cai com o Rasengan"). A técnica entra na luta mesmo fora do moveset, e a IA (aliados e simulação) a usa com o alvo a 30% ou menos, concentrando chakra se faltar.
+- **Finalizador** (`finisher`): o alvo só cai com uma técnica. Um golpe fatal de outra técnica deixa o alvo com 1 de HP. A tela mostra o objetivo ("Kabuto só cai com o Rasengan"). A técnica entra na luta mesmo fora do moveset. Contra Kabuto, está disponível no próprio confronto (`preparedFinisher`), em que Naruto a completa com ajuda de um clone no primeiro uso e a aprende definitivamente na vitória. A IA a usa com o alvo a 30% ou menos, concentrando chakra se faltar.
 
-- **Derrota inevitável** (`inevitableLoss` na parada, v0.68.0): qualquer fim de luta conta como progresso; não gasta Vontade do Fogo nem encerra a run, e a recompensa da luta continua. Desde a v0.70.0 a tela mostra **"Lição"** (kanji 修) com o que o Naruto aprendeu, e a equipe sai da luta com o HP e o chakra com que entrou.
+- **Derrota inevitável** (`inevitableLoss` na parada, v0.68.0): qualquer fim de luta conta como progresso; não gasta Vontade do Fogo nem encerra a run, e o marco da lição é concedido. Desde a v0.70.0 a tela mostra **"Lição"** (kanji 修) com o que o Naruto aprendeu, e a equipe recupera todo o HP e chakra ao concluir a lição.
 
 ## Exemplo: o teste do sino
 

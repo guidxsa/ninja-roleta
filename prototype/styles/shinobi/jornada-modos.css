@@ -50,10 +50,6 @@
   pointer-events: none;
 }
 .gate.jhub .gate-hero img { filter: none; }
-/* Arcade e História compartilham chaves com a capa do Portão e a antiga entrada da Jornada. */
-.scene-media--menu-panel,
-.gate.jhub .gate-hero > .scene-media--original { display: none; }
-.gate.jhub .gate-hero > .scene-media--menu-panel { display: inline; }
 .gate.jhub .gate-head {
   left: var(--sp-5);
   top: var(--sp-5);
@@ -1053,7 +1049,6 @@ body:has(.jpersp .jarc.tip-on) #tip-box .tip-title {
   .jclass-menu .jel-pick { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) and (min-height: 560px) {
-  :is(.jpersp-modal, .jclass-modal, .jrandom-modal) { align-items: center; }
   .jpersp-art { height: clamp(calc(140 * var(--ui-unit)), 30dvh, calc(380 * var(--ui-unit))); }
   .jpersp .jarc-art { height: clamp(calc(76 * var(--ui-unit)), 16dvh, calc(184 * var(--ui-unit))); }
   .jclass-detail { gap: var(--sp-4); padding: var(--sp-3); }

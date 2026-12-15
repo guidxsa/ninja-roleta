@@ -127,7 +127,7 @@ function sheet(foe: Foe): string {
         stat(S.stats.genjutsu, st.offense.genjutsu),
         stat(S.statsShort.physical, st.resistance.physical),
         stat(S.statsShort.mental, st.resistance.mental),
-      ].join('')}</dl><p class="sheet-element"><span class="muted">${B.element}</span> ${elChip(st.element)}</p>`
+      ].join('')}</dl>${st.element ? `<p class="sheet-element"><span class="muted">${B.element}</span> ${elChip(st.element)}</p>` : ''}`
     : '';
   const record = [P.faced(r.faced), P.defeated(r.defeated), r.killedYou ? P.killedYou(r.killedYou) : '', P.bestHit(r.bestHit), P.worstHit(r.worstHit)].filter(Boolean);
   const group = foe.mode === 'roleta' ? S.roleta.run.categories[foe.group] ?? foe.group : S.jornada.stages[foe.group] ?? foe.group;
@@ -152,7 +152,7 @@ function sheet(foe: Foe): string {
 const sidePanel = () => window.matchMedia('(min-width: 1024px)').matches;
 
 /** Página do Livro Bingo: as três seções, a lista por categoria, arco ou estágio, e a ficha. */
-export function bingoPage(body: HTMLElement, start: BingoMode = 'roleta'): void {
+export function bingoPage(body: HTMLElement, start: BingoMode = 'roleta', onMode?: (mode: BingoMode) => void): void {
   const P = S.profile;
   const B = P.bingo;
   let mode = start;
@@ -206,6 +206,7 @@ export function bingoPage(body: HTMLElement, start: BingoMode = 'roleta'): void 
     const modeBtn = target.closest<HTMLButtonElement>('[data-bingo-mode]');
     if (modeBtn) {
       mode = modeBtn.dataset.bingoMode as BingoMode;
+      onMode?.(mode);
       body.querySelectorAll<HTMLElement>('[data-bingo-mode]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.bingoMode === mode)));
       fill();
       return;

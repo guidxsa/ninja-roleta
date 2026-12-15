@@ -466,7 +466,7 @@ export type JEvent =
   /** Manutenção dos Portões paga no fim do turno. */
   | { type: 'gateUpkeep'; uid: string; amount: number }
   /** Fala do roteiro (`line`: chave em strings/jornada.ts; `uid` null quando quem fala não está na luta). */
-  | { type: 'say'; uid: string | null; who: string; line: string }
+  | { type: 'say'; uid: string | null; who: string; line: string; art?: string }
   /** Ligou uma forma (roteiro) ou a forma temporária acabou. */
   | { type: 'form'; uid: string; form: string }
   | { type: 'formEnd'; uid: string; form: string }

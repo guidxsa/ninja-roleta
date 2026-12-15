@@ -87,6 +87,18 @@ describe('Ficha da equipe em páginas', () => {
     expect(memberPages(story, story.hero)).toHaveLength(3);
     expect(() => talentProgress(story, new Set())).not.toThrow();
   });
+
+  it('na História, o ramo só fica completo com o talento final', () => {
+    const story = newRun(7, 'adventurer', data);
+    const finals = data.talents.filter((n) => n.owner === story.hero && n.capstone && !n.requiresAll && !n.center);
+    expect(finals.length).toBeGreaterThan(0);
+    for (const final of finals) {
+      const before = data.talents.filter((n) => n.owner === story.hero && n.branch === final.branch && n.tier < final.tier && !n.requiresAll).map((n) => n.id);
+      const branch = (talents: string[]) => talentProgress({ ...story, talents }, new Set()).branches.find((b) => b.branch === final.branch)!;
+      expect(branch(before).got, final.id).toBeLessThan(branch(before).total);
+      expect(branch([...before, final.id]).got, final.id).toBe(branch(before).total);
+    }
+  });
 });
 
 describe('baú da relíquia', () => {

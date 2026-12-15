@@ -193,6 +193,36 @@
 .jb-cut.foe .jb-cut-next { right: auto; left: 14px; }
 .jb-cut:focus-visible { outline: none; }
 .jb-cut:focus-visible .jb-cut-band { border-block-color: var(--gold-2); }
+
+/* O quadro ilustrado fica inteiro no visor, com leitura em chumbo abaixo da imagem. */
+.jbattle > .jb-cut-illustrated {
+  position: fixed; z-index: 6; align-content: safe center; justify-items: center; block-size: 100%;
+  padding: var(--sp-3); overflow: auto; overscroll-behavior: contain;
+}
+.jb-cut-illustrated .jb-cut-band { display: none; }
+.jb-cut-picture { display: grid; width: min(100%, 94svh, 56rem); gap: var(--sp-2); }
+.jb-cut-art {
+  position: relative; isolation: isolate; aspect-ratio: 3 / 2;
+  box-sizing: content-box; padding: var(--sp-2);
+}
+.jb-cut-art::before {
+  content: ''; position: absolute; inset: 0; z-index: -2;
+  background: var(--ink); clip-path: var(--recorte-chanfro);
+}
+.jb-cut-art > .scene-media {
+  display: block; position: absolute; inset: var(--sp-2); background: var(--chumbo-fundo);
+}
+.jb-cut-art > .scene-media > :is(img, video) { object-fit: contain; object-position: center; }
+.jb-cut-caption {
+  display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4);
+  border: 1px solid var(--filete); background: var(--chumbo-painel); color: var(--text);
+  font: var(--fs-lg)/1.4 var(--font-body);
+}
+.jb-cut-caption .jb-cut-who { color: var(--gold-2); }
+.jb-cut-continue {
+  justify-self: end; color: var(--gold-2); font: 700 var(--fs-sm)/1.25 var(--font-hud);
+}
+.jb-cut-illustrated:focus-visible .jb-cut-caption { border-color: var(--gold-2); }
 @keyframes cutDim { from { background: transparent; } }
 @keyframes cutIn { from { translate: -100% 0; } to { translate: 0 0; } }
 @keyframes cutInRight { from { translate: 100% 0; } to { translate: 0 0; } }

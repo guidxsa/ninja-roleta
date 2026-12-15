@@ -56,7 +56,7 @@ export const sheetTeam = (run: JRun): string[] => [run.hero, ...nextFightTeam(ru
 
 export interface BranchProgress {
   branch: string;
-  /** Etapas do ramo com um talento aprendido (raiz, bifurcação, meio, avançado). */
+  /** Etapas do ramo com um talento aprendido, inclusive a do talento final da História. */
   got: number;
   total: number;
   /** Há um talento do ramo à venda agora. */
@@ -74,7 +74,7 @@ export function talentProgress(run: JRun, unlocked: ReadonlySet<string>): { bran
   const mine = data.talents.filter((n) => n.owner === run.hero);
   const state = (n: TalentNode) => talentState(n, data.talents, ctx);
   const branches = rootBranches(run.hero, data.talents).map((branch) => {
-    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center && (run.mode === 'generic' || n.tier <= 4));
+    const own = mine.filter((n) => n.branch === branch && !n.requiresAll && !n.center);
     const tiers = [...new Set(own.map((n) => n.tier))];
     const got = tiers.filter((t) => own.some((n) => n.tier === t && OWNED.includes(state(n)))).length;
     return { branch, got, total: tiers.length, can: own.some((n) => state(n) === 'available') };
@@ -185,6 +185,24 @@ function talentsPage(host: JornadaHost, run: JRun, o: MemberOpts): string {
     ${o.actions ? `<button type="button" class="btn small jteam-go" data-open="talents">${icon('scroll')} ${M.talentsBtn(points)}</button>` : ''}`;
 }
 
+/** Quadros da aba Meu Ninja, com os mesmos valores e editores da ficha. */
+export function storyNinjaHtml(host: JornadaHost, run: JRun): string {
+  const def = data.characters[run.hero]!;
+  const name = memberLabel(run, run.hero, host.playerName());
+  return `<header class="jstory-ninja-profile">
+    ${fighterPortrait(run.hero, def.portrait, 'md')}
+    <div><h3>${esc(name)}</h3><span class="chip lvl-chip">${J.ui.level(run.level)}</span></div>
+  </header>
+  <div class="jstory-ninja-panels">
+    <section class="jstory-ninja-card" aria-labelledby="jstory-ninja-talents">
+      <h4 id="jstory-ninja-talents">${F.pageTalents}</h4>${talentsPage(host, run, { actions: true })}
+    </section>
+    <section class="jstory-ninja-card" aria-label="${F.moveset}">
+      ${techsPage(run, run.hero, heroMods(run, data), { actions: true })}
+    </section>
+  </div>`;
+}
+
 function bagPage(run: JRun): string {
   const relics = run.relics
     .map((id) => `<li>${relicSlot(id, 'span')}<span><b>${esc(relicName(id))}</b> <small>${relicDesc(id)}</small></span></li>`)
@@ -194,7 +212,7 @@ function bagPage(run: JRun): string {
   return `<h4>${F.relics}</h4>${relics ? `<ul class="jteam-relics">${relics}</ul>` : `<p class="muted small">${F.noRelics}</p>`}
     <h4>${F.bag}</h4>${bag.length ? `<div class="mods">${bag.join('')}</div>` : `<p class="muted small">${F.bagEmpty}</p>`}
     <dl class="jteam-run"><div><dt>${F.fields.difficulty}</dt><dd><span class="chip diff-${run.difficulty}">${S.difficulty[run.difficulty].name}</span></dd></div>
-      <div><dt>${F.fields.recovery}</dt><dd>${F.recovery(rec.hp, rec.chakra)}</dd></div></dl>`;
+      <div><dt>${F.fields.recovery}</dt><dd>${run.mode === 'canon' ? J.ui.storyRules.recoveryRule : F.recovery(rec.hp, rec.chakra)}</dd></div></dl>`;
 }
 
 /** Uma aba da Ficha: o alto fixo e as páginas. */
@@ -232,7 +250,7 @@ function memberView(host: JornadaHost, run: JRun, id: string, o: MemberOpts): st
       </div>
     </header>
     ${now ? `<p class="jsheet-live">${icon('swords')} ${F.live}</p>` : ''}
-    <div class="jteam-bars">${bar('hp', st.hp, maxHp, S.stats.hp)}${maxChakra > 0 ? bar('ck', st.chakra, maxChakra, S.stats.chakra) : ''}${hero ? bar('xp', run.xp, need, F.xp) : ''}</div>
+    <div class="jteam-bars">${bar('hp', st.hp, maxHp, S.stats.hp)}${maxChakra > 0 ? bar('ck', st.chakra, maxChakra, S.stats.chakra) : ''}${hero && run.mode === 'generic' ? bar('xp', run.xp, need, F.xp) : ''}</div>
     <ul class="attr-list jteam-attrs">
       ${attrRow('taijutsu', of.taijutsu, top)}${attrRow('ninjutsu', of.ninjutsu, top)}${attrRow('genjutsu', of.genjutsu, top)}
       ${attrRow('speed', sheet.speed, top)}${attrRow('physical', r.physical, top)}${attrRow('mental', r.mental, top)}

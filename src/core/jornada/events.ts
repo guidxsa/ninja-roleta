@@ -52,7 +52,17 @@ export interface EventOption {
  * reage), narrativo (o Naruto decide) ou treino (aprender ou evoluir técnica). Sem o campo: narrativo. Toda escolha tem
  * pelo menos duas opções (v0.70.0).
  */
-export type EventCategory = 'witness' | 'narrative' | 'training';
+export type EventCategory = 'witness' | 'narrative' | 'training' | 'passage';
+
+/**
+ * Quadro de uma cena da História (docs/jornada/historia.md#cenas-em-quadros): só apresentação. `art` é a vaga da
+ * arte (`public/img/cenas/historia/<vaga>.webp`; sem o arquivo, vale a arte do arco) e `face`, quem está no quadro.
+ * O texto fica em `strings/jornada.ts` (`events.<id>.panels`), na mesma ordem.
+ */
+export interface ScenePanel {
+  art?: string;
+  face?: string;
+}
 
 export interface EventDef {
   id: string;
@@ -62,8 +72,18 @@ export interface EventDef {
    * `names`); sem retrato próprio, a cena mostra só o nome. Nunca o rosto de outro personagem.
    */
   face?: string;
+  /** Vaga da arte do quadro principal (o da escolha). Só apresentação. */
+  art?: string;
+  /** Quadros que vêm antes do principal, um toque cada. Só apresentação. */
+  panels?: ScenePanel[];
   options: EventOption[];
 }
+
+/**
+ * Passagem (v1.x): cena curta, sem escolha e sem efeito. Tem uma opção só, `continue`, que não dá nada. Os quadros
+ * extras são passagens fora da trilha, que o jogador abre se quiser.
+ */
+export const isPassage = (def: EventDef): boolean => def.category === 'passage';
 
 export function eventOptions(def: EventDef, flags: readonly string[], ryo = Infinity): EventOption[] {
   return def.options.filter(

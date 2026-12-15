@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { downed, emptyMods, openBattle, playerAct, startBattle, type BattleSetup, type FighterSeed } from '../src/core/jornada/battle';
 import type { JornadaData } from '../src/core/jornada/data';
-import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, newRun, resolveEvent } from '../src/core/jornada/run';
-import type { ScriptRule } from '../src/core/jornada/script';
+import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, memberSheet, newRun, resolveEvent } from '../src/core/jornada/run';
+import { runScript, type ScriptRule } from '../src/core/jornada/script';
 import type { JBattle } from '../src/core/jornada/types';
 import { jornadaData } from '../src/data/jornada';
 // Os roteiros da História, não o balanceamento: a força por estágio (v0.82.0) fica neutra para as seeds valerem.
 const neutral = { adventurer: 1, expert: 1 };
 // O roteiro testa as cenas, não o balanceamento: força por estágio e por caminho neutras (v0.95.0).
 const data: JornadaData = { ...jornadaData, j: { ...jornadaData.j, storyStageStrength: [1, 1, 1, 1], difficultyMult: { story: neutral, generic: neutral } } };
-import { eventOptions } from '../src/core/jornada/events';
+import { eventOptions, isPassage } from '../src/core/jornada/events';
 import { ptBR } from '../src/data/strings/ptBR';
 import { chooseAiAction } from '../src/core/jornada/ai';
 import { createRng } from '../src/core/rng';
@@ -245,7 +245,7 @@ describe('acréscimos do roteiro (v0.67.0)', () => {
     expect(currentEvent(run, d)!.id).toBe('graduation');
     const first = resolveEvent(run, 'train', true, d);
     expect([first.done, first.run.stopIndex, first.run.beat]).toEqual([false, 0, 1]);
-    expect(first.gains).toContainEqual({ kind: 'talent', n: 1 });
+    expect(first.gains).toContainEqual({ kind: 'item', id: 'chakraKit', n: 1 });
     expect(first.gains).toContainEqual({ kind: 'storyRelic', id: 'irukaHeadband' });
     expect(currentEvent(first.run, d)!.id).toBe('team7');
     const second = resolveEvent(first.run, d.events.team7!.options[0]!.id, true, d);
@@ -308,18 +308,34 @@ describe('História canônica: Ondas (v0.67.0)', () => {
     }
   });
 
-  it('Haku: Sharingan do Sasuke, o Sasuke cai, a Kyuubi; o Haku sai e os mercenários do Gatō entram', () => {
+  it('Haku: Sharingan, Kyuubi e o sacrifício encerram a luta na ponte', () => {
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'haku'), level: 5 };
-    // A primeira seed vencida (determinístico): a luta inteira, com as três fases.
+    // A primeira seed vencida (determinístico): a luta inteira até o sacrifício.
     const end = [1, 2, 3, 4, 5].map((seed) => playOut(startBattle(battleSetup(run, data), data, createRng(seed)), data, createRng(seed))).find((b) => b.status === 'won')!;
     expect(end).toBeDefined();
     const forms = end.log.filter((e) => e.type === 'form').map((e) => (e.type === 'form' ? e.form : ''));
     expect(forms).toEqual(['sharingan', 'kyuubi']);
     expect(end.fighters.find((f) => f.defId === 'sasuke')!.down).toBe(true);
     expect(end.fighters.find((f) => f.defId === 'haku')!.gone).toBe(true);
-    expect(end.fighters.filter((f) => f.defId === 'gatoMerc')).toHaveLength(3);
+    expect(end.fighters.filter((f) => f.side === 'enemy').map((f) => f.defId)).toEqual(['haku']);
+    expect(end.log.at(-1)).toMatchObject({ type: 'end', status: 'won', scripted: true });
     expect(end.fighters.find((f) => f.protagonist)!.form).toBe('kyuubi');
     expect(finishFight(run, end, data).run.flags).toContain('kyuubiAwakened');
+  });
+
+  it('Haku: se Sasuke cair cedo, o Sharingan aparece antes da reação de Naruto e uma vez só', () => {
+    const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'haku') };
+    const battle = openBattle(battleSetup(run, data), data);
+    const sasuke = battle.fighters.find((fighter) => fighter.defId === 'sasuke')!;
+    const haku = battle.fighters.find((fighter) => fighter.defId === 'haku')!;
+    expect(haku.hp).toBeGreaterThan(haku.maxHp * 0.75);
+    sasuke.hp = 0;
+    sasuke.down = true;
+    runScript(battle, data, () => null);
+    expect(says(battle)).toEqual(['hakuStart', 'hakuSharingan', 'hakuSasuke', 'hakuRage']);
+    haku.hp = Math.floor(haku.maxHp * 0.75);
+    runScript(battle, data, () => null);
+    expect(says(battle).filter((line) => line === 'hakuSharingan')).toHaveLength(1);
   });
 
   it('teste do sino: a derrota avança a run, não gasta Vontade e carimba a raiz dos Laços', () => {
@@ -393,10 +409,14 @@ describe('História canônica: Exame (v0.67.0)', () => {
 });
 
 describe('História canônica: Sannin e Resgate (v0.67.0)', () => {
-  it('o treino com o Jiraiya dá o Rasengan', () => {
+  it.each([true, false])('o treino prepara o Rasengan e concede talento com sucesso no minijogo = %s', (won) => {
     const at = { ...newRun(3, 'adventurer', data), ...stopAt('sannin', 'rasenganTraining') };
-    expect(heroKnown(at, data)).not.toContain('jRasengan');
-    expect(heroKnown(resolveEvent(at, 'ball', false, data).run, data)).toContain('jRasengan');
+    const { run } = resolveEvent(at, 'ball', won, data);
+    expect(run.level).toBe(at.level + 1);
+    expect(run.talentPoints).toBe(at.talentPoints + 3);
+    expect(heroKnown(run, data)).not.toContain('jRasengan');
+    expect(run.talents).not.toContain('tRasengan');
+    expect(battleSetup(run, data).allies[0]!.techniques).toContain('jRasengan');
   });
 
   it('Kabuto: aguenta com 1 de HP até o Rasengan, e a IA usa o Rasengan para fechar', () => {
@@ -411,6 +431,12 @@ describe('História canônica: Sannin e Resgate (v0.67.0)', () => {
       const lastTech = [...end.log.slice(0, kabutoDown)].reverse().find((e) => e.type === 'tech');
       expect(lastTech).toMatchObject({ techId: 'jRasengan' });
     }
+    expect(says(end).filter((line) => line === 'kabutoRasengan')).toHaveLength(1);
+    const { run: next } = finishFight(run, end, data);
+    expect(heroKnown(next, data)).toContain('jRasengan');
+    expect(next.talents).toContain('tRasengan');
+    expect(battleSetup({ ...run, learned: ['jRasengan'], moveset: ['jStrike', 'jRasengan'] }, data).allies[0]!.techniques
+      .filter((id) => id === 'jRasengan')).toHaveLength(1);
   });
 
   it('Kimimaro: o Naruto luta sozinho até o Lee chegar e mandá-lo seguir (a luta termina como vitória)', () => {
@@ -430,7 +456,14 @@ describe('História canônica: Sannin e Resgate (v0.67.0)', () => {
     expect(end.status).toBe('won');
     const iruka = end.fighters.find((f) => f.defId === 'iruka')!;
     expect([iruka.guest, iruka.down]).toEqual([true, true]);
-    expect(end.log.some((e) => e.type === 'form' && e.form === 'massClones')).toBe(true);
+    const knock = end.log.findIndex((e) => e.type === 'down' && e.target === iruka.uid && e.scripted);
+    expect(knock).toBeGreaterThanOrEqual(0);
+    expect(end.log.slice(knock + 1, knock + 4)).toMatchObject([
+      { type: 'say', who: 'iruka', line: 'irukaShield', art: 'iruka-shuriken' },
+      { type: 'say', who: 'naruto', line: 'mizukiClones' },
+      { type: 'form', form: 'massClones' },
+    ]);
+    expect(says(end).filter((line) => line === 'irukaShield')).toHaveLength(1);
     // O Iruka é convidado: não entra na equipe da run.
     expect(finishFight(run, end, data).run.members.iruka).toBeUndefined();
   });
@@ -443,6 +476,25 @@ describe('História canônica: Sannin e Resgate (v0.67.0)', () => {
     expect(promised.fighters[0]!.form).toBe('resolve');
     expect(promised.fighters[0]!.mods.surviveOnce).toBe(true);
     expect(promised.fighters[0]!.mods.damageMult).toBeCloseTo(plain.fighters[0]!.mods.damageMult * 1.1);
+  });
+
+  it.each([
+    ['friend', 'valleyFriend', 0.45],
+    ['force', 'valleyForce', 0.60],
+  ] as const)('Vale do Fim: a resposta %s determina quando o manto aparece', (choice, flag, pct) => {
+    const at = { ...newRun(3, 'adventurer', data), ...stopAt('retrieval', 'valleyTalk'), beat: 1 };
+    const { run } = resolveEvent(at, choice, true, data);
+    expect(run.flags).toContain(flag);
+    const battle = openBattle(battleSetup(run, data), data);
+    const naruto = battle.fighters[0]!;
+    expect(naruto.form).toBe(choice === 'friend' ? 'resolve' : undefined);
+    const threshold = Math.floor(naruto.maxHp * pct);
+    naruto.hp = threshold + 1;
+    runScript(battle, data, () => null);
+    expect(naruto.form).not.toBe('oneTail');
+    naruto.hp = threshold;
+    runScript(battle, data, () => null);
+    expect(naruto.form).toBe('oneTail');
   });
 
   it('Vale do Fim: selo nível 2 e manto de uma cauda; a 20% o Sasuke parte e a run vence', () => {
@@ -506,6 +558,39 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
     expect(says(s)).toContain('kyuubiEnd');
   });
 
+  it('Mizuki: a defesa de Iruka dispara precisamente ao cruzar o limiar de 60%', () => {
+    const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'mizuki') };
+    const battle = openBattle(battleSetup(run, data), data);
+    const mizuki = battle.fighters.find((fighter) => fighter.defId === 'mizuki')!;
+    const threshold = Math.floor(mizuki.maxHp * 0.6);
+    mizuki.hp = threshold + 1;
+    runScript(battle, data, () => null);
+    expect(says(battle)).toEqual(['mizukiStart']);
+    mizuki.hp = threshold;
+    runScript(battle, data, () => null);
+    expect(says(battle)).toEqual(['mizukiStart', 'mizukiShuriken', 'irukaShield', 'mizukiClones']);
+    expect(battle.fighters[0]!.forms?.find((form) => form.def.id === 'massClones')?.def.turns).toBe(3);
+    runScript(battle, data, () => null);
+    expect(says(battle).filter((line) => line === 'irukaShield')).toHaveLength(1);
+  });
+
+  it('teste do sino: todas as quedas roteirizadas disparam nos respectivos limiares', () => {
+    const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'bells') };
+    const battle = openBattle(battleSetup(run, data), data);
+    const kakashi = battle.fighters.find((fighter) => fighter.side === 'enemy')!;
+    for (const [pct, id] of [[0.75, 'sakura'], [0.50, 'sasuke'], [0.25, 'naruto']] as const) {
+      const ally = battle.fighters.find((fighter) => fighter.defId === id)!;
+      kakashi.hp = Math.floor(kakashi.maxHp * pct) + 1;
+      runScript(battle, data, () => null);
+      expect(ally.down, id).toBe(false);
+      kakashi.hp--;
+      runScript(battle, data, () => null);
+      expect(ally.down, id).toBe(true);
+    }
+    expect(battle.status).toBe('lost');
+    expect(says(battle)).toEqual(['bellsStart', 'bellsSakura', 'bellsSasuke', 'bellsNaruto']);
+  });
+
   it('teste do sino: o Kakashi derruba a equipe por etapas e a luta acaba como lição', () => {
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'bells') };
     const end = playOut(startBattle(battleSetup(run, data), data, createRng(1)), data, createRng(1));
@@ -517,10 +602,15 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
     const lines = says(end);
     expect(lines[0]).toBe('bellsStart');
     expect(lines.some((l) => l === 'bellsNaruto' || l === 'bellsTime')).toBe(true);
-    // A lição não custa nada: a equipe sai da luta com o HP e o chakra com que entrou, mesmo derrubada pelo roteiro.
+    // A lição termina a parada, dá o avanço previsto e restaura a equipe.
     const before = { ...run, members: { naruto: { hp: 60, chakra: 11 }, sasuke: { hp: 50, chakra: 9 }, sakura: { hp: 40, chakra: 7 } } };
     const after = finishFight(before, end, data).run;
-    expect(after.members).toMatchObject(before.members);
+    expect(after.level).toBe(run.level + 1);
+    expect(after.willOfFire).toBe(run.willOfFire);
+    for (const id of Object.keys(before.members)) {
+      const sheet = memberSheet(after, id, data);
+      expect(after.members[id]).toEqual({ hp: sheet.maxHp, chakra: sheet.maxChakra });
+    }
     expect(after.stats.alliesLost).toBe(0);
     expect(J.inevitableLesson.bells).toBeTruthy();
   });
@@ -568,7 +658,7 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
     expect(onlyTalk).toEqual([]);
     // Fala depois de uma queda só vale como fecho da luta (o último inimigo caiu), nunca no meio.
     const afterDown = scripts.filter((r) => r.when.on === 'down' && r.do.every((a) => a.do === 'say')).map((r) => (r.when.on === 'down' ? r.when.who : ''));
-    expect(afterDown.sort()).toEqual(['gaaraWeak', 'kabuto']);
+    expect(afterDown.sort()).toEqual(['gaaraWeak']);
   });
 
   it('textos: toda fala e toda forma do roteiro têm texto', () => {
@@ -588,7 +678,9 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
       // Cada marca que mexe nas opções, ligada ou desligada.
       for (let mask = 0; mask < 1 << flags.length; mask++) {
         const on = flags.filter((_, i) => mask & (1 << i));
-        expect(eventOptions(def, on, 0).length, `${def.id} com [${on.join(', ')}]`).toBeGreaterThanOrEqual(2);
+        // A passagem é a exceção: uma opção só, `continue`, sem efeito (v1.x, docs/jornada/historia.md#passagens).
+        if (isPassage(def)) expect(eventOptions(def, on, 0).map((o) => [o.id, o.effects.length]), def.id).toEqual([['continue', 0]]);
+        else expect(eventOptions(def, on, 0).length, `${def.id} com [${on.join(', ')}]`).toBeGreaterThanOrEqual(2);
       }
       const txt = J.events[def.id]!;
       expect(txt, def.id).toBeDefined();
@@ -622,8 +714,13 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
       itachiKisame: ['jiraiyaJourney', 'itachiKisame'],
       rasengan2: ['rasengan1', 'rasengan2'],
       kibaStays: ['nejiStays', 'shikamaruStays', 'kibaStays'],
+      valleyTalk: ['gaaraSavesLee', 'valleyTalk'],
     });
-    expect(stops).toHaveLength(48);
+    expect(stops).toHaveLength(47);
+    expect(data.stages[1]!.stops.map((s) => s.id)).toEqual([
+      'writtenTest', 'orochimaruForest', 'forest', 'rainTrio', 'kiba', 'hinataNeji', 'leeGaara',
+      'toadSummon', 'treasure2', 'neji', 'invasion', 'gaara', 'funeral',
+    ]);
     const played = stops.flatMap((s) => (s.kind === 'event' ? [s.event, ...(s.then ?? [])] : []));
     expect(new Set(played).size).toBe(played.length);
     for (const id of played) expect(data.events[id], id).toBeDefined();

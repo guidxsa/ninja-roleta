@@ -54,6 +54,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   const owner = run.hero;
   const nodes = data.talents.filter((n) => n.owner === owner);
   const hasCenter = nodes.some((n) => n.center);
+  const hasStoryGrants = nodes.some((n) => n.grantedBy);
   const kinds = hasCenter ? R.kinds : R.signatureKinds;
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const branches = rootBranches(owner, data.talents);
@@ -73,6 +74,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   /** Ícone do selo: o do ramo; nas combinações, os dos ramos que ela junta; no centro, o emblema da classe. */
   const symbols = (n: TalentNode) => {
     if (n.center) return emblem();
+    if (state(n) === 'storyLocked') return icon('lock');
     const list = familyOf(n, data.talents).map(branchSymbol);
     return list.length === 1 ? list[0]! : `<span class="jt-ricons${list.length > 2 ? ' trio' : ''}">${list.join('')}</span>`;
   };
@@ -119,7 +121,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
   function controls() {
     body.querySelector('.jt-headbox')!.innerHTML = headView();
     body.querySelector('.jt-rview-title')!.textContent = sector ? (T.branches[sector] ?? sector) : R.map;
-    body.querySelector('.jt-rview-help')!.textContent = phone() ? (sector ? R.branchHelpPhone : R.mapHelpPhone) : sector ? (hasCenter ? R.branchHelpPc : R.signatureHelp) : R.mapHelpPc;
+    body.querySelector('.jt-rview-help')!.textContent = phone() ? (sector ? R.branchHelpPhone : R.mapHelpPhone) : sector ? (hasCenter || hasStoryGrants ? R.branchHelpPc : R.signatureHelp) : R.mapHelpPc;
     body.querySelector<HTMLElement>('[data-overview]')!.hidden = !sector;
     body.querySelector('[data-route]')!.setAttribute('aria-pressed', String(showRoute));
     body.querySelector('.jt-rbranches')!.innerHTML = branches
@@ -133,7 +135,8 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
       })
       .join('');
     body.querySelector('.jt-rkey')!.innerHTML = Object.entries(R.looks)
-      .map(([id, [label, hint]]) => `<button type="button" data-filter="${id}" aria-pressed="${filter === id}" title="${hint}">${id === 'route' ? '<span class="jt-rdash" aria-hidden="true"></span>' : seal(null, id)}${label}</button>`)
+      .filter(([id]) => id !== 'storyLocked' || hasStoryGrants)
+      .map(([id, [label, hint]]) => `<button type="button" data-filter="${id}" aria-pressed="${filter === id}" title="${hint}">${id === 'route' ? '<span class="jt-rdash" aria-hidden="true"></span>' : seal(null, id, id === 'storyLocked' ? icon('lock') : '')}${label}</button>`)
       .join('');
     body.querySelector('.jt-rroute')!.innerHTML =
       showRoute && route
@@ -230,7 +233,7 @@ export function rootTreeScreen(host: JornadaHost, run0: JRun, heroTitle: string)
       ? `<button type="button" class="btn primary big" data-buy data-learn>${rank ? T.rankUp(rank + 1, T.cost(cost)) : T.learn(T.cost(cost))}</button>`
       : '';
     const status = `${onRoute(n.id) ? `${R.onRoute} · ` : ''}${rank >= max ? (max > 1 ? R.maxed : R.learned) : R.looks[lk]![0]}${rank && rank < max && !canLearn ? ` · ${R.noPointsUp}` : ''}`;
-    detail.innerHTML = `<div class="jt-rdetail-head">${seal(n, lk, symbols(n))}<div class="jt-rdetail-name"><h3 tabindex="-1">${txt.name}</h3><small>${kinds[Math.min(n.tier, 7)]}${origin}</small></div>
+    detail.innerHTML = `<div class="jt-rdetail-head">${seal(n, lk, symbols(n))}<div class="jt-rdetail-name"><h3 tabindex="-1">${txt.name}</h3><small>${hasStoryGrants && n.capstone ? T.final : kinds[Math.min(n.tier, 7)]}${origin}</small></div>
         <button type="button" class="btn small" data-dismiss data-esc-close aria-label="${R.dismiss}" title="${R.dismiss}">${icon('close')}</button></div>
       <div class="jt-rdetail-copy"><p>${effectOnly(txt.desc)}</p>${max > 1 ? `<p class="jt-rank">${T.rank(rank, max)}${txt.rank ? ` · ${txt.rank}` : ''}</p>` : ''}${powerLine(n)}</div>
       <div class="jt-rdetail-links"><p><b>${R.asks}</b> ${asks.length ? need + asks.join(' · ') : R.none}</p><p><b>${R.opens}</b> ${opens.join(' · ') || R.end}</p>${

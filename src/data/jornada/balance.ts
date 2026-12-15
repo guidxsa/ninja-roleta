@@ -176,8 +176,6 @@ export const jornadaBalance = {
     story: { adventurer: 1.34, expert: 1.04 } as Record<Difficulty, number>,
     generic: { adventurer: 1.38, expert: 1.05 } as Record<Difficulty, number>,
   },
-  // H3 (v0.82.0): cada cena presenciada do estágio 3 da História (índice 2) dá este ryō a mais.
-  storyWitnessRyo: { stageIndex: 2, ryo: 20 },
 
   // Minijogos dos eventos (docs/jornada/run.md#minijogos).
   // Memória, Sequência e Jokenpô são iguais em todas as dificuldades; os 4 de tempo (v0.91.0, proposta em

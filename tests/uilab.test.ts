@@ -80,7 +80,7 @@ describe('fixtures', () => {
   });
 
   it('a run jogada pela fixture alcança as paradas que os cenários usam', () => {
-    const normal = ['team7', 'bells', 'graduation', 'demonBrothers', 'zabuza', 'treeClimbing', 'thugs', 'treasure1', 'rest1', 'haku'];
+    const normal = ['team7', 'bells', 'graduation', 'demonBrothers', 'zabuza', 'treeClimbing', 'thugs', 'rest1', 'haku'];
     for (const id of normal) expect(currentStop(playUntil(storyRun(7), id), jornadaData)?.id, id).toBe(id);
     for (const id of ['writtenTest', 'orochimaruForest', 'tsunade', 'valley']) expect(currentStop(playUntil(storyRun(1, 'adventurer'), id), jornadaData)?.id, id).toBe(id);
     // Árvores das classes: a run de cada classe chega ao 2º estágio.
@@ -88,7 +88,7 @@ describe('fixtures', () => {
     for (const cls of ['uchiha', 'hyuuga']) expect(playUntil(pathRun(2, 'adventurer', cls), (r) => choosingNode(r) && r.stageIndex === 1).talentPoints).toBeGreaterThan(0);
     expect(playUntil(pathRun(7), (r) => Boolean(r.bossChoice)).bossChoice).toHaveLength(3);
     expect(playToEnd(storyRun(1, 'adventurer')).status).toBe('victory');
-    expect(playToEnd(storyRun(7)).status).toBe('defeat');
+    expect(playToEnd(storyRun(2)).status).toBe('defeat');
     expect(playToEnd(pathRun(7)).status).toBe('victory');
     // Vitória marcada como Ninja Experiente (cenário jornada.end:infinite): segue pelos ciclos, e num deles o bot cai.
     const expert = { ...playToEnd(pathRun(7)), difficulty: 'expert' as const };

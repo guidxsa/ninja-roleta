@@ -181,4 +181,4 @@ O voltar do navegador (e do Android) faz o mesmo: cada janela, o Registro inclus
 
 ## Em aberto
 
-- O cenário `jornada.entry` do UI Lab guarda a entrada antiga, com História e Campanha num só lugar. Não está no jogo.
+Nada por enquanto.

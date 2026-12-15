@@ -308,12 +308,16 @@ button[data-tip] { cursor: pointer; }
 .overlay.lose > div { --frame: var(--accent); }
 .xp-gain { margin: 0; font: 700 var(--fs-5xl)/1 var(--font-hud); letter-spacing: .06em; color: var(--xp); }
 
-.modal { position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: flex; justify-content: center; align-items: flex-end; animation: pop var(--dur-2) var(--ease); }
+.modal {
+  position: fixed; inset: 0; z-index: 20; background: var(--scrim);
+  display: flex; justify-content: center; align-items: center;
+  padding: var(--sp-3); animation: pop var(--dur-2) var(--ease);
+}
 .modal-body {
-  background: var(--grain), var(--surface); width: 100%; max-width: var(--modal-max); max-height: 86dvh; overflow-y: auto;
+  background: var(--grain), var(--surface); width: 100%; max-width: var(--modal-max);
+  max-height: min(86dvh, 100%); overflow-y: auto; overscroll-behavior: contain;
   border-top: 2px solid var(--accent); box-shadow: 0 -1px 0 var(--gold-deep), 0 -16px 40px rgba(0, 0, 0, .5);
   padding: 16px; display: flex; flex-direction: column; gap: 10px;
-  animation: slideUp var(--dur-3) var(--ease);
 }
 .modal-body h2 { margin: 0; }
 .modal-head { display: flex; align-items: center; gap: 10px; }

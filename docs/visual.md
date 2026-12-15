@@ -156,12 +156,12 @@ Para as molduras `.art-frame`, um mapa único (`SCENE_ART` em `prototype/art.ts`
 |---|---|---|---|
 | `portao` | `portao-painel.webp` | Painel do Portão: a entrada da vila e os cinco rostos do Monte Hokage ao pôr do sol (foco 72% × 45%) | Cena SVG de Konoha |
 | `arcade` | `arcade-painel.webp` | Painel do Arcade: o Uchiha diante do Orochimaru na roleta de pedra, ao crepúsculo (foco 55% × 50%) | Arte da capa do Arcade |
-| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Arte da entrada antiga da Jornada |
+| `jornada` | `jornada-painel.webp` | Painel da História: o Time 7, com o Naruto à direita (foco 85% × 50%) | Capa da História |
 | `caminho-ninja` | `caminho-ninja-painel.webp` | Painel da Campanha: ninja de costas diante da trilha bifurcada (foco 84% × 28%) | Fundo do painel |
 | `capa-arcade` | `arcade.webp` | Capa do Arcade no Portão (foco 55% × 49%) | Fundo da capa |
-| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e entrada antiga da Jornada no UI Lab (foco 62% × 46%) | Cena de Konoha |
+| `capa-historia`, `entrada-jornada` | `jornada.webp` | Capa da História no Portão (foco 78% × 40%) e cena inteira, fora do painel (foco 62% × 46%) | Cena de Konoha |
 | `capa-campanha` | `caminho-ninja.webp` | Capa da Campanha no Portão (foco 72% × 45%) | Fundo da capa |
-| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto tem foco alto, para os rostos do Monte Hokage; no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
+| `perspectiva-naruto`, `perspectiva-sasuke` | `dia`, `noite` | Pôsteres das perspectivas da História. O do Naruto foca o Naruto no telhado, abaixo do Monte Hokage (68% × 78%); no card, o do Sasuke é reenquadrado e clareado | Painel de perspectiva |
 | `arco-waves`, `arco-exam`, `arco-sannin`, `arco-retrieval` | `waves`, `chunnin`, `sannin`, `sasuke` | Arcos da História: faixa de arcos, trilha e miniatura | Cenário do estágio |
 | `g1`, `g2`, `g3` | os mesmos | Estágios da Campanha | Cenário do estágio |
 | `roleta` | `noite.jpg` | Barraca do sorteio da origem | Vila à noite |
@@ -190,7 +190,7 @@ Na luta, o local fica no alto, atrás dos inimigos, e some antes dos botões.
 
 Decidido com o usuário: **a arte oficial é liberada nos retratos de personagens e nas ilustrações das vagas**. Quem joga deve reconhecer a personagem pelas cores, roupas, acessórios e silhueta.
 
-- Os arquivos entram em `public/img/` ([instruções](../public/img/LEIAME.md)) e são fornecidos pelo usuário. Os retratos são WebPs de 256 × 256; a chave do retrato aponta para o mesmo arquivo no Arcade, na História, na Campanha e no avatar.
+- Os arquivos entram em `public/img/` ([instruções](../public/img/LEIAME.md)). A chave do retrato aponta para o WebP de 256 × 256 usado no Arcade, na História, na Campanha e no avatar. Os quadros de destaque das cenas da História têm [versões próprias em 512 e 1024 px](../public/img/cenas/retratos/LEIAME.md).
 - Sem o arquivo, vale o desenho em SVG, então nenhuma tela depende de imagem.
 - Os direitos dessas imagens são dos detentores e não entram na licença MIT do código. A arte é retirada se houver pedido.
 - Cenários desenhados, ícones e demais ornamentos são desenho próprio. **Símbolos da obra** (liberados pelo usuário): a folha de Konoha, a Névoa, a Areia e o Som (nas bandanas e no `ICONS`), o leque Uchiha, o redemoinho Uzumaki e as presas Inuzuka seguem o desenho da obra, em SVG no `art.ts`. Hyuuga, Nara, Akimichi, Yamanaka, Aburame e Senju são desenhos próprios, à espera de referência do usuário.
@@ -245,6 +245,7 @@ Decidido com o usuário: **celular e desktop são pares**. Compartilham regras, 
 - **Barra lateral**: de 128 a 160px, igual em todas as telas do desktop, e rola por dentro se faltar altura.
 - **Escala fluida pela menor dimensão**: arte, retratos e roda usam `clamp` com `min(vw, vh)`, para crescer com a tela sem estourar a altura.
 - **Janelas**: 520px no celular, 720px no tablet e 860px no desktop (`--modal-max`). Em monitor grande, o limite acompanha a unidade da interface.
+- **Posição das janelas**: popups flutuantes abrem no centro da tela, com rolagem dentro da moldura quando falta altura. A entrada anima a opacidade ou a escala a partir do próprio centro. Os leitores e editores que ocupam toda a tela usam o espaço disponível.
 - **Quanto menos rolagem, melhor** (pedido do usuário). No desktop, trilha, mapa e luta cabem na janela pelo layout, não por um número: o corpo tem a altura da tela e a tela do jogo ocupa o que sobra entre a barra e o rodapé. Só a trilha, a carta e as colunas rolam por dentro, e só se faltar altura. As medidas que pesam na altura acompanham a janela com `clamp(mín, Xvh, máx)`.
 - **Layout fluido**: as colunas laterais usam proporções com limites, e as grades `repeat(auto-fill, minmax(...))` ganham colunas quando sobra largura. O detalhe acompanha a altura: abaixo de 760px só o essencial, a partir de 880px a ficha completa.
 

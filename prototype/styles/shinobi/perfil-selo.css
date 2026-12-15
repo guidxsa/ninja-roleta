@@ -48,8 +48,3 @@
   letter-spacing: .06em;
   text-transform: uppercase;
 }
-
-/* Janela da Ficha no PC: no centro da tela, como as outras janelas grandes (no celular, segue presa ao pé). */
-@media (min-width: 900px) and (min-height: 560px) {
-  .ghome-profile-modal { align-items: center; }
-}

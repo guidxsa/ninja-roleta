@@ -67,6 +67,9 @@ export function openRegistry(
   // Caminho do card do lobby do Arcade (tarefa telas-modo): filtra a lista Geral até o jogador limpar ou trocar de filtro.
   let path = opts.path;
   let achMode: AchievementFilter = ctx === 'roleta' ? 'roleta' : 'jornada';
+  // Os filtros das seções que se montam sozinhas também duram enquanto a janela está aberta.
+  let relicMode: Parameters<typeof relicCollection>[2] = ctx === 'roleta' ? 'roleta' : 'jornada';
+  let bingoMode = ctx;
   const root = h(`<div class="modal registry-window" aria-label="${D.nav.registry}"><section class="modal-body registry profile">
     <header class="registry-head"><div class="modal-tab"><span class="seal modal-seal" aria-hidden="true"></span><h1></h1>
       <button type="button" class="btn small close" data-close aria-label="${S.ui.close}" title="${S.ui.close}">${icon('close')}</button></div></header>
@@ -102,8 +105,8 @@ export function openRegistry(
     const fresh = h(`<div class="profile-body"></div>`);
     body.replaceWith(fresh);
     body = fresh;
-    if (page === 'relics') return relicCollection(body, ses.profile.relics, ctx === 'roleta' ? 'roleta' : 'jornada');
-    if (page === 'bingo') return bingoPage(body, ctx);
+    if (page === 'relics') return relicCollection(body, ses.profile.relics, relicMode, (m) => (relicMode = m));
+    if (page === 'bingo') return bingoPage(body, bingoMode, (m) => (bingoMode = m));
     if (page === 'achievements') {
       body.innerHTML = achievementsTab(achMode);
       return;
@@ -128,7 +131,7 @@ export function openRegistry(
       </div>`).join('');
     const best = mode === 'path' && ses.profile.jornada?.generic;
     const record = mode === 'path' ? `<p><b>${D.campaignRecord}</b> · ${best ? D.campaignResult(best.cycle, best.stage, best.won) : D.none}</p>` : '';
-    body.innerHTML = `${record}${saveCards || `<p class="muted">${D.historyEmpty[mode]}</p>`}${jornadaHistory(mode)}${jornadaAchievementsSection(new Set(Object.keys(ses.profile.achievements)))}`;
+    body.innerHTML = `${record}${saveCards || `<p class="muted">${D.historyEmpty[mode]}</p>`}${jornadaHistory(mode)}${jornadaAchievementsSection(new Set(Object.keys(ses.profile.achievements)), mode)}`;
     const list = body.querySelector<HTMLElement>('.history');
     if (list) bindRunRows(list);
   };
@@ -209,11 +212,13 @@ export function achievementsTab(only: AchievementFilter = 'all'): string {
 }
 
 /** Conquistas da Jornada: mesma aba, categoria própria (docs/base/perfil.md#categorias). */
-export function jornadaAchievementsSection(unlocked: ReadonlySet<string>): string {
+/** As conquistas da História e da Campanha; com `mode`, só as do modo e as comuns aos dois. */
+export function jornadaAchievementsSection(unlocked: ReadonlySet<string>, mode?: 'story' | 'path'): string {
   const A = S.achievements;
   const JA = S.jornada.achievements;
-  const n = jornadaAchievements.filter((a) => unlocked.has(a.id)).length;
-  return `<h3 class="ach-cat">${JA.category} <small class="muted">${A.progress(n, jornadaAchievements.length)}</small></h3><ul class="ach-list">${jornadaAchievements
+  const list = jornadaAchievements.filter((a) => !mode || !a.mode || a.mode === mode);
+  const n = list.filter((a) => unlocked.has(a.id)).length;
+  return `<h3 class="ach-cat">${mode ? S.ui.desk.nav[mode] : JA.category} <small class="muted">${A.progress(n, list.length)}</small></h3><ul class="ach-list">${list
     .map((a) => {
       const on = unlocked.has(a.id);
       const txt = !on && a.hidden ? { name: A.hiddenName, desc: A.hiddenDesc } : JA.list[a.id] ?? { name: a.id, desc: '' };

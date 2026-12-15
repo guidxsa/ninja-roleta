@@ -893,7 +893,7 @@ export function pilotArena(run?: RRun, phase: 'stage' | 'foe' = 'stage', foeFace
         <span class="rpilot-station ${done ? 'done' : current ? 'current' : 'todo'}${cat === 'boss' ? ' boss' : ''}"${current ? ' aria-current="step"' : ''}${detail}>
           <span class="rpilot-station-face" aria-hidden="true">${done && villain ? foePortrait(villain, 'sm') : icon(emblem)}</span>
           <span class="rpilot-station-n" aria-hidden="true">${done ? icon('check') : i + 1}</span>
-          <span class="sr-only">${esc(title)}. ${items}${event ? `. ${event}` : ''}</span>
+          <span class="sr-only">${esc(title)}. ${items}${event ? `${/[.!?]$/.test(items) ? '' : '.'} ${event}` : ''}</span>
         </span>
       </li>`;
     }).join('')}</ol>

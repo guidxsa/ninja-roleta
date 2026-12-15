@@ -38,6 +38,9 @@ export function motivoRecusa(tema: string, contrato: string | null): string | nu
   return null;
 }
 
+/** O contrato é o mesmo? Ignora o fim de linha: no Windows, o worktree fica com CRLF e o git normaliza no commit (#223). */
+export const mesmoContrato = (a: string, b: string): boolean => a.replaceAll('\r\n', '\n') === b.replaceAll('\r\n', '\n');
+
 /** Instruções para o Codex: o contrato manda; o push e o PR ficam com o Claude. */
 export function montarPrompt(tema: string, nota = ''): string {
   return [
@@ -132,7 +135,7 @@ function main(): void {
   }
   // Contrato novo ou mudado: entra num commit do Claude antes do Codex começar.
   const destino = join(worktree, caminhoDoContrato(tema));
-  if (!existsSync(destino) || readFileSync(destino, 'utf8') !== contrato) {
+  if (!existsSync(destino) || !mesmoContrato(readFileSync(destino, 'utf8'), contrato!)) {
     copyFileSync(origemContrato, destino);
     git(worktree, 'add', caminhoDoContrato(tema));
     git(worktree, 'commit', '-q', '-m', `Contrato da tarefa ${tema} (delegada ao Codex)`);

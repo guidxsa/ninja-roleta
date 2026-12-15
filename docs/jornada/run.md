@@ -30,17 +30,18 @@ A antiga entrada da Jornada (os cartões Modo História e Campanha) ficou só co
 | Chefe | Fim do estágio; escolher 1 de 3 relíquias de chefe, uma pode ser a evolução da inicial ([reliquias.md](reliquias.md)) |
 | Evento | Duas escolhas, às vezes com minijogo; algumas dependem de escolhas anteriores |
 
-| Descanso | Curar (+40 de HP e +12 de chakra em cada um) ou treinar (+1 ponto de talento; com a árvore completa, +30 ryō) |
-| Tesouro | Relíquia sorteada pela classificação |
+| Descanso na Campanha | Curar (+40 de HP e +12 de chakra em cada um) ou treinar (+1 ponto de talento; com a árvore completa, +30 ryō) |
+| Tesouro na Campanha | Relíquia sorteada pela classificação |
+| Preparação na História | Descansos e achados dão as provisões previstas em cena, se houver espaço na Bolsa. |
 | Desconhecido | Só na Campanha: sorteia entre luta, evento ou outra parada |
 
 - Na trilha, o caminho do estágio aparece inteiro abaixo de uma faixa com o local da parada atual ([visual.md](../visual.md)), com a legenda, e o retrato do herói marca a parada atual.
 - Na trilha dá para abrir a árvore de talentos, o moveset e as relíquias a qualquer momento.
-- **Moeda (ryō)**: toda run começa com **60 ryō** (v0.69.0, `run.startRyo`; História e Campanha, uma vez só, ao criar a run). Ganha em lutas e eventos, gasta na [loja](#loja).
+- **Moeda (ryō)**: a Campanha começa com **60 ryō** (`run.startRyo`). Ganha em lutas e eventos, gasta na [loja](#loja).
 
 ## Eventos
 
-- **Condicionais e encadeados**: uma escolha deixa uma marca na run, e a marca muda paradas seguintes (proteger o Tazuna barateia a loja do País das Ondas em 20%).
+- **Condicionais e encadeados**: uma escolha deixa uma marca na run, e a marca pode mudar paradas seguintes. Prometer à Hinata que vai vencer o Neji, por exemplo, ativa a determinação nesse combate.
 - Os eventos da História estão em [historia.md](cronologia.md#cronologia-adaptada).
 - **Regras das escolhas** (v0.70.0; detalhe em [cronologia.md](cronologia.md#categorias-da-run)): toda escolha tem pelo menos 2 opções; a opção não conta a consequência, e o que ela deu aparece na faixa "O que mudou" da tela seguinte; eventos em sequência abrem um atrás do outro, sem voltar à trilha, e a run é salva a cada etapa.
 - **Efeitos**: além dos de sempre, `learn` (ensina uma técnica) e `storyRelic` (relíquia de história, que toma o lugar da anterior e tem cena própria, com quem entrega).
@@ -101,7 +102,7 @@ O leitor de tela recebe só as mudanças de estado ("Afundando", "No ponto", "Ag
 
 ## Loja
 
-Sempre aberta (v0.50.0): o botão Loja fica no HUD, no mapa, na trilha e no descanso, sem gastar parada. O acesso fica disponível fora da luta. Na Campanha, a Loja abre em [janela sobre a mesa](../visual/run-campanha.md#loja), com recomendações de compra na coluna do desktop. Na trilha da História, o painel de loja acoplado aparece em widescreen. O primeiro acesso ou a primeira compra guarda o estoque do estágio.
+Sempre aberta (v0.50.0): na Campanha a Loja abre fora da luta em [janela sobre a mesa](../visual/run-campanha.md#loja), sem gastar parada, com recomendações de compra na coluna do desktop. O primeiro acesso ou a primeira compra guarda o estoque do estágio.
 
 - **Estoque**: 3 relíquias por estágio, sorteadas no primeiro acesso e salvas na run: fechar e abrir, ou recarregar a página, não troca a prateleira. Estágio novo traz estoque novo, e a chance de relíquia melhor sobe a cada estágio passado (v0.62.0; [reliquias.md](reliquias.md#de-onde-vêm)).
 - **Atualizar** (v0.62.0): botão pago que sorteia de novo as relíquias à venda. As da prateleira anterior não voltam se houver outras. Custa 20 ryō, +15 a cada uso no estágio, e volta a 20 no estágio novo (`shop.refresh`, proposta). O desconto vale; o Sino do mercador deixa a primeira de cada estágio grátis. O sorteio depende da seed, do estágio e de quantas vezes foi atualizada, e fica salvo.

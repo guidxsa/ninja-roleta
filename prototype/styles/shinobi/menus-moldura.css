@@ -20,8 +20,9 @@
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--menu-cut)), calc(100% - var(--menu-cut)) 100%, 0 100%);
 }
 /* Traço dourado que fecha o canto cortado. */
-.gate.jhub .mode-card::after {
+.gate.jhub .gate-modes .mode-card::after {
   content: '';
+  display: block;
   position: absolute;
   right: 0;
   bottom: 0;

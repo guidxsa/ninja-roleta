@@ -1,6 +1,6 @@
 // Delegação ao Codex local (scripts/delegar.ts; docs/processo/delegacao.md).
 import { describe, expect, it } from 'vitest';
-import { argsCodex, lerArgs, linhaDeComando, montarPrompt, motivoRecusa, pastaPadrao } from '../scripts/delegar';
+import { argsCodex, lerArgs, linhaDeComando, mesmoContrato, montarPrompt, motivoRecusa, pastaPadrao } from '../scripts/delegar';
 
 const contrato = (agente: string, escopo = '["prototype/styles/**"]') => `---\nobjetivo: x\nescopo: ${escopo}\nagente: ${agente}\n---\n`;
 
@@ -19,6 +19,11 @@ describe('o que pode ser delegado', () => {
 });
 
 describe('como o Codex roda', () => {
+  it('o contrato que só difere no fim de linha é o mesmo (#223)', () => {
+    expect(mesmoContrato('a\r\nb\r\n', 'a\nb\n')).toBe(true);
+    expect(mesmoContrato('a\nb\n', 'a\nc\n')).toBe(false);
+  });
+
   it('lê os argumentos em qualquer ordem', () => {
     expect(lerArgs(['letreiro'])).toEqual({ tema: 'letreiro', contrato: null, nota: '', seco: false });
     expect(lerArgs(['--nota', 'corrija o contraste', 'letreiro', '--seco', '--contrato', 'c.md'])).toEqual({

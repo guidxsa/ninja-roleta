@@ -5,7 +5,7 @@ import type { EventDef } from './events';
 import type { RelicDef } from './relics';
 import type { GenericDef, StageDef } from './trail';
 import type { TalentNode } from './talents';
-import type { CharacterDef, EnemyDef, JTechnique } from './types';
+import type { CharacterDef, ConsumableId, EnemyDef, JTechnique } from './types';
 
 /**
  * Uma campanha da História: a perspectiva de um personagem, com seus arcos (estágios) em ordem. Os sistemas são os
@@ -22,6 +22,11 @@ export interface StoryGrant {
   at: { stage: number } | { stop: string };
 }
 
+export interface StoryMilestone {
+  levels?: number;
+  talents: number;
+}
+
 export interface CampaignDef {
   id: string;
   perspective: 'naruto' | 'sasuke';
@@ -29,6 +34,9 @@ export interface CampaignDef {
   stages: StageDef[];
   /** Marcos da história: técnicas que a campanha dá (substitui o antigo `stageTechniques`, v0.66.0). */
   grants?: StoryGrant[];
+  milestones?: Record<string, StoryMilestone>;
+  /** Provisão fixa entregue ao concluir uma luta, etapa de evento, descanso ou tesouro. */
+  supplies?: Record<string, ConsumableId>;
 }
 
 /** Pacote de dados que o core da Jornada recebe por parâmetro (nunca importa os dados diretamente). */
