@@ -78,6 +78,11 @@ A ficha de um personagem ou inimigo pode declarar **formas** (`forms`): transfor
 
 Uma técnica pode ter **`roll`**: ao usar, paga o custo dela e sorteia uma variante pelo peso; o efeito e o alvo são os da variante. Os talentos mexem nos pesos (`rollWeights`, um peso a mais ou a menos por variante; peso 0 ou menos sai do sorteio). Hoje: o Kuchiyose no Jutsu do Naruto.
 
+## Ajustes por encontro na História
+
+- **Domo do Jirobo.** Jirobo pode usar a Muralha de Terra uma vez por tentativa. O Domo de Terra e o Clone de Terra seguem seu funcionamento habitual. A Vontade do Fogo inicia uma nova tentativa e devolve o uso da Muralha.
+- **Emboscada do Som, Gaara e Vale do Fim.** A Emboscada e as três fases de Gaara (Gaara, Shukaku e Gaara exausto) multiplicam os atributos de ataque dos inimigos por 1,15. O Vale multiplica por 1,30. O fator entra na força de ataque do encontro antes do arredondamento, sobre taijutsu, ninjutsu e genjutsu. O perfil de HP e resistências e as regras de vitória seguem a ficha e o roteiro da parada.
+
 ## Condições de vitória
 
 Além das que já existiam ([historia.md](historia.md#vitórias-especiais)):

@@ -115,7 +115,7 @@ Sai a luta "Tanzaku: Orochimaru e Kabuto" com o Jiraiya e a Tsunade.
 | 41 | Naruto × Sasuke (hospital) | Combate | O afastamento: Rasengan × Chidori no telhado | Resistir 5 rodadas ou levar o Sasuke a 50% | A luta avança a história. | Já |
 | 42 | O Sasuke foi embora | Passagem | Kakashi desvia os golpes no telhado. Sasuke vê o dano do Rasengan, deixa a vila e Sakura pede que Naruto o traga de volta | Shikamaru prepara o resgate, e Naruto faz a promessa | Marco de progressão e kit de HP. | Revisão |
 | 43 | Emboscada do Som | Combate | A equipe alcança o Quarteto | Naruto, Shikamaru e Kiba | A luta avança a perseguição. | Já |
-| 44 | Domo do Jirobo | Combate (elite) | A equipe inteira presa no domo | Naruto, Chōji e Shikamaru | A luta avança o resgate. | Muda (nome) |
+| 44 | Domo do Jirobo | Combate (elite) | A equipe inteira presa no domo | Naruto, Chōji e Shikamaru. [Limite da Muralha de Terra](roteiro.md#ajustes-por-encontro-na-história) | A luta avança o resgate. | Muda (nome) |
 | 45 | O Chōji fica para trás | Passagem | Chōji entrega as provisões e fica para enfrentar Jirobo com as pílulas do clã | Continuar | Kit de chakra. | Revisão |
 | 46 | Bolsa do Quarteto | Tesouro | | | Pílula de reanimação. | Já |
 | 47 | Um a um, etapa 1: o Neji | Passagem | Neji entrega a bolsa e enfrenta Kidomaru | Continuar | Kit de HP. | Revisão |

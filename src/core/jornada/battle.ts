@@ -296,6 +296,7 @@ function enter(seed: FighterSeed, side: TeamSide, index: number): Fighter {
     down: seed.hp <= 0,
     guarding: false,
     cooldowns: {},
+    ...(seed.techniqueUsesLeft ? { techniqueUsesLeft: { ...seed.techniqueUsesLeft } } : {}),
     survivedOnce: false,
     enraged: false,
     boost: null,
@@ -344,9 +345,10 @@ export function hpCost(f: Fighter, tech: JTechnique): number {
 }
 
 /** Por que a técnica não pode ser usada agora (null = pode). */
-export function blockedReason(f: Fighter, tech: JTechnique): 'chakra' | 'cooldown' | 'chakraBlock' | 'hp' | 'boost' | null {
+export function blockedReason(f: Fighter, tech: JTechnique): 'chakra' | 'cooldown' | 'chakraBlock' | 'hp' | 'boost' | 'usesSpent' | null {
   // Postura ligada: desligar é sempre possível e não custa nada.
   if (stanceOn(f, tech)) return null;
+  if (f.techniqueUsesLeft?.[tech.id] === 0) return 'usesSpent';
   if ((f.cooldowns[tech.id] ?? 0) > 0) return 'cooldown';
   if (tech.requiresBoost && !(f.boost && tech.requiresBoost.includes(f.boost.techId))) return 'boost';
   if (hasEffect(f, 'chakraBlock') && tech.type !== 'taijutsu') return 'chakraBlock';
@@ -895,6 +897,9 @@ function applyTech(s: JBattle, f: Fighter, techId: string, targetUid: string, da
   if (tech.target === 'downedAlly') {
     if (targets.some((t) => !downed(s, f.side).includes(t))) throw new Error('alvo inválido');
   } else if (targets.some((t) => t.down)) throw new Error('alvo caído');
+  const uses = f.techniqueUsesLeft;
+  const remaining = uses?.[tech.id];
+  if (uses && remaining !== undefined) uses[tech.id] = remaining - 1;
   const cost = techniqueCost(f, tech);
   f.chakra -= cost;
   if (tech.cooldown) f.cooldowns[tech.id] = tech.cooldown + 1;

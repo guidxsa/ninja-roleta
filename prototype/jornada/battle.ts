@@ -243,7 +243,9 @@ function fighterTip(f: Fighter): string {
     ...(f.gate ? gateLines(f, f.gate.level) : []),
     f.boost ? `${icon('sparkle')} ${B.boostTip(techName(f.boost.techId), f.boost.turns)}: ${boostParts(f.boost)}` : '',
     effects.length ? `${U.tipEffects}: ${effects.join(', ')}` : '',
-    f.techniques.map((id) => techName(id)).join(' · '),
+    f.techniques.filter((id) => f.techniqueUsesLeft?.[id] === undefined).map((id) => techName(id)).join(' · '),
+    ...Object.entries(f.techniqueUsesLeft ?? {}).map(([id, uses]) =>
+      `${techName(id)} · ${uses > 0 ? B.techniqueUses(uses) : B.blocked.usesSpent}`),
   ]);
   return tip(fighterName(f), body);
 }

@@ -378,6 +378,8 @@ export interface Fighter {
   /** Postura defensiva até o próximo turno dele: usa a resistência inteira. */
   guarding: boolean;
   cooldowns: Record<string, number>;
+  /** Usos que restam nesta luta. Técnicas ausentes do mapa não têm esse limite. */
+  techniqueUsesLeft?: Record<string, number>;
   survivedOnce: boolean;
   /** A passiva de fúria já disparou (só para o log). */
   enraged: boolean;

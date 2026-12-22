@@ -683,9 +683,17 @@ export function battleSetup(run: JRun, data: JornadaData): BattleSetup {
       (stop.preparedFinisher || heroKnown(run, data).includes(win.technique));
     return { ...seed, hp: Math.max(1, seed.hp), ...(finisher ? { techniques: [...seed.techniques, win.technique] } : {}) };
   });
+  const mult = runEnemyMult(run, data);
+  const shape = runEnemyShape(run, data);
+  const encounterShape = { ...shape, offense: shape.offense * (stop.enemyOffenseMult ?? 1) };
+  const makeEnemy = (id: string) => {
+    const seed = enemySeed(id, run.difficulty, data, mult, encounterShape);
+    const uses = stop.enemyTechniqueUses?.[id];
+    return uses ? { ...seed, techniqueUsesLeft: { ...uses } } : seed;
+  };
   const opening = relicDefs(run, data).reduce((a, r) => a + (r.openingDamage ?? 0), 0);
   const foes = stop.enemies.map((id) => {
-    const seed = enemySeed(id, run.difficulty, data, runEnemyMult(run, data), runEnemyShape(run, data));
+    const seed = makeEnemy(id);
     return opening ? { ...seed, hp: Math.max(1, seed.hp - opening) } : seed;
   });
   // Roteiro: os lutadores que ele pode pôr na luta (inimigos com a força da run; aliados com a ficha da run).
@@ -693,7 +701,7 @@ export function battleSetup(run: JRun, data: JornadaData): BattleSetup {
   const reserveIds = (stop.script ?? []).flatMap((r) => r.do.flatMap((a) => (a.do === 'enter' ? [a.who] : a.do === 'replace' ? [a.with] : [])));
   const reserve = reserveIds.map((id) =>
     data.enemies[id]
-      ? { side: 'enemy' as const, seed: enemySeed(id, run.difficulty, data, runEnemyMult(run, data), runEnemyShape(run, data)) }
+      ? { side: 'enemy' as const, seed: makeEnemy(id) }
       : { side: 'ally' as const, seed: memberSeed(run, id, data) },
   );
   return {
