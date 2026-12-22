@@ -258,7 +258,7 @@ describe('combate do Roleta enxuto', () => {
     expect(lee.fx.gate?.stage).toBe(0);
     expect(lee.player.chakra).toBe(lee.player.maxChakra);
     const uzu = useActive(battle(origin('uzumaki', ['wind']), 'zabuza'), data, fixed(0.5), 'seal');
-    expect(uzu.villain.sealed?.turns).toBe(2);
+    expect(uzu.villain.sealed?.turns).toBe(1);
     expect(uzu.villain.intent).not.toEqual({ kind: 'tech', id: uzu.villain.sealed!.id });
   });
 

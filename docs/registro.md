@@ -2,6 +2,40 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Balanço das ativas de momento (tarefa arcade-ativas-balanco, 22/12/2026)
+
+O usuário aprovou três cortes para as origens que passaram da meta no Ninja Experiente ("Sim, aplica 1 a 3"): a **Rotação** corta 1 golpe (eram 2), a **Vontade do fundador** cura 10% do HP (eram 20%) e o **Selamento** dura 1 rodada, 2 no nível 7 (eram 2 e 3).
+
+`npm run sim:origens -- --runs 300 --seed 2` (vence o 1º ciclo; as outras cinco origens não mudaram):
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois |
+|---|---:|---:|---:|---:|
+| Hyuuga | 89% | 84% | 64% | 54% |
+| Uzumaki | 83% | 83% | 57% | 55% |
+| Senju | 90% | 90% | 72% | 61% |
+
+Com 300 runs a vitória oscila uns ±3 pontos. A mesma medida com uma origem por vez e 2000 runs (±1), seed 2; "vale" é a diferença para o bot que nunca usa a ativa:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois | A ativa vale antes | depois |
+|---|---:|---:|---:|---:|---:|---:|
+| Hyuuga | 88% | 84% | 66% | 56% | +24 | +14 |
+| Uzumaki | 81% | 80% | 54% | 53% | +3 | +1 |
+| Senju | 89% | 85% | 68% | 60% | +15 | +7 |
+
+O que a medida maior mostrou: o Uzumaki já estava na faixa antes do corte, e agora o Selamento quase não pesa; o Senju segue acima (sem usar a ativa já faz 53%), e curar 8% em vez de 10% não muda nada (58% e 59% com 1000 runs). `check:meta` verde: Arcade 80% e 58%.
+
+**Prodígio, medido e não aplicado** (2000 runs, seed 2): o excesso vem dos Portões automáticos, não de Forçar.
+
+| Variante | Aventureiro | Ninja Experiente | Forçar vale (NE) |
+|---|---:|---:|---:|
+| Hoje | 85% | 61% | +4 |
+| Forçar com 40% (hoje 60%) | 84% | 60% | +2 |
+| Portões abrem mais tarde (50/35/25/15% do HP; hoje 60/45/30/15) | 82% | 59% | +9 |
+| Portões custam 2% do HP por portão e rodada (hoje 1%) | 82% | 56% | +6 |
+| Abrem mais tarde e custam 2% | 81% | 53% | +8 |
+| Portões custam 3% | 75% | 49% | +4 |
+| Taijutsu ×1,2/1,35/1,5/1,65 (hoje ×1,3/1,5/1,7/1,9; mexe também no clássico) | 83% | 55% | +5 |
+
 ## Ativas de momento no Arcade (tarefa arcade-ativas, 15/12/2026)
 
 Variante B do item 60 (aprovada pelo usuário: "pode implementar as recomendadas"). Cada origem do sorteio tem de novo uma ativa, grátis e sem gastar a vez, 1 uso por luta e 2 no nível 7: Esforço em roleta (Comum), Expansão (Akimichi), Fera (Inuzuka), Forçar o portão (Prodígio), Cópia (Uchiha), Rotação (Hyuuga), Selamento com alvo escolhido (Uzumaki) e Vontade do fundador (Senju). O que a passiva fazia sozinha nesses momentos passa a sair pelo botão (`manual` no kit), com os números do Arcade. A luta avisa quando o vilão prepara a técnica mais forte. Decidido sozinho, para o usuário revisar (item 60): a Pílula do clã automática do Akimichi saiu, e no nível 7 ficam as Pílulas em roleta; o Hyuuga ficou sem despertar no nível 4.
