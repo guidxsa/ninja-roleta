@@ -350,7 +350,7 @@ Regra comum ao Arcade e à Jornada (`src/core/clones.ts`, tipos desde a v0.77.0;
 
 ## Portões
 
-Regra comum ao Arcade e à Jornada (v0.59.0, `src/core/gates.ts`). **No Arcade, desde a v0.92.0**, os Portões abrem sozinhos pelo HP perdido e não fecham, custam só 1% do HP máximo por portão aberto a cada rodada, e a ativa Forçar o portão abre o próximo antes da hora ([roleta/combate.md](../roleta/combate.md#kits)). O que segue vale para a História e a Campanha (e para o Arcade até a v0.91.0):
+Regra comum ao Arcade e à Jornada (v0.59.0, `src/core/gates.ts`). **No Arcade, desde a v0.92.0**, os Portões abrem sozinhos pelo HP perdido e não fecham, custam só 2% do HP máximo por portão aberto (1% até 22/12/2026) a cada rodada, e a ativa Forçar o portão abre o próximo antes da hora ([roleta/combate.md](../roleta/combate.md#kits)). O que segue vale para a História e a Campanha (e para o Arcade até a v0.91.0):
 
 - **abrir** custa chakra (Arcade: 4; História e Campanha: 3 por portão aberto a mais, descer é grátis);
 - **manter** custa, a cada rodada, **chakra e HP** (custo misto, v0.79.0, proposta):

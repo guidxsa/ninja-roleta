@@ -108,7 +108,7 @@ Contra os alvos acima:
 - **Rodadas por luta**: 4,0 a 8,8, como antes (o Uzumaki já passava de 8 no Ninja Experiente).
 - **Ativas por luta**: perto de 1; o Akimichi e o Senju ficam abaixo, porque o bot só usa a Expansão e a Vontade do fundador com pouco HP.
 
-Nesse PR os números não foram mexidos para voltar à meta. Em 22/12/2026 o usuário aprovou cortar a Rotação, a Vontade do fundador e o Selamento (tabela no [registro](../registro.md#balanço-das-ativas-de-momento-tarefa-arcade-ativas-balanco-22122026)); o que falta está no item 60 de [decisoes.md](../decisoes.md).
+Nesse PR os números não foram mexidos para voltar à meta. Em 22/12/2026 o usuário aprovou cortar a Rotação, a Vontade do fundador e o Selamento (tabela no [registro](../registro.md#balanço-das-ativas-de-momento-tarefa-arcade-ativas-balanco-22122026)); no mesmo dia, o Selamento voltou às 2 rodadas e os Portões automáticos do Prodígio ficaram mais tardios e mais caros ([registro](../registro.md#portões-do-prodígio-e-selamento-tarefa-arcade-portoes-balanco-22122026)); o que falta está no item 60 de [decisoes.md](../decisoes.md).
 
 ## Em aberto
 

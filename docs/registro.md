@@ -2,6 +2,19 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Portões do Prodígio e Selamento (tarefa arcade-portoes-balanco, 22/12/2026)
+
+O usuário aprovou os dois ajustes ("Aplicar os dois"): no Arcade, os **Portões automáticos** do Prodígio abrem com 50/35/25/15% do HP (eram 60/45/30/15) e custam 2% do HP por portão aberto a cada rodada (era 1%); o **Selamento** do Uzumaki volta a 2 rodadas, 3 no nível 7 (eram 1 e 2 desde a tarefa de baixo, no mesmo dia).
+
+Uma origem por vez, 2000 runs (±1), seed 2 (vence o 1º ciclo); "vale" é a diferença para o bot que nunca usa a ativa:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois | A ativa vale (NE) antes | depois |
+|---|---:|---:|---:|---:|---:|---:|
+| Prodígio | 85% | 81% | 61% | 53% | +4 | +8 |
+| Uzumaki | 80% | 81% | 53% | 54% | +1 | +3 |
+
+`npm run sim:origens -- --runs 300 --seed 2`, depois (±3): Comum 80% e 49%, Akimichi 79% e 54%, Inuzuka 85% e 56%, Prodígio 77% e 58%, Uchiha 83% e 52%, Hyuuga 82% e 54%, Uzumaki 79% e 57%, Senju 88% e 59%.
+
 ## Balanço das ativas de momento (tarefa arcade-ativas-balanco, 22/12/2026)
 
 O usuário aprovou três cortes para as origens que passaram da meta no Ninja Experiente ("Sim, aplica 1 a 3"): a **Rotação** corta 1 golpe (eram 2), a **Vontade do fundador** cura 10% do HP (eram 20%) e o **Selamento** dura 1 rodada, 2 no nível 7 (eram 2 e 3).

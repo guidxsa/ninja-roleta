@@ -466,6 +466,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(full.fx.gate).toBeNull();
     expect(techBlock(full, lotus, roletaData)).toBe('gate');
     const g = roletaData.r.auto.gates;
+    expect(g).toMatchObject({ thresholds: [0.5, 0.35, 0.25, 0.15], hpPctPerGate: 0.02 });
     const hurt = half(org('taijutsuProdigy'), g.thresholds[1]! - 0.05, 4);
     expect(hurt.fx.gate?.stage).toBe(1);
     expect(techBlock(hurt, lotus, roletaData)).toBeNull();
@@ -561,22 +562,23 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(pill.fx.buffs.some((b) => b.kind === 'pill')).toBe(true);
   });
 
-  it('Uzumaki: o Selamento sai pelo botão, na técnica escolhida (sem escolha, a de mais dano), por 1 rodada (2 no nível 7); Correntes atordoam e drenam', () => {
+  it('Uzumaki: o Selamento sai pelo botão, na técnica escolhida (sem escolha, a de mais dano), por 2 rodadas (3 no nível 7); Correntes atordoam e drenam', () => {
     const b = rbattle(org('uzumaki', ['wind']), 1, {}, 'zabuza');
     expect(b.villain.sealed).toBeNull();
     const power = (t: { baseDamage: number; hits?: number }) => t.baseDamage * (t.hits ?? 1);
     const strongest = [...b.villain.techniques].sort((x, y) => power(y) - power(x))[0]!;
-    expect(useActive(b, roletaData, fixed(0.5), 'seal').villain.sealed).toEqual({ id: strongest.id, turns: 1 });
+    expect(useActive(b, roletaData, fixed(0.5), 'seal').villain.sealed).toEqual({ id: strongest.id, turns: 2 });
     const other = sealableTechniques(b).find((t) => t.id !== strongest.id)!;
     const chosen = useActive(b, roletaData, fixed(0.5), 'seal', { target: other.id });
-    expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 1 });
+    expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 2 });
     expect(chosen.villain.intent).not.toEqual({ kind: 'tech', id: other.id });
     expect(canUseActive(chosen, roletaData, 'seal')).toBe(false);
-    // O selo cobre a ação do vilão nesta rodada, mesmo quando ele age primeiro, e cai no fim dela.
+    // O selo cobre a ação do vilão nesta rodada, mesmo quando ele age primeiro, e na seguinte, e cai no fim dela.
     const sealedRound = playRoletaRound({ ...chosen, playerFirst: false }, 'guard', roletaData, fixed(0.5));
     expect(sealedRound.log.some((e) => e.type === 'attack' && e.side === 'villain' && e.techId === other.id)).toBe(false);
-    expect(sealedRound.villain.sealed).toBeNull();
-    expect(useActive(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza'), roletaData, fixed(0.5), 'seal').villain.sealed?.turns).toBe(2);
+    expect(sealedRound.villain.sealed).toEqual({ id: other.id, turns: 1 });
+    expect(playRoletaRound(sealedRound, 'guard', roletaData, fixed(0.5)).villain.sealed).toBeNull();
+    expect(useActive(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza'), roletaData, fixed(0.5), 'seal').villain.sealed?.turns).toBe(3);
     const lv4 = rbattle(org('uzumaki', ['wind']), 4);
     const chained = playRoletaRound({ ...lv4, villain: { ...lv4.villain, chakra: 9 } }, 'tech:rChakraChains', roletaData, fixed(0.5));
     expect(chained.log.some((e) => e.type === 'effect' && e.side === 'villain' && e.kind === 'stun')).toBe(true);
