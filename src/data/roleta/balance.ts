@@ -35,8 +35,8 @@ export const roletaBalance = {
     beast: { turns: 1, lv7Turns: 2 },
     duo: { chance: 0.18, beastChance: 0.3, lv7Chance: 0.25 },
     // Prodígio: o portão aberto é o maior cujo limiar de HP (fração do máximo) e nível foram alcançados; custo de HP por
-    // rodada por portão aberto, nunca abaixo de 1.
-    gates: { thresholds: [0.6, 0.45, 0.3, 0.15], levels: [1, 1, 4, 7], hpPctPerGate: 0.01 },
+    // rodada por portão aberto, nunca abaixo de 1. Até 22/12/2026: 0,6/0,45/0,3/0,15 e 0,01 (item 60 de decisoes.md).
+    gates: { thresholds: [0.5, 0.35, 0.25, 0.15], levels: [1, 1, 4, 7], hpPctPerGate: 0.02 },
     // Uchiha: o Sharingan aceso a luta inteira dá esta fração do bônus de ataque do estágio.
     sharingan: { statMult: 0.5 },
     // Uchiha: chance de copiar a técnica de dano que o acertou, pelo estágio do Sharingan (1, 2, 3 tomoe).
@@ -45,8 +45,8 @@ export const roletaBalance = {
     byakugan: { taijutsuMult: 1 },
     // Hyuuga: Rotação no golpe que tiraria esta fração do HP máximo ou mais: corta pela metade e devolve o que cortou.
     rotation: { level: 4, uses: 1, lv7Uses: 2, minDamagePct: 0.2, cutPct: 0.5 },
-    // Uzumaki: rodadas do Selamento (a ativa usa estes números). 2 e 3 até 22/12/2026 (item 60 de decisoes.md).
-    seal: { turns: 1, lv7Turns: 2 },
+    // Uzumaki: rodadas do Selamento (a ativa usa estes números).
+    seal: { turns: 2, lv7Turns: 3 },
   },
   // Ativas de momento (tarefa arcade-ativas, decisoes.md item 60, variante B aprovada pelo usuário; números de partida,
   // proposta): grátis, uma por turno, sem gastar a vez e sem chakra. `uses` por luta, `lv7Uses` a partir de `lv7Level`.

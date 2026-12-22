@@ -254,11 +254,11 @@ describe('combate do Roleta enxuto', () => {
 
   it('Portões da passiva não gastam chakra; o Selamento pelo botão tira a técnica mais forte da roleta do vilão', () => {
     const p = createRoletaPlayer(origin('taijutsuProdigy'), data);
-    const lee = battle(origin('taijutsuProdigy'), 'mizuki', { hp: Math.floor(p.maxHp * 0.5) });
+    const lee = battle(origin('taijutsuProdigy'), 'mizuki', { hp: Math.floor(p.maxHp * 0.4) });
     expect(lee.fx.gate?.stage).toBe(0);
     expect(lee.player.chakra).toBe(lee.player.maxChakra);
     const uzu = useActive(battle(origin('uzumaki', ['wind']), 'zabuza'), data, fixed(0.5), 'seal');
-    expect(uzu.villain.sealed?.turns).toBe(1);
+    expect(uzu.villain.sealed?.turns).toBe(2);
     expect(uzu.villain.intent).not.toEqual({ kind: 'tech', id: uzu.villain.sealed!.id });
   });
 

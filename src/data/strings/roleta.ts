@@ -105,7 +105,7 @@ export const roletaPtBR = {
     sharingan: { name: 'Sharingan', desc: 'Por 5 rodadas (manutenção 2 de chakra): +3 nos ataques e +1 de speed, genjutsu com +10% de acerto e +3 de poder, e 20% de chance de cada golpe recebido cair pela metade. Melhora nos níveis 4 e 7.' },
     copy: { name: 'Cópia', desc: 'Gira a roleta da Cópia na última técnica de dano do vilão: se pegar, ela fica com você até o fim da luta. Mais tomoe, mais chance.' },
     byakugan: { name: 'Byakugan', desc: 'Por 5 rodadas (7 no nível 4; manutenção 2 de chakra): o taijutsu não erra e dá ×1,1, enxerga através da névoa e o genjutsu do vilão tem −20% de acerto.' },
-    seal: { name: 'Selamento', desc: 'Sela a técnica do vilão que você escolher: ela sai da roleta dele nesta rodada (e na seguinte, a partir do nível 7).' },
+    seal: { name: 'Selamento', desc: 'Sela a técnica do vilão que você escolher: ela sai da roleta dele nesta rodada e na seguinte (e em mais uma, a partir do nível 7).' },
     rotation: { name: 'Rotação', desc: 'Gira em volta de si: o próximo golpe recebido cai pela metade, e a metade cortada volta para o vilão.' },
     forceGate: { name: 'Forçar o portão', desc: 'Gira a roleta do próximo Portão: se pegar, ele abre já; se falhar, o corpo cobra HP.' },
     founderWill: { name: 'Vontade do fundador', desc: 'Cura uma parte do HP, com o bônus da Força vital, e limpa os efeitos ruins.' },
