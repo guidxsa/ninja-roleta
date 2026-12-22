@@ -45,8 +45,8 @@ export const roletaBalance = {
     byakugan: { taijutsuMult: 1 },
     // Hyuuga: Rotação no golpe que tiraria esta fração do HP máximo ou mais: corta pela metade e devolve o que cortou.
     rotation: { level: 4, uses: 1, lv7Uses: 2, minDamagePct: 0.2, cutPct: 0.5 },
-    // Uzumaki: Selamento na 1ª rodada, na técnica de mais dano do vilão.
-    seal: { turns: 2, lv7Turns: 3 },
+    // Uzumaki: rodadas do Selamento (a ativa usa estes números). 2 e 3 até 22/12/2026 (item 60 de decisoes.md).
+    seal: { turns: 1, lv7Turns: 2 },
   },
   // Ativas de momento (tarefa arcade-ativas, decisoes.md item 60, variante B aprovada pelo usuário; números de partida,
   // proposta): grátis, uma por turno, sem gastar a vez e sem chakra. `uses` por luta, `lv7Uses` a partir de `lv7Level`.
@@ -61,12 +61,12 @@ export const roletaBalance = {
     beast: { turns: 2, lv7Turns: 3 },
     // Uchiha: chance de copiar a última técnica de dano do vilão, por estágio do Sharingan (1, 2 e 3 tomoe).
     copy: { chances: [0.5, 0.65, 0.8] as readonly number[] },
-    // Hyuuga: os próximos `hits` golpes recebidos caem em `cutPct`, que volta para o vilão.
-    rotation: { hits: 2, cutPct: 0.5 },
+    // Hyuuga: os próximos `hits` golpes recebidos caem em `cutPct`, que volta para o vilão (2 golpes até 22/12/2026).
+    rotation: { hits: 1, cutPct: 0.5 },
     // Prodígio: chance de abrir o próximo Portão já; na falha, perde esta fração do HP máximo (nunca abaixo de 1).
     forceGate: { chance: 0.6, failHpPct: 0.1 },
-    // Senju: cura esta fração do HP máximo (com o bônus de cura da Força vital) e limpa os efeitos.
-    founderWill: { healPct: 0.2 },
+    // Senju: cura esta fração do HP máximo (com o bônus de cura da Força vital) e limpa os efeitos (0,2 até 22/12/2026).
+    founderWill: { healPct: 0.1 },
   },
   kits: {
     // Fera de quatro patas: a isca da Substituição (que não existe no Roleta) vira esquiva a mais.

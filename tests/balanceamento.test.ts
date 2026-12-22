@@ -520,7 +520,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect([missed.fx.copied, missed.fx.uses.copy]).toEqual([null, 0]);
   });
 
-  it('Hyuuga: Byakugan aceso a luta inteira (taijutsu não erra); a Rotação sai pelo botão desde o nível 1 e corta os próximos golpes', () => {
+  it('Hyuuga: Byakugan aceso a luta inteira (taijutsu não erra); a Rotação sai pelo botão desde o nível 1 e corta o próximo golpe', () => {
     const s = rbattle(org('hyuuga'));
     const seal = roletaData.techniques.rVitalSeal!;
     expect(techBlock(s, seal, roletaData)).toBeNull();
@@ -530,8 +530,9 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     // Sem o botão, nada gira (nem no nível 4, onde a passiva girava sozinha).
     const plain = playRoletaRound(rbattle(org('hyuuga'), 4, { maxHp: 40, hp: 40 }, 'zabuza'), 'tech:rBasic', roletaData, fixed(0.3));
     expect(plain.log.some((e) => e.type === 'auto' && e.kind === 'rotation')).toBe(false);
-    // Com o botão: os próximos golpes caem pela metade e a metade volta para o vilão.
+    // Com o botão: o próximo golpe cai pela metade e a metade volta para o vilão.
     const hits = roletaData.r.actives.rotation.hits;
+    expect(hits).toBe(1);
     const spun = useActive(rbattle(org('hyuuga'), 1, { maxHp: 40, hp: 40 }, 'zabuza'), roletaData, fixed(0.5), 'rotation');
     expect(spun.fx.rotation).toBe(hits);
     const after = playRoletaRound(spun, 'tech:rBasic', roletaData, fixed(0.3));
@@ -560,18 +561,22 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(pill.fx.buffs.some((b) => b.kind === 'pill')).toBe(true);
   });
 
-  it('Uzumaki: o Selamento sai pelo botão, na técnica escolhida (sem escolha, a de mais dano; 3 rodadas no nível 7); Correntes atordoam e drenam', () => {
+  it('Uzumaki: o Selamento sai pelo botão, na técnica escolhida (sem escolha, a de mais dano), por 1 rodada (2 no nível 7); Correntes atordoam e drenam', () => {
     const b = rbattle(org('uzumaki', ['wind']), 1, {}, 'zabuza');
     expect(b.villain.sealed).toBeNull();
     const power = (t: { baseDamage: number; hits?: number }) => t.baseDamage * (t.hits ?? 1);
     const strongest = [...b.villain.techniques].sort((x, y) => power(y) - power(x))[0]!;
-    expect(useActive(b, roletaData, fixed(0.5), 'seal').villain.sealed).toEqual({ id: strongest.id, turns: 2 });
+    expect(useActive(b, roletaData, fixed(0.5), 'seal').villain.sealed).toEqual({ id: strongest.id, turns: 1 });
     const other = sealableTechniques(b).find((t) => t.id !== strongest.id)!;
     const chosen = useActive(b, roletaData, fixed(0.5), 'seal', { target: other.id });
-    expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 2 });
+    expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 1 });
     expect(chosen.villain.intent).not.toEqual({ kind: 'tech', id: other.id });
     expect(canUseActive(chosen, roletaData, 'seal')).toBe(false);
-    expect(useActive(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza'), roletaData, fixed(0.5), 'seal').villain.sealed?.turns).toBe(3);
+    // O selo cobre a ação do vilão nesta rodada, mesmo quando ele age primeiro, e cai no fim dela.
+    const sealedRound = playRoletaRound({ ...chosen, playerFirst: false }, 'guard', roletaData, fixed(0.5));
+    expect(sealedRound.log.some((e) => e.type === 'attack' && e.side === 'villain' && e.techId === other.id)).toBe(false);
+    expect(sealedRound.villain.sealed).toBeNull();
+    expect(useActive(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza'), roletaData, fixed(0.5), 'seal').villain.sealed?.turns).toBe(2);
     const lv4 = rbattle(org('uzumaki', ['wind']), 4);
     const chained = playRoletaRound({ ...lv4, villain: { ...lv4.villain, chakra: 9 } }, 'tech:rChakraChains', roletaData, fixed(0.5));
     expect(chained.log.some((e) => e.type === 'effect' && e.side === 'villain' && e.kind === 'stun')).toBe(true);
@@ -584,7 +589,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect([fera(s), fera(rbattle(org('inuzuka'), 7))]).toEqual([roletaData.r.actives.beast.turns, roletaData.r.actives.beast.lv7Turns]);
   });
 
-  it('Senju: curas rendem +25%; a Vontade do fundador cura 20% do HP (com o bônus) e limpa os efeitos', () => {
+  it('Senju: curas rendem +25%; a Vontade do fundador cura 10% do HP (com o bônus) e limpa os efeitos', () => {
     expect(rbattle(org('senju', ['fire'])).fx.healMult).toBe(1.25);
     expect(rbattle(org(null, ['fire'])).fx.healMult).toBe(1);
     const s = rbattle(org('senju', ['fire']));
@@ -592,6 +597,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(canUseActive(s, roletaData, 'founderWill')).toBe(false);
     const hurt: RBattle = { ...s, player: { ...s.player, hp: 10 }, fx: { ...s.fx, effects: [{ kind: 'poison', turns: 2 }] } };
     const healed = useActive(hurt, roletaData, fixed(0.5), 'founderWill');
+    expect(roletaData.r.actives.founderWill.healPct).toBe(0.1);
     expect(healed.player.hp).toBe(10 + Math.floor(Math.floor(s.player.maxHp * roletaData.r.actives.founderWill.healPct) * 1.25));
     expect(healed.fx.effects).toEqual([]);
     // Atordoado não usa.

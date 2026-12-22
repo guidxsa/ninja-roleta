@@ -51,9 +51,9 @@ A coluna Jornada mostra o que já existe na História e na Campanha ([classes.md
 | Inuzuka | **Fera de quatro patas** | 2 rodadas de speed, esquiva e Dupla alta | Com a classe Inuzuka (item 11) |
 | Prodígio | **Portões** e **Forçar o portão** | Os Portões continuam abrindo pelo HP; a ativa é **Forçar**: roleta que abre o próximo portão agora, com chance de ferir a si mesmo | Portões já são a ativa; Forçar pode entrar como talento |
 | Uchiha | **Sharingan** e **Cópia** | O Sharingan continua aceso; a ativa é a **Cópia**: usa a última técnica do vilão contra ele | O Sharingan já é a ativa (fortalecimento); a Cópia pode entrar como talento |
-| Hyuuga | **Byakugan** e **Rotação** | O Byakugan continua aceso; a ativa é a **Rotação**: os próximos 2 golpes recebidos caem pela metade e devolvem dano | O Byakugan já é a ativa (postura); a Rotação existe como técnica de escudo |
+| Hyuuga | **Byakugan** e **Rotação** | O Byakugan continua aceso; a ativa é a **Rotação**: o próximo golpe recebido cai pela metade e devolve dano | O Byakugan já é a ativa (postura); a Rotação existe como técnica de escudo |
 | Uzumaki | **Selamento** | O jogador **escolhe qual técnica** do vilão selar | Com a classe Uzumaki (item 11) |
-| Senju | **Vontade do fundador** | Cura 20% e limpa os efeitos | Com a classe Senju (item 11) |
+| Senju | **Vontade do fundador** | Cura 10% e limpa os efeitos | Com a classe Senju (item 11) |
 | Jinchuuriki | **Manto** | Deixa de ligar sozinho a 50% do HP e vira botão | O Manto da Kyuubi já é ativa de classe do Naruto |
 
 O Hyuuga mostra o princípio: o Byakugan é postura com manutenção na Jornada, onde a luta é longa, e passiva no Arcade, onde a luta é curta. É a mesma habilidade com outra implementação.
@@ -108,7 +108,7 @@ Contra os alvos acima:
 - **Rodadas por luta**: 4,0 a 8,8, como antes (o Uzumaki já passava de 8 no Ninja Experiente).
 - **Ativas por luta**: perto de 1; o Akimichi e o Senju ficam abaixo, porque o bot só usa a Expansão e a Vontade do fundador com pouco HP.
 
-Os números não foram mexidos para voltar à meta; as alavancas estão no item 60 de [decisoes.md](../decisoes.md).
+Nesse PR os números não foram mexidos para voltar à meta. Em 22/12/2026 o usuário aprovou cortar a Rotação, a Vontade do fundador e o Selamento (tabela no [registro](../registro.md#balanço-das-ativas-de-momento-tarefa-arcade-ativas-balanco-22122026)); o que falta está no item 60 de [decisoes.md](../decisoes.md).
 
 ## Em aberto
 
