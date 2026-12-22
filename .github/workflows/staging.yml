@@ -2,7 +2,7 @@
 # revisão cruzada; a revisão humana é a release, no PR permanente staging → master, com o merge e a tag do usuário.
 #
 # - automerge: liga o auto-merge nativo do GitHub; ele faz o merge quando check e meta ficam verdes (proteção do
-#   staging). PR de processo (feature/harness*) não entra sozinho: o merge é do usuário (AGENTS.md, "Dois agentes").
+#   staging). PR de processo (feature/harness*) não entra sozinho: o merge é do usuário (AGENTS.md, "Quem faz").
 # - fecha-issue: o "Closes #n" só fecha a issue no merge no master; no staging, o workflow fecha com um aviso.
 # - integrado: a cada push no staging, reescreve o PR permanente staging → master (com a seção dos arquivos de processo
 #   alterados no lote) e sugere a release.

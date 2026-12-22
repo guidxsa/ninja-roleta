@@ -3,7 +3,7 @@
 Como o trabalho chega à produção. Decisão do usuário em 18/11/2026: uma camada `staging` abaixo do `master`, que recebe sozinha o trabalho dos agentes e chega ao `master` em releases maiores. Em 26/11/2026 o staging virou **playground**: entra com `check` e `meta` verdes, sem revisão cruzada; erro de jogo pode entrar, build quebrado não. **A revisão humana é a release.** O v1.0.0 sai do staging, numa das próximas releases, quando o usuário pedir.
 
 ```
-feature/<tema>, feature/issue-<n>, codex/*  ──PR, auto-merge──▶  staging  ──PR permanente, "publica v0.Y.0"──▶  master (Pages)
+feature/<tema>, feature/issue-<n>  ──PR, auto-merge──▶  staging  ──PR permanente, "publica v0.Y.0"──▶  master (Pages)
 hotfix/<tema>  ──PR, merge do usuário, tag v0.Y.Z──▶  master  ──PR de sincronização, auto-merge──▶  staging
 ```
 
@@ -11,14 +11,14 @@ hotfix/<tema>  ──PR, merge do usuário, tag v0.Y.Z──▶  master  ──P
 |---|---|---|
 | `master` | Produção, publicada no Pages | Só o usuário: o PR permanente (release) e os hotfix |
 | `staging` | Playground: o trabalho dos agentes que espera a próxima release | O GitHub, sozinho (auto-merge), com `check` e `meta` verdes; o PR de processo (`feature/harness*`), o usuário |
-| `feature/<tema>`, `feature/issue-<n>`, `codex/*` | Uma tarefa; PR para o `staging` | — |
+| `feature/<tema>`, `feature/issue-<n>` | Uma tarefa; PR para o `staging` | — |
 | `hotfix/<tema>` | Correção urgente; sai do `master` e volta para ele | — |
 
 Push direto em `master` ou `staging` é bloqueado (hook `pre-push`, `.claude/settings.json` e a proteção no GitHub).
 
 ## Entrada no staging
 
-1. O agente abre o PR com base `staging` (é o padrão para todo trabalho, inclusive o loop das [issues](issues.md) e a [delegação ao Codex](delegacao.md)).
+1. O agente abre o PR com base `staging` (é o padrão para todo trabalho, inclusive o loop das [issues](issues.md)).
 2. O workflow `.github/workflows/staging.yml` liga o auto-merge nativo do GitHub (merge commit). Ele roda em `pull_request_target`, a versão do arquivo que está no staging, para um PR não desligar a própria trava.
 3. O merge acontece quando `check` e `meta` (CI, `.github/workflows/ci.yml`) ficam verdes no commit da ponta. Não há portão de revisão.
 4. **PR de processo** (`feature/harness` ou `feature/harness-<tema>`) não recebe auto-merge: ele muda as próprias verificações, e o merge é do usuário.
@@ -38,7 +38,7 @@ Formato `x.y.z`. O jogo segue em `0.y.z` até o usuário pedir o v1.0.0; o major
 ## Release (y)
 
 1. **Sugestão**: o PR permanente `staging → master` (título "Próxima versão (proposta v0.Y.0)") é reescrito a cada push no staging com os fragmentos, os PRs integrados, a seção **"Mudanças no processo"** (cada arquivo de processo alterado no lote, pela lista protegida do `check:regras`) e o link do preview. Com um fragmento de `peso: alto` ou 8 itens, o workflow comenta uma sugestão de release, uma vez por ciclo. O agente também sugere no resumo quando vê algo de peso.
-2. **Preparar** (o usuário pede "prepara a v0.Y.0"): o agente abre `feature/release-v0.Y.0` a partir do staging com `npx tsx scripts/staging.ts release 0.Y.0` (junta os fragmentos numa linha do `CHANGELOG.md` e os apaga) e `npm version 0.Y.0 --no-git-tag-version`; o PR entra no staging pelo auto-merge. O agente também roda a revisão de IA do lote inteiro (`codex exec review` contra o `origin/master`) e publica no PR permanente ([revisao.md](revisao.md)): ela só informa. A branch tem **contrato implícito**: sem `docs/tarefas/` (o "prepara" do usuário é a aprovação), e o `check:escopo` recusa qualquer arquivo além de `CHANGELOG.md`, `changelog.d/*.md` e da versão no `package.json`/`package-lock.json`.
+2. **Preparar** (o usuário pede "prepara a v0.Y.0"): o agente abre `feature/release-v0.Y.0` a partir do staging com `npx tsx scripts/staging.ts release 0.Y.0` (junta os fragmentos numa linha do `CHANGELOG.md` e os apaga) e `npm version 0.Y.0 --no-git-tag-version`; o PR entra no staging pelo auto-merge. O agente também roda a revisão de IA do lote inteiro (um subagente do Claude, contra o `origin/master`) e publica no PR permanente ([revisao.md](revisao.md)): ela só informa. A branch tem **contrato implícito**: sem `docs/tarefas/` (o "prepara" do usuário é a aprovação), e o `check:escopo` recusa qualquer arquivo além de `CHANGELOG.md`, `changelog.d/*.md` e da versão no `package.json`/`package-lock.json`.
 3. **Revisar**: o usuário abre o preview do staging, lê a revisão de IA e confere as mudanças no processo. É a revisão humana do lote.
 4. **Publicar** (só com "publica v0.Y.0"): merge do PR permanente com **Create a merge commit**, tag anotada `v0.Y.0` no merge commit e push só da tag (skill `lancar-versao`). O push no `master` publica o Pages e abre a sincronização.
 

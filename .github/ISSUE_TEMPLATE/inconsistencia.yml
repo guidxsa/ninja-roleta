@@ -36,7 +36,7 @@ body:
     id: origem
     attributes:
       label: Origem
-      description: Onde foi achado (revisão do PR #n, sessão do Claude ou do Codex, simulação, jogando).
+      description: Onde foi achado (revisão do PR #n, sessão do Claude, simulação, jogando).
     validations:
       required: true
   - type: dropdown

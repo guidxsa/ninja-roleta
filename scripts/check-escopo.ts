@@ -1,6 +1,6 @@
 // Confere se o diff da tarefa cabe no contrato (AGENTS.md, "Escopo"; modelo em docs/processo/tarefa-modelo.md).
 // O tema vem de CHECK_TEMA, da branch feature/<tema> ou do único docs/tarefas/<tema>.md alterado no diff (branches com
-// nome próprio, como as do Codex na nuvem). O contrato não tem etiqueta de aprovação: o staging é o playground dos
+// nome próprio). O contrato não tem etiqueta de aprovação: o staging é o playground dos
 // agentes e a revisão do usuário é a release (docs/processo/fluxo.md). Na correção automática de uma issue (branch
 // feature/issue-<n>), a CI do PR (CHECK_PR=true) traz em CHECK_ISSUE_ETIQUETAS as etiquetas que o dono pôs na issue: a
 // branch do loop só vale com a `correcao-automatica` dele e o contrato com `issue: <n>` (docs/processo/issues.md).
@@ -20,13 +20,6 @@ export const ETIQUETA_AUTOMATICA = 'correcao-automatica';
  * do check:regras (`BALANCE_FILE`): o `balance.ts` comum e o de cada modo (`src/data/roleta/`, `src/data/jornada/`).
  */
 export const nuncaAutomatico = (f: string): boolean => BALANCE_FILE.test(f);
-/**
- * Área de cada agente (AGENTS.md, "Dois agentes"): o Codex no visual, o Claude na implementação. Arquivo da área do outro
- * agente, pelo `agente:` do contrato, dá aviso (às vezes um ajuste pequeno do outro lado faz sentido).
- */
-export const AREA_VISUAL = ['prototype/styles/**', 'public/img/**'];
-export const AREA_IMPLEMENTACAO = ['src/core/**'];
-const daImplementacao = (f: string): boolean => matchesAny(f, AREA_IMPLEMENTACAO) || BALANCE_FILE.test(f);
 /**
  * Contratos visuais de superfície (docs/visual.md, "Contratos de superfície"): o campo `superficie:` do contrato de tarefa
  * diz qual deles a tarefa segue: nomes a partir de docs/visual/ sem `.md` ("menus", "componentes/roleta"), `base` para o
@@ -201,16 +194,6 @@ export function checkEscopo({
       message: `A correção automática da issue #${issue} não mexe em balanceamento (troque a etiqueta da issue por "precisa-decisao"; a mudança vai numa feature/<tema>):`,
       files: automaticos,
     });
-  const outraArea =
-    c.agente === 'claude' ? files.filter((f) => matchesAny(f, AREA_VISUAL)) : c.agente === 'codex' ? files.filter(daImplementacao) : [];
-  if (outraArea.length)
-    out.push({
-      level: 'aviso',
-      rule: 'area-do-agente',
-      message: `O contrato é do ${c.agente}, e estes arquivos são da área do ${c.agente === 'claude' ? 'Codex (visual)' : 'Claude (implementação)'} (AGENTS.md, "Dois agentes"). Se não for um ajuste pequeno, delegue ao outro agente:`,
-      files: outraArea,
-    });
-
   // Superfície visual (docs/visual/): nome que não existe é erro; interface no diff sem superfície, aviso.
   const sup = superficiesDoContrato(c);
   if (sup && superficies) {

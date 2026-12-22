@@ -141,10 +141,10 @@ describe('relatório', () => {
       reg({ issue: 2, perfil: 'padrao', porModelo: t(1000) }),
     ];
     const info = [
-      { issue: 1, categoria: 'docs', mergeado: true, revisoesComAchados: 1 },
-      { issue: 2, categoria: 'docs', mergeado: true, revisoesComAchados: 0 },
-      { issue: 3, categoria: 'docs', mergeado: false, revisoesComAchados: 0 },
-      { issue: 4, categoria: 'docs', mergeado: false, revisoesComAchados: 0 },
+      { issue: 1, categoria: 'docs', mergeado: true },
+      { issue: 2, categoria: 'docs', mergeado: true },
+      { issue: 3, categoria: 'docs', mergeado: false },
+      { issue: 4, categoria: 'docs', mergeado: false },
     ];
     const linhas = porIssue(registros, info);
     expect(linhas.map((l) => l.issue)).toEqual([1, 2, 3]);
@@ -167,7 +167,7 @@ describe('falha de ambiente', () => {
   it('não define o perfil inicial nem conta como escalada', () => {
     const amb = reg({ perfil: 'padrao', modelo: '', resultado: 'nao-rodou', falha: 'ambiente', porModelo: {} });
     expect(escolhePerfil({ issue: 27, piloto: true, registros: [amb], etapa: 'issue', tentativasMarcadas: 1 })).toBe('leve');
-    const [linha] = porIssue([amb, reg({})], [{ issue: 27, categoria: 'docs', mergeado: true, revisoesComAchados: 0 }]);
+    const [linha] = porIssue([amb, reg({})], [{ issue: 27, categoria: 'docs', mergeado: true }]);
     expect(linha).toMatchObject({ perfilInicial: 'leve', escalou: false, execucoes: 2 });
   });
 });

@@ -41,7 +41,7 @@ Se falhar, **não commite**: corrija se o erro for do trabalho atual; se não fo
 2. Implementação, testes e docs no mesmo commit (AGENTS.md).
 3. Quem joga nota a mudança: fragmento `changelog.d/<tema>.md` ([LEIAME](../../../changelog.d/LEIAME.md)), com `peso: alto` para mecânica, tela, modo ou sistema novo. **Não** edite o `CHANGELOG.md` nem a versão do `package.json`.
 4. Testar, commitar e `git push -u origin feature/<tema>`.
-5. PR: `gh pr create --base staging` pelo modelo `.github/pull_request_template.md`, com o agente (o do contrato; "codex (delegado pelo Claude)" na [delegação](../../../docs/processo/delegacao.md)). Título com o que muda, nunca o nome da branch.
+5. PR: `gh pr create --base staging` pelo modelo `.github/pull_request_template.md`, com quem implementou (o `agente:` do contrato). Título com o que muda, nunca o nome da branch.
 6. Relato curto ao usuário: o que entrou, testes, link do PR. Diga que ele entra sozinho no staging com `check` e `meta` verdes (o PR de processo espera o merge dele). Se a mudança tem peso, sugira a release.
 
 ## B. Preparar release (o usuário pede "prepara a v0.Y.0")
@@ -55,11 +55,10 @@ Se falhar, **não commite**: corrija se o erro for do trabalho atual; se não fo
    ```
    Confira a linha nova no fim da tabela do `CHANGELOG.md` e ajuste o texto se precisar (é o que quem joga lê).
 4. Testar, commitar (`Prepara a release v0.Y.0`), push e PR para o `staging`. Ele entra pelo auto-merge como qualquer contribuição. **Sem contrato em `docs/tarefas/`**: o `check:escopo` dá à `feature/release-v<x.y.z>` um contrato implícito (o seu "prepara" é a aprovação) e recusa qualquer arquivo além de `CHANGELOG.md`, `changelog.d/*.md` e da versão do `package.json`/`package-lock.json`. Precisou mexer em outra coisa: `feature/<tema>` à parte, com contrato.
-5. **Revisão de IA do lote** ([revisao.md](../../../docs/processo/revisao.md)), só para informar: na `feature/release-v0.Y.0`, rode
-   ```bash
-   codex exec review --base origin/master -o <scratchpad>/revisao-v0.Y.0.md "Revise o lote da release v0.Y.0 seguindo docs/processo/revisao.md, com atenção aos arquivos de processo alterados."
-   ```
-   (confira as opções com `codex exec review --help`; sem o Codex, um subagente do Claude com o mesmo pedido). Publique o resultado no PR permanente com `gh pr comment <n> --body-file <arquivo>`, com o título "Revisão de IA do lote (só informa)".
+5. **Revisão de IA do lote** ([revisao.md](../../../docs/processo/revisao.md)), só para informar: na `feature/release-v0.Y.0`, chame um subagente do Claude (ferramenta Agent, `general-purpose`, nunca um fork: ele não pode herdar a conversa) com o pedido:
+   > Revise o lote da release v0.Y.0 (`git diff origin/master...HEAD`) seguindo docs/processo/revisao.md, com atenção aos arquivos de processo alterados. Não altere arquivos. Responda no formato do doc.
+
+   Esta skill autoriza o subagente. Confira os achados que bloqueiam antes de publicar e ponha o resultado no PR permanente com `gh pr comment <n> --body-file <arquivo>`, com o título "Revisão de IA do lote (só informa)".
 6. Relate: versão, o que entra, o veredito da revisão, as mudanças no processo do lote, link do preview (https://guidxsa.github.io/ninja-roleta/staging/) e do PR permanente. **Pare** e peça o "publica v0.Y.0".
 
 ## C. Publicar release (só com "publica v0.Y.0" nesta conversa)

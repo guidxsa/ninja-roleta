@@ -1,5 +1,7 @@
 # Plano: harness comum para Claude Code e Codex (Ninja Roleta)
 
+> **Histórico.** Este plano foi escrito quando o projeto era feito por dois agentes. Desde 22/12/2026 é só o Claude Code: o que vale está no [AGENTS.md](../../AGENTS.md), e o guia do Codex e a delegação citados aqui saíram do repositório.
+
 ## Contexto
 
 O projeto passou a ser feito por dois agentes: o Claude Code, que lê o `CLAUDE.md` e o `.claude/skills/`, e o Codex, que lê o `AGENTS.md` (hoje inexistente). As regras que importam (escopo, testes, docs junto com o código, nada no `master`, balanceamento só proposto) existem só como texto, e só um dos agentes lê esse texto.

@@ -216,8 +216,6 @@ export interface InfoIssue {
   categoria: string;
   /** PR da issue mergeado no staging (o auto-merge exige check, meta e revisao-cruzada): conta como concluída. */
   mergeado: boolean;
-  /** Revisões do Codex com achados no PR. */
-  revisoesComAchados: number;
 }
 
 export interface LinhaIssue extends InfoIssue {
@@ -289,9 +287,9 @@ export function tabelaMarkdown(linhas: LinhaIssue[], grupos: LinhaGrupo[]): stri
   for (const g of grupos) {
     out.push(`| ${g.categoria} | ${g.perfilInicial} | ${g.issues} | ${g.concluidas} | ${g.medianaTokens === null ? '—' : fmt(g.medianaTokens)} | ${g.medianaDuracaoMs === null ? '—' : `${Math.round(g.medianaDuracaoMs / 1000)} s`} | ${g.escalaram} |`);
   }
-  out.push('', '## Por issue', '', '| Issue | Categoria | Perfil | Escalou | Execuções | Rodadas | Achados do Codex | Tokens | Custo estimado | Mergeado |', '|---|---|---|---|---|---|---|---|---|---|');
+  out.push('', '## Por issue', '', '| Issue | Categoria | Perfil | Escalou | Execuções | Rodadas | Tokens | Custo estimado | Mergeado |', '|---|---|---|---|---|---|---|---|---|');
   for (const l of linhas) {
-    out.push(`| #${l.issue} | ${l.categoria} | ${l.perfilInicial} | ${l.escalou ? 'sim' : 'não'} | ${l.execucoes} | ${l.rodadas} | ${l.revisoesComAchados} | ${fmt(totalNormalizado(l.tokens))} | US$ ${l.custoUsd.toFixed(2)} | ${l.mergeado ? 'sim' : 'não'} |`);
+    out.push(`| #${l.issue} | ${l.categoria} | ${l.perfilInicial} | ${l.escalou ? 'sim' : 'não'} | ${l.execucoes} | ${l.rodadas} | ${fmt(totalNormalizado(l.tokens))} | US$ ${l.custoUsd.toFixed(2)} | ${l.mergeado ? 'sim' : 'não'} |`);
   }
   return `${out.join('\n')}\n`;
 }
