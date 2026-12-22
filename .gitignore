@@ -10,8 +10,7 @@ prototype/lab/refs/*
 # Worktrees dos agentes (cada um é um checkout de outra branch)
 .claude/worktrees/
 # Skill Impeccable: instalada por agente, versão fixada em skills-lock.json (AGENTS.md, "Skills e fluxos").
-# .agents/skills/ inteiro: as skills do projeto têm uma cópia só, em .claude/skills/ (docs/processo/codex.md).
+# .agents/skills/ inteiro: as skills do projeto têm uma cópia só, em .claude/skills/; aqui mora só o Impeccable.
 .agents/skills/
 .claude/skills/impeccable/
 .claude/agents/impeccable-*
-.codex/agents/impeccable-*

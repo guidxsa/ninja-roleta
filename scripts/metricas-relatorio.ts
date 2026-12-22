@@ -21,13 +21,7 @@ function main(): void {
     registros.push(...rs);
     const prs = json<{ number: number; state: string }[]>('pr', 'list', '--head', `feature/issue-${i.number}`, '--state', 'all', '--json', 'number,state');
     const pr = prs.find((p) => p.state === 'MERGED') ?? prs[0];
-    let revisoesComAchados = 0;
-    if (pr) {
-      // Sem achados, o Codex só comenta (não publica revisão): toda revisão dele no PR tem achados (revisao.md, "Loop").
-      const ids = gh('api', `repos/{owner}/{repo}/pulls/${pr.number}/reviews`, '--paginate', '--jq', '.[] | select(.user.login == "chatgpt-codex-connector[bot]") | .id');
-      revisoesComAchados = ids.split('\n').filter((x) => x.trim()).length;
-    }
-    info.push({ issue: i.number, categoria: categoriaDe(i.labels.map((l) => l.name)), mergeado: pr?.state === 'MERGED', revisoesComAchados });
+    info.push({ issue: i.number, categoria: categoriaDe(i.labels.map((l) => l.name)), mergeado: pr?.state === 'MERGED' });
   }
   if (registros.length === 0) {
     console.log('Nenhuma issue com registro de métricas ainda.');

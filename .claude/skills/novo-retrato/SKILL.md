@@ -5,9 +5,9 @@ description: Fluxo para criar, refazer ou trocar o retrato ilustrado (WebP) de u
 
 # Novo retrato (Ninshu Roots)
 
-O retrato precisa parecer da mesma série que os outros 94 e funcionar de 24px a 170px. Ele sai de imagens-modelo escolhidas pelo usuário e de uma revisão humana com ajustes até a aprovação. Quem gera a imagem pode ser o usuário, o Codex ou outra ferramenta; este fluxo vale para qualquer um e guarda o necessário para refazer o retrato depois.
+O retrato precisa parecer da mesma série que os outros 94 e funcionar de 24px a 170px. Ele sai de imagens-modelo escolhidas pelo usuário e de uma revisão humana com ajustes até a aprovação. Este fluxo guarda o necessário para refazer o retrato depois.
 
-**Quem faz: o Codex** (área do visual, AGENTS.md "Dois agentes"). Pedido que chega ao Claude é [delegado](../../../docs/processo/delegacao.md): contrato com `agente: codex` e `npm run delegar -- <tema>`.
+**Quem faz**: o Claude Code não gera imagem. O Claude escreve a instrução (passo 2) e a entrega ao usuário; **o usuário gera** na ferramenta que preferir e devolve o arquivo; o Claude exporta, registra e confere. Sem o arquivo, a tarefa para na instrução.
 
 ## 1. Contrato e chave
 

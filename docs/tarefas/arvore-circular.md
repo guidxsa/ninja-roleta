@@ -15,7 +15,7 @@ Depois da versão 2 do [estudo da run da Campanha](https://claude.ai/artifact/Y3
 
 ## Contexto
 - Regra da árvore em raízes: [talentos.md](../jornada/talentos.md#comum-campanha) (PR #219). Referência visual: o [protótipo por classe](https://claude.ai/artifact/U87UAquHYTfHJ4NsnyJmq6) (câmera com limite, mapa pequeno, zoom ao escolher e volta ao soltar) e o estudo v2.
-- Tarefa com as duas partes ([delegacao.md](../processo/delegacao.md#tarefa-com-as-duas-partes)): esta branch entrega a estrutura com CSS mínimo; o acabamento vai ao Codex depois do merge, no contrato `arvore-circular-visual`.
+- Tarefa com as duas partes (delegação da época): esta branch entrega a estrutura com CSS mínimo; o acabamento vai ao Codex depois do merge, no contrato `arvore-circular-visual`.
 
 ## Plano
 1. Core: `suggestedRoute(owner, nodes, ctx)` em `src/core/jornada/talents.ts`: o próximo encontro, confluência ou centro ao alcance, pelo menor custo que falta (empate: o que junta mais ramos já começados), e os talentos do caminho até ele. Teste.

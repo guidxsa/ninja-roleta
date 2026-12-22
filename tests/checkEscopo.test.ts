@@ -106,19 +106,6 @@ escopo: ["src/**"]
     expect(f[0]!.files).toEqual(balance);
   });
 
-  it('arquivo da área do outro agente dá aviso, sem barrar (AGENTS.md, "Dois agentes")', () => {
-    const tudo = (agente: string) => `---\nobjetivo: x\nescopo: ["src/**", "prototype/**", "public/**"]\nagente: ${agente}\n---\n`;
-    const visual = ['prototype/styles/shinobi/a.css', 'public/img/ninja/x.webp'];
-    const logica = ['src/core/roleta/battle.ts', 'src/data/balance.ts', 'src/data/roleta/balance.ts'];
-    const claude = run([...visual, ...logica], tudo('claude'));
-    expect(rules(claude)).toEqual(['aviso:area-do-agente']);
-    expect(claude[0]!.files).toEqual(visual);
-    const codex = run([...visual, ...logica], tudo('codex'));
-    expect(rules(codex)).toEqual(['aviso:area-do-agente']);
-    expect(codex[0]!.files).toEqual(logica);
-    expect(run([...visual, ...logica], tudo('humano'))).toEqual([]);
-  });
-
   it('sem contrato: aviso antes da data, erro a partir dela', () => {
     expect(rules(run(['a.ts'], null))).toEqual(['aviso:contrato']);
     expect(rules(run(['a.ts'], null, { hoje: DEPOIS }))).toEqual(['erro:contrato']);

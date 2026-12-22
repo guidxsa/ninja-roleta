@@ -1,7 +1,7 @@
 // Verificações do processo (AGENTS.md, "Como trabalhar"; scripts/check-regras.ts).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BALANCE_FILE, checkRegras, codeOnly, coreViolations, HARNESS_BRANCH, PROTECTED, skillsCopiadas } from '../scripts/check-regras';
+import { BALANCE_FILE, checkRegras, codeOnly, coreViolations, HARNESS_BRANCH, PROTECTED } from '../scripts/check-regras';
 import { baseCandidates, globToRegExp, lockfileOnlyVersion, matchesAny, packageJsonChange } from '../scripts/harness';
 
 const run = (files: string[], over: Partial<Parameters<typeof checkRegras>[0]> = {}) =>
@@ -104,9 +104,7 @@ describe('regras sobre o diff', () => {
       '.github/pull_request_template.md',
       '.github/ISSUE_TEMPLATE/inconsistencia.yml',
       'scripts/staging.ts',
-      'scripts/delegar.ts',
-      // #53 (27/11): configuração do Codex, versão do Impeccable e scripts que workflows e hooks executam
-      '.codex/hooks.json',
+      // #53 (27/11): versão do Impeccable e scripts que workflows e hooks executam
       'skills-lock.json',
       'scripts/metricas-execucao.ts',
       'scripts/metricas.ts',
@@ -183,10 +181,4 @@ describe('espelhos da lista PROTECTED (#53, #58)', () => {
     }
   });
 
-  it('skill do projeto copiada em .agents/skills dá aviso; o Impeccable não', () => {
-    expect(skillsCopiadas(['impeccable'], ['lancar-versao', 'revisar-visual'])).toEqual([]);
-    const f = skillsCopiadas(['impeccable', 'lancar-versao'], ['lancar-versao', 'revisar-visual']);
-    expect(f.map((x) => `${x.level}:${x.rule}`)).toEqual(['aviso:skill-copiada']);
-    expect(f[0]!.files).toEqual(['.agents/skills/lancar-versao']);
-  });
 });

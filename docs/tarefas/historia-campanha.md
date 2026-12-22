@@ -21,7 +21,7 @@ Conferido no `staging` (`a83a083`):
 - **Falha em produção do staging:** o único seletor de dificuldade da Jornada estava na `entryScreen`. Hoje a Jornada começa com a dificuldade que o jogador deixou no Arcade (`ses.settings.difficulty`), sem como trocar dentro dela.
 - **Continuar:** só pelo Registro (aba do modo no Histórico). Ao entrar na História com uma run salva, a tela mostra o arco atual mas só oferece "Começar", que pede para substituir a run.
 - Os arcos da História vêm de `src/data/jornada/stages.ts` (Ondas, que inclui a Academia e o teste dos guizos; Exame Chunin; Sannin; Resgate do Sasuke) e já têm arte no `SCENE_ART`. O `arcStrip` marca atual e concluído só pela run salva; o histórico `jornada_runs_v1` (#70) já guarda até onde cada run chegou.
-- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual/menus.md#telas-de-modo), [docs/jornada/run.md](../jornada/run.md#tela-de-início), [docs/decisoes.md](../decisoes.md) e [delegacao.md](../processo/delegacao.md).
+- Docs lidos: [AGENTS.md](../../AGENTS.md), [docs/visual.md](../visual/menus.md#telas-de-modo), [docs/jornada/run.md](../jornada/run.md#tela-de-início), [docs/decisoes.md](../decisoes.md) e delegacao.md.
 
 ## Plano
 
