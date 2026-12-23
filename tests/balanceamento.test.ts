@@ -558,6 +558,9 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     const p7 = playRoletaRound(half(org('akimichi'), 0.2, 7), 'guard', roletaData, fixed(0.99));
     expect(buffOn(p7, 'clanPill')).toBe(false);
     expect(kitActives(rbattle(org('akimichi'), 6).player, roletaData)).toEqual(['expansion']);
+    // Dura a luta inteira: 1 uso também no nível 7 (#292).
+    expect(rbattle(org('akimichi'), 7).fx.uses).toMatchObject({ expansion: 1, pills: 1 });
+    expect(rbattle(org('uzumaki', ['wind']), 7).fx.uses.seal).toBe(2);
     const pill = useActive(rbattle(org('akimichi'), 7), roletaData, fixed(0), 'pills');
     expect(pill.fx.buffs.some((b) => b.kind === 'pill')).toBe(true);
   });
@@ -573,6 +576,11 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 2 });
     expect(chosen.villain.intent).not.toEqual({ kind: 'tech', id: other.id });
     expect(canUseActive(chosen, roletaData, 'seal')).toBe(false);
+    // Vilão com uma técnica só: selar o deixaria sem atacar (#291).
+    const only = rbattle(org('uzumaki', ['wind']), 7, {}, 'demonBrothers');
+    expect(only.villain.techniques).toHaveLength(1);
+    expect(canUseActive(only, roletaData, 'seal')).toBe(false);
+    expect(canUseActive(only, roletaData, 'seal', { target: only.villain.techniques[0]!.id })).toBe(false);
     // O selo cobre a ação do vilão nesta rodada, mesmo quando ele age primeiro, e na seguinte, e cai no fim dela.
     const sealedRound = playRoletaRound({ ...chosen, playerFirst: false }, 'guard', roletaData, fixed(0.5));
     expect(sealedRound.log.some((e) => e.type === 'attack' && e.side === 'villain' && e.techId === other.id)).toBe(false);

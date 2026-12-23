@@ -471,7 +471,9 @@ const ARCADE_ACTIVES: readonly RActive[] = ['forceGate', 'founderWill'];
 const isArcadeActive = (p: PlayerState, kind: RActive, data: RoletaData) => isManual(p, kind, data) || ARCADE_ACTIVES.includes(kind);
 
 /** Usos por luta das ativas de momento do Arcade: 1, e 2 no nível 7. */
-export const arcadeActiveUses = (p: PlayerState, data: RoletaData) => (p.level >= data.r.actives.lv7Level ? data.r.actives.lv7Uses : data.r.actives.uses);
+/** Usos por luta de uma ativa de momento: a de `singleUse` dura a luta inteira, então o 2º uso do nível 7 não valeria nada. */
+export const arcadeActiveUses = (p: PlayerState, data: RoletaData, kind: RActive) =>
+  p.level >= data.r.actives.lv7Level && !data.r.actives.singleUse.includes(kind) ? data.r.actives.lv7Uses : data.r.actives.uses;
 
 /** Usos por luta das ativas com limite (as outras: só o chakra limita). */
 export function activeUsesAtStart(p: PlayerState, data: RoletaData): Partial<Record<RActive, number>> {
@@ -491,7 +493,7 @@ export function activeUsesAtStart(p: PlayerState, data: RoletaData): Partial<Rec
     plague: k.plague.uses,
   };
   const kit = kitOf(p, data);
-  for (const kind of [...(kit.manual ?? []), ...ARCADE_ACTIVES]) uses[kind] = arcadeActiveUses(p, data);
+  for (const kind of [...(kit.manual ?? []), ...ARCADE_ACTIVES]) uses[kind] = arcadeActiveUses(p, data, kind);
   const mine = new Set([...kit.actives.map((a) => a.kind), ...(kit.manual ?? [])]);
   return Object.fromEntries(Object.entries(uses).filter(([kind]) => mine.has(kind as RActive)));
 }
@@ -576,6 +578,9 @@ export function strongestVillainTech(s: RBattle): VillainTechnique | null {
   return [...sealableTechniques(s)].sort((x, y) => techPower(y) - techPower(x))[0] ?? null;
 }
 
+/** O vilão tem outra técnica além da selada? Selar a única o deixaria sem atacar (como no Selamento automático). */
+export const sealable = (s: RBattle): boolean => s.villain.techniques.length >= 2;
+
 /**
  * Aviso do golpe forte (tarefa arcade-ativas): a próxima ação sorteada do vilão é a técnica de dano mais forte dele, e
  * ele tem pelo menos duas de dano. Devolve o id da técnica, ou null.
@@ -610,7 +615,7 @@ function canUseArcadeActive(s: RBattle, kind: RActive, data: RoletaData, opts: A
       return Boolean(tech) && s.fx.copied?.copyOf !== tech!.id;
     }
     case 'seal':
-      if (s.villain.sealed) return false;
+      if (s.villain.sealed || !sealable(s)) return false;
       return opts.target ? sealableTechniques(s).some((t) => t.id === opts.target) : sealableTechniques(s).length > 0;
     case 'rotation':
       return s.fx.rotation <= 0;

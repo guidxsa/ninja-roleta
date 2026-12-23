@@ -55,6 +55,8 @@ export const roletaBalance = {
     uses: 1,
     lv7Uses: 2,
     lv7Level: 7,
+    // Duram a luta inteira: 1 uso em qualquer nível.
+    singleUse: ['expansion'] as readonly string[],
     // Comum: o Esforço gira uma roleta (pesos iguais) e dá um destes bônus nos três ataques, pelas rodadas de `auto.effort`.
     effort: { bonuses: [3, 5, 7] as readonly number[] },
     // Inuzuka: a Fera dura estas rodadas a partir do uso.
