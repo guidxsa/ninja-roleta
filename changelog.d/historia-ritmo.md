@@ -1,1 +1,0 @@
-**História com mais ritmo.** Jirobo ergue a Muralha de Terra uma vez por tentativa, e a luta no Domo fica bem mais curta. Os inimigos atacam com mais força na Emboscada do Som, contra Gaara e no Vale do Fim.
