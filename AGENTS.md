@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Regras do projeto para qualquer agente (Claude Code, Codex) e para quem contribui. É a fonte única: o `CLAUDE.md` só importa este arquivo e acrescenta o que é específico do Claude Code.
+Regras do projeto para o Claude Code, o único agente do projeto, e para quem contribui. É a fonte única: o `CLAUDE.md` só importa este arquivo e acrescenta o que é específico do Claude Code.
 
 ## Visão geral
 
@@ -99,23 +99,23 @@ A direção está em [docs/visual.md](docs/visual.md) (a Base) e nos contratos d
 - Antes de mudar uma fórmula, escrever ou ajustar o teste.
 - Balanceamento: proposto ao usuário com a tabela de antes e depois, nunca compensado sozinho (alvo em `docs/decisoes.md`).
 - **Branches e versões** ([docs/processo/fluxo.md](docs/processo/fluxo.md)): cada trabalho vai numa branch `feature/<tema>` com PR para o **`staging`**: testar, commitar, dar push só da branch e abrir o PR, sem esperar pedido (skill `lancar-versao`). O staging é o **playground** dos agentes: o PR entra sozinho (auto-merge) com `check` e `meta` verdes, sem revisão cruzada; erro de jogo pode entrar, build quebrado não. A **revisão humana é a release**, no PR permanente staging → master. O `master` é produção (o Pages publica a cada push) e só recebe o PR permanente do staging (release, sobe o y) e `hotfix/<tema>` (sobe o z), com merge, tag `vX.Y.Z` e deploy só com aprovação explícita do usuário ("publica vX.Y.Z"). No staging não há versão: quem joga nota a mudança, fragmento em `changelog.d/<tema>.md`. **Nada de push direto em `master` ou `staging`**; nunca `--force`.
-- **Limpeza de branches** (Claude e Codex), para não acumular branch morta:
+- **Limpeza de branches**, para não acumular branch morta:
   - **`npm run limpar`** (`scripts/limpar-branches.ts`) faz a limpeza: sem argumento mostra o plano; `-- --aplicar` apaga no clone e no GitHub cada branch integrada (ponta no `origin/staging` ou no `origin/master`, ou igual à ponta de um PR mergeado, o que cobre o squash); `-- --aplicar --worktrees` também remove o worktree limpo dessas branches (no Windows, a pasta que o git não consegue apagar sai pelo Node). Compara com as bases remotas, não com o HEAD: o `git branch -d` recusa branch integrada quando o `master` local está atrasado. Branch com commit fora das bases e sem PR mergeado naquela ponta não é integrada e fica.
   - **Depois do merge**: o GitHub apaga a branch remota sozinho ("Automatically delete head branches", ligado em 19/11/2026); quem fez o merge roda `npm run limpar -- --aplicar --worktrees` para o clone.
-  - **No começo de cada tarefa**: `npm run limpar -- --aplicar`. No Claude Code roda sozinho no início da sessão (hook `SessionStart`, `.claude/hooks/limpar-branches.sh`); o Codex roda à mão. Worktree de branch integrada só sai com `--worktrees`, depois de conferir que não é de outra sessão.
+  - **No começo de cada tarefa**: `npm run limpar -- --aplicar`. Roda sozinho no início da sessão (hook `SessionStart`, `.claude/hooks/limpar-branches.sh`). Worktree de branch integrada só sai com `--worktrees`, depois de conferir que não é de outra sessão.
   - **Sem merge e parada há mais de 30 dias** (data do último commit): listar para o usuário (nome, último commit, PR, se houver) e apagar só com aprovação dele, porque o trabalho se perde.
-  - **Nunca apagar**: `master`, `main` e `staging`; branch com PR aberto; branch em uso por outro agente ou sessão (com worktree ou commit recente de outro agente); tags.
+  - **Nunca apagar**: `master`, `main` e `staging`; branch com PR aberto; branch em uso por outra sessão (com worktree ou commit recente dela); tags.
 - **Commits e PRs sem `Co-Authored-By`** nem outra linha de atribuição.
 
-## Como trabalhar (dois agentes)
+## Como trabalhar
 
-O projeto é feito pelo Claude Code e pelo Codex, com as mesmas regras. Plano de implantação deste processo: [docs/processo/plano-harness.md](docs/processo/plano-harness.md).
+O projeto é feito só pelo Claude Code (decisão do usuário, 22/12/2026; até ali, também pelo Codex). Histórico da implantação deste processo: [docs/processo/plano-harness.md](docs/processo/plano-harness.md).
 
 ### Escopo
 
-- Toda tarefa começa por um **contrato** com objetivo, o que fica de fora, caminhos que podem ser tocados, critério de pronto e o agente que implementa e, se mexer em interface, a superfície visual que segue (`superficie:`; modelo em [docs/processo/tarefa-modelo.md](docs/processo/tarefa-modelo.md); o arquivo fica em `docs/tarefas/<tema>.md`, com `<tema>` igual ao da branch `feature/<tema>`). O agente escreve o contrato a partir do pedido. É o plano e o limite de escopo da tarefa.
-- Mexer só no que o contrato permite. Precisou sair do escopo: parar e pedir para atualizar o contrato; não ampliar sozinho. O `npm run check:escopo` (dentro do `npm run check`) compara o diff com o `escopo` e o `fora` do contrato; `CHANGELOG.md`, `changelog.d/*.md`, `docs/registro.md` e `docs/decisoes.md` sempre podem mudar; `package.json` e `package-lock.json`, só na versão do projeto (o resto muda o que se instala e precisa estar no escopo). O tema vem da branch `feature/<tema>` (ou `hotfix/<tema>`) ou, numa branch com outro nome (Codex na nuvem), do único `docs/tarefas/<tema>.md` alterado. Sem tema ou sem contrato é aviso, e vira erro a partir de 02/12/2026, na CI e na máquina (branch sem tema: `CHECK_TEMA=<tema>`).
-- **Aprovação do contrato**: não há etiqueta. Com o usuário na conversa, o agente mostra o contrato antes do código e, com o "aprovado" dele, grava `aprovado: AAAA-MM-DD` no frontmatter; se o contrato mudar depois, pede de novo. Sem o usuário (Codex na nuvem, loop das issues), o agente segue: o controle do usuário é a release. A CI não confere o campo. **Agente nunca põe nem tira a etiqueta `correcao-automatica`** (o `.claude/settings.json` nega o `gh` com ela): ela é do usuário e libera o loop das issues.
+- Toda tarefa começa por um **contrato** com objetivo, o que fica de fora, caminhos que podem ser tocados, critério de pronto e quem implementa e, se mexer em interface, a superfície visual que segue (`superficie:`; modelo em [docs/processo/tarefa-modelo.md](docs/processo/tarefa-modelo.md); o arquivo fica em `docs/tarefas/<tema>.md`, com `<tema>` igual ao da branch `feature/<tema>`). O agente escreve o contrato a partir do pedido. É o plano e o limite de escopo da tarefa.
+- Mexer só no que o contrato permite. Precisou sair do escopo: parar e pedir para atualizar o contrato; não ampliar sozinho. O `npm run check:escopo` (dentro do `npm run check`) compara o diff com o `escopo` e o `fora` do contrato; `CHANGELOG.md`, `changelog.d/*.md`, `docs/registro.md` e `docs/decisoes.md` sempre podem mudar; `package.json` e `package-lock.json`, só na versão do projeto (o resto muda o que se instala e precisa estar no escopo). O tema vem da branch `feature/<tema>` (ou `hotfix/<tema>`) ou, numa branch com outro nome, do único `docs/tarefas/<tema>.md` alterado. Sem tema ou sem contrato é aviso, e vira erro a partir de 02/12/2026, na CI e na máquina (branch sem tema: `CHECK_TEMA=<tema>`).
+- **Aprovação do contrato**: não há etiqueta. Com o usuário na conversa, o agente mostra o contrato antes do código e, com o "aprovado" dele, grava `aprovado: AAAA-MM-DD` no frontmatter; se o contrato mudar depois, pede de novo. Sem o usuário (loop das issues), o agente segue: o controle do usuário é a release. A CI não confere o campo. **Agente nunca põe nem tira a etiqueta `correcao-automatica`** (o `.claude/settings.json` nega o `gh` com ela): ela é do usuário e libera o loop das issues.
 - Achou bug, melhoria ou doc desatualizado fora do escopo: anotar em **Achados** no resumo final e no PR **e** abrir uma issue descritiva (ver [Issues](#issues)), sem corrigir na tarefa atual.
 - Nada de refatoração, renomeação ou formatação "de passagem".
 
@@ -123,7 +123,7 @@ O projeto é feito pelo Claude Code e pelo Codex, com as mesmas regras. Plano de
 
 Uma tarefa só está pronta quando:
 
-1. `npm run check` passa (typecheck, testes, `check:regras`, `check:escopo` e build), com a saída mostrada no resumo. Os git hooks: `pre-commit` (`check:regras` sobre o que vai no commit) e `pre-push` (`npm run check` na branch que sobe, com a árvore limpa; recusa push no `master` e no `staging`, push forçado, push de uma branch que não é a atual e push com mudanças fora do commit). Eles só valem para push feito do próprio clone: a garantia final é a CI, a proteção do `staging` e do `master` no GitHub e a release. Hook nunca é pulado (`--no-verify` é proibido); se ele falha, corrige-se a causa. Os hooks e o `check:escopo` contam arquivo não rastreado como mudança: nota ou arquivo local vai em `.git/info/exclude` do clone, não no `.gitignore` versionado ([codex.md](docs/processo/codex.md#skills)).
+1. `npm run check` passa (typecheck, testes, `check:regras`, `check:escopo` e build), com a saída mostrada no resumo. Os git hooks: `pre-commit` (`check:regras` sobre o que vai no commit) e `pre-push` (`npm run check` na branch que sobe, com a árvore limpa; recusa push no `master` e no `staging`, push forçado, push de uma branch que não é a atual e push com mudanças fora do commit). Eles só valem para push feito do próprio clone: a garantia final é a CI, a proteção do `staging` e do `master` no GitHub e a release. Hook nunca é pulado (`--no-verify` é proibido); se ele falha, corrige-se a causa. Os hooks e o `check:escopo` contam arquivo não rastreado como mudança: nota ou arquivo local vai em `.git/info/exclude` do clone, não no `.gitignore` versionado.
 2. Regra ou número mudou: o doc correspondente mudou no mesmo commit.
 3. O jogador nota a mudança: fragmento `changelog.d/<tema>.md` (a linha do `CHANGELOG.md` sai na release; no hotfix, a linha direto).
 4. Houve decisão sem o usuário: registrada em `docs/registro.md` e, se ele precisa revisar, em `docs/decisoes.md`.
@@ -131,34 +131,34 @@ Uma tarefa só está pronta quando:
 6. Só arquivos dentro do escopo do contrato aparecem no diff.
 7. Commit e push só da branch `feature/<tema>`, PR para o `staging`; release, hotfix, tag e deploy só com aprovação explícita.
 
-O resumo final segue o modelo de PR (`.github/pull_request_template.md`): objetivo, fora do escopo, caminhos tocados, como verificou, docs atualizados, achados e o agente que implementou.
+O resumo final segue o modelo de PR (`.github/pull_request_template.md`): objetivo, fora do escopo, caminhos tocados, como verificou, docs atualizados, achados e quem implementou.
 
 ### Skills e fluxos
 
-As skills são instruções em markdown e valem para os dois agentes. **Antes de uma tarefa do tipo da tabela, ler o `SKILL.md` correspondente e seguir o fluxo dele.** O agente que não carrega skills sozinho (Codex) lê o arquivo pelo caminho. A coluna "Quem faz" é a área de cada agente ([Dois agentes](#dois-agentes)).
+**Antes de uma tarefa do tipo da tabela, usar a skill correspondente e seguir o fluxo dela.**
 
-| Tipo de tarefa | Skill | Quem faz |
-|---|---|---|
-| Regra nova ou alterada, ajuste de fórmula ou balanceamento, reclamação de comportamento de jogo | [.claude/skills/nova-mecanica/SKILL.md](.claude/skills/nova-mecanica/SKILL.md) | Claude |
-| PR para o staging, preparar e publicar release, hotfix (commit, push da branch, merge, tag) | [.claude/skills/lancar-versao/SKILL.md](.claude/skills/lancar-versao/SKILL.md) | Claude (e quem abre o PR) |
-| Retrato ilustrado novo, refeito ou trocado (`public/img/ninja`, `viloes`, `jornada`) | [.claude/skills/novo-retrato/SKILL.md](.claude/skills/novo-retrato/SKILL.md) | Codex |
-| Medir o balanceamento contra a meta, check:meta quebrado, antes de propor número | [.claude/skills/auditar-balanceamento/SKILL.md](.claude/skills/auditar-balanceamento/SKILL.md) | Claude |
-| Conferir tela depois de mexer em interface (fotos do UI Lab em celular e desktop, grafite e menos movimento) | [.claude/skills/revisar-visual/SKILL.md](.claude/skills/revisar-visual/SKILL.md) | Codex |
-| CSS, layout, composição e acabamento de tela (skill de terceiros Impeccable, abaixo) | `impeccable` | Codex |
+| Tipo de tarefa | Skill |
+|---|---|
+| Regra nova ou alterada, ajuste de fórmula ou balanceamento, reclamação de comportamento de jogo | [.claude/skills/nova-mecanica/SKILL.md](.claude/skills/nova-mecanica/SKILL.md) |
+| PR para o staging, preparar e publicar release, hotfix (commit, push da branch, merge, tag) | [.claude/skills/lancar-versao/SKILL.md](.claude/skills/lancar-versao/SKILL.md) |
+| Retrato ilustrado novo, refeito ou trocado (`public/img/ninja`, `viloes`, `jornada`) | [.claude/skills/novo-retrato/SKILL.md](.claude/skills/novo-retrato/SKILL.md) |
+| Medir o balanceamento contra a meta, check:meta quebrado, antes de propor número | [.claude/skills/auditar-balanceamento/SKILL.md](.claude/skills/auditar-balanceamento/SKILL.md) |
+| Conferir tela depois de mexer em interface (fotos do UI Lab em celular e desktop, grafite e menos movimento) | [.claude/skills/revisar-visual/SKILL.md](.claude/skills/revisar-visual/SKILL.md) |
+| CSS, layout, composição e acabamento de tela (skill de terceiros Impeccable, abaixo) | `impeccable` |
 
 Skill nova entra nesta tabela no mesmo commit.
 
-**Skill de terceiros (Impeccable)**: design de interface (`impeccable`, de `pbakaus/impeccable`). O repositório guarda só a configuração: a versão fixada em `skills-lock.json` (4.12.1), o contexto de design (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`) e os hooks do Codex (`.codex/hooks.json`, que acham o launcher pela raiz do git, de qualquer subpasta). A skill em si é instalada por agente e fica fora do git: `npx skills add pbakaus/impeccable`, escolhendo Claude Code (`.claude/skills/impeccable/`) e Codex (`.agents/skills/impeccable/`). É opcional: sem ela, os hooks não fazem nada e as regras de interface continuam as deste arquivo e do `docs/visual.md`. **Risco aceito** (decisão do usuário, 27/11/2026, #54): os hooks executam código de terceiros que não passa por PR. Por isso o `.codex/hooks.json` e o `skills-lock.json` são arquivos de processo, e atualizar ou reinstalar o Impeccable só acontece numa tarefa de processo, com o `skills-lock.json` novo no mesmo commit. Na delegação, o Codex roda num worktree sem `.agents/skills/`, e os hooks não fazem nada.
+**Skill de terceiros (Impeccable)**: design de interface (`impeccable`, de `pbakaus/impeccable`). O repositório guarda só a configuração: a versão fixada em `skills-lock.json` (4.12.1) e o contexto de design (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`). A skill em si fica fora do git: `npx skills add pbakaus/impeccable`, escolhendo Claude Code. O instalador pode guardar os arquivos em `.agents/skills/impeccable/` e deixar em `.claude/skills/impeccable` só um link para lá: não apagar a pasta `.agents/`. É opcional: sem ela, valem as regras de interface deste arquivo e do `docs/visual.md`. **Risco aceito** (decisão do usuário, 27/11/2026, #54): os hooks dela, ligados no `.claude/settings.local.json` de quem quiser, executam código de terceiros que não passa por PR. Por isso o `skills-lock.json` é arquivo de processo, e atualizar ou reinstalar o Impeccable só acontece numa tarefa de processo, com o `skills-lock.json` novo no mesmo commit.
 
-### Dois agentes
+### Quem faz
 
-- **Área de cada agente** (coluna "Quem faz" da tabela de skills): o **Codex** faz o visual (CSS, layout, composição, acabamento de tela, Impeccable, revisão visual, retratos e imagens); o **Claude** faz a implementação (mecânica nova, balanceamento, estrutura, dados salvos, core, lógica e TS das telas, testes, docs de regra, processo). O `agente:` do contrato diz quem implementa, e o `check:escopo` avisa (sem barrar) quando um contrato mexe na área do outro.
-- **Pedido da área do outro agente: delegar, não fazer.** O Claude que recebe um pedido visual escreve o contrato com `agente: codex` e um briefing (arquivos, cenários do UI Lab, o que melhorar, ids e `data-*` que não mudam) e aciona o Codex local com `npm run delegar -- <tema>`; o Codex implementa (sem commitar: o sandbox dele não grava no `.git`), e o Claude confere, commita, dá push e abre o PR ([docs/processo/delegacao.md](docs/processo/delegacao.md)). O usuário autoriza aqui, de forma permanente, essa delegação. Tarefa com as duas partes vira duas branches em sequência: o Claude entrega a funcionalidade com estrutura estável e CSS mínimo, e o Codex faz o acabamento depois do merge.
-- Uma branch tem **um agente por vez**: Claude e Codex nunca trabalham juntos na mesma branch. Na delegação, o Claude escreve o contrato antes e, com o Codex terminado, só confere, commita o que ele fez e publica.
-- **Sem revisão cruzada**: o staging é o playground e a revisão do usuário é a release, no PR permanente, que lista à parte os arquivos de processo alterados no lote. No "prepara a v0.Y.0", o agente publica no PR permanente uma revisão de IA do lote inteiro (`codex exec review`), que só informa ([docs/processo/revisao.md](docs/processo/revisao.md)). Revisão de um PR à mão, quando o usuário quiser: `@claude revise` num comentário.
+- **O Claude Code faz tudo**: mecânica, balanceamento, dados, core, telas, CSS e acabamento, testes, docs e processo. Tarefa visual segue o contrato da superfície e passa pela skill `revisar-visual` antes do PR.
+- **Imagens (retratos, cenas, artes)**: o Claude Code não gera imagem. Ele escreve a instrução a partir das imagens-modelo, o usuário gera na ferramenta que preferir, e o Claude exporta em WebP, registra e confere na tela (skill `novo-retrato`).
+- Uma branch tem **uma sessão por vez**: duas sessões nunca trabalham juntas na mesma branch.
+- **Revisão**: o staging é o playground e a revisão do usuário é a release, no PR permanente, que lista à parte os arquivos de processo alterados no lote. No "prepara a v0.Y.0", o agente publica no PR permanente uma revisão de IA do lote inteiro, feita por um subagente do Claude sem o contexto da conversa, que só informa ([docs/processo/revisao.md](docs/processo/revisao.md)). Revisão de um PR à mão, quando o usuário quiser: `@claude revise` num comentário.
 - **Merge**: no `staging`, o GitHub mergeia sozinho com `check` e `meta` verdes, menos o PR de processo (`feature/harness*`), que é do usuário ([fluxo.md](docs/processo/fluxo.md#entrada-no-staging)). No `master`, só o usuário, como merge commit: o PR permanente do staging e os hotfix.
-- Cada sessão começa lendo este arquivo e o contrato da tarefa. Configuração de cada agente: `CLAUDE.md` (Claude Code) e [docs/processo/codex.md](docs/processo/codex.md) (Codex).
-- Este arquivo, o `CLAUDE.md`, os hooks, os scripts de verificação e os que os workflows e os hooks executam, os `scripts` do `package.json`, os workflows, as skills, os modelos de PR e issue, o `docs/processo/` e as configurações dos agentes só mudam numa tarefa de processo pedida pelo usuário, na branch `feature/harness` ou `feature/harness-<tema>` (o `check:regras` confere o nome): o agente não afrouxa as próprias regras.
+- Cada sessão começa lendo este arquivo e o contrato da tarefa. Configuração do Claude Code: `CLAUDE.md`.
+- Este arquivo, o `CLAUDE.md`, os hooks, os scripts de verificação e os que os workflows e os hooks executam, os `scripts` do `package.json`, os workflows, as skills, os modelos de PR e issue, o `docs/processo/` e as configurações do agente só mudam numa tarefa de processo pedida pelo usuário, na branch `feature/harness` ou `feature/harness-<tema>` (o `check:regras` confere o nome): o agente não afrouxa as próprias regras.
 
 ### Issues
 
@@ -171,7 +171,7 @@ Toda inconsistência achada (em revisão, numa tarefa, numa simulação) vira um
 
 ## Review guidelines
 
-Seção lida por quem revisa: a revisão à mão (`@claude revise`) e a revisão de IA da release (`codex exec review`). As instruções completas estão em [docs/processo/revisao.md](docs/processo/revisao.md):
+Seção lida por quem revisa: a revisão à mão (`@claude revise`) e a revisão de IA da release (subagente do Claude). As instruções completas estão em [docs/processo/revisao.md](docs/processo/revisao.md):
 
 - Confira o PR contra este arquivo, o contrato da tarefa (`docs/tarefas/<tema>.md`) e, se mexe em interface, o contrato visual da superfície (`docs/visual/`): faz o que o contrato pede e só isso. Na release, o lote inteiro, com atenção aos arquivos de processo alterados.
 - Prioridade: bug real; regra deste arquivo burlável num uso normal; arquivo fora do escopo; doc que não acompanha a mudança; balanceamento compensado sem o usuário.

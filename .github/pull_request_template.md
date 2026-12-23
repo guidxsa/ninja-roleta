@@ -28,5 +28,5 @@
 <!-- Bugs, melhorias ou docs desatualizados vistos e não corrigidos, cada um com a issue aberta (#n; docs/processo/issues.md). -->
 
 ## Agente
-<!-- Quem implementou, como no "agente:" do contrato (claude, codex ou humano). Delegado ao Codex: diga (docs/processo/delegacao.md). -->
+<!-- Quem implementou, como no "agente:" do contrato (claude ou humano). -->
 - Agente: 

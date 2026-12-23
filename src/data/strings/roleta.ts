@@ -70,39 +70,45 @@ export const roletaPtBR = {
   } as Record<string, string>,
 
   /**
-   * Passivas dos kits (v0.92.0: uma por origem, que faz sozinha o que as ativas faziam). O texto diz o que acontece, sem
-   * a conta (pedido do usuário); os números ficam em `roletaBalance.auto` e no `balance` da base.
+   * Passivas dos kits (v0.92.0: uma por origem; desde a tarefa arcade-ativas, o momento certo sai pela ativa). O texto
+   * diz o que acontece, sem a conta (pedido do usuário); os números ficam em `roletaBalance` e no `balance` da base.
    */
   passives: {
-    determination: { name: 'Determinação', desc: 'Aprende mais rápido e fica mais forte a cada nível. Começa cada luta no Esforço, com os ataques mais fortes por algumas rodadas.' },
+    determination: { name: 'Determinação', desc: 'Aprende mais rápido e fica mais forte a cada nível.' },
     genius: { name: 'Gênio', desc: 'Vê a próxima ação do vilão.' },
-    heavyBody: { name: 'Corpo pesado', desc: 'Quanto mais pesado que o vilão, mais forte o taijutsu. Ferido, entra na Expansão e fica ainda mais pesado até o fim da luta.' },
+    heavyBody: { name: 'Corpo pesado', desc: 'Quanto mais pesado que o vilão, mais forte o taijutsu. Na Expansão, fica ainda mais pesado.' },
     mindReading: { name: 'Leitura mental', desc: 'Os ataques do vilão erram mais.' },
     hive: { name: 'Colônia', desc: 'O Enxame pode envenenar; na Praga, o veneno dói ainda mais.' },
-    duo: { name: 'Dupla', desc: 'O cão às vezes bate junto depois do seu golpe. A luta começa na Fera de quatro patas: mais rápido e mais difícil de acertar.' },
-    youth: { name: 'Juventude e Portões', desc: 'Mais chance de crítico, mas só usa taijutsu. Os Portões abrem sozinhos conforme você se fere: o taijutsu fica mais forte e custa um pouco de HP por rodada, sem nunca derrubar.' },
-    trainedEyes: { name: 'Sharingan', desc: 'O Sharingan fica aceso a luta inteira: ataques e speed maiores, genjutsu mais certeiro e chance de o golpe recebido cair pela metade. Imune a Medo. Às vezes copia a técnica que o acertou.' },
+    duo: { name: 'Dupla', desc: 'O cão às vezes bate junto depois do seu golpe, e mais vezes na Fera de quatro patas.' },
+    youth: { name: 'Juventude e Portões', desc: 'Mais chance de crítico, mas só usa taijutsu. Os Portões abrem sozinhos conforme você se fere, ou antes, se você forçar: o taijutsu fica mais forte e custa um pouco de HP por rodada, sem nunca derrubar.' },
+    trainedEyes: { name: 'Sharingan', desc: 'O Sharingan fica aceso a luta inteira: ataques e speed maiores, genjutsu mais certeiro e chance de o golpe recebido cair pela metade. Imune a Medo.' },
     preciseFist: { name: 'Byakugan', desc: 'O Byakugan fica aceso a luta inteira: o taijutsu não erra e fura parte da resistência, a névoa não atrapalha e o genjutsu do vilão erra mais.' },
-    vitality: { name: 'Vitalidade', desc: 'Recupera um pouco de HP e de chakra a cada rodada. No começo da luta, sela a técnica mais forte do vilão por algumas rodadas.' },
+    vitality: { name: 'Vitalidade', desc: 'Recupera um pouco de HP e de chakra a cada rodada.' },
     vitalForce: { name: 'Força vital', desc: 'Curas rendem mais. Ferido, regenera HP por algumas rodadas.' },
     jinchuuriki: { name: 'Manto de chakra', desc: 'Uma vez por luta, com pouco HP, o manto desperta: mais força, speed e resistência, e regenera HP por algumas rodadas, pagando chakra. Imune a Medo.' },
   } as Record<string, { name: string; desc: string }>,
 
-  /** Ativas dos kits (grátis, uma por turno). */
+  /**
+   * Ativas dos kits (grátis, uma por turno, sem gastar a vez). As de momento das origens do sorteio (tarefa arcade-ativas)
+   * dizem o que acontece, sem a conta, como as passivas; as das linhagens guardadas seguem com os números.
+   */
   actives: {
-    effort: { name: 'Esforço', desc: '+3 em taijutsu, ninjutsu e genjutsu por 3 rodadas (+5 por 4 rodadas no nível 7). 1 uso por luta, +1 nos níveis 4 e 7.' },
+    effort: { name: 'Esforço', desc: 'Gira a roleta do Esforço: taijutsu, ninjutsu e genjutsu mais fortes por algumas rodadas, com um bônus pequeno, médio ou grande.' },
     shadow: { name: 'Imitação de Sombra', desc: '80% de chance de atordoar o vilão (ele perde a próxima ação).' },
-    expansion: { name: 'Expansão', desc: 'Por 3 rodadas: peso ×1,5 no Corpo pesado (libera ×1,4 com 2,5× e ×1,5 com 3×) e speed −3 (sem a perda no nível 7). Pode repetir quando acabar.' },
+    expansion: { name: 'Expansão', desc: 'O corpo cresce até o fim da luta: fica mais pesado que o vilão, e o Corpo pesado rende mais.' },
     pills: { name: 'Pílulas do clã', desc: 'Sorteia uma das pílulas do clã: quanto mais forte o taijutsu que ela dá, mais HP ela custa. A mais forte cansa depois.' },
     mindTransfer: { name: 'Transferência de Mente', desc: '75% de chance: o vilão perde a vez e se fere com a técnica mais forte dele. Não pega quem é imune a genjutsu.' },
     plague: { name: 'Praga', desc: 'Envenena o vilão; por 3 rodadas, o veneno dói em dobro e o Enxame sempre envenena.' },
-    beast: { name: 'Fera de quatro patas', desc: 'Por 3 rodadas: +3 de speed, +10% de esquiva e a Dupla com 60% de chance. Nível 7: custa 3 e dura 4 rodadas. 1 uso por luta (+1 no nível 7).' },
+    beast: { name: 'Fera de quatro patas', desc: 'Por algumas rodadas: mais rápido, mais difícil de acertar, e o cão bate junto mais vezes.' },
     gates: { name: 'Portões', desc: 'Abre o maior portão que o seu taijutsu permite: o taijutsu fica mais forte enquanto ele está aberto. Manter custa chakra e um pouco de HP a cada rodada; sem como pagar, fecha.' },
     drunkenFist: { name: 'Punho Bêbado', desc: 'Por 3 rodadas, cada golpe de taijutsu que acerta gira o dano (×0,5, ×1 ou ×1,5), com −10% de acerto. 1 vez por luta.' },
     sharingan: { name: 'Sharingan', desc: 'Por 5 rodadas (manutenção 2 de chakra): +3 nos ataques e +1 de speed, genjutsu com +10% de acerto e +3 de poder, e 20% de chance de cada golpe recebido cair pela metade. Melhora nos níveis 4 e 7.' },
-    copy: { name: 'Cópia', desc: 'Com o Sharingan: copia a última técnica de taijutsu ou ninjutsu de dano do vilão (50%; 65% no nível 4, 80% no 7). Fica até o fim da luta.' },
+    copy: { name: 'Cópia', desc: 'Gira a roleta da Cópia na última técnica de dano do vilão: se pegar, ela fica com você até o fim da luta. Mais tomoe, mais chance.' },
     byakugan: { name: 'Byakugan', desc: 'Por 5 rodadas (7 no nível 4; manutenção 2 de chakra): o taijutsu não erra e dá ×1,1, enxerga através da névoa e o genjutsu do vilão tem −20% de acerto.' },
-    seal: { name: 'Selamento', desc: 'Sela a próxima técnica do vilão: ela sai da roleta dele por 2 rodadas (3 no nível 7). 1 uso por luta (+1 no nível 7).' },
+    seal: { name: 'Selamento', desc: 'Sela a técnica do vilão que você escolher: ela sai da roleta dele nesta rodada e na seguinte (e em mais uma, a partir do nível 7).' },
+    rotation: { name: 'Rotação', desc: 'Gira em volta de si: o próximo golpe recebido cai pela metade, e a metade cortada volta para o vilão.' },
+    forceGate: { name: 'Forçar o portão', desc: 'Gira a roleta do próximo Portão: se pegar, ele abre já; se falhar, o corpo cobra HP.' },
+    founderWill: { name: 'Vontade do fundador', desc: 'Cura uma parte do HP, com o bônus da Força vital, e limpa os efeitos ruins.' },
   } as Record<string, { name: string; desc: string }>,
 
   /** O que a passiva fez sozinha (registro da luta e selos de estado, v0.92.0). */
@@ -267,6 +273,16 @@ export const roletaPtBR = {
     gatesOn: (name: string, next: number, hp: number) => `${name} (−${next} ck, −${hp} HP)`,
     gatesNext: (n: number, hp: number) => `Próxima manutenção: ${n} de chakra e ${hp} de HP.`,
     activeTip: 'Ativa da linhagem: grátis, uma por turno.',
+    /** Ativa de momento das origens do sorteio (tarefa arcade-ativas). */
+    momentTip: 'Ativa de momento: grátis, uma por turno, sem gastar a vez.',
+    sealTarget: (tech: string) => `Selar ${tech}`,
+    sealOnlyTech: 'Este vilão só tem uma técnica: não dá para selar.',
+    copyTarget: (tech: string, pct: number) => `Alvo: ${tech}, com ${pct}% de chance.`,
+    forceGateTip: (gate: number, pct: number, hp: number) => `Tenta abrir o ${gate}º portão já: ${pct}% de chance. Falhando, perde ${hp}% do HP máximo.`,
+    rotationOn: (hits: number) => `Rotação ×${hits}`,
+    /** Aviso do golpe forte: a próxima ação do vilão é a técnica mais forte dele. */
+    strongIntent: (tech: string) => `Golpe forte: ${tech}`,
+    strongIntentTip: { name: 'Golpe forte', desc: 'O vilão prepara a técnica mais forte dele para a próxima ação.' },
     activeCost: (name: string, ck: number, uses: number | null) => `${name}${uses !== null ? ` ×${uses}` : ''}${ck ? ` · ${ck} ck` : ''}`,
     gatesOpenStage: (gate: number, ck: number) => `${gate}º portão · ${ck} ck`,
     gatesForce: (gate: number, pct: number) => `Forçar o ${gate}º · ${pct}%`,
@@ -388,6 +404,8 @@ export const roletaPtBR = {
     active: (name: string, ok: boolean) => (ok ? `${name}!` : `${name}: não pegou.`),
     gatesOpen: (gate: number) => `Os Portões se abrem: ${gate}º portão!`,
     gatesForceFail: (gate: number) => `Forçar falhou: só o ${gate}º portão abre, e o corpo cobra o preço.`,
+    forceGateFail: (gate: number) => `Forçar falhou: o ${gate}º portão não abre, e o corpo cobra o preço.`,
+    effort: (bonus: number) => `Esforço! +${bonus} nos ataques.`,
     pill: (name: string) => `Pílulas do clã: ${name}!`,
     sealed: (tech: string) => `Selamento! ${tech} sai da roleta do vilão.`,
     copied: (tech: string) => `Cópia! ${tech} entra nas suas técnicas.`,

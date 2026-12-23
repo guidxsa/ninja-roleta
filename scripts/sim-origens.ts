@@ -2,6 +2,8 @@
 // Mede como cada linhagem atravessa a campanha completa no Roleta enxuto, com eventos e recompensas diretos.
 // O combate clássico ficou em `npm run sim:classico`.
 // `--bare` simula sem eventos nem recompensas (só XP e nível).
+// `--sem-ativas`: o bot nunca usa a ativa de momento (tarefa arcade-ativas); a diferença para a run normal é a vantagem
+// da ativa. A tabela mostra também as ativas usadas por luta.
 import type { Difficulty } from '../src/core/difficulty';
 import { COMMON_LINEAGE, rollElements, rollKekkeiGenkai } from '../src/core/origin';
 
@@ -26,6 +28,7 @@ function arg(name: string, fallback: number): number {
 const runs = arg('runs', 300);
 const rng = createRng(arg('seed', 1));
 const progression = !process.argv.includes('--bare');
+const policy = { actives: !process.argv.includes('--sem-ativas') };
 // Ciclos do modo infinito que o bot tenta (o 1º é a vitória da run).
 const cycles = Math.max(1, arg('ciclos', 3));
 
@@ -111,9 +114,9 @@ if (process.argv.includes('--auditoria')) {
 }
 
 console.log(
-  `\nRun do Roleta por origem: ${runs} runs por célula, ${progression ? 'com eventos e recompensas' : 'sem eventos nem recompensas'} (vence o 1º ciclo · rodadas por luta · onde mais parou · vence os ciclos 2..${cycles})\n`,
+  `\nRun do Roleta por origem: ${runs} runs por célula, ${progression ? 'com eventos e recompensas' : 'sem eventos nem recompensas'}${policy.actives ? '' : ', bot sem ativas'} (vence o 1º ciclo · rodadas por luta · ativas por luta · onde mais parou · vence os ciclos 2..${cycles})\n`,
 );
-console.log(''.padEnd(28) + difficulties.map((d) => ptBR.difficulty[d].name.padEnd(38)).join(''));
+console.log(''.padEnd(28) + difficulties.map((d) => ptBR.difficulty[d].name.padEnd(44)).join(''));
 // `--json`: no fim, uma linha META_JSON com a vitória do 1º ciclo por origem e dificuldade (scripts/check-meta.ts).
 const metaRows: { grupo: string; dif: Difficulty; vitoria: number }[] = [];
 for (const o of origins) {
@@ -121,11 +124,13 @@ for (const o of origins) {
   for (const d of difficulties) {
     let rounds = 0;
     let fights = 0;
+    let actives = 0;
     const won = Array.from({ length: cycles }, () => 0);
     const stops = new Map<string, number>();
     for (let i = 0; i < runs; i++) {
-      const r = runRoletaRun(createRoletaPlayer(o.make(), roletaData, d), villainsById, rng, roletaData, d, cycles, progression);
+      const r = runRoletaRun(createRoletaPlayer(o.make(), roletaData, d), villainsById, rng, roletaData, d, cycles, progression, undefined, policy);
       rounds += r.rounds.reduce((a, b) => a + b, 0);
+      actives += r.actives.reduce((a, b) => a + b, 0);
       fights += r.rounds.length;
       for (let k = 0; k < r.cyclesWon; k++) won[k]!++;
       if (!r.won) stops.set(r.villainReached!, (stops.get(r.villainReached!) ?? 0) + 1);
@@ -134,7 +139,7 @@ for (const o of origins) {
     const where = top ? `${ptBR.villains[top[0]] ?? top[0]} ${pct(top[1] / runs).trim()}` : '';
     const curve = won.slice(1).map((n) => pct(n / runs).trim()).join('/');
     metaRows.push({ grupo: o.id, dif: d, vitoria: won[0]! / runs });
-    line += `${pct(won[0]! / runs)} ${(rounds / Math.max(1, fights)).toFixed(1)}r ${where} ${curve}`.padEnd(38);
+    line += `${pct(won[0]! / runs)} ${(rounds / Math.max(1, fights)).toFixed(1)}r ${(actives / Math.max(1, fights)).toFixed(1)}a ${where} ${curve}`.padEnd(44);
   }
   console.log(line);
 }

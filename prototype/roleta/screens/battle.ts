@@ -4,7 +4,7 @@ import { scaleVillain } from '../../../src/core/difficulty';
 import { gateHpUpkeep, gateUpkeep } from '../../../src/core/gates';
 import { hitSlices } from '../../../src/core/hit';
 import { xpGain } from '../../../src/core/player';
-import { type RBattleOptions, type RBattle, kitOf, kitActives, hasAuto, activeCost, gateForceChance, gateUnlocked, battleTechniques, playerAttackOdds, playerHitDamage, playerBarrierMult, techCost, canUseTechnique, canUseActive, canUseItem, cloneRevealsIntent, startRoletaBattle, useActive, useRoletaItem, playRoletaRound, type RAction, type REvent } from '../../../src/core/roleta/battle';
+import { type RBattleOptions, type RBattle, kitOf, kitActives, hasAuto, isManual, activeCost, gateForceChance, gateUnlocked, forceGateStage, sealable, sealableTechniques, strongIntent, arcadeCopyChance, battleTechniques, playerAttackOdds, playerHitDamage, playerBarrierMult, techCost, canUseTechnique, canUseActive, canUseItem, cloneRevealsIntent, startRoletaBattle, useActive, useRoletaItem, playRoletaRound, type RAction, type REvent } from '../../../src/core/roleta/battle';
 import type { RActive, RAuto } from '../../../src/data/roleta/kits';
 import type { CloneKind } from '../../../src/core/clones';
 import type { BarrierState } from '../../../src/core/barriers';
@@ -150,6 +150,8 @@ export const RACTIVE_ICONS: Record<string, string> = {
   copy: 'mirrors',
   clanPill: 'pill',
   rotation: 'barrier',
+  forceGate: 'gates',
+  founderWill: 'tree',
 };
 
 /** Técnica do Roleta que cria este tipo de clone (para o nome na tela). */
@@ -190,6 +192,10 @@ export function badgesHtml(s: RBattle, side: 'player' | 'villain'): string {
     if ((kitOf(s.player, rdata).passive === 'genius' || cloneRevealsIntent(s, rdata)) && v.intent) {
       const what = v.intent.kind === 'rest' ? R.ui.intentRest : techName(v.intent.id);
       add('intent', R.ui.intent(what), '', St.intent);
+    } else {
+      // Aviso do golpe forte (tarefa arcade-ativas): a próxima ação é a técnica mais forte do vilão.
+      const strong = strongIntent(s);
+      if (strong) add('warning', R.ui.strongIntent(techName(strong)), 'bad', R.ui.strongIntentTip);
     }
     return out.map(conditionChip).join('');
   }
@@ -213,12 +219,16 @@ export function badgesHtml(s: RBattle, side: 'player' | 'villain'): string {
     // Sharingan e Byakugan da passiva ficam acesos a luta inteira: o selo da passiva já diz isso.
     else if (b.permanent && (b.kind === 'sharingan' || b.kind === 'byakugan')) continue;
     else {
-      // Da passiva (v0.92.0): o nome do que ela fez; a luta inteira não mostra contagem.
-      const name = R.auto[b.kind] ?? R.actives[b.kind]?.name ?? b.kind;
-      const tipInfo = hasAuto(s.player, b.kind as RAuto, rdata) && passive ? passive : (R.actives[b.kind] ?? { name, desc: '' });
+      // Da passiva (v0.92.0): o nome do que ela fez; a luta inteira não mostra contagem. Da ativa de momento: a dica dela,
+      // e o Esforço mostra o bônus sorteado.
+      const base = R.auto[b.kind] ?? R.actives[b.kind]?.name ?? b.kind;
+      const name = b.bonus !== undefined ? `${base} +${b.bonus}` : base;
+      const fromPassive = hasAuto(s.player, b.kind as RAuto, rdata) && !isManual(s.player, b.kind as RAuto, rdata);
+      const tipInfo = fromPassive && passive ? passive : (R.actives[b.kind] ?? { name, desc: '' });
       add(RACTIVE_ICONS[b.kind] ?? 'ninjutsu', b.permanent ? R.ui.buffAlways(name) : R.ui.buffOn(name, b.turns), 'good', tipInfo);
     }
   }
+  if (fx.rotation > 0) add('barrier', R.ui.rotationOn(fx.rotation), 'good', R.actives.rotation!);
   if (fx.cloakTurns > 0) add('cloak', R.ui.buffOn(R.passives.jinchuuriki!.name, fx.cloakTurns), 'good', R.passives.jinchuuriki!);
   if (fx.vitalTurns > 0) add('heart', R.ui.buffOn(R.passives.vitalForce!.name, fx.vitalTurns), 'good', R.passives.vitalForce!);
   if (fx.guarding) add('stance', R.ui.guard, 'good', { name: R.ui.guard, desc: R.ui.guardTip });
@@ -312,10 +322,11 @@ export function actionGrid(s: RBattle, enabled: boolean): string {
 export function activeButtons(s: RBattle, enabled: boolean): string {
   const kinds = kitActives(s.player, rdata);
   if (!kinds.length) return '';
-  const btn = (kind: RActive, label: string, desc: string, opts: { force?: boolean } = {}) => {
+  const btn = (kind: RActive, label: string, desc: string, opts: { force?: boolean; target?: string } = {}) => {
     const ok = enabled && canUseActive(s, rdata, kind, opts);
     const name = R.actives[kind]!.name;
-    return `<button class="btn focus-btn" data-active="${kind}"${opts.force ? ' data-force' : ''} ${ok ? '' : 'aria-disabled="true"'}${tip(name, desc)}>${icon(RACTIVE_ICONS[kind] ?? 'ninjutsu')}<span>${label}</span></button>`;
+    const target = opts.target ? ` data-target="${opts.target}"` : '';
+    return `<button class="btn focus-btn" data-active="${kind}"${opts.force ? ' data-force' : ''}${target} ${ok ? '' : 'aria-disabled="true"'}${tip(name, desc)}>${icon(RACTIVE_ICONS[kind] ?? 'ninjutsu')}<span>${label}</span></button>`;
   };
   const out: string[] = [];
   for (const kind of kinds) {
@@ -343,6 +354,31 @@ export function activeButtons(s: RBattle, enabled: boolean): string {
     }
     // Ativa sem uso: some (as que só o chakra limita ficam sempre).
     if (uses !== undefined && uses <= 0) continue;
+    // Ativas de momento (tarefa arcade-ativas): sem chakra; o Selamento tem um botão por técnica do vilão.
+    if (isManual(s.player, kind, rdata) || kind === 'forceGate' || kind === 'founderWill') {
+      const tipText = `${a.desc} ${R.ui.momentTip}`;
+      if (kind === 'seal') {
+        const sealTip = sealable(s) ? tipText : `${tipText} ${R.ui.sealOnlyTech}`;
+        for (const t of sealableTechniques(s)) out.push(btn(kind, R.ui.activeCost(R.ui.sealTarget(techName(t.id)), 0, uses ?? null), sealTip, { target: t.id }));
+        continue;
+      }
+      if (kind === 'forceGate') {
+        const stage = forceGateStage(s, rdata);
+        if (stage === null) continue;
+        const fg = rdata.r.actives.forceGate;
+        const pct = Math.round(fg.chance * 100);
+        out.push(btn(kind, `${R.ui.gatesForce(stage + 1, pct)} ×${uses ?? 1}`, `${R.ui.forceGateTip(stage + 1, pct, Math.round(fg.failHpPct * 100))} ${R.ui.momentTip}`));
+        continue;
+      }
+      if (kind === 'copy') {
+        const last = s.villain.techniques.find((t) => t.id === s.villain.lastTech);
+        const pct = Math.round(arcadeCopyChance(s.player, rdata) * 100);
+        out.push(btn(kind, R.ui.activeCost(a.name, 0, uses ?? null), last ? `${tipText} ${R.ui.copyTarget(techName(last.id), pct)}` : tipText));
+        continue;
+      }
+      out.push(btn(kind, R.ui.activeCost(a.name, 0, uses ?? null), tipText));
+      continue;
+    }
     out.push(btn(kind, R.ui.activeCost(a.name, activeCost(s, kind, rdata), uses ?? null), `${a.desc} ${R.ui.activeTip}`));
   }
   return out.length ? `<div class="free-row">${out.join('')}</div>` : '';
@@ -478,7 +514,7 @@ export async function battleScreen(setup: BattleSetup, abandonable = false): Pro
     renderActions(state, false);
     let next: RBattle;
     const choice = btn.dataset.choice ?? '';
-    if (btn.hasAttribute('data-active')) next = useActive(state, rdata, ses.rng, btn.dataset.active as RActive, { force: btn.hasAttribute('data-force') });
+    if (btn.hasAttribute('data-active')) next = useActive(state, rdata, ses.rng, btn.dataset.active as RActive, { force: btn.hasAttribute('data-force'), ...(btn.dataset.target ? { target: btn.dataset.target } : {}) });
     else if (choice.startsWith('item:')) next = useRoletaItem(state, choice.slice(5) as ConsumableId, rdata, ses.rng);
     else next = playRoletaRound(state, btn.dataset.choice as RAction, rdata, ses.rng);
     await animate(next.log.slice(state.log.length), next, state);
@@ -669,7 +705,9 @@ export async function battleScreen(setup: BattleSetup, abandonable = false): Pro
           const name = R.actives[ev.kind]?.name ?? ev.kind;
           const ico = RACTIVE_ICONS[ev.kind];
           floatNumber(pcard, icon(ico ?? 'ninjutsu'), 'ck');
-          if (ev.gate !== undefined) log(ev.forced === false ? RL.gatesForceFail(ev.gate) : RL.gatesOpen(ev.gate), ev.forced === false ? 'muted' : 'good', ico);
+          if (ev.kind === 'forceGate' && ev.gate !== undefined) log(ev.forced ? RL.gatesOpen(ev.gate) : RL.forceGateFail(ev.gate), ev.forced ? 'good' : 'muted', ico);
+          else if (ev.gate !== undefined) log(ev.forced === false ? RL.gatesForceFail(ev.gate) : RL.gatesOpen(ev.gate), ev.forced === false ? 'muted' : 'good', ico);
+          else if (ev.bonus !== undefined) log(RL.effort(ev.bonus), 'good', ico);
           else if (ev.pill) log(RL.pill(R.pills[ev.pill] ?? ev.pill), 'good', ico);
           else if (ev.sealed) log(RL.sealed(techName(ev.sealed)), 'good', ico);
           else if (ev.copied) log(RL.copied(techName(ev.copied)), 'good', ico);

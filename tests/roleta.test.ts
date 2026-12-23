@@ -168,6 +168,7 @@ describe('kit do Roleta enxuto', () => {
     for (const kit of Object.values(data.kits)) {
       expect(roletaPtBR.passives[kit.passive]).toBeTruthy();
       for (const a of kit.actives) expect(roletaPtBR.actives[a.kind]).toBeTruthy();
+      for (const a of kit.manual ?? []) expect(roletaPtBR.actives[a]).toBeTruthy();
       for (const a of kit.auto) expect(roletaPtBR.auto[a]).toBeTruthy();
       for (const id of kit.techniques) expect(data.techniques[id], id).toBeTruthy();
     }
@@ -235,12 +236,14 @@ describe('combate do Roleta enxuto', () => {
     expect(playerHitDamage(scared, t, data)).toBeLessThan(playerHitDamage(s, t, data));
   });
 
-  it('sem botão de ativa (v0.92.0): o Esforço do Comum vem sozinho na 1ª rodada e soma nos ataques enquanto dura', () => {
+  it('Esforço do Comum pelo botão (tarefa arcade-ativas): a roleta de bônus soma nos ataques enquanto dura', () => {
     let s = battle(origin(null, ['fire']));
-    expect(canUseActive(s, data)).toBe(false);
+    expect(s.fx.buffs).toEqual([]);
+    expect(canUseActive(s, data)).toBe(true);
+    s = useActive(s, data, fixed(0.5));
     expect(() => useActive(s, data, fixed(0.5))).toThrow();
     const turns = data.r.auto.effort.turns;
-    expect(s.fx.buffs).toEqual([{ kind: 'effort', turns }]);
+    expect(s.fx.buffs).toEqual([{ kind: 'effort', turns, bonus: data.r.actives.effort.bonuses[1] }]);
     const off = s.player.offense.ninjutsu;
     const t = data.techniques.rFire!;
     expect(playerHitDamage(s, t, data)).toBeGreaterThan(playerHitDamage({ ...s, fx: { ...s.fx, buffs: [] } }, t, data));
@@ -249,12 +252,12 @@ describe('combate do Roleta enxuto', () => {
     expect(s.fx.buffs).toEqual([]);
   });
 
-  it('Portões da passiva não gastam chakra; o Selamento da passiva tira a técnica mais forte da roleta do vilão', () => {
+  it('Portões da passiva não gastam chakra; o Selamento pelo botão tira a técnica mais forte da roleta do vilão', () => {
     const p = createRoletaPlayer(origin('taijutsuProdigy'), data);
-    const lee = battle(origin('taijutsuProdigy'), 'mizuki', { hp: Math.floor(p.maxHp * 0.5) });
+    const lee = battle(origin('taijutsuProdigy'), 'mizuki', { hp: Math.floor(p.maxHp * 0.4) });
     expect(lee.fx.gate?.stage).toBe(0);
     expect(lee.player.chakra).toBe(lee.player.maxChakra);
-    const uzu = battle(origin('uzumaki', ['wind']), 'zabuza');
+    const uzu = useActive(battle(origin('uzumaki', ['wind']), 'zabuza'), data, fixed(0.5), 'seal');
     expect(uzu.villain.sealed?.turns).toBe(2);
     expect(uzu.villain.intent).not.toEqual({ kind: 'tech', id: uzu.villain.sealed!.id });
   });
@@ -619,7 +622,8 @@ describe('Portões (src/core/gates.ts, v0.59.0)', () => {
   it('Roleta (v0.92.0): os Portões da passiva custam só HP por portão aberto, nunca derrubam e não fecham', () => {
     const p = createRoletaPlayer(origin('taijutsuProdigy'), data);
     let s = battle(origin('taijutsuProdigy'), 'mizuki', { hp: Math.floor(p.maxHp * 0.5) });
-    expect(canUseActive(s, data)).toBe(false);
+    // Sem botão de Portões: o do Prodígio é o Forçar.
+    expect(canUseActive(s, data, 'gates')).toBe(false);
     const hpCosts: number[] = [];
     for (let i = 0; i < 5 && s.status === 'ongoing'; i++) {
       const before = s.log.length;

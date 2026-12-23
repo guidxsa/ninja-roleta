@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-As regras do projeto ficam no `AGENTS.md`, a fonte única para o Claude Code e o Codex. Não duplicar regra aqui.
+As regras do projeto ficam no `AGENTS.md`, a fonte única. Não duplicar regra aqui.
 
 @AGENTS.md
 

@@ -9,7 +9,7 @@ import { gateHpUpkeep, payGateUpkeep } from '../src/core/gates';
 import { buyTalent, talentContext, fitRelics, gainRelic, heroMods, heroNeeds, newGenericRun, newRun, resolveEvent, runEnemyMult, runEnemyShape } from '../src/core/jornada/run';
 import type { FighterSeed } from '../src/core/jornada/types';
 import { createRoletaPlayer, playerTechniques } from '../src/core/roleta/player';
-import { autoGateStage, battleTechniques, buffOn, heavyBodyMult, kitActives, playerAttackOdds, playRoletaRound, startRoletaBattle, techBlock, type RBattle } from '../src/core/roleta/battle';
+import { activeCost, autoGateStage, battleTechniques, buffOn, canUseActive, forceGateStage, heavyBodyMult, kitActives, playerAttackOdds, playerOffense, playRoletaRound, sealableTechniques, startRoletaBattle, strongestVillainTech, strongIntent, techBlock, useActive, type RBattle } from '../src/core/roleta/battle';
 import { scaleVillain } from '../src/core/difficulty';
 import { roletaVillainsById } from '../src/data/roleta/villains';
 import type { Origin } from '../src/core/types';
@@ -404,12 +404,60 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     return rbattle(o, level, { hp: Math.floor(p.maxHp * pct) });
   };
 
-  it('nenhuma origem do sorteio tem botão de ativa; as técnicas-chave do despertar aparecem nos níveis 4 e 7', () => {
-    for (const l of roletaData.base.lineages) expect([l.id, kitActives({ ...createRoletaPlayer(org(l.id === 'common' ? null : l.id, ['fire']), roletaData), level: 7 }, roletaData)]).toEqual([l.id, []]);
+  it('cada origem do sorteio tem a sua ativa de momento (tarefa arcade-ativas); as técnicas-chave do despertar aparecem nos níveis 4 e 7', () => {
+    const want: Record<string, string[]> = {
+      common: ['effort'],
+      akimichi: ['expansion', 'pills'],
+      inuzuka: ['beast'],
+      taijutsuProdigy: ['forceGate'],
+      uchiha: ['copy'],
+      hyuuga: ['rotation'],
+      uzumaki: ['seal'],
+      senju: ['founderWill'],
+    };
+    for (const l of roletaData.base.lineages) expect([l.id, kitActives({ ...createRoletaPlayer(org(l.id === 'common' ? null : l.id, ['fire']), roletaData), level: 7 }, roletaData)]).toEqual([l.id, want[l.id]]);
     const lee = (level: number) => playerTechniques({ ...createRoletaPlayer(org('taijutsuProdigy'), roletaData), level }, roletaData).map((t) => t.id);
     expect(lee(1)).toEqual(['rBasic', 'rLeafHurricane']);
     expect(lee(4)).toEqual(['rBasic', 'rLeafHurricane', 'rPrimaryLotus']);
     expect(lee(7)).toEqual(['rBasic', 'rLeafHurricane', 'rPrimaryLotus', 'rHiddenLotus']);
+  });
+
+  it('ativas de momento: sem chakra e sem gastar a vez, 1 uso por luta (2 no nível 7), uma por turno', () => {
+    const s = rbattle(org(null, ['fire']));
+    expect([s.fx.uses.effort, rbattle(org(null, ['fire']), 7).fx.uses.effort]).toEqual([1, 2]);
+    expect(activeCost(s, 'effort', roletaData)).toBe(0);
+    const used = useActive(s, roletaData, fixed(0.5), 'effort');
+    expect(used.player.chakra).toBe(s.player.chakra);
+    expect(used.fx.uses.effort).toBe(0);
+    expect(canUseActive(used, roletaData, 'effort')).toBe(false);
+    // Não gasta a vez: o golpe sai na mesma rodada.
+    const next = playRoletaRound(used, 'tech:rFire', roletaData, fixed(0.3));
+    expect(next.log.some((e) => e.type === 'attack' && e.side === 'player' && e.techId === 'rFire')).toBe(true);
+    // Uma por turno: no nível 7, o Akimichi usa a Expansão e só na rodada seguinte as Pílulas.
+    const big = useActive(rbattle(org('akimichi'), 7), roletaData, fixed(0.5), 'expansion');
+    expect(canUseActive(big, roletaData, 'pills')).toBe(false);
+    expect(canUseActive(playRoletaRound(big, 'guard', roletaData, fixed(0.99)), roletaData, 'pills')).toBe(true);
+  });
+
+  it('Comum: o Esforço gira +3, +5 ou +7 nos ataques, pelas rodadas da passiva', () => {
+    const s = rbattle(org(null, ['fire']));
+    expect(s.fx.buffs).toEqual([]);
+    const bonuses = roletaData.r.actives.effort.bonuses;
+    bonuses.forEach((bonus, i) => {
+      const e = useActive(s, roletaData, fixed((i + 0.5) / bonuses.length), 'effort');
+      expect(e.fx.buffs.find((b) => b.kind === 'effort')).toEqual({ kind: 'effort', turns: roletaData.r.auto.effort.turns, bonus });
+      expect(e.log.at(-1)).toMatchObject({ type: 'active', kind: 'effort', bonus });
+      expect(playerOffense(e, 'ninjutsu', roletaData)).toBe(playerOffense(s, 'ninjutsu', roletaData) + bonus);
+    });
+  });
+
+  it('aviso do golpe forte: a próxima ação sorteada é a técnica de mais dano do vilão', () => {
+    const s = rbattle(org(null, ['fire']), 1, {}, 'zabuza');
+    const top = strongestVillainTech(s)!;
+    const weak = sealableTechniques(s).find((t) => t.id !== top.id)!;
+    expect(strongIntent({ ...s, villain: { ...s.villain, intent: { kind: 'tech', id: top.id } } })).toBe(top.id);
+    expect(strongIntent({ ...s, villain: { ...s.villain, intent: { kind: 'tech', id: weak.id } } })).toBeNull();
+    expect(strongIntent({ ...s, villain: { ...s.villain, intent: { kind: 'rest' } } })).toBeNull();
   });
 
   it('Prodígio: os Portões abrem sozinhos pelo HP perdido, custam só HP e não fecham; a Lótus pede o portão', () => {
@@ -418,6 +466,7 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(full.fx.gate).toBeNull();
     expect(techBlock(full, lotus, roletaData)).toBe('gate');
     const g = roletaData.r.auto.gates;
+    expect(g).toMatchObject({ thresholds: [0.5, 0.35, 0.25, 0.15], hpPctPerGate: 0.02 });
     const hurt = half(org('taijutsuProdigy'), g.thresholds[1]! - 0.05, 4);
     expect(hurt.fx.gate?.stage).toBe(1);
     expect(techBlock(hurt, lotus, roletaData)).toBeNull();
@@ -430,71 +479,139 @@ describe('v0.92.0 · Roleta rápido e explosivo: 1 passiva que faz o que as ativ
     expect(next.fx.gate?.stage).toBeGreaterThanOrEqual(1);
   });
 
-  it('Uchiha: Sharingan aceso a luta inteira, sem manutenção; a técnica de dano que o acerta pode ser copiada', () => {
+  it('Prodígio: Forçar o portão abre o próximo já ou custa HP; o nível ainda limita o portão', () => {
+    const full = rbattle(org('taijutsuProdigy'), 4);
+    const fg = roletaData.r.actives.forceGate;
+    expect(forceGateStage(full, roletaData)).toBe(0);
+    const opened = useActive(full, roletaData, fixed(fg.chance - 0.01), 'forceGate');
+    expect(opened.fx.gate?.stage).toBe(0);
+    expect(opened.player.hp).toBe(full.player.hp);
+    expect(opened.log.at(-1)).toMatchObject({ type: 'active', kind: 'forceGate', success: true, gate: 1 });
+    const failed = useActive(full, roletaData, fixed(fg.chance), 'forceGate');
+    expect(failed.fx.gate).toBeNull();
+    expect(failed.player.hp).toBe(full.player.hp - Math.floor(full.player.maxHp * fg.failHpPct));
+    // O portão forçado fica: a passiva só abre acima dele.
+    expect(playRoletaRound(opened, 'guard', roletaData, fixed(0.99)).fx.gate?.stage).toBeGreaterThanOrEqual(0);
+    // Nível 1: com o 2º portão aberto, o 3º (nível 4) não abre nem forçado.
+    const lv1 = rbattle(org('taijutsuProdigy'));
+    const two = { ...lv1, fx: { ...lv1.fx, gate: { stage: 1, rounds: 0 } } };
+    expect(forceGateStage(two, roletaData)).toBeNull();
+    expect(canUseActive(two, roletaData, 'forceGate')).toBe(false);
+  });
+
+  it('Uchiha: Sharingan aceso a luta inteira, sem manutenção; a Cópia sai pelo botão, na última técnica de dano do vilão', () => {
     let s = rbattle(org('uchiha', ['fire']));
     expect(s.fx.buffs.find((b) => b.kind === 'sharingan')?.permanent).toBe(true);
     for (let i = 0; i < 6 && s.status === 'ongoing'; i++) s = playRoletaRound(s, 'guard', roletaData, fixed(0.99));
     expect(s.log.some((e) => e.type === 'upkeep')).toBe(false);
     expect(buffOn(s, 'sharingan')).toBe(true);
-    // Com a chance de cópia em 100%: o vilão acerta (rng 0,3) e a técnica dele fica com o Uchiha.
-    const sure = { ...roletaData, r: { ...roletaData.r, auto: { ...roletaData.r.auto, copy: { chances: [1, 1, 1] } } } };
-    const start = startRoletaBattle(createRoletaPlayer(org('uchiha', ['fire']), sure), scaleVillain(roletaVillainsById.zabuza!, 'adventurer', sure.base), { playerStartsFirst: true }, sure, fixed(0.5));
-    const hit = playRoletaRound(start, 'guard', sure, fixed(0.3));
-    expect(hit.fx.copied).not.toBeNull();
-    expect(hit.log.some((e) => e.type === 'auto' && e.kind === 'copy')).toBe(true);
-    expect(battleTechniques(hit, roletaData).some((t) => t.copyOf === hit.fx.copied!.copyOf)).toBe(true);
-    expect(() => playRoletaRound(hit, `tech:${hit.fx.copied!.id}`, roletaData, fixed(0.5))).not.toThrow();
+    // Nada para copiar antes de o vilão usar uma técnica de dano; o acerto (rng 0,3) não copia sozinho.
+    const start = rbattle(org('uchiha', ['fire']), 1, {}, 'zabuza');
+    expect(canUseActive(start, roletaData, 'copy')).toBe(false);
+    const hit = playRoletaRound(start, 'guard', roletaData, fixed(0.3));
+    expect(hit.villain.lastTech).not.toBeNull();
+    expect(hit.fx.copied).toBeNull();
+    const copied = useActive(hit, roletaData, fixed(0), 'copy');
+    expect(copied.fx.copied?.copyOf).toBe(hit.villain.lastTech);
+    expect(copied.log.at(-1)).toMatchObject({ type: 'active', kind: 'copy', success: true, chance: roletaData.r.actives.copy.chances[0] });
+    expect(battleTechniques(copied, roletaData).some((t) => t.copyOf === copied.fx.copied!.copyOf)).toBe(true);
+    expect(() => playRoletaRound(copied, `tech:${copied.fx.copied!.id}`, roletaData, fixed(0.5))).not.toThrow();
+    // A roleta erra: o uso vai embora e nada é copiado.
+    const missed = useActive(hit, roletaData, fixed(0.99), 'copy');
+    expect([missed.fx.copied, missed.fx.uses.copy]).toEqual([null, 0]);
   });
 
-  it('Hyuuga: Byakugan aceso a luta inteira (taijutsu não erra); Rotação sozinha no nível 4 no golpe pesado', () => {
+  it('Hyuuga: Byakugan aceso a luta inteira (taijutsu não erra); a Rotação sai pelo botão desde o nível 1 e corta o próximo golpe', () => {
     const s = rbattle(org('hyuuga'));
     const seal = roletaData.techniques.rVitalSeal!;
     expect(techBlock(s, seal, roletaData)).toBeNull();
     expect(playerAttackOdds(s, seal, roletaData).auto).toBe(true);
     const drained = playRoletaRound({ ...s, villain: { ...s.villain, chakra: 9 } }, 'tech:rVitalSeal', roletaData, fixed(0.99));
     expect(drained.log.some((e) => e.type === 'chakra' && e.side === 'villain' && e.value < 9)).toBe(true);
-    // Rotação: um golpe que tiraria 20% do HP ou mais cai pela metade e a metade volta para o vilão.
-    const lv4 = rbattle(org('hyuuga'), 4, { maxHp: 40, hp: 40 }, 'zabuza');
-    const after = playRoletaRound(lv4, 'tech:rBasic', roletaData, fixed(0.3));
-    const rot = after.log.find((e) => e.type === 'auto' && e.kind === 'rotation');
-    expect(rot).toBeTruthy();
+    // Sem o botão, nada gira (nem no nível 4, onde a passiva girava sozinha).
+    const plain = playRoletaRound(rbattle(org('hyuuga'), 4, { maxHp: 40, hp: 40 }, 'zabuza'), 'tech:rBasic', roletaData, fixed(0.3));
+    expect(plain.log.some((e) => e.type === 'auto' && e.kind === 'rotation')).toBe(false);
+    // Com o botão: o próximo golpe cai pela metade e a metade volta para o vilão.
+    const hits = roletaData.r.actives.rotation.hits;
+    expect(hits).toBe(1);
+    const spun = useActive(rbattle(org('hyuuga'), 1, { maxHp: 40, hp: 40 }, 'zabuza'), roletaData, fixed(0.5), 'rotation');
+    expect(spun.fx.rotation).toBe(hits);
+    const after = playRoletaRound(spun, 'tech:rBasic', roletaData, fixed(0.3));
+    expect(after.log.some((e) => e.type === 'auto' && e.kind === 'rotation')).toBe(true);
     expect(after.log.some((e) => e.type === 'damage' && e.side === 'villain' && e.source === 'reflect')).toBe(true);
-    expect(after.fx.auto.rotations).toBe(1);
+    expect(after.fx.rotation).toBeLessThan(hits);
+    expect(canUseActive(spun, roletaData, 'rotation')).toBe(false);
   });
 
-  it('Akimichi: Corpo pesado pela razão de peso; a Expansão vem sozinha abaixo do limiar e libera os degraus de cima', () => {
+  it('Akimichi: Corpo pesado pela razão de peso; a Expansão sai pelo botão e libera os degraus de cima; Pílulas no nível 7', () => {
     const s = rbattle(org('akimichi'));
     const ratio = s.player.maxHp / s.villain.maxHp;
     const step = ratio >= 2 ? 1.3 : ratio >= 1.5 ? 1.2 : ratio >= 1.25 ? 1.1 : ratio >= 1 ? 1.05 : 1;
     expect(heavyBodyMult(s, roletaData)).toBe(step);
+    // Sem o botão, a Expansão não vem sozinha abaixo do limiar.
     const hurt = playRoletaRound(half(org('akimichi'), roletaData.r.auto.expansion.belowPct - 0.1), 'guard', roletaData, fixed(0.99));
-    expect(buffOn(hurt, 'expansion')).toBe(true);
-    expect(heavyBodyMult(hurt, roletaData)).toBeGreaterThan(step);
-    // Pílula do clã só no nível 7, abaixo de 25% do HP.
-    const p6 = playRoletaRound(half(org('akimichi'), 0.2, 6), 'guard', roletaData, fixed(0.99));
+    expect(buffOn(hurt, 'expansion')).toBe(false);
+    const big = useActive(s, roletaData, fixed(0.5), 'expansion');
+    expect(buffOn(big, 'expansion')).toBe(true);
+    expect(heavyBodyMult(big, roletaData)).toBeGreaterThan(step);
+    // A Pílula do clã deixou de vir sozinha; no nível 7, as Pílulas em roleta pelo botão.
     const p7 = playRoletaRound(half(org('akimichi'), 0.2, 7), 'guard', roletaData, fixed(0.99));
-    expect([buffOn(p6, 'clanPill'), buffOn(p7, 'clanPill')]).toEqual([false, true]);
+    expect(buffOn(p7, 'clanPill')).toBe(false);
+    expect(kitActives(rbattle(org('akimichi'), 6).player, roletaData)).toEqual(['expansion']);
+    // Dura a luta inteira: 1 uso também no nível 7 (#292).
+    expect(rbattle(org('akimichi'), 7).fx.uses).toMatchObject({ expansion: 1, pills: 1 });
+    expect(rbattle(org('uzumaki', ['wind']), 7).fx.uses.seal).toBe(2);
+    const pill = useActive(rbattle(org('akimichi'), 7), roletaData, fixed(0), 'pills');
+    expect(pill.fx.buffs.some((b) => b.kind === 'pill')).toBe(true);
   });
 
-  it('Uzumaki: Selamento na 1ª rodada, na técnica de mais dano do vilão (3 rodadas no nível 7); Correntes atordoam e drenam', () => {
+  it('Uzumaki: o Selamento sai pelo botão, na técnica escolhida (sem escolha, a de mais dano), por 2 rodadas (3 no nível 7); Correntes atordoam e drenam', () => {
     const b = rbattle(org('uzumaki', ['wind']), 1, {}, 'zabuza');
+    expect(b.villain.sealed).toBeNull();
     const power = (t: { baseDamage: number; hits?: number }) => t.baseDamage * (t.hits ?? 1);
     const strongest = [...b.villain.techniques].sort((x, y) => power(y) - power(x))[0]!;
-    expect(b.villain.sealed).toEqual({ id: strongest.id, turns: 2 });
-    expect(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza').villain.sealed?.turns).toBe(3);
+    expect(useActive(b, roletaData, fixed(0.5), 'seal').villain.sealed).toEqual({ id: strongest.id, turns: 2 });
+    const other = sealableTechniques(b).find((t) => t.id !== strongest.id)!;
+    const chosen = useActive(b, roletaData, fixed(0.5), 'seal', { target: other.id });
+    expect(chosen.villain.sealed).toEqual({ id: other.id, turns: 2 });
+    expect(chosen.villain.intent).not.toEqual({ kind: 'tech', id: other.id });
+    expect(canUseActive(chosen, roletaData, 'seal')).toBe(false);
+    // Vilão com uma técnica só: selar o deixaria sem atacar (#291).
+    const only = rbattle(org('uzumaki', ['wind']), 7, {}, 'demonBrothers');
+    expect(only.villain.techniques).toHaveLength(1);
+    expect(canUseActive(only, roletaData, 'seal')).toBe(false);
+    expect(canUseActive(only, roletaData, 'seal', { target: only.villain.techniques[0]!.id })).toBe(false);
+    // O selo cobre a ação do vilão nesta rodada, mesmo quando ele age primeiro, e na seguinte, e cai no fim dela.
+    const sealedRound = playRoletaRound({ ...chosen, playerFirst: false }, 'guard', roletaData, fixed(0.5));
+    expect(sealedRound.log.some((e) => e.type === 'attack' && e.side === 'villain' && e.techId === other.id)).toBe(false);
+    expect(sealedRound.villain.sealed).toEqual({ id: other.id, turns: 1 });
+    expect(playRoletaRound(sealedRound, 'guard', roletaData, fixed(0.5)).villain.sealed).toBeNull();
+    expect(useActive(rbattle(org('uzumaki', ['wind']), 7, {}, 'zabuza'), roletaData, fixed(0.5), 'seal').villain.sealed?.turns).toBe(3);
     const lv4 = rbattle(org('uzumaki', ['wind']), 4);
     const chained = playRoletaRound({ ...lv4, villain: { ...lv4.villain, chakra: 9 } }, 'tech:rChakraChains', roletaData, fixed(0.5));
     expect(chained.log.some((e) => e.type === 'effect' && e.side === 'villain' && e.kind === 'stun')).toBe(true);
   });
 
-  it('Inuzuka: a Fera vem sozinha na 1ª rodada', () => {
+  it('Inuzuka: a Fera sai pelo botão (2 rodadas, 3 no nível 7)', () => {
     const s = rbattle(org('inuzuka'));
-    expect(s.fx.buffs.find((b) => b.kind === 'beast')?.turns).toBe(roletaData.r.auto.beast.turns);
+    expect(buffOn(s, 'beast')).toBe(false);
+    const fera = (b: RBattle) => useActive(b, roletaData, fixed(0.5), 'beast').fx.buffs.find((x) => x.kind === 'beast')?.turns;
+    expect([fera(s), fera(rbattle(org('inuzuka'), 7))]).toEqual([roletaData.r.actives.beast.turns, roletaData.r.actives.beast.lv7Turns]);
   });
 
-  it('Senju: curas rendem +25%', () => {
+  it('Senju: curas rendem +25%; a Vontade do fundador cura 10% do HP (com o bônus) e limpa os efeitos', () => {
     expect(rbattle(org('senju', ['fire'])).fx.healMult).toBe(1.25);
     expect(rbattle(org(null, ['fire'])).fx.healMult).toBe(1);
+    const s = rbattle(org('senju', ['fire']));
+    // HP cheio e sem efeito: nada a fazer.
+    expect(canUseActive(s, roletaData, 'founderWill')).toBe(false);
+    const hurt: RBattle = { ...s, player: { ...s.player, hp: 10 }, fx: { ...s.fx, effects: [{ kind: 'poison', turns: 2 }] } };
+    const healed = useActive(hurt, roletaData, fixed(0.5), 'founderWill');
+    expect(roletaData.r.actives.founderWill.healPct).toBe(0.1);
+    expect(healed.player.hp).toBe(10 + Math.floor(Math.floor(s.player.maxHp * roletaData.r.actives.founderWill.healPct) * 1.25));
+    expect(healed.fx.effects).toEqual([]);
+    // Atordoado não usa.
+    expect(canUseActive({ ...hurt, fx: { ...hurt.fx, effects: [{ kind: 'stun', turns: 1 }] } }, roletaData, 'founderWill')).toBe(false);
   });
 
   it('Fase 4 · chefe com 15% menos HP e 10% mais ataque (R2), por cima da força do caminho; bolsa com Kit médico e Pílula (R4)', () => {

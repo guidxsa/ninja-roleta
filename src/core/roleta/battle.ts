@@ -17,7 +17,7 @@ import type { AttackType, ConsumableId, ResistanceKind, VillainDef, VillainTechn
 import type { PlayerState } from '../player';
 import type { RoletaData } from './data';
 import { COPY, type REffectKind, type RTechniqueDef } from '../../data/roleta/techniques';
-import type { RActive, RAuto } from '../../data/roleta/kits';
+import type { RActive, RAuto, RManual } from '../../data/roleta/kits';
 import { playerTechniques } from './player';
 import { relicEffects } from './run';
 
@@ -73,6 +73,8 @@ export interface RBuff {
   fresh?: boolean;
   /** Da passiva, a luta inteira (sem manutenção e sem contar rodadas na tela). */
   permanent?: boolean;
+  /** Esforço da ativa (roleta): o bônus sorteado nos três ataques. */
+  bonus?: number;
 }
 
 /** O que a passiva automática já fez nesta luta (v0.92.0). */
@@ -92,6 +94,8 @@ export interface RPlayerFx {
   gate: { stage: number; rounds: number } | null;
   /** Técnica copiada pelo Sharingan (fica até o fim da luta; copiar outra substitui). */
   copied: RTechniqueDef | null;
+  /** Rotação da ativa (Hyuuga): golpes recebidos que ainda caem pela metade e devolvem a parte cortada. */
+  rotation: number;
   /** Nunca desistir (Comum, nível 4) já usado. */
   comebackUsed: boolean;
   /** Curas recebidas rendem esta fração (Força vital do Senju: ×1,25). */
@@ -149,7 +153,7 @@ export type REvent =
   /**
    * Ativa usada. Portões: `gate` é o portão aberto e `forced`, o resultado de Forçar. Pílulas: `pill`. Selamento: `sealed`.
    */
-  | { type: 'active'; kind: RActive; success: boolean; chance?: number; gate?: number; forced?: boolean; pill?: string; sealed?: string; copied?: string }
+  | { type: 'active'; kind: RActive; success: boolean; chance?: number; gate?: number; forced?: boolean; pill?: string; sealed?: string; copied?: string; bonus?: number }
   | { type: 'passive'; side: Side; kind: string }
   /** A passiva fez sozinha o que a ativa fazia (v0.92.0). Portões: `gate`; Selamento: `sealed`; Cópia: `copied`. */
   | { type: 'auto'; kind: RAuto; gate?: number; sealed?: string; copied?: string; reflected?: number }
@@ -217,6 +221,7 @@ export function startRoletaBattle(player: PlayerState, def: VillainDef, options:
       buffs: [],
       gate: null,
       copied: null,
+      rotation: 0,
       comebackUsed: false,
       healMult: kit.passive === 'vitalForce' ? data.base.balance.vitalForce.healMult : 1,
       guarding: false,
@@ -313,10 +318,12 @@ export function effectiveSpeed(s: RBattle, side: Side, data: RoletaData): number
 export function playerOffense(s: RBattle, type: AttackType, data: RoletaData): number {
   const b = data.base.balance;
   let v = s.player.offense[type];
-  if (buff(s, 'effort')) {
+  const effort = s.fx.buffs.find((x) => x.kind === 'effort' && x.turns > 0);
+  if (effort) {
     const lv7 = s.player.level >= b.awakening.common.effort.level;
     const ae = data.r.auto.effort;
-    v += hasAuto(s.player, 'effort', data) ? (lv7 ? ae.lv7Bonus : ae.bonus) : lv7 ? b.awakening.common.effort.offenseBonus : b.effort.offenseBonus;
+    // A ativa do Arcade sorteia o bônus (`bonus` no fortalecimento); a passiva e o clássico usam o número fixo.
+    v += effort.bonus ?? (hasAuto(s.player, 'effort', data) ? (lv7 ? ae.lv7Bonus : ae.bonus) : lv7 ? b.awakening.common.effort.offenseBonus : b.effort.offenseBonus);
   }
   if (buff(s, 'sharingan')) {
     const st = sharinganStage(s.player, data);
@@ -450,8 +457,23 @@ export const battleTechniques = (s: RBattle, data: RoletaData): RTechniqueDef[] 
 // ---------------------------------------------------------------------------
 // Kit da linhagem: ativas grátis (uma por turno), com o despertar dos níveis 4 e 7
 
-/** Ativas do kit já liberadas pelo nível. */
-export const kitActives = (p: PlayerState, data: RoletaData): RActive[] => kitOf(p, data).actives.filter((a) => p.level >= (a.minLevel ?? 1)).map((a) => a.kind);
+/** Ativas do kit já liberadas pelo nível: as manuais (o que a passiva fazia sozinha) e as de regra própria. */
+export const kitActives = (p: PlayerState, data: RoletaData): RActive[] => {
+  const kit = kitOf(p, data);
+  return [...(kit.manual ?? []), ...kit.actives.filter((a) => p.level >= (a.minLevel ?? 1)).map((a) => a.kind)];
+};
+
+/** O comportamento da passiva sai pelo botão (ativa de momento do Arcade), e não sozinho. */
+export const isManual = (p: PlayerState, kind: RActive | RAuto, data: RoletaData): boolean => (kitOf(p, data).manual ?? []).includes(kind as RManual);
+
+/** Ativas de momento do Arcade (tarefa arcade-ativas): sem chakra e com os usos de `roletaBalance.actives`. */
+const ARCADE_ACTIVES: readonly RActive[] = ['forceGate', 'founderWill'];
+const isArcadeActive = (p: PlayerState, kind: RActive, data: RoletaData) => isManual(p, kind, data) || ARCADE_ACTIVES.includes(kind);
+
+/** Usos por luta das ativas de momento do Arcade: 1, e 2 no nível 7. */
+/** Usos por luta de uma ativa de momento: a de `singleUse` dura a luta inteira, então o 2º uso do nível 7 não valeria nada. */
+export const arcadeActiveUses = (p: PlayerState, data: RoletaData, kind: RActive) =>
+  p.level >= data.r.actives.lv7Level && !data.r.actives.singleUse.includes(kind) ? data.r.actives.lv7Uses : data.r.actives.uses;
 
 /** Usos por luta das ativas com limite (as outras: só o chakra limita). */
 export function activeUsesAtStart(p: PlayerState, data: RoletaData): Partial<Record<RActive, number>> {
@@ -470,7 +492,9 @@ export function activeUsesAtStart(p: PlayerState, data: RoletaData): Partial<Rec
     mindTransfer: k.mindTransfer.uses,
     plague: k.plague.uses,
   };
-  const mine = new Set(kitOf(p, data).actives.map((a) => a.kind));
+  const kit = kitOf(p, data);
+  for (const kind of [...(kit.manual ?? []), ...ARCADE_ACTIVES]) uses[kind] = arcadeActiveUses(p, data, kind);
+  const mine = new Set([...kit.actives.map((a) => a.kind), ...(kit.manual ?? [])]);
   return Object.fromEntries(Object.entries(uses).filter(([kind]) => mine.has(kind as RActive)));
 }
 
@@ -498,6 +522,8 @@ export function gateForceChance(s: RBattle, data: RoletaData): number | null {
 /** Chakra para usar a ativa agora (Portões: o do portão que abriria; fechar é de graça). */
 export function activeCost(s: RBattle, kind: RActive, data: RoletaData, force = false): number {
   const b = data.base.balance;
+  // Ativas de momento do Arcade: sem chakra (o limite são os usos por luta).
+  if (isArcadeActive(s.player, kind, data)) return 0;
   switch (kind) {
     case 'effort':
       return b.effort.chakraCost;
@@ -537,6 +563,70 @@ const ACTIVE_BUFF: Partial<Record<RActive, RBuffKind>> = {
 export interface ActiveOptions {
   /** Portões: tentar abrir um portão além do liberado. */
   force?: boolean;
+  /** Selamento do Arcade: a técnica do vilão escolhida (sem ela, a de mais dano). */
+  target?: string;
+}
+
+/** Poder de uma técnica do vilão (dano base × golpes), para achar a mais forte. */
+const techPower = (t: VillainTechnique) => t.baseDamage * (t.hits ?? 1);
+
+/** Técnicas que o Selamento do Arcade pode tirar da roleta do vilão: as de dano. */
+export const sealableTechniques = (s: RBattle): VillainTechnique[] => s.villain.techniques.filter((t) => t.baseDamage > 0);
+
+/** A técnica de dano mais forte do vilão agora, ou null. */
+export function strongestVillainTech(s: RBattle): VillainTechnique | null {
+  return [...sealableTechniques(s)].sort((x, y) => techPower(y) - techPower(x))[0] ?? null;
+}
+
+/** O vilão tem outra técnica além da selada? Selar a única o deixaria sem atacar (como no Selamento automático). */
+export const sealable = (s: RBattle): boolean => s.villain.techniques.length >= 2;
+
+/**
+ * Aviso do golpe forte (tarefa arcade-ativas): a próxima ação sorteada do vilão é a técnica de dano mais forte dele, e
+ * ele tem pelo menos duas de dano. Devolve o id da técnica, ou null.
+ */
+export function strongIntent(s: RBattle): string | null {
+  const intent = s.villain.intent;
+  if (s.status !== 'ongoing' || intent?.kind !== 'tech' || sealableTechniques(s).length < 2) return null;
+  return strongestVillainTech(s)?.id === intent.id ? intent.id : null;
+}
+
+/** Chance da Cópia da ativa do Arcade, pelo estágio do Sharingan (1, 2 e 3 tomoe). */
+export function arcadeCopyChance(p: PlayerState, data: RoletaData): number {
+  const stages = data.base.balance.dojutsu.sharingan.stages;
+  const idx = Math.max(0, stages.indexOf(sharinganStage(p, data)));
+  const chances = data.r.actives.copy.chances;
+  return chances[idx] ?? chances.at(-1)!;
+}
+
+/** Forçar o portão (Prodígio): o portão que a ativa tenta abrir (0 = 1º), ou null se não há um acima liberado pelo nível. */
+export function forceGateStage(s: RBattle, data: RoletaData): number | null {
+  const g = data.r.auto.gates;
+  const next = (s.fx.gate?.stage ?? -1) + 1;
+  if (next >= g.thresholds.length || next >= data.base.balance.gates.stages.length || s.player.level < g.levels[next]!) return null;
+  return next;
+}
+
+/** A ativa de momento do Arcade pode sair agora (além dos usos, do turno e do fortalecimento já ligado)? */
+function canUseArcadeActive(s: RBattle, kind: RActive, data: RoletaData, opts: ActiveOptions): boolean {
+  switch (kind) {
+    case 'copy': {
+      const tech = s.villain.techniques.find((t) => t.id === s.villain.lastTech);
+      return Boolean(tech) && s.fx.copied?.copyOf !== tech!.id;
+    }
+    case 'seal':
+      if (s.villain.sealed || !sealable(s)) return false;
+      return opts.target ? sealableTechniques(s).some((t) => t.id === opts.target) : sealableTechniques(s).length > 0;
+    case 'rotation':
+      return s.fx.rotation <= 0;
+    case 'forceGate':
+      return forceGateStage(s, data) !== null;
+    case 'founderWill':
+      // Como o Kit médico: atordoado não usa.
+      return !has(s.fx.effects, 'stun') && (s.player.hp < s.player.maxHp || s.fx.effects.some((e) => e.kind !== 'stunGuard' && e.turns > 0));
+    default:
+      return true;
+  }
 }
 
 export function canUseActive(s: RBattle, data: RoletaData, kind: RActive | undefined = kitActives(s.player, data)[0], opts: ActiveOptions = {}): boolean {
@@ -544,6 +634,11 @@ export function canUseActive(s: RBattle, data: RoletaData, kind: RActive | undef
   // Portões abertos: fechar é sempre possível (uma vez por turno).
   if (kind === 'gates' && s.fx.gate) return !opts.force;
   if ((s.fx.uses[kind] ?? 1) <= 0) return false;
+  if (isArcadeActive(s.player, kind, data)) {
+    const buffKind = ACTIVE_BUFF[kind];
+    if (buffKind && buff(s, buffKind)) return false;
+    return canUseArcadeActive(s, kind, data, opts);
+  }
   const cost = activeCost(s, kind, data, opts.force);
   if (s.player.chakra < cost) return false;
   const buffKind = ACTIVE_BUFF[kind];
@@ -593,6 +688,10 @@ export function useActive(prev: RBattle, data: RoletaData, rng: Rng, kind: RActi
   if (s.fx.uses[kind] !== undefined && !(kind === 'gates' && s.fx.gate)) s.fx.uses[kind]!--;
   const timed = (turns: number, extra: Partial<RBuff> = {}) => s.fx.buffs.push({ kind: ACTIVE_BUFF[kind]!, turns, ...extra });
   const ok = (extra: Partial<Extract<REvent, { type: 'active' }>> = {}) => s.log.push({ type: 'active', kind, success: true, ...extra });
+  if (isArcadeActive(s.player, kind, data)) {
+    useArcadeActive(s, kind, data, rng, opts);
+    return s;
+  }
   switch (kind) {
     case 'gates': {
       // Abertos: fecha. Fechados: abre o maior liberado (ou tenta Forçar um acima); a manutenção mista vem a cada rodada.
@@ -710,11 +809,82 @@ export function useActive(prev: RBattle, data: RoletaData, rng: Rng, kind: RActi
   return s;
 }
 
+/**
+ * Ativa de momento do Arcade (tarefa arcade-ativas, variante B): as manuais fazem o que a passiva fazia sozinha, com os
+ * números de `roletaBalance.auto`; Esforço, Cópia e Forçar giram uma roleta.
+ */
+function useArcadeActive(s: RBattle, kind: RActive, data: RoletaData, rng: Rng, opts: ActiveOptions): void {
+  const a = data.r.auto;
+  const r = data.r.actives;
+  const aw = data.base.balance.awakening;
+  const lv = s.player.level;
+  const log = (extra: Partial<Extract<REvent, { type: 'active' }>> = {}) => s.log.push({ type: 'active', kind, success: true, ...extra });
+  switch (kind) {
+    case 'effort': {
+      const bonus = r.effort.bonuses[Math.floor(rng() * r.effort.bonuses.length)]!;
+      pushAutoBuff(s, 'effort', lv >= aw.common.effort.level ? a.effort.lv7Turns : a.effort.turns);
+      s.fx.buffs.at(-1)!.bonus = bonus;
+      log({ bonus });
+      return;
+    }
+    case 'expansion':
+      s.fx.auto.expansion = true;
+      pushAutoBuff(s, 'expansion', PERMANENT_TURNS, true);
+      log();
+      return;
+    case 'beast':
+      pushAutoBuff(s, 'beast', lv >= aw.inuzuka.beast.level ? r.beast.lv7Turns : r.beast.turns);
+      log();
+      return;
+    case 'copy': {
+      const tech = s.villain.techniques.find((t) => t.id === s.villain.lastTech)!;
+      const chance = arcadeCopyChance(s.player, data);
+      const hit = rng() < chance;
+      if (hit) s.fx.copied = copyTechnique(tech);
+      s.log.push({ type: 'active', kind, success: hit, chance, ...(hit ? { copied: tech.id } : {}) });
+      return;
+    }
+    case 'rotation':
+      s.fx.rotation = r.rotation.hits;
+      log();
+      return;
+    case 'seal': {
+      const target = opts.target ?? strongestVillainTech(s)!.id;
+      s.villain.sealed = { id: target, turns: lv >= aw.uzumaki.seal.level ? a.seal.lv7Turns : a.seal.turns };
+      if (s.villain.intent?.kind === 'tech' && s.villain.intent.id === target) s.villain.intent = rollIntent(s, rng);
+      log({ sealed: target });
+      return;
+    }
+    case 'forceGate': {
+      const stage = forceGateStage(s, data)!;
+      const chance = r.forceGate.chance;
+      const forced = rng() < chance;
+      if (forced) s.fx.gate = { stage, rounds: s.fx.gate?.rounds ?? 0 };
+      else {
+        const hp = Math.min(s.player.hp - 1, Math.floor(s.player.maxHp * r.forceGate.failHpPct));
+        if (hp > 0) {
+          s.player.hp -= hp;
+          s.log.push({ type: 'damage', side: 'player', amount: hp, source: 'gates' });
+        }
+      }
+      s.log.push({ type: 'active', kind, success: forced, chance, gate: stage + 1, forced });
+      return;
+    }
+    case 'founderWill':
+      s.fx.effects = s.fx.effects.filter((e) => e.kind === 'stunGuard');
+      healPlayer(s, Math.floor(s.player.maxHp * r.founderWill.healPct), 'founderWill');
+      log();
+      return;
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Passivas automáticas (v0.92.0, docs/roleta/combate.md#kits): sem botão e sem custo de chakra
 
 const autoCfg = (data: RoletaData) => data.r.auto;
 export const hasAuto = (p: PlayerState, kind: RAuto, data: RoletaData) => kitOf(p, data).auto.includes(kind);
+/** O comportamento da passiva dispara sozinho (não é manual). */
+const autoFires = (p: PlayerState, kind: RAuto, data: RoletaData) => hasAuto(p, kind, data) && !isManual(p, kind, data);
 const PERMANENT_TURNS = 999;
 
 /** Portão que a passiva do Prodígio mantém aberto pelo HP e pelo nível (0 = 1º), ou −1. */
@@ -745,11 +915,11 @@ function autoAtStart(s: RBattle, data: RoletaData): void {
     pushAutoBuff(s, 'byakugan', PERMANENT_TURNS, true);
     s.log.push({ type: 'auto', kind: 'byakugan' });
   }
-  if (hasAuto(s.player, 'effort', data)) {
+  if (autoFires(s.player, 'effort', data)) {
     pushAutoBuff(s, 'effort', lv >= aw.common.effort.level ? a.effort.lv7Turns : a.effort.turns);
     s.log.push({ type: 'auto', kind: 'effort' });
   }
-  if (hasAuto(s.player, 'beast', data)) {
+  if (autoFires(s.player, 'beast', data)) {
     pushAutoBuff(s, 'beast', lv >= aw.inuzuka.beast.level ? a.beast.lv7Turns : a.beast.turns);
     s.log.push({ type: 'auto', kind: 'beast' });
   }
@@ -758,7 +928,7 @@ function autoAtStart(s: RBattle, data: RoletaData): void {
 
 /** Selamento na 1ª rodada: a técnica de mais dano do vilão sai da roleta dele; ele sorteia outra ação. */
 function autoSeal(s: RBattle, data: RoletaData, rng: Rng): void {
-  if (!hasAuto(s.player, 'seal', data) || s.villain.techniques.length < 2) return;
+  if (!autoFires(s.player, 'seal', data) || s.villain.techniques.length < 2) return;
   const power = (t: VillainTechnique) => t.baseDamage * (t.hits ?? 1);
   const strongest = [...s.villain.techniques].filter((t) => t.baseDamage > 0).sort((x, y) => power(y) - power(x))[0];
   if (!strongest) return;
@@ -782,18 +952,18 @@ function autoOnRound(s: RBattle, data: RoletaData): void {
   const a = autoCfg(data);
   const p = s.player;
   const below = (pct: number) => p.hp < p.maxHp * pct;
-  if (hasAuto(p, 'expansion', data) && !s.fx.auto.expansion && below(a.expansion.belowPct)) {
+  if (autoFires(p, 'expansion', data) && !s.fx.auto.expansion && below(a.expansion.belowPct)) {
     s.fx.auto.expansion = true;
     pushAutoBuff(s, 'expansion', PERMANENT_TURNS, true);
     s.log.push({ type: 'auto', kind: 'expansion' });
   }
-  if (hasAuto(p, 'clanPill', data) && p.level >= a.clanPill.level && !s.fx.auto.clanPill && below(a.clanPill.belowPct)) {
+  if (autoFires(p, 'clanPill', data) && p.level >= a.clanPill.level && !s.fx.auto.clanPill && below(a.clanPill.belowPct)) {
     s.fx.auto.clanPill = true;
     pushAutoBuff(s, 'clanPill', PERMANENT_TURNS, true);
     s.log.push({ type: 'auto', kind: 'clanPill' });
   }
   const effortLv = data.base.balance.awakening.common.effort.level;
-  if (hasAuto(p, 'effort', data) && p.level >= effortLv && !s.fx.auto.effortAgain && !buff(s, 'effort') && below(a.effort.lv7AgainBelowPct)) {
+  if (autoFires(p, 'effort', data) && p.level >= effortLv && !s.fx.auto.effortAgain && !buff(s, 'effort') && below(a.effort.lv7AgainBelowPct)) {
     s.fx.auto.effortAgain = true;
     pushAutoBuff(s, 'effort', a.effort.lv7Turns);
     s.log.push({ type: 'auto', kind: 'effort' });
@@ -803,8 +973,16 @@ function autoOnRound(s: RBattle, data: RoletaData): void {
 
 /** Rotação do Hyuuga: o golpe que tiraria muito HP cai pela metade e a metade cortada volta para o vilão. */
 function autoRotation(s: RBattle, per: number, data: RoletaData, rng: Rng): number {
+  // Rotação da ativa (Arcade): os próximos golpes caem pela metade, sem piso de dano.
+  if (s.fx.rotation > 0) {
+    s.fx.rotation--;
+    const cut = Math.floor(per * data.r.actives.rotation.cutPct);
+    s.log.push({ type: 'auto', kind: 'rotation', reflected: cut });
+    hurtVillain(s, cut, 'reflect', data, rng);
+    return per - cut;
+  }
   const a = autoCfg(data).rotation;
-  if (!hasAuto(s.player, 'rotation', data) || s.player.level < a.level) return per;
+  if (!autoFires(s.player, 'rotation', data) || s.player.level < a.level) return per;
   const uses = s.player.level >= data.base.balance.awakening.hyuuga.byakugan.level ? a.lv7Uses : a.uses;
   if (s.fx.auto.rotations >= uses || per < s.player.maxHp * a.minDamagePct) return per;
   s.fx.auto.rotations++;
@@ -816,7 +994,7 @@ function autoRotation(s: RBattle, per: number, data: RoletaData, rng: Rng): numb
 
 /** Cópia do Uchiha: a técnica de dano que o acertou pode ficar com ele até o fim da luta. */
 function autoCopy(s: RBattle, tech: VillainTechnique, data: RoletaData, rng: Rng): void {
-  if (!hasAuto(s.player, 'copy', data) || tech.baseDamage <= 0 || tech.type === 'genjutsu' || s.fx.copied?.copyOf === tech.id) return;
+  if (!autoFires(s.player, 'copy', data) || tech.baseDamage <= 0 || tech.type === 'genjutsu' || s.fx.copied?.copyOf === tech.id) return;
   const stages = data.base.balance.dojutsu.sharingan.stages;
   const idx = Math.max(0, stages.indexOf(sharinganStage(s.player, data)));
   const chances = autoCfg(data).copy.chances;

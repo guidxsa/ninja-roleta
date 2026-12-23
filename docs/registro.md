@@ -2,6 +2,104 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Selamento e Expansão no Arcade (tarefa arcade-selo-expansao, 22/12/2026)
+
+A revisão de IA da v0.101.0 achou dois erros nas ativas de momento, e o usuário aprovou a correção ("sim"). O **Selamento** podia tirar a única técnica dos Irmãos Demônio, que ficavam 2 rodadas sem atacar no nível 1 e 6 no nível 7: agora pede que o vilão tenha outra técnica, como o Selamento automático de antes ([#291](https://github.com/guidxsa/ninja-roleta/issues/291)). A **Expansão** dura a luta inteira, e o 2º uso do nível 7 nunca saía: agora ela tem 1 uso em qualquer nível ([#292](https://github.com/guidxsa/ninja-roleta/issues/292)).
+
+Uma origem por vez, 2000 runs em cada seed (2 e 3), vence o 1º ciclo:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois |
+|---|---:|---:|---:|---:|
+| Uzumaki | 81,0 e 81,8% | 81,2 e 81,5% | 54,3 e 55,8% | 52,4 e 53,7% |
+| Akimichi | 79,3 e 79,5% | iguais | 53,6 e 51,3% | iguais |
+
+## Ritmo e desafio da História (tarefa historia-ritmo, 22/12/2026)
+
+Trabalho feito pelo Codex em 13/12/2026, com a variante aprovada pelo usuário, e integrado pelo Claude em 22/12/2026 depois de medir de novo ("Pode integrar"). A Muralha de Terra tem um uso por tentativa no Domo da História, o que trata a [issue #275](https://github.com/guidxsa/ninja-roleta/issues/275). O ataque dos inimigos sobe na Emboscada do Som e em todas as fases de Gaara (×1,15) e no Vale do Fim (×1,30), conforme o [roteiro](jornada/roteiro.md#ajustes-por-encontro-na-história).
+
+História no Aventureiro, 1200 partidas de cada lado (300 em cada seed, de 2 a 5), sobre o staging de 22/12/2026:
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Vitória (meta 75 ±5) | 86,5% | 79% |
+| Vitória por seed | 85, 87, 85, 89% | 77, 79, 78, 82% |
+| Rodadas do Domo, mediana / percentil 90 | 42 / 53 | 26 / 31 |
+| Domo, lutas com 40 rodadas ou mais | 672 de 1066 | 0 de 1034 |
+| Derrotas definitivas na Emboscada do Som | 14 | 43 |
+| Derrotas definitivas no Vale do Fim | 10 | 72 |
+
+A vitória fica no alto da faixa. O Domo ainda é a luta mais longa da História, quase empatado com o Gaara (25 rodadas na mediana), e o reforço no Gaara quase não pesa: nenhuma derrota definitiva e 5 tentativas extras.
+
+## Só o Claude Code (tarefa harness-so-claude, 22/12/2026)
+
+O usuário decidiu que o projeto usa apenas o Claude Code. Saíram o guia do Codex, a delegação (`npm run delegar`), os hooks em `.codex/`, a divisão por área (visual do Codex, implementação do Claude) e o aviso `area-do-agente` do `check:escopo`. Decisões dele: as **imagens** novas são geradas pelo usuário, com instrução e integração do Claude; a **revisão de IA da release** passa a um subagente do Claude sem o contexto da conversa, só para informar; o `AGENTS.md` continua a fonte única; a branch `feature/historia-ritmo-e-desafio` (trabalho do Codex sem PR) fica intacta e é avaliada depois. O histórico (este registro, os contratos antigos, os créditos de arte) não foi reescrito.
+
+## Portões do Prodígio e Selamento (tarefa arcade-portoes-balanco, 22/12/2026)
+
+O usuário aprovou os dois ajustes ("Aplicar os dois"): no Arcade, os **Portões automáticos** do Prodígio abrem com 50/35/25/15% do HP (eram 60/45/30/15) e custam 2% do HP por portão aberto a cada rodada (era 1%); o **Selamento** do Uzumaki volta a 2 rodadas, 3 no nível 7 (eram 1 e 2 desde a tarefa de baixo, no mesmo dia).
+
+Uma origem por vez, 2000 runs (±1), seed 2 (vence o 1º ciclo); "vale" é a diferença para o bot que nunca usa a ativa:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois | A ativa vale (NE) antes | depois |
+|---|---:|---:|---:|---:|---:|---:|
+| Prodígio | 85% | 81% | 61% | 53% | +4 | +8 |
+| Uzumaki | 80% | 81% | 53% | 54% | +1 | +3 |
+
+`npm run sim:origens -- --runs 300 --seed 2`, depois (±3): Comum 80% e 49%, Akimichi 79% e 54%, Inuzuka 85% e 56%, Prodígio 77% e 58%, Uchiha 83% e 52%, Hyuuga 82% e 54%, Uzumaki 79% e 57%, Senju 88% e 59%.
+
+## Balanço das ativas de momento (tarefa arcade-ativas-balanco, 22/12/2026)
+
+O usuário aprovou três cortes para as origens que passaram da meta no Ninja Experiente ("Sim, aplica 1 a 3"): a **Rotação** corta 1 golpe (eram 2), a **Vontade do fundador** cura 10% do HP (eram 20%) e o **Selamento** dura 1 rodada, 2 no nível 7 (eram 2 e 3).
+
+`npm run sim:origens -- --runs 300 --seed 2` (vence o 1º ciclo; as outras cinco origens não mudaram):
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois |
+|---|---:|---:|---:|---:|
+| Hyuuga | 89% | 84% | 64% | 54% |
+| Uzumaki | 83% | 83% | 57% | 55% |
+| Senju | 90% | 90% | 72% | 61% |
+
+Com 300 runs a vitória oscila uns ±3 pontos. A mesma medida com uma origem por vez e 2000 runs (±1), seed 2; "vale" é a diferença para o bot que nunca usa a ativa:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois | A ativa vale antes | depois |
+|---|---:|---:|---:|---:|---:|---:|
+| Hyuuga | 88% | 84% | 66% | 56% | +24 | +14 |
+| Uzumaki | 81% | 80% | 54% | 53% | +3 | +1 |
+| Senju | 89% | 85% | 68% | 60% | +15 | +7 |
+
+O que a medida maior mostrou: o Uzumaki já estava na faixa antes do corte, e agora o Selamento quase não pesa; o Senju segue acima (sem usar a ativa já faz 53%), e curar 8% em vez de 10% não muda nada (58% e 59% com 1000 runs). `check:meta` verde: Arcade 80% e 58%.
+
+**Prodígio, medido e não aplicado** (2000 runs, seed 2): o excesso vem dos Portões automáticos, não de Forçar.
+
+| Variante | Aventureiro | Ninja Experiente | Forçar vale (NE) |
+|---|---:|---:|---:|
+| Hoje | 85% | 61% | +4 |
+| Forçar com 40% (hoje 60%) | 84% | 60% | +2 |
+| Portões abrem mais tarde (50/35/25/15% do HP; hoje 60/45/30/15) | 82% | 59% | +9 |
+| Portões custam 2% do HP por portão e rodada (hoje 1%) | 82% | 56% | +6 |
+| Abrem mais tarde e custam 2% | 81% | 53% | +8 |
+| Portões custam 3% | 75% | 49% | +4 |
+| Taijutsu ×1,2/1,35/1,5/1,65 (hoje ×1,3/1,5/1,7/1,9; mexe também no clássico) | 83% | 55% | +5 |
+
+## Ativas de momento no Arcade (tarefa arcade-ativas, 15/12/2026)
+
+Variante B do item 60 (aprovada pelo usuário: "pode implementar as recomendadas"). Cada origem do sorteio tem de novo uma ativa, grátis e sem gastar a vez, 1 uso por luta e 2 no nível 7: Esforço em roleta (Comum), Expansão (Akimichi), Fera (Inuzuka), Forçar o portão (Prodígio), Cópia (Uchiha), Rotação (Hyuuga), Selamento com alvo escolhido (Uzumaki) e Vontade do fundador (Senju). O que a passiva fazia sozinha nesses momentos passa a sair pelo botão (`manual` no kit), com os números do Arcade. A luta avisa quando o vilão prepara a técnica mais forte. Decidido sozinho, para o usuário revisar (item 60): a Pílula do clã automática do Akimichi saiu, e no nível 7 ficam as Pílulas em roleta; o Hyuuga ficou sem despertar no nível 4.
+
+`npm run sim:origens -- --runs 300 --seed 2` (vence o 1º ciclo); "sem usar a ativa" é o mesmo jogo novo com `--sem-ativas`:
+
+| Origem | Aventureiro antes | depois | sem usar a ativa | Ninja Experiente antes | depois | sem usar a ativa | Ativas por luta (Av / NE) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Comum | 84% | 80% | 75% | 52% | 49% | 34% | 1,0 / 1,1 |
+| Akimichi | 78% | 79% | 79% | 56% | 54% | 48% | 0,4 / 0,9 |
+| Inuzuka | 90% | 85% | 86% | 55% | 56% | 56% | 1,0 / 1,4 |
+| Prodígio | 81% | 88% | 85% | 55% | **65%** | 58% | 1,0 / 1,4 |
+| Uchiha | 85% | 84% | 83% | 47% | 54% | 47% | 1,0 / 1,1 |
+| Hyuuga | 83% | 89% | 77% | 56% | **64%** | 45% | 0,8 / 0,8 |
+| Uzumaki | 81% | 83% | 76% | 51% | **57%** | 48% | 1,0 / 1,4 |
+| Senju | 85% | 90% | 78% | 55% | **72%** | 51% | 0,3 / 0,6 |
+
+Fora da meta no Ninja Experiente (45–55): Prodígio, Hyuuga, Uzumaki e Senju. Nada foi compensado; as alavancas estão no item 60. `check:meta`: Arcade 83% e 57% antes e depois (média das 8 origens).
+
 ## Revisão narrativa da História (tarefa historia-revisao-narrativa, 13/12/2026)
 
 O contrato aprovado consolida o desfecho da ponte, a ordem das preliminares, a decisão de Tsunade e a despedida no Vale. Foram incorporadas três paradas à sequência, e o Rasengan passa a ser aprendido no confronto com Kabuto. A validação encontrou Sasuke manifestando o Sharingan depois da reação de Naruto quando caía cedo. A mesma regra passou a disparar uma vez, no limiar do Haku ou antes da reação na cena da queda. A migração conserva a etapa, as provisões e o moveset dos saves anteriores.
@@ -936,7 +1034,7 @@ O jogo adota o nome Ninshu Roots, a folha de Konoha sobre azulejo vermelho e o t
 
 Pedido do usuário depois da revisão do fluxo: tirar a revisão cruzada, porque o staging é um playground onde ele aceita erro, e deixar a revisão humana na passagem staging → master; o Codex fica com o visual (é melhor com o Impeccable) e o Claude com mecânica, balanceamento e estrutura; o Claude aciona o Codex local quando o pedido é visual. Contrato em [tarefas/harness-fluxo.md](tarefas/harness-fluxo.md).
 
-Motivo, medido no GitHub: 9 dos 13 PRs anteriores entraram com `revisao-dispensada` (cota do Codex desde 21/11 e a action do Claude, que só roda com o workflow igual ao do `master`, #79), e cerca de metade entrou sem `contrato-aprovado`. Antes: portão `revisao-cruzada`, loop de correção em até 3 rodadas, etiquetas `contrato-aprovado` e `revisao-dispensada`, `aprovacao.yml`. Depois: auto-merge com `check` e `meta`; PR de processo com merge do usuário; contrato sem etiqueta (aprovação na conversa no campo `aprovado`); PR permanente com a seção "Mudanças no processo" e a revisão de IA do lote (`codex exec review`) no "prepara"; aviso do `check:escopo` quando o agente sai da sua área; `npm run delegar` ([processo/delegacao.md](processo/delegacao.md)); `docs/processo/`, skills e modelos na lista protegida (#53, em parte). Issues resolvidas: #48, #49, #50, #57, #59, #61, #62 e #79.
+Motivo, medido no GitHub: 9 dos 13 PRs anteriores entraram com `revisao-dispensada` (cota do Codex desde 21/11 e a action do Claude, que só roda com o workflow igual ao do `master`, #79), e cerca de metade entrou sem `contrato-aprovado`. Antes: portão `revisao-cruzada`, loop de correção em até 3 rodadas, etiquetas `contrato-aprovado` e `revisao-dispensada`, `aprovacao.yml`. Depois: auto-merge com `check` e `meta`; PR de processo com merge do usuário; contrato sem etiqueta (aprovação na conversa no campo `aprovado`); PR permanente com a seção "Mudanças no processo" e a revisão de IA do lote (`codex exec review`) no "prepara"; aviso do `check:escopo` quando o agente sai da sua área; `npm run delegar` (processo/delegacao.md); `docs/processo/`, skills e modelos na lista protegida (#53, em parte). Issues resolvidas: #48, #49, #50, #57, #59, #61, #62 e #79.
 
 Decidido sem o usuário (seguindo as recomendações do contrato, que ele aprovou): um PR só; worktrees do Codex em `~/worktrees/ninja-roleta`; o Codex roda sem rede e não commita nem dá push (o 1º teste real, PR #82, mostrou que o sandbox não grava no `.git`; o Claude confere, commita e publica); o `staging.yml` passa a `pull_request_target`, para um PR não desligar a própria trava; a branch `feature/issue-<n>` continua exigindo a `correcao-automatica` posta pelo dono; a data de 02/12/2026 passa a exigir só o contrato.
 

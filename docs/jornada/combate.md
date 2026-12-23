@@ -16,7 +16,7 @@ Um motor próprio, de equipe, separado do combate do Arcade. Compartilha com a b
 
 ## Turno
 
-1. Queimar e veneno tiram 5% e 6% do HP máximo.
+1. Queimar e veneno tiram 5% do HP máximo cada.
 2. Atordoado perde a vez.
 3. O lutador age. Antes da ação, pode usar **uma ativa de classe** (Kage Bunshin, Sharingan, Byakugan, Portões, Manto da Kyuubi...): ela **não gasta o turno**, é uma por turno, e o turno continua. Fortalecimentos contam o turno da ativação (o Sharingan de 3 turnos vale para a ação deste turno e das 2 seguintes). **Postura** (Byakugan, v0.94.0): não tem prazo; custa chakra no fim de cada turno de quem usa a partir do turno seguinte ao que ligou, e apaga sem chakra para pagar; usar de novo desliga, sem custo. Técnicas podem pedir um fortalecimento ligado (as Palmas pedem o Byakugan). O protagonista escolhe:
    - **técnica** do moveset, tocando no alvo (inimigo ou aliado; técnicas em todos os inimigos e em si não pedem alvo);

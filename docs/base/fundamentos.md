@@ -217,7 +217,7 @@ Configuração: `barrier: { turns: 3 }`.
 Desde a v0.77.0 a mesma regra vale nos dois modos (`src/core/barriers.ts`), com estas diferenças do clássico:
 
 - Os pontos são uma **fração do HP máximo** de quem ergue (campo da técnica), para acompanhar o crescimento da ficha. Os vilões do Arcade usam os pontos fixos da ficha deles.
-- Dura **3 turnos de quem recebe** depois daquele em que foi erguida. Uma de pé por vez: no Arcade, a técnica fica bloqueada enquanto houver uma; na Jornada, erguer de novo troca a que estava.
+- Dura **3 turnos de quem recebe** depois daquele em que foi erguida. Uma de pé por vez: no Arcade, o vilão só ergue a dele quando não tem uma; na Jornada, erguer de novo troca a que estava.
 - O golpe passa primeiro pela barreira e depois pelo escudo comum (Escudo de areia, relíquias, Kyuubi).
 - Não há disputa nem estados elementais nos modos: **o escudo é o único lugar onde o elemento pesa**.
 
@@ -228,7 +228,7 @@ Desde a v0.77.0 a mesma regra vale nos dois modos (`src/core/barriers.ts`), com 
 | Muralha de Chamas | 20% | 5 / 4 | Quem bate nela com taijutsu tem 30% de chance de queimar |
 | Escudo de Vento | 20% | 5 / 4 | Técnicas de vários golpes gastam 25% a menos |
 
-Raio não tem barreira. Quem tem: no Arcade, as origens de ninjutsu elemental, a do próprio elemento; Gaara (Escudo de areia, 30) e Jirobo (Muralha de Terra, 28) voltam a erguer a deles. Na Jornada, o Comum aprende a do elemento no talento Poder elemental; o Escudo de areia (Gaara) e o Gamatatsu viram barreiras do elemento deles; o Jirobo ganha a Muralha de Terra. Especiais em `balance.barrierSpecials` (proposta).
+Raio não tem barreira. Quem tem: no Arcade, só os vilões, Gaara (Escudo de areia, 30) e Jirobo (Muralha de Terra, 28); desde a v0.92.0 o jogador do Arcade não tem barreira, e as técnicas ficam guardadas nos dados ([roleta/combate.md](../roleta/combate.md#técnicas)). Na Jornada, o Comum aprende a do elemento no talento Poder elemental; o Escudo de areia (Gaara) e o Gamatatsu viram barreiras do elemento deles; o Jirobo ganha a Muralha de Terra. Especiais em `balance.barrierSpecials` (proposta).
 
 ## Elementos
 
@@ -283,6 +283,13 @@ Dois elementos-pai fundidos numa natureza nova. No encontro de elementos, conta 
 
 ## Chakra
 
+Os números desta seção são os do combate clássico ([reserva](../reserva/README.md)). Nos modos de hoje:
+
+- **Arcade**: toda luta começa com o chakra cheio; o jogador recupera 3% por rodada e Concentrar dá 30%, e o vilão recupera 5% e concentra 25% ([roleta/combate.md](../roleta/combate.md#chakra-e-itens)).
+- **História e Campanha**: não há regeneração na luta, e Concentrar recupera 8 fixos ([jornada/combate.md](../jornada/combate.md#turno)).
+
+No clássico:
+
 - Ninjutsu, genjutsu, ativas, reações (menos Resistir) e algumas técnicas de taijutsu custam chakra. Sem chakra suficiente, a ação fica indisponível.
 - Taijutsu básico é grátis.
 - **Regeneração passiva**: no início de cada rodada, todos (jogador e vilão) recuperam **5% do chakra máximo** (para baixo, **mínimo 1**), sem passar do máximo. A Vitalidade do Uzumaki soma por cima. A manutenção dos dōjutsu (Sharingan e Byakugan) é 2 por rodada, para não se pagar sozinha com a regeneração.
@@ -327,7 +334,7 @@ Regra comum ao Arcade e à Jornada (`src/core/clones.ts`, tipos desde a v0.77.0;
 | VI | Mokuton Bunshin | Versatilidade e estratégia | 65% | **2** | 25% por clone | Enquanto existe: +10% de acerto do dono (uma vez, com qualquer número de clones) e, no Arcade, mostra a próxima ação do vilão | 8 / 6 |
 | VII | Tajuu Kage Bunshin (Mil Clones) | Superioridade numérica | 50% | 1 | como o Kage: nada passivo na Jornada | — | — / 12 (ataque em área que cria 3 clones) |
 
-**Arcade**: no máximo 1 clone, que começa cada luta zerado; não dá para recriar enquanto ele está de pé. Só o jogador tem clone. O clone não tem progressão própria (o golpe junto cresce com o dano da técnica usada).
+**Arcade**: desde a v0.92.0 o jogador não tem clone ([roleta/combate.md](../roleta/combate.md#técnicas)); as técnicas e a regra ficam guardadas no motor, com testes. Como funcionava: no máximo 1 clone, que começa cada luta zerado; não dá para recriar enquanto ele está de pé. Só o jogador tem clone. O clone não tem progressão própria (o golpe junto cresce com o dano da técnica usada).
 
 **Jornada**: até 5 clones (mais com talentos e relíquias), todos do mesmo tipo (o último criado manda); dá para criar mais até o limite.
 - **Teto do golpe junto**: a soma de todos os clones não passa de **70% de um golpe** por técnica (`clones.strikeCap`). Mizu e Mokuton: 1 clone dá 25%, 2 dão 50%, 3 ou mais ficam em 70%.
@@ -336,14 +343,14 @@ Regra comum ao Arcade e à Jornada (`src/core/clones.ts`, tipos desde a v0.77.0;
 - Talentos e relíquias de clone (quantos começam, quantos cada técnica cria, limite, dano por clone) valem para qualquer tipo.
 
 **Quem tem**, no lugar do Bunshin:
-- Kage Bunshin: Uzumaki e jinchuuriki (Arcade); Naruto (História, com o Mil Clones depois do Mizuki).
+- Kage Bunshin: Uzumaki e jinchuuriki (Arcade, até a v0.91.0); Naruto (História, com o Mil Clones depois do Mizuki).
 - O clone da natureza em quem tem ninjutsu elemental: água, Mizu; terra, Doton; raio, Raiton; madeira, Mokuton; areia, Suna. Fogo, vento e natureza silenciosa ficam com o Bunshin.
 - **Kekkei Genkai** não dá clone elemental sozinha: gelo, lava, tempestade, vapor e explosão ficam com o Bunshin. O Mokuton é raro (só o Senju que tira a madeira, no Arcade; ninguém na Jornada) e o Suna fica com quem domina a areia (os dois Gaara).
 - Na Jornada a troca é feita na luta (o moveset salvo continua com o Bunshin): o Iruka luta com o Mizu, o Kakashi com o Raiton, a Sakura e a Tsunade com o Doton, o Gaara aliado com o Suna. Inimigos: Zabuza (Mizu), Kakashi (Raiton), Gaara (Suna), Jirobo (Doton).
 
 ## Portões
 
-Regra comum ao Arcade e à Jornada (v0.59.0, `src/core/gates.ts`):
+Regra comum ao Arcade e à Jornada (v0.59.0, `src/core/gates.ts`). **No Arcade, desde a v0.92.0**, os Portões abrem sozinhos pelo HP perdido e não fecham, custam só 2% do HP máximo por portão aberto (1% até 22/12/2026) a cada rodada, e a ativa Forçar o portão abre o próximo antes da hora ([roleta/combate.md](../roleta/combate.md#kits)). O que segue vale para a História e a Campanha (e para o Arcade até a v0.91.0):
 
 - **abrir** custa chakra (Arcade: 4; História e Campanha: 3 por portão aberto a mais, descer é grátis);
 - **manter** custa, a cada rodada, **chakra e HP** (custo misto, v0.79.0, proposta):
