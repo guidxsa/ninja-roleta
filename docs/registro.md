@@ -2,6 +2,17 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Selamento e Expansão no Arcade (tarefa arcade-selo-expansao, 22/12/2026)
+
+A revisão de IA da v0.101.0 achou dois erros nas ativas de momento, e o usuário aprovou a correção ("sim"). O **Selamento** podia tirar a única técnica dos Irmãos Demônio, que ficavam 2 rodadas sem atacar no nível 1 e 6 no nível 7: agora pede que o vilão tenha outra técnica, como o Selamento automático de antes ([#291](https://github.com/guidxsa/ninja-roleta/issues/291)). A **Expansão** dura a luta inteira, e o 2º uso do nível 7 nunca saía: agora ela tem 1 uso em qualquer nível ([#292](https://github.com/guidxsa/ninja-roleta/issues/292)).
+
+Uma origem por vez, 2000 runs em cada seed (2 e 3), vence o 1º ciclo:
+
+| Origem | Aventureiro antes | depois | Ninja Experiente antes | depois |
+|---|---:|---:|---:|---:|
+| Uzumaki | 81,0 e 81,8% | 81,2 e 81,5% | 54,3 e 55,8% | 52,4 e 53,7% |
+| Akimichi | 79,3 e 79,5% | iguais | 53,6 e 51,3% | iguais |
+
 ## Ritmo e desafio da História (tarefa historia-ritmo, 22/12/2026)
 
 Trabalho feito pelo Codex em 13/12/2026, com a variante aprovada pelo usuário, e integrado pelo Claude em 22/12/2026 depois de medir de novo ("Pode integrar"). A Muralha de Terra tem um uso por tentativa no Domo da História, o que trata a [issue #275](https://github.com/guidxsa/ninja-roleta/issues/275). O ataque dos inimigos sobe na Emboscada do Som e em todas as fases de Gaara (×1,15) e no Vale do Fim (×1,30), conforme o [roteiro](jornada/roteiro.md#ajustes-por-encontro-na-história).

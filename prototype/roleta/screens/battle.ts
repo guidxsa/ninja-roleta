@@ -4,7 +4,7 @@ import { scaleVillain } from '../../../src/core/difficulty';
 import { gateHpUpkeep, gateUpkeep } from '../../../src/core/gates';
 import { hitSlices } from '../../../src/core/hit';
 import { xpGain } from '../../../src/core/player';
-import { type RBattleOptions, type RBattle, kitOf, kitActives, hasAuto, isManual, activeCost, gateForceChance, gateUnlocked, forceGateStage, sealableTechniques, strongIntent, arcadeCopyChance, battleTechniques, playerAttackOdds, playerHitDamage, playerBarrierMult, techCost, canUseTechnique, canUseActive, canUseItem, cloneRevealsIntent, startRoletaBattle, useActive, useRoletaItem, playRoletaRound, type RAction, type REvent } from '../../../src/core/roleta/battle';
+import { type RBattleOptions, type RBattle, kitOf, kitActives, hasAuto, isManual, activeCost, gateForceChance, gateUnlocked, forceGateStage, sealable, sealableTechniques, strongIntent, arcadeCopyChance, battleTechniques, playerAttackOdds, playerHitDamage, playerBarrierMult, techCost, canUseTechnique, canUseActive, canUseItem, cloneRevealsIntent, startRoletaBattle, useActive, useRoletaItem, playRoletaRound, type RAction, type REvent } from '../../../src/core/roleta/battle';
 import type { RActive, RAuto } from '../../../src/data/roleta/kits';
 import type { CloneKind } from '../../../src/core/clones';
 import type { BarrierState } from '../../../src/core/barriers';
@@ -358,7 +358,8 @@ export function activeButtons(s: RBattle, enabled: boolean): string {
     if (isManual(s.player, kind, rdata) || kind === 'forceGate' || kind === 'founderWill') {
       const tipText = `${a.desc} ${R.ui.momentTip}`;
       if (kind === 'seal') {
-        for (const t of sealableTechniques(s)) out.push(btn(kind, R.ui.activeCost(R.ui.sealTarget(techName(t.id)), 0, uses ?? null), tipText, { target: t.id }));
+        const sealTip = sealable(s) ? tipText : `${tipText} ${R.ui.sealOnlyTech}`;
+        for (const t of sealableTechniques(s)) out.push(btn(kind, R.ui.activeCost(R.ui.sealTarget(techName(t.id)), 0, uses ?? null), sealTip, { target: t.id }));
         continue;
       }
       if (kind === 'forceGate') {

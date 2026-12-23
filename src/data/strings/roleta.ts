@@ -276,6 +276,7 @@ export const roletaPtBR = {
     /** Ativa de momento das origens do sorteio (tarefa arcade-ativas). */
     momentTip: 'Ativa de momento: grátis, uma por turno, sem gastar a vez.',
     sealTarget: (tech: string) => `Selar ${tech}`,
+    sealOnlyTech: 'Este vilão só tem uma técnica: não dá para selar.',
     copyTarget: (tech: string, pct: number) => `Alvo: ${tech}, com ${pct}% de chance.`,
     forceGateTip: (gate: number, pct: number, hp: number) => `Tenta abrir o ${gate}º portão já: ${pct}% de chance. Falhando, perde ${hp}% do HP máximo.`,
     rotationOn: (hits: number) => `Rotação ×${hits}`,
