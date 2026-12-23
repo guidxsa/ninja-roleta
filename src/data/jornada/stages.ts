@@ -197,6 +197,7 @@ export const stages: StageDef[] = [
         id: 'gaara',
         art: 'shukaku',
         enemies: ['gaara'],
+        enemyOffenseMult: 1.15,
         team: [],
         script: [
           { when: { on: 'start' }, do: [{ do: 'say', who: 'gaara', line: 'gaaraStart' }] },
@@ -304,8 +305,15 @@ export const stages: StageDef[] = [
         script: [{ when: { on: 'start' }, do: [{ do: 'say', who: 'sasukeHospital', line: 'hospitalStart' }] }],
       },
       { kind: 'event', id: 'sasukeLeft', scene: 'konoha', event: 'sasukeLeft' },
-      { kind: 'fight', id: 'soundAmbush', art: 'resgate', enemies: ['soundNinja', 'snake', 'soundNinja'], team: ['shikamaru', 'kibaAlly'] },
-      { kind: 'elite', id: 'jirobo', enemies: ['jirobo'], team: ['choji', 'shikamaru'] },
+      {
+        kind: 'fight',
+        id: 'soundAmbush',
+        art: 'resgate',
+        enemies: ['soundNinja', 'snake', 'soundNinja'],
+        enemyOffenseMult: 1.15,
+        team: ['shikamaru', 'kibaAlly'],
+      },
+      { kind: 'elite', id: 'jirobo', enemies: ['jirobo'], enemyTechniqueUses: { jirobo: { jEarthWall: 1 } }, team: ['choji', 'shikamaru'] },
       { kind: 'event', id: 'chojiStays', event: 'chojiStays', extra: 'chojiJirobo' },
       { kind: 'treasure', id: 'treasure3' },
       // Um a um: o Neji, o Shikamaru e o Kiba ficam para trás, em sequência.
@@ -332,6 +340,7 @@ export const stages: StageDef[] = [
         art: 'vale',
         scene: 'valleyEnd',
         enemies: ['sasukeFinal'],
+        enemyOffenseMult: 1.3,
         team: [],
         script: [
           { when: { on: 'start' }, do: [{ do: 'say', who: 'sasukeFinal', line: 'valleyStart' }] },

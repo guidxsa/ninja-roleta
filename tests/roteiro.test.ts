@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { downed, emptyMods, openBattle, playerAct, startBattle, type BattleSetup, type FighterSeed } from '../src/core/jornada/battle';
+import { blockedReason, downed, emptyMods, enemySeed, openBattle, playerAct, startBattle, type BattleSetup, type FighterSeed } from '../src/core/jornada/battle';
 import type { JornadaData } from '../src/core/jornada/data';
-import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, memberSheet, newRun, resolveEvent } from '../src/core/jornada/run';
+import { battleSetup, currentEvent, finishFight, grantedTechniques, heroKnown, memberSheet, newGenericRun, newRun, resolveEvent, runEnemyMult, runEnemyShape } from '../src/core/jornada/run';
 import { runScript, type ScriptRule } from '../src/core/jornada/script';
 import type { JBattle } from '../src/core/jornada/types';
 import { jornadaData } from '../src/data/jornada';
@@ -294,6 +294,89 @@ const stopAt = (stageId: string, stopId: string) => {
   return { stageIndex: si, stopIndex: data.stages[si]!.stops.findIndex((s) => s.id === stopId) };
 };
 
+describe('Ritmo dos encontros da História', () => {
+  it.each([
+    ['exam', 'gaara', 1.15, ['gaara', 'shukaku', 'gaaraWeak', 'gaaraWeak']],
+    ['retrieval', 'soundAmbush', 1.15, ['soundNinja', 'snake', 'soundNinja']],
+    ['retrieval', 'valley', 1.3, ['sasukeFinal']],
+    ['waves', 'mizuki', 1, ['mizuki']],
+  ] as const)('aplica o ataque do encontro %s/%s à abertura e à reserva', (stage, stop, offense, ids) => {
+    const d = jornadaData;
+    const run = { ...newRun(3, 'adventurer', d), ...stopAt(stage, stop) };
+    const battle = battleSetup(run, d);
+    const reserve = battle.reserve ?? [];
+    const enemies = [...battle.enemies, ...reserve.filter(({ side }) => side === 'enemy').map(({ seed }) => seed)];
+    expect(enemies.map(({ defId }) => defId)).toEqual(ids);
+    const mult = runEnemyMult(run, d);
+    const shape = runEnemyShape(run, d);
+    for (const enemy of enemies) {
+      const normal = enemySeed(enemy.defId, run.difficulty, d, mult, shape);
+      const tuned = enemySeed(enemy.defId, run.difficulty, d, mult, { ...shape, offense: shape.offense * offense });
+      expect(enemy).toEqual({ ...normal, offense: tuned.offense });
+    }
+    if (stop === 'gaara') {
+      expect(reserve.find(({ side }) => side === 'ally')?.seed).toMatchObject({
+        defId: 'gamabuntaAlly', offense: memberSheet(run, 'gamabuntaAlly', d).offense,
+      });
+    }
+  });
+
+  const wall = jornadaData.techniques.jEarthWall!;
+  const wallAction = { kind: 'tech', techId: wall.id, target: 'e0' };
+  const jirobo = (battle: JBattle) => battle.fighters.find(({ defId }) => defId === 'jirobo')!;
+
+  it('a IA gasta a Muralha uma vez e uma nova tentativa repõe o uso', () => {
+    const d = jornadaData;
+    const run = { ...newRun(3, 'adventurer', d), ...stopAt('retrieval', 'jirobo'), willOfFire: 1 };
+    const encounter = battleSetup(run, d);
+    const seed = encounter.enemies[0]!;
+    const training = { ...encounter, allies: [hero()], enemies: [{ ...seed, hp: Math.floor(seed.maxHp / 2) }] };
+    const start = startBattle(training, d, fixed(0));
+    const after = playerAct(start, { kind: 'guard' }, d, fixed(0));
+    expect(after.log.filter((e) => e.type === 'tech' && e.techId === wall.id)).toHaveLength(1);
+
+    const enemy = jirobo(after);
+    enemy.barrier = null;
+    enemy.cooldowns = {};
+    enemy.chakra = enemy.maxChakra;
+    expect(blockedReason(enemy, wall)).toBe('usesSpent');
+    expect(chooseAiAction(after, enemy, d, fixed(0))).not.toEqual(wallAction);
+    expect(seed.techniqueUsesLeft).toEqual({ jEarthWall: 1 });
+    expect(jirobo(openBattle(training, d)).techniqueUsesLeft).toEqual({ jEarthWall: 1 });
+
+    const retry = finishFight(run, { ...after, status: 'lost' }, d);
+    expect(retry.outcome.retry).toBe(true);
+    expect(jirobo(openBattle(battleSetup(retry.run, d), d)).techniqueUsesLeft).toEqual({ jEarthWall: 1 });
+  });
+
+  it('Jirobo da Campanha pode escolher outra Muralha quando a espera acaba', () => {
+    const base = jornadaData;
+    const d = {
+      ...base,
+      generic: {
+        ...base.generic,
+        stages: base.generic.stages.map((stage) => stage.id === 'g3' ? { ...stage, elites: [['jirobo']] } : stage),
+      },
+    };
+    const run = newGenericRun(3, 'adventurer', 'common', d);
+    const node = run.map!.nodes.find(({ kind }) => kind === 'elite')!;
+    const encounter = battleSetup({ ...run, stageIndex: 2, nodeId: node.id }, d);
+    const seed = encounter.enemies[0]!;
+    const training = { ...encounter, allies: [hero()], enemies: [{ ...seed, hp: Math.floor(seed.maxHp / 2) }] };
+    const start = startBattle(training, d, fixed(0));
+    const after = playerAct(start, { kind: 'guard' }, d, fixed(0));
+    expect(after.log.filter((e) => e.type === 'tech' && e.techId === wall.id)).toHaveLength(1);
+
+    const enemy = jirobo(after);
+    enemy.barrier = null;
+    enemy.cooldowns = {};
+    enemy.chakra = enemy.maxChakra;
+    expect(enemy.techniqueUsesLeft).toBeUndefined();
+    expect(blockedReason(enemy, wall)).toBeNull();
+    expect(chooseAiAction(after, enemy, d, fixed(0))).toEqual(wallAction);
+  });
+});
+
 describe('História canônica: Ondas (v0.67.0)', () => {
   it('Zabuza: a Sakura sai para proteger o Tazuna e o Kakashi entra; ela volta de pé para a run', () => {
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('waves', 'zabuza') };
@@ -387,7 +470,7 @@ describe('História canônica: Exame (v0.67.0)', () => {
   it('Gaara em três fases: Shukaku com o Gamabunta e a Kyuubi, depois o Gaara exausto e os laços', () => {
     // Depois da Formatura o Naruto já tem a Bandana do Iruka no lugar dos óculos.
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('exam', 'gaara'), level: 8, relics: ['irukaHeadband'] };
-    const end = playOut(startBattle(battleSetup(run, data), data, createRng(26)), data, createRng(26));
+    const end = playOut(startBattle(battleSetup(run, data), data, createRng(12)), data, createRng(12));
     expect(end.status).toBe('won');
     expect(end.fighters.find((f) => f.defId === 'gaara')!.gone).toBe(true);
     expect(end.fighters.find((f) => f.defId === 'shukaku')!.gone).toBe(true);
@@ -617,10 +700,10 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
 
   it('Gaara: o Gamabunta vira raposa, segura o Shukaku, e a cabeçada do jogador acorda o Gaara', () => {
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('exam', 'gaara'), level: 8, relics: ['irukaHeadband'] };
-    const rng = createRng(26);
+    const rng = createRng(28);
     // O roteiro, não o balanceamento: a força por estágio da História (v0.82.0) fica neutra para a seed valer.
     const flat = { ...data, j: { ...data.j, storyStageStrength: [1, 1, 1, 1] } };
-    let b = startBattle(battleSetup(run, flat), flat, createRng(26));
+    let b = startBattle(battleSetup(run, flat), flat, createRng(28));
     const naruto = () => b.fighters.find((f) => f.protagonist)!;
     for (let i = 0; i < 300 && b.status === 'ongoing' && !naruto().techniques.includes('jHeadbutt'); i++) b = playerAct(b, chooseAiAction(b, naruto(), flat, rng), flat, rng);
     expect(b.status).toBe('ongoing');
@@ -641,7 +724,7 @@ describe('revisão da História, parte 2 (v0.70.0)', () => {
 
   it('Gaara sem a cabeçada: a 15% do Shukaku a cena acontece sozinha, uma vez só', () => {
     const run = { ...newRun(3, 'adventurer', data), ...stopAt('exam', 'gaara'), level: 8, relics: ['irukaHeadband'] };
-    const end = playOut(startBattle(battleSetup(run, data), data, createRng(26)), data, createRng(26));
+    const end = playOut(startBattle(battleSetup(run, data), data, createRng(12)), data, createRng(12));
     expect(end.status).toBe('won');
     expect(end.fighters.filter((f) => f.defId === 'gaaraWeak')).toHaveLength(1);
     expect(says(end).filter((l) => l === 'gaaraHeadbutt' || l === 'gaaraWake')).toHaveLength(1);

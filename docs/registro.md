@@ -2,6 +2,23 @@
 
 Histórico das decisões e das simulações por versão, movido do `CLAUDE.md` na v0.47.2 sem cortes. É consulta: as regras vigentes estão nos outros docs e o que falta decidir está em [decisoes.md](decisoes.md). Ao fechar uma versão que muda o design, acrescentar o resumo e a simulação na frente certa.
 
+## Ritmo e desafio da História (tarefa historia-ritmo, 22/12/2026)
+
+Trabalho feito pelo Codex em 13/12/2026, com a variante aprovada pelo usuário, e integrado pelo Claude em 22/12/2026 depois de medir de novo ("Pode integrar"). A Muralha de Terra tem um uso por tentativa no Domo da História, o que trata a [issue #275](https://github.com/guidxsa/ninja-roleta/issues/275). O ataque dos inimigos sobe na Emboscada do Som e em todas as fases de Gaara (×1,15) e no Vale do Fim (×1,30), conforme o [roteiro](jornada/roteiro.md#ajustes-por-encontro-na-história).
+
+História no Aventureiro, 1200 partidas de cada lado (300 em cada seed, de 2 a 5), sobre o staging de 22/12/2026:
+
+| Medida | Antes | Depois |
+|---|---:|---:|
+| Vitória (meta 75 ±5) | 86,5% | 79% |
+| Vitória por seed | 85, 87, 85, 89% | 77, 79, 78, 82% |
+| Rodadas do Domo, mediana / percentil 90 | 42 / 53 | 26 / 31 |
+| Domo, lutas com 40 rodadas ou mais | 672 de 1066 | 0 de 1034 |
+| Derrotas definitivas na Emboscada do Som | 14 | 43 |
+| Derrotas definitivas no Vale do Fim | 10 | 72 |
+
+A vitória fica no alto da faixa. O Domo ainda é a luta mais longa da História, quase empatado com o Gaara (25 rodadas na mediana), e o reforço no Gaara quase não pesa: nenhuma derrota definitiva e 5 tentativas extras.
+
 ## Só o Claude Code (tarefa harness-so-claude, 22/12/2026)
 
 O usuário decidiu que o projeto usa apenas o Claude Code. Saíram o guia do Codex, a delegação (`npm run delegar`), os hooks em `.codex/`, a divisão por área (visual do Codex, implementação do Claude) e o aviso `area-do-agente` do `check:escopo`. Decisões dele: as **imagens** novas são geradas pelo usuário, com instrução e integração do Claude; a **revisão de IA da release** passa a um subagente do Claude sem o contexto da conversa, só para informar; o `AGENTS.md` continua a fonte única; a branch `feature/historia-ritmo-e-desafio` (trabalho do Codex sem PR) fica intacta e é avaliada depois. O histórico (este registro, os contratos antigos, os créditos de arte) não foi reescrito.
